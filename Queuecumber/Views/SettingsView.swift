@@ -63,6 +63,22 @@ struct SettingsView: View {
                     Text("The top \(model.downloadSettings.queueDepth) episodes in Up Next are kept downloaded. Played episodes are removed a day later. Downloads you start yourself use any connection.")
                 }
 
+                Section("Appearance") {
+                    Picker("Color", selection: $accent) {
+                        ForEach(AccentChoice.allCases) { choice in
+                            Label {
+                                Text(choice.name)
+                            } icon: {
+                                Image(systemName: "circle.fill")
+                                    .foregroundStyle(choice.color)
+                            }
+                            .tag(choice)
+                        }
+                    }
+                    .pickerStyle(.navigationLink)
+                    .accessibilityIdentifier("settings.accent")
+                }
+
                 Section {
                     Picker("Search with", selection: $model.searchProvider) {
                         ForEach(SearchProvider.allCases, id: \.self) { provider in
@@ -79,22 +95,6 @@ struct SettingsView: View {
                     } else {
                         Text("Searching \(model.searchProvider.name) isn't available in this build.")
                     }
-                }
-
-                Section("Appearance") {
-                    Picker("Color", selection: $accent) {
-                        ForEach(AccentChoice.allCases) { choice in
-                            Label {
-                                Text(choice.name)
-                            } icon: {
-                                Image(systemName: "circle.fill")
-                                    .foregroundStyle(choice.color)
-                            }
-                            .tag(choice)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                    .accessibilityIdentifier("settings.accent")
                 }
 
                 Section {
