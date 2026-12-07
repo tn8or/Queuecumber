@@ -120,6 +120,7 @@ extension AppModel {
     static let playbackSettingsKey = "playbackSettings"
     static let downloadSettingsKey = "downloadSettings"
     static let syncSettingsKey = "syncSettings"
+    static let searchProviderKey = "searchProvider"
 
     static func load<T: Decodable>(_ type: T.Type, from key: String) -> T? {
         guard let data = UserDefaults.standard.data(forKey: key) else { return nil }

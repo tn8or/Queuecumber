@@ -19,6 +19,9 @@ Package.resolved
 # macOS
 .DS_Store
 
+# Podcast Index API key for local builds (see Config/Search.xcconfig). Never commit.
+Config/Secrets.xcconfig
+
 # Private test data (e.g. real subscription lists). Never commit.
 QueuecumberKit/LocalFixtures/
 

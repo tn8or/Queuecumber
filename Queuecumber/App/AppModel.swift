@@ -9,6 +9,7 @@ import Foundation
 import Observation
 import Playback
 import Refresh
+import Search
 import Storage
 import Sync
 import UIKit
@@ -62,6 +63,14 @@ final class AppModel {
         didSet { applySyncSettings(from: oldValue) }
     }
 
+    /// Where show searches go, saved on this device.
+    var searchProvider: SearchProvider {
+        didSet { Self.save(searchProvider, as: Self.searchProviderKey) }
+    }
+
+    /// Searches for shows with the chosen provider.
+    @ObservationIgnored let search: any PodcastSearching
+
     /// Running while iCloud sync is on.
     @ObservationIgnored private(set) var cloudSync: CloudSync?
     /// Off in UI tests and previews, which have no iCloud entitlement.
@@ -77,7 +86,13 @@ final class AppModel {
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var downloadRun: Task<Void, Never>?
 
-    init(library: Library? = nil, artwork: ArtworkStore? = nil, downloadsEnabled: Bool = true, syncAllowed: Bool = true) {
+    init(
+        library: Library? = nil,
+        artwork: ArtworkStore? = nil,
+        search: (any PodcastSearching)? = nil,
+        downloadsEnabled: Bool = true,
+        syncAllowed: Bool = true
+    ) {
         let library = library ?? Self.openLibrary()
         let engine = AVPlayerEngine()
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
@@ -87,6 +102,16 @@ final class AppModel {
         self.downloadSettings = Self.load(DownloadSettings.self, from: Self.downloadSettingsKey) ?? DownloadSettings()
         self.syncSettings = Self.load(SyncSettings.self, from: Self.syncSettingsKey) ?? SyncSettings()
         self.syncAllowed = syncAllowed
+        self.searchProvider = Self.load(SearchProvider.self, from: Self.searchProviderKey) ?? .podcastIndex
+        // The key is in Info.plist only in builds that were given one
+        // (TestFlight, or a local Config/Secrets.xcconfig).
+        self.search = search ?? PodcastSearch(
+            appVersion: version,
+            podcastIndex: PodcastIndexCredentials(
+                key: Bundle.main.object(forInfoDictionaryKey: "PodcastIndexAPIKey") as? String,
+                secret: Bundle.main.object(forInfoDictionaryKey: "PodcastIndexAPISecret") as? String
+            )
+        )
         self.library = library
         self.engine = engine
         self.downloads = downloads

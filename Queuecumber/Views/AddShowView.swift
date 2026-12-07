@@ -3,12 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Feeds
+import Search
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Adds shows by feed address, including private (paid) feeds. Several
-/// addresses can be pasted at once, or imported from an OPML file exported
-/// by another podcast app.
+/// Adds shows by searching for them, or by feed address, including private
+/// (paid) feeds. Several addresses can be pasted at once, or imported from
+/// an OPML file exported by another podcast app.
+///
+/// A search is sent only when the user submits it, not while typing, and
+/// only to the provider chosen in Settings. Results show no artwork, so
+/// searching contacts nobody but that provider.
 struct AddShowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +21,13 @@ struct AddShowView: View {
     @State private var adding = false
     @State private var importing = false
     @State private var result: String?
+    @State private var query = ""
+    @State private var searchResults: [SearchResult]?
+    @State private var searching = false
+    @State private var searchMessage: String?
+    @State private var searchTask: Task<Void, Never>?
+    /// Results being subscribed to, by id.
+    @State private var subscribing: Set<String> = []
     @FocusState private var editing: Bool
 
     private var addresses: [String] { FeedListImport.addresses(in: text) }
@@ -23,6 +35,10 @@ struct AddShowView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if searching || searchResults != nil || searchMessage != nil {
+                    searchSection
+                }
+
                 // Messages first, so the keyboard can't hide them.
                 if let result {
                     Section { Text(result) }
@@ -51,6 +67,11 @@ struct AddShowView: View {
                     Text("Most podcast apps can export your subscriptions as an OPML file.")
                 }
             }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search for shows"))
+            .onSubmit(of: .search) { runSearch() }
+            .onChange(of: query) {
+                if query.isEmpty { clearSearch() }
+            }
             .navigationTitle("Add Shows")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -71,6 +92,134 @@ struct AddShowView: View {
             }
         }
     }
+
+    // MARK: Search
+
+    private var searchSection: some View {
+        let subscribed = Set(model.subscriptions().map(\.key))
+        return Section {
+            if searching {
+                HStack(spacing: 12) {
+                    ProgressView()
+                    Text("Searching…").foregroundStyle(.secondary)
+                }
+            } else if let searchMessage {
+                Text(searchMessage).foregroundStyle(.secondary)
+            } else if searchResults?.isEmpty == true {
+                Text("No shows found.").foregroundStyle(.secondary)
+            }
+            if !searching {
+                ForEach(searchResults ?? []) { found in
+                    resultRow(found, subscribed: subscribed.contains(Self.podcastKey(of: found)))
+                }
+            }
+        } header: {
+            Text("Search Results")
+        } footer: {
+            Text("Only your search words are sent, to \(model.searchProvider.name). You can change where in Settings.")
+        }
+    }
+
+    private func resultRow(_ found: SearchResult, subscribed: Bool) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(found.title)
+                    .lineLimit(2)
+                if let author = found.author {
+                    Text(author)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            if subscribed {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundStyle(.tint)
+                    .accessibilityLabel("Subscribed")
+            } else if subscribing.contains(found.id) {
+                ProgressView()
+            } else {
+                Button("Subscribe to \(found.title)", systemImage: "plus.circle") { subscribe(found) }
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("search.subscribe")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("search.result")
+    }
+
+    /// The key the show would get in the library, to tell if it's already there.
+    private static func podcastKey(of found: SearchResult) -> String {
+        guard let url = try? FeedURL.normalise(found.feedURL.absoluteString) else { return "" }
+        return Keys.podcastKey(feedURL: url)
+    }
+
+    private func runSearch() {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !term.isEmpty else { return }
+        let provider = model.searchProvider
+        searchTask?.cancel()
+        guard model.search.supports(provider) else {
+            searchResults = nil
+            searching = false
+            searchMessage = Self.notAvailable(provider)
+            return
+        }
+        searchMessage = nil
+        searching = true
+        searchTask = Task {
+            do {
+                let found = try await model.search.search(term, with: provider)
+                guard !Task.isCancelled else { return }
+                searchResults = found
+            } catch {
+                guard !Task.isCancelled else { return }
+                searchResults = nil
+                searchMessage = Self.describe(error, provider: provider)
+            }
+            searching = false
+        }
+    }
+
+    private func clearSearch() {
+        searchTask?.cancel()
+        searchTask = nil
+        searching = false
+        searchResults = nil
+        searchMessage = nil
+    }
+
+    private func subscribe(_ found: SearchResult) {
+        subscribing.insert(found.id)
+        Task {
+            model.problem = nil
+            _ = await model.subscribe(to: found.feedURL.absoluteString)
+            subscribing.remove(found.id)
+        }
+    }
+
+    private static func notAvailable(_ provider: SearchProvider) -> String {
+        String(localized: "Searching \(provider.name) isn't available in this build. Choose another provider in Settings, or paste a feed address below.")
+    }
+
+    private static func describe(_ error: any Error, provider: SearchProvider) -> String {
+        switch error as? SearchError {
+        case .notConfigured:
+            return notAvailable(provider)
+        case let .network(code) where code == URLError.Code.notConnectedToInternet.rawValue:
+            return String(localized: "You're offline. Search needs a connection.")
+        case .network:
+            return String(localized: "Couldn't reach \(provider.name). Try again in a moment.")
+        default:
+            return String(localized: "\(provider.name) couldn't search right now. Try again later.")
+        }
+    }
+
+    // MARK: Adding by address
 
     private func add() {
         editing = false
