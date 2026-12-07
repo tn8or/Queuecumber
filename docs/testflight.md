@@ -25,7 +25,8 @@ Builds are marked **internal testing only**: they can go to the team's own teste
 3. **Secrets** in that environment (not repository secrets, so no other workflow can read them):
    - `ASC_KEY_ID`: the Key ID;
    - `ASC_ISSUER_ID`: the Issuer ID;
-   - `ASC_KEY_P8`: the whole contents of the `.p8` file, including the `BEGIN`/`END` lines.
+   - `ASC_KEY_P8`: the whole contents of the `.p8` file, including the `BEGIN`/`END` lines;
+   - `PODCASTINDEX_API_KEY` and `PODCASTINDEX_API_SECRET`: the app's [Podcast Index](https://api.podcastindex.org) key, for search. The workflow writes them into the built app; they're never in the repository.
 4. **Capabilities.** Every entitlement in `Queuecumber/Queuecumber.entitlements` must be enabled on the App ID `dk.queuecumber.app` (*Certificates, Identifiers & Profiles › Identifiers*). CarPlay audio is a managed capability: Apple has to grant it to the account first, then it can be switched on there.
 5. **Internal testers.** In App Store Connect › the app › *TestFlight › Internal Testing*, create a group (e.g. `Team`), add yourself, and turn on *Automatic distribution* so new builds arrive without a click.
 

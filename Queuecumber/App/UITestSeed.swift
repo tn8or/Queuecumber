@@ -6,6 +6,7 @@ import Artwork
 import Feeds
 import Foundation
 import Refresh
+import Search
 import Storage
 
 /// A fixed library for UI tests: launched with `-UITestSeed`, the app uses
@@ -64,6 +65,7 @@ enum UITestSeed {
         return AppModel(
             library: library,
             artwork: ArtworkStore(directory: artworkCache, source: BundledArtwork()),
+            search: StubSearch(),
             downloadsEnabled: false,
             syncAllowed: false
         )
@@ -78,5 +80,20 @@ struct BundledArtwork: ArtworkSource {
             throw ArtworkError.badResponse
         }
         return try Data(contentsOf: file)
+    }
+}
+
+/// Answers every search with one made-up show, without the network.
+struct StubSearch: PodcastSearching {
+    static let resultTitle = "Test Search Result"
+
+    func supports(_ provider: SearchProvider) -> Bool { true }
+
+    func search(_ term: String, with provider: SearchProvider) async throws(SearchError) -> [SearchResult] {
+        [SearchResult(
+            title: Self.resultTitle,
+            author: "Queuecumber",
+            feedURL: URL(string: "https://uitest.queuecumber.dk/search.xml")!
+        )]
     }
 }

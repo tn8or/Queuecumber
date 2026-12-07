@@ -5,9 +5,10 @@
 import CloudKit
 import Downloads
 import Playback
+import Search
 import SwiftUI
 
-/// Playback, download, sync and appearance settings. Saved on this device only.
+/// Playback, download, search, sync and appearance settings. Saved on this device only.
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -60,6 +61,24 @@ struct SettingsView: View {
                     Text("Downloads")
                 } footer: {
                     Text("The top \(model.downloadSettings.queueDepth) episodes in Up Next are kept downloaded. Played episodes are removed a day later. Downloads you start yourself use any connection.")
+                }
+
+                Section {
+                    Picker("Search with", selection: $model.searchProvider) {
+                        ForEach(SearchProvider.allCases, id: \.self) { provider in
+                            Text(provider.name).tag(provider)
+                        }
+                    }
+                    .id(accent)
+                    .accessibilityIdentifier("settings.searchProvider")
+                } header: {
+                    Text("Search")
+                } footer: {
+                    if model.search.supports(model.searchProvider) {
+                        Text("When you search for a show, only your search words are sent, to \(model.searchProvider.name). It sees your IP address, as any website does.")
+                    } else {
+                        Text("Searching \(model.searchProvider.name) isn't available in this build.")
+                    }
                 }
 
                 Section("Appearance") {

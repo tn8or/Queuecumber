@@ -7,6 +7,10 @@ permalink: /guide.html
 
 *Queuecumber is still being built. This guide describes how version 1 will work.*
 
+## Finding shows
+
+Tap **+** (Add Show) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Settings › Search**; only your search words are sent. Tap **+** next to a show to subscribe. You can also paste a show's feed address, or import an OPML file from another podcast app.
+
 ## Bringing your shows from Apple Podcasts
 
 Apple Podcasts has no export button, so Queuecumber uses a Shortcut:

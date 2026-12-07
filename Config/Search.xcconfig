@@ -1,0 +1,20 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The Podcast Index API key for search. The repository holds none: left
+// empty, search with Podcast Index is off and Apple search still works.
+// Official TestFlight builds get the key from the testflight environment's
+// secrets (see .github/workflows/testflight.yml).
+//
+// For your own builds, register a free key at https://api.podcastindex.org
+// and put it in Config/Secrets.xcconfig (git-ignored), like this:
+//
+//   PODCASTINDEX_API_KEY = YOURKEY
+//   PODCASTINDEX_API_SECRET = YOURSECRET
+//
+// In an xcconfig, write a "$" in the secret as "$$", and "//" can't be used.
+PODCASTINDEX_API_KEY =
+PODCASTINDEX_API_SECRET =
+
+#include? "Secrets.xcconfig"

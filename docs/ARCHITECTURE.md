@@ -181,10 +181,17 @@ Serial shows (`itunes:type` serial) aren't handled yet; that needs the parser to
 
 So every download has a cleanup path.
 
+## Search (POD-11)
+
+- Add Shows has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
+- Only the search words go out: an ephemeral session with no cookies or cache, the usual `Queuecumber/<version>` User-Agent, and for Apple no country or language. Podcast Index requests are signed with the app's key (`X-Auth-Key`, `X-Auth-Date`, `Authorization` = SHA-1 of key + secret + date), which is the same in every copy of the app.
+- Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing adds the feed as if its address had been pasted.
+- **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (Settings says so) and Apple search still works; CI and UI tests use a stub.
+
 ## Network calls (for the privacy policy)
 
 1. The feeds, episode files and artwork of the shows the user subscribes to, fetched directly from their hosts. Artwork may sit on a different host than the feed (often an image CDN). It is fetched like feeds: https only (http addresses are tried as https), no cookies, no cache, the same User-Agent, and never with the feed's login. An episode's own artwork is used when it has one, otherwise the show's.
-2. Search queries to the chosen provider (POD-9).
+2. Search queries to the chosen provider (POD-9, see Search).
 3. The user's own iCloud private database, if sync is enabled.
 
 Nothing else.

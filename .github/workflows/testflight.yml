@@ -9,6 +9,8 @@
 #   ASC_KEY_ID        App Store Connect API key ID
 #   ASC_ISSUER_ID     the issuer ID shown above the keys list
 #   ASC_KEY_P8        the contents of the downloaded AuthKey_XXXX.p8 file
+#   PODCASTINDEX_API_KEY, PODCASTINDEX_API_SECRET
+#                     the app's Podcast Index key, for search
 # The key needs the Admin role: xcodebuild's cloud signing requires it.
 # See docs/testflight.md.
 
@@ -82,6 +84,23 @@ jobs:
             -archivePath "$RUNNER_TEMP/Queuecumber.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+
+      - name: Add the Podcast Index key
+        # Written into the archived app's Info.plist rather than through an
+        # xcconfig, which would mangle a "$" or "//" in the secret. The app
+        # is signed after this, so the signature covers it. The key never
+        # goes into the repository.
+        env:
+          PODCASTINDEX_API_KEY: ${{ secrets.PODCASTINDEX_API_KEY }}
+          PODCASTINDEX_API_SECRET: ${{ secrets.PODCASTINDEX_API_SECRET }}
+        run: |
+          if [ -z "$PODCASTINDEX_API_KEY" ] || [ -z "$PODCASTINDEX_API_SECRET" ]; then
+            echo "::error::PODCASTINDEX_API_KEY and PODCASTINDEX_API_SECRET must be set in the testflight environment, or search won't work. See docs/testflight.md." >&2
+            exit 1
+          fi
+          PLIST="$RUNNER_TEMP/Queuecumber.xcarchive/Products/Applications/Queuecumber.app/Info.plist"
+          plutil -replace PodcastIndexAPIKey -string "$PODCASTINDEX_API_KEY" "$PLIST"
+          plutil -replace PodcastIndexAPISecret -string "$PODCASTINDEX_API_SECRET" "$PLIST"
 
       - name: Put the entitlements back
         # An unsigned archive carries no entitlements (CarPlay audio, later

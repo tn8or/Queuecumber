@@ -5,7 +5,7 @@ permalink: /privacy.html
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 4 December 2026. Applies to Queuecumber version 1, which is not yet released.*
+*Last updated 7 December 2026. Applies to Queuecumber version 1, which is not yet released.*
 
 **In short:** Queuecumber does not collect any data about you. There is no account, no analytics, no tracking and no Queuecumber server.
 
@@ -28,7 +28,7 @@ Queuecumber only connects to the following, and only to do what you asked:
    - **Podcast Index** (default): it receives the search words and your IP address, and keeps them in its logs for up to 90 days. See the [Podcast Index privacy policy](https://github.com/Podcastindex-org/legal/blob/main/PrivacyPolicy.md).
    - **Apple:** Apple's privacy policy applies.
    
-   No identifier, cookie or account is sent with a search, and private feed addresses are never searched for or sent to a search provider.
+   A search is only sent when you submit it, not while you type. No identifier, cookie or account is sent with it: Podcast Index also receives Queuecumber's API key, which is the same in every copy of the app and says nothing about you. Search results show no artwork, so no other server is contacted until you subscribe to a show. Private feed addresses are never searched for or sent to a search provider.
 3. **iCloud (optional).** If you turn on sync, your library is stored in your own private iCloud database. Apple's privacy policy applies. The developer cannot read it.
 
 All connections are encrypted (https). Feeds that are only available unencrypted (http) are not fetched. Queuecumber contains no third-party SDKs.

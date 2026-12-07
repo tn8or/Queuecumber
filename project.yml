@@ -48,6 +48,13 @@ targets:
         product: Downloads
       - package: QueuecumberKit
         product: Sync
+      - package: QueuecumberKit
+        product: Search
+    # Podcast Index key for search: empty unless Config/Secrets.xcconfig
+    # sets it. TestFlight builds get it from secrets, see testflight.yml.
+    configFiles:
+      Debug: Config/Search.xcconfig
+      Release: Config/Search.xcconfig
     info:
       path: Queuecumber/Info.plist
       properties:
@@ -68,6 +75,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        PodcastIndexAPIKey: $(PODCASTINDEX_API_KEY)
+        PodcastIndexAPISecret: $(PODCASTINDEX_API_SECRET)
         # The phone's window is SwiftUI's; the scene manifest only adds the
         # CarPlay scene.
         UIApplicationSceneManifest:

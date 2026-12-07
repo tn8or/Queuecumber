@@ -43,7 +43,7 @@ swift test --package-path QueuecumberKit
 If you ship a fork, please:
 
 - use your own bundle identifier, iCloud container and `DEVELOPMENT_TEAM` (in `project.yml`);
-- register your own free [Podcast Index](https://api.podcastindex.org) API key and put it in a git-ignored `Secrets.xcconfig`. The repository contains no key: Podcast Index's terms don't allow keys in open-source projects, so the official builds get theirs at build time;
+- register your own free [Podcast Index](https://api.podcastindex.org) API key and put it in a git-ignored `Config/Secrets.xcconfig` (see `Config/Search.xcconfig` for the format). Without one, the app builds and runs, and only Apple search is available. The repository contains no key: Podcast Index's terms don't allow keys in open-source projects, so the official builds get theirs at build time;
 - change the `User-Agent` to your app's name.
 
 ## Contributing
