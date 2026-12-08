@@ -159,7 +159,10 @@ struct QueueRankerTests {
             let queue = ranker.rank(candidates: candidates, history: history, now: now.addingTimeInterval(Double(offset) * day))
             if let pick = queue.first(where: { $0.reason == .explore }) { picks[pick.episodeKey, default: 0] += 1 }
         }
-        #expect(picks["liked-new", default: 0] >= 25)
+        // Some days "liked" makes the top 5 on its own and nothing is explored.
+        let explored = picks.values.reduce(0, +)
+        #expect(explored >= 20)
+        #expect(picks["liked-new", default: 0] * 3 >= explored * 2)
         #expect(picks["skipped-new", default: 0] <= 4)
     }
 

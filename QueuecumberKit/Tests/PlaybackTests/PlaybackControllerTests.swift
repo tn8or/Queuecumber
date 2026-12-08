@@ -274,8 +274,8 @@ struct PlaybackControllerTests {
         try player.skipToNextEpisode()
         let events = try library.listeningEvents()
         let skipped = try #require(events.first { $0.kind == .skipped })
-        #expect(skipped.heard == 300 + 100 + 50)
-        #expect(skipped.skippedForward == 30 + 670)
+        #expect(abs((skipped.heard ?? 0) - 450) < 1e-9) // 300 + 100 + 50
+        #expect(abs((skipped.skippedForward ?? 0) - 700) < 1e-9) // 30 + 670
         let started = try #require(events.first { $0.kind == .started && $0.episodeKey == keys[0] })
         #expect(started.heard == nil)
         #expect(started.skippedForward == nil)
