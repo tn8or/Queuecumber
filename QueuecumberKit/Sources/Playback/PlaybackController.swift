@@ -302,11 +302,14 @@ public final class PlaybackController {
 
     /// Counts playback moving forward since the last look as heard. Jumps
     /// the user asks for go through `seek(to:)`, which counts them as
-    /// skipped instead.
+    /// skipped instead. A player that reports an earlier time on its own
+    /// (still at 0 just after loading at a saved position, say) is ignored,
+    /// so catching up to that position isn't counted as heard.
     private func observeProgress() {
         guard current != nil else { return }
         let time = engine.currentTime
-        heardThisPlay += max(0, time - lastObservedTime)
+        guard time > lastObservedTime else { return }
+        heardThisPlay += time - lastObservedTime
         lastObservedTime = time
     }
 

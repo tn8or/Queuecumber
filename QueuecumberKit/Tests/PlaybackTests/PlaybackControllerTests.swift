@@ -286,6 +286,9 @@ struct PlaybackControllerTests {
         let player = controller()
         try player.play(keys[1])
         engine.duration = 3600
+        // The player may still say 0 just after loading at 600.
+        engine.currentTime = 0
+        try player.tick()
         engine.currentTime = 660
         try player.play(keys[0])
         let switched = try #require(try library.listeningEvents().first { $0.kind == .switched })
