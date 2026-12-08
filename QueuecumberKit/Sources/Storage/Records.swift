@@ -279,6 +279,13 @@ public struct ListeningEvent: Codable, Equatable, Sendable, FetchableRecord, Per
     public var device: DeviceKind?
     /// The device's time zone identifier, so `at` can be read as local time.
     public var timeZone: String?
+    /// Seconds of the episode actually played since it was opened this
+    /// time, not counting what was jumped over. Not on `started`.
+    public var heard: TimeInterval?
+    /// Seconds jumped forward (skip buttons, scrubbing) since it was opened
+    /// this time. Lots of it means the episode didn't hold the listener,
+    /// even if it ended up finished. Not on `started`.
+    public var skippedForward: TimeInterval?
 
     public init(
         id: String = UUID().uuidString,
@@ -294,7 +301,9 @@ public struct ListeningEvent: Codable, Equatable, Sendable, FetchableRecord, Per
         speed: Double? = nil,
         route: AudioRoute? = nil,
         device: DeviceKind? = nil,
-        timeZone: String? = nil
+        timeZone: String? = nil,
+        heard: TimeInterval? = nil,
+        skippedForward: TimeInterval? = nil
     ) {
         self.id = id
         self.episodeKey = episodeKey
@@ -310,6 +319,8 @@ public struct ListeningEvent: Codable, Equatable, Sendable, FetchableRecord, Per
         self.route = route
         self.device = device
         self.timeZone = timeZone
+        self.heard = heard
+        self.skippedForward = skippedForward
     }
 
     /// How far into the episode, from 0 to 1, when both are known.

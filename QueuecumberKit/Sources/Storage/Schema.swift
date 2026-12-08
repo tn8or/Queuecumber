@@ -132,6 +132,13 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("v7-heard-and-skipped-forward") { db in
+            try db.alter(table: "listeningEvent") { t in
+                t.add(column: "heard", .double)
+                t.add(column: "skippedForward", .double)
+            }
+        }
+
         return migrator
     }
 }

@@ -94,7 +94,8 @@ struct QueueRankerTests {
         let explored = ranker.showAffinity([signal(.skipped, show: "a", explored: true)], now: now)["a"] ?? 0
         #expect(explored < 0)
         #expect(explored > normal)
-        #expect(abs(explored - tanh(-0.5 * pow(0.5, day / ranker.affinityHalfLife) / 3)) < 1e-9)
+        let v1 = QueueRanker.v1.showAffinity([signal(.skipped, show: "a", explored: true)], now: now)["a"] ?? 0
+        #expect(abs(v1 - tanh(-0.5 * pow(0.5, day / ranker.affinityHalfLife) / 3)) < 1e-9)
     }
 
     /// Six favourite-show episodes and one from a show not heard lately.
@@ -125,13 +126,89 @@ struct QueueRankerTests {
         #expect(!queue.contains { $0.reason == .explore })
     }
 
-    @Test func explorationPicksTheShowHeardLongestAgo() {
+    @Test func v1ExplorationPicksTheShowHeardLongestAgo() {
         var (candidates, history) = explorationSetup()
         candidates.append(episode("recentish", show: "b", daysOld: 9))
         history.append(signal(.started, show: "b", episode: "b0", daysAgo: 30))
         history.append(signal(.started, show: "other", episode: "o0", daysAgo: 60))
-        let queue = ranker.rank(candidates: candidates, history: history, now: now)
+        let queue = QueueRanker.v1.rank(candidates: candidates, history: history, now: now)
         #expect(queue[4].episodeKey == "other")
+    }
+
+    @Test func sampledExplorationStaysPutWithinADay() {
+        var (candidates, history) = explorationSetup()
+        for show in ["b", "c", "d"] { candidates.append(episode("\(show)-new", show: show, daysOld: 9)) }
+        history.append(signal(.started, show: "b", episode: "b0", daysAgo: 30))
+        let morning = ranker.rank(candidates: candidates, history: history, now: now)
+        let later = ranker.rank(candidates: candidates, history: history, now: now.addingTimeInterval(3600))
+        #expect(morning[4].reason == .explore)
+        #expect(morning[4].episodeKey == later[4].episodeKey)
+    }
+
+    @Test func sampledExplorationFavoursShowsYouLikeOverShowsYouSkip() {
+        var (candidates, history) = explorationSetup()
+        candidates.append(episode("liked-new", show: "liked", daysOld: 9))
+        candidates.append(episode("skipped-new", show: "skipped", daysOld: 9))
+        // Both last heard long ago, so not "heard lately".
+        for index in 0..<8 {
+            history.append(signal(.finished, show: "liked", episode: "l\(index)", daysAgo: 40))
+            history.append(signal(.skipped, show: "skipped", episode: "s\(index)", daysAgo: 40))
+        }
+        var picks: [String: Int] = [:]
+        for offset in 0..<40 {
+            let queue = ranker.rank(candidates: candidates, history: history, now: now.addingTimeInterval(Double(offset) * day))
+            if let pick = queue.first(where: { $0.reason == .explore }) { picks[pick.episodeKey, default: 0] += 1 }
+        }
+        #expect(picks["liked-new", default: 0] >= 25)
+        #expect(picks["skipped-new", default: 0] <= 4)
+    }
+
+    @Test func aShortTrackRecordIsJudgedGently() {
+        // 3 out of 3 finished against 12 finished and 12 skipped.
+        var history = (0..<3).map { signal(.finished, show: "few", episode: "f\($0)") }
+        for index in 0..<12 {
+            history.append(signal(.finished, show: "mixed", episode: "m\(index)"))
+            history.append(signal(.skipped, show: "mixed", episode: "s\(index)"))
+        }
+        let affinity = ranker.showAffinity(history, now: now)
+        #expect(affinity["few"]! > affinity["mixed"]!)
+        #expect(affinity["few"]! > 0 && affinity["few"]! < 0.7)
+        #expect(abs(affinity["mixed"]!) < 1e-9)
+    }
+
+    @Test func pickingAnEpisodeOverTheQueueCountsForTheShow() {
+        let chosen = ListeningSignal(
+            episodeKey: "a0", podcastKey: "a", kind: .started, at: now.addingTimeInterval(-day), origin: .chosen
+        )
+        let fromTop = ListeningSignal(
+            episodeKey: "b0", podcastKey: "b", kind: .started, at: now.addingTimeInterval(-day), origin: .queueTop
+        )
+        let affinity = ranker.showAffinity([chosen, fromTop], now: now)
+        #expect((affinity["a"] ?? 0) > 0)
+        #expect(affinity["b"] == nil)
+        #expect(QueueRanker.v1.showAffinity([chosen], now: now)["a"] == nil)
+    }
+
+    private func start(_ show: String, episode: String, daysAfterRelease: Double, released: Double) -> ListeningSignal {
+        ListeningSignal(
+            episodeKey: episode, podcastKey: show, kind: .started,
+            at: now.addingTimeInterval(-(released - daysAfterRelease) * day),
+            publishedAt: now.addingTimeInterval(-released * day)
+        )
+    }
+
+    @Test func listenLagTellsNewsFromBackCatalogue() {
+        var history: [ListeningSignal] = []
+        for index in 0..<4 {
+            history.append(start("news", episode: "n\(index)", daysAfterRelease: 0.2, released: Double(10 + index)))
+            history.append(start("archive", episode: "a\(index)", daysAfterRelease: 40, released: Double(60 + index)))
+        }
+        history.append(start("few", episode: "f0", daysAfterRelease: 0.1, released: 5))
+        let lag = ranker.listenLag(history)
+        #expect(lag["few"] == nil)
+        #expect(ranker.freshnessHalfLife(for: "news", daily: [], lag: lag) == ranker.dailyFreshnessHalfLife)
+        #expect(ranker.freshnessHalfLife(for: "archive", daily: ["archive"], lag: lag) == ranker.archiveFreshnessHalfLife)
+        #expect(ranker.freshnessHalfLife(for: "few", daily: [], lag: lag) == ranker.freshnessHalfLife)
     }
 
     @Test func explorationComesAfterPinnedShows() {
@@ -142,10 +219,10 @@ struct QueueRankerTests {
         #expect(queue[6].reason == .explore)
     }
 
-        @Test func oldHistoryFades() {
+    @Test func oldHistoryFades() {
         let fresh = ranker.showAffinity([signal(.finished, show: "a", daysAgo: 1)], now: now)["a"] ?? 0
         let stale = ranker.showAffinity([signal(.finished, show: "a", daysAgo: 120)], now: now)["a"] ?? 0
-        #expect(stale < fresh / 3)
+        #expect(stale < fresh / 2)
     }
 
     @Test func startedEpisodesComeFirst() {

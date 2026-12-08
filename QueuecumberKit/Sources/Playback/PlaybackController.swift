@@ -96,6 +96,12 @@ public final class PlaybackController {
     @ObservationIgnored private var startedThisPlay = false
     /// Where the current episode was opened from.
     @ObservationIgnored private var openedFrom: ListeningSource?
+    /// Since the current episode was opened: seconds of it played, and
+    /// seconds jumped forward. Recorded with listening events.
+    @ObservationIgnored private var heardThisPlay: TimeInterval = 0
+    @ObservationIgnored private var skippedForwardThisPlay: TimeInterval = 0
+    /// Where playback was when `heardThisPlay` was last brought up to date.
+    @ObservationIgnored private var lastObservedTime: TimeInterval = 0
 
     /// - Parameter mediaURL: where to play an episode from: its downloaded
     ///   file when there is one, otherwise its enclosure URL.
@@ -144,6 +150,9 @@ public final class PlaybackController {
         completedThisPlay = false
         startedThisPlay = false
         isPlaying = false
+        heardThisPlay = 0
+        skippedForwardThisPlay = 0
+        lastObservedTime = start
         engine.load(mediaURL(episode), startAt: start)
         if playing { resume() }
     }
@@ -169,6 +178,7 @@ public final class PlaybackController {
 
     public func pause() {
         guard isPlaying else { return }
+        observeProgress()
         engine.pause()
         isPlaying = false
         try? saveCurrentPosition()
@@ -191,7 +201,11 @@ public final class PlaybackController {
     public func seek(to time: TimeInterval) {
         guard current != nil else { return }
         let upper = engine.duration ?? .greatestFiniteMagnitude
-        engine.seek(to: min(max(0, time), upper))
+        let target = min(max(0, time), upper)
+        observeProgress()
+        skippedForwardThisPlay += max(0, target - engine.currentTime)
+        engine.seek(to: target)
+        lastObservedTime = target
         try? saveCurrentPosition()
     }
 
@@ -273,6 +287,7 @@ public final class PlaybackController {
     /// completion point, and runs the sleep timer.
     public func tick() throws {
         guard let episode = current else { return }
+        observeProgress()
         if isPlaying { try saveCurrentPosition() }
         if !completedThisPlay, isPastCompletionPoint() {
             try complete(episode)
@@ -284,6 +299,16 @@ public final class PlaybackController {
     }
 
     // MARK: Internals
+
+    /// Counts playback moving forward since the last look as heard. Jumps
+    /// the user asks for go through `seek(to:)`, which counts them as
+    /// skipped instead.
+    private func observeProgress() {
+        guard current != nil else { return }
+        let time = engine.currentTime
+        heardThisPlay += max(0, time - lastObservedTime)
+        lastObservedTime = time
+    }
 
     private func isPastCompletionPoint() -> Bool {
         guard let duration = engine.duration, duration > 0 else { return false }
@@ -333,6 +358,8 @@ public final class PlaybackController {
     ) throws -> ListeningEvent {
         let entry = try library.queueEntry(episode.key)
         let context = self.context()
+        let isCurrent = episode.key == current?.key && kind != .started
+        if isCurrent { observeProgress() }
         return ListeningEvent(
             episodeKey: episode.key, podcastKey: episode.podcastKey, kind: kind, at: clock(),
             position: position ?? engine.currentTime,
@@ -343,7 +370,9 @@ public final class PlaybackController {
             speed: speed ?? self.speed,
             route: context.route,
             device: context.device,
-            timeZone: context.timeZone
+            timeZone: context.timeZone,
+            heard: isCurrent ? heardThisPlay : nil,
+            skippedForward: isCurrent ? skippedForwardThisPlay : nil
         )
     }
 

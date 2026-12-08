@@ -12,6 +12,12 @@ extension Library {
         try db.read { db in try Episode.fetchOne(db, key: key) }
     }
 
+    /// Every episode on this device, of shows followed or left; for
+    /// measuring the queue ranking against the listening history.
+    public func allEpisodes() throws -> [Episode] {
+        try db.read { db in try Episode.fetchAll(db) }
+    }
+
     public func setPlaybackSpeed(_ speed: Double, for podcastKey: String) throws {
         try db.write { db in
             try db.execute(sql: "UPDATE podcast SET playbackSpeed = ? WHERE key = ?", arguments: [speed, podcastKey])
@@ -139,6 +145,8 @@ public struct QueueInputs: Sendable {
     public var playStates: [String: PlayState]
     public var history: [ListeningEvent]
     public var queue: [QueueEntry]
+    /// When the episodes in `history` came out, where known.
+    public var publishedDates: [String: Date] = [:]
 }
 
 /// One place in a rebuilt queue, and why the ranking put it there.
@@ -187,8 +195,22 @@ extension Library {
             let extra = (extraKeys.isEmpty ? [] : try Episode.fetchAll(db, keys: Array(extraKeys)))
                 .filter { !leftShows.contains($0.podcastKey) || manualKeys.contains($0.key) }
             let history = try ListeningEvent.filter(Column("at") >= historySince).order(Column("at")).fetchAll(db)
+            let published = try Row.fetchAll(db, sql: """
+                SELECT DISTINCT episode.key, episode.publishedAt FROM episode
+                JOIN listeningEvent ON listeningEvent.episodeKey = episode.key
+                WHERE listeningEvent.at >= ? AND episode.publishedAt IS NOT NULL
+                """, arguments: [historySince])
+            var publishedDates: [String: Date] = [:]
+            for row in published {
+                let key: String = row["key"]
+                let date: Date? = row["publishedAt"]
+                if let date { publishedDates[key] = date }
+            }
 
-            let picks = try build(QueueInputs(candidates: recent + extra, playStates: states, history: history, queue: queue))
+            let picks = try build(QueueInputs(
+                candidates: recent + extra, playStates: states, history: history, queue: queue,
+                publishedDates: publishedDates
+            ))
             var reasons: [String: String] = [:]
             for pick in picks { if let reason = pick.reason { reasons[pick.episodeKey] = reason } }
 
