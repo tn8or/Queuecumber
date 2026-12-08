@@ -88,6 +88,8 @@ public enum CloudRecords {
             values["route"] = event.route?.rawValue
             values["device"] = event.device?.rawValue
             values["timeZone"] = event.timeZone
+            values["heard"] = event.heard
+            values["skippedForward"] = event.skippedForward
         case let .sharedQueue(entries):
             values["entries"] = try? JSONEncoder().encode(entries)
         }
@@ -139,7 +141,9 @@ public enum CloudRecords {
                 speed: values["speed"],
                 route: (values["route"] as String?).flatMap(AudioRoute.init(rawValue:)),
                 device: (values["device"] as String?).flatMap(DeviceKind.init(rawValue:)),
-                timeZone: values["timeZone"]
+                timeZone: values["timeZone"],
+                heard: values["heard"],
+                skippedForward: values["skippedForward"]
             ))
         case .sharedQueue:
             guard let data: Data = values["entries"],

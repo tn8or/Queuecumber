@@ -108,4 +108,30 @@ struct QueueMaintainerTests {
         let entry = try library.queueEntry(keys["a"]![0])
         #expect(entry?.reason == "new")
     }
+
+    @Test func startsPickedOverTheQueueAreToldApart() {
+        func started(_ source: ListeningSource?, at position: Int?) -> ListeningEvent {
+            ListeningEvent(episodeKey: "e", podcastKey: "p", kind: .started, at: now, source: source, queuePosition: position)
+        }
+        #expect(QueueMaintainer.origin(of: started(.upNext, at: 0)) == .queueTop)
+        #expect(QueueMaintainer.origin(of: started(.upNext, at: 3)) == .chosen)
+        #expect(QueueMaintainer.origin(of: started(.latest, at: nil)) == .chosen)
+        #expect(QueueMaintainer.origin(of: started(.automatic, at: 0)) == .automatic)
+        #expect(QueueMaintainer.origin(of: started(.remote, at: 1)) == .automatic)
+        #expect(QueueMaintainer.origin(of: started(nil, at: 2)) == .unknown)
+        let finished = ListeningEvent(episodeKey: "e", podcastKey: "p", kind: .finished, at: now, source: .latest)
+        #expect(QueueMaintainer.origin(of: finished) == .unknown)
+    }
+
+    @Test func historyKnowsWhenItsEpisodesCameOut() throws {
+        let (library, keys) = try library(shows: ["a": 2])
+        let episode = try library.episode(keys["a"]![1])!
+        try library.record(ListeningEvent(episodeKey: episode.key, podcastKey: episode.podcastKey, kind: .started, at: now))
+        var seen: [Date] = []
+        try library.updateQueue(historySince: now.addingTimeInterval(-day), now: now) { inputs in
+            seen = QueueMaintainer.signals(from: inputs.history, publishedDates: inputs.publishedDates).compactMap(\.publishedAt)
+            return []
+        }
+        #expect(seen == [episode.publishedAt!])
+    }
 }

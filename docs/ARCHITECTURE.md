@@ -54,7 +54,7 @@ All IDs are deterministic, so two devices create the same IDs for the same show 
 | `podcast` | key, feedURL, title, author, artworkURL, podcastGUID, etag, lastModified, lastRefreshAt, **downloadPolicy** (`followQueue` / `always` / `never`), **alwaysMaxEpisodes** (default 3), **playbackSpeed** (default 1.0), subscribedAt | Subscription, title, downloadPolicy, alwaysMaxEpisodes and playbackSpeed |
 | `episode` | key, podcastKey, guid, title, publishedAt, duration, enclosureURL, enclosureLength, mimeType, summary, artworkURL (the episode's own image; the show's is used when empty) | **No.** Rebuilt from the feeds on each device |
 | `playState` | episodeKey, position, completedAt, lastPlayedAt | Yes |
-| `listeningEvent` | id, episodeKey, podcastKey, kind (`started`, `finished`, `skipped`, `abandoned`, `removedFromQueue`, `movedUp`, `movedDown`, `dismissed`: "Skip This Episode", `switched`: left unfinished for another episode), at, position; context (see below): duration, source, queuePosition, queueReason, speed, route, device, timeZone | Yes (append-only) |
+| `listeningEvent` | id, episodeKey, podcastKey, kind (`started`, `finished`, `skipped`, `abandoned`, `removedFromQueue`, `movedUp`, `movedDown`, `dismissed`: "Skip This Episode", `switched`: left unfinished for another episode), at, position; context (see below): duration, source, queuePosition, queueReason, speed, route, device, timeZone, heard, skippedForward | Yes (append-only) |
 | `queueEntry` | episodeKey, position, origin (`auto` / `manual`), pinned, reason (why the ranking put it there; device-local) | Only in shared-queue mode (see Sync), without reason |
 | `download` | episodeKey, state, localFile, bytes, origin (`auto` / `manual`), finishedAt | **No.** Device-local |
 
@@ -66,6 +66,7 @@ Each listening event also records its context, so later on-device learning can f
 - **source**: where the user did it: `upNext`, `latest`, `show`, `player`, `carPlay`, `remote` (headphones, lock screen, car buttons), `automatic` (an episode ended), `other`. For `finished`, where the episode was started.
 - **queuePosition** and **queueReason**: its place in Up Next at the time, and why it was there (`new`, `favouriteShow`, `inProgress`, `pinnedShow`, `explore`, `manual`). Recording the reason lets learning tell the user's own choices from the ranking's suggestions.
 - **speed**, **route** (`speaker`, `headphones`, `bluetooth`, `carPlay`, `airPlay`, `other`), **device** (`phone`, `pad`, `tv`, …) and **timeZone**, so `at` reads as local time.
+- **heard** and **skippedForward**: seconds of the episode actually played, and seconds jumped forward (skip buttons, scrubbing), since it was opened this time. Position alone can't tell an episode heard to 80 % from one scrubbed to 80 %. Not on `started`.
 
 Raw events are kept: they're small, and learning needs them. A value a newer app version sends that this one doesn't know is left out, and the event is kept.
 
@@ -116,9 +117,9 @@ Services like Supporting Cast, Patreon and Supercast give each subscriber a priv
 
 The app has the CarPlay audio entitlement. A `CPTemplateApplicationScene` (declared in the scene manifest; the phone's window stays SwiftUI's) shows a tab bar with **Up Next**, **Latest** and **Library** (shows, then their episodes) as list templates, and the system **Now Playing** template with a playback-rate button and an Up Next button. It drives the same `AppModel` as the phone, so the queue, positions and history are shared, and the lists follow changes on the phone. Artwork in the lists is what's already on the device; the car never triggers a download. Test it with the Simulator's *I/O › External Displays › CarPlay*.
 
-## Queue ranking v1
+## Queue ranking
 
-Plain, explainable rules, with no on-device ML yet. Each new or unplayed episode gets a score:
+Plain, explainable rules, with no on-device ML yet. Each new or unplayed episode gets a score. The first version (POD-20) is kept as `QueueRanker.v1`, so changes can be measured against it (see "Measuring the ranking").
 
 - **Show affinity:** the show's listening signals, decayed over about 60 days:
 
@@ -131,10 +132,13 @@ Plain, explainable rules, with no on-device ML yet. Each new or unplayed episode
   | "Skip This Episode", less than halfway in | −0.3 |
   | "Less From This Show" | −1 |
   | Moved up / down by hand | +0.5 / −0.5 |
+  | Started one the queue didn't put first: further down Up Next, from Latest or a show's page | +0.5 |
 
   A skip or "Skip This Episode" of the exploration pick counts half: it was the ranking's idea, not yours.
-- **Exploration:** the 5th place goes to a show you haven't started an episode of in your last **10** plays, so the ranking doesn't only feed itself. It takes the show heard longest ago (never counts as longest) and its newest episode, so the queue stays put between rebuilds. If the top 5 already holds such a show, nothing changes. Pinned shows and episodes placed by hand still go first, and a pinned show doesn't count as something different. Its reason is "Something different: a show you haven't heard lately".
-- **Freshness:** decays with the episode's age; news-like shows (daily cadence) decay faster.
+
+  The good and the bad add up separately into a **share of good outcomes**, smoothed towards 50 % as if every show started with one good and one bad: 3 out of 3 finished gives about +0.6, 12 finished and 12 skipped gives 0, and a long good record approaches +1. v1 squashed the plain sum instead, so 20 finished out of 40 started counted more than 3 out of 3.
+- **Exploration:** the 5th place goes to a show you haven't started an episode of in your last **10** plays, so the ranking doesn't only feed itself. Each such show draws a number from what its share of good outcomes could be (Thompson sampling): a show with little history has a wide spread and so a fair chance, a show you keep skipping fades out, and one you like comes back. The draw is seeded by the day, so the queue stays put within a day. Its newest episode takes the place. (v1 took the show heard longest ago.) If the top 5 already holds such a show, nothing changes. Pinned shows and episodes placed by hand still go first, and a pinned show doesn't count as something different. Its reason is "Something different: a show you haven't heard lately".
+- **Freshness:** decays with the episode's age; news-like shows decay faster. What you do wins over how often a show comes out: once you've started 3 episodes of a show, the median time from release to your first start says what it is to you. Within **1.5 days** it's news (1-day half-life); after **21 days** or more it's back catalogue (60-day half-life, so its age hardly matters). Otherwise a show that publishes about daily counts as news.
 - **Continuity:** episodes already started rank high; for serial shows, the next episode in order follows the last finished one.
 - **Pins:** pinned shows always go first. Manual queue edits are kept and never reordered by the ranking.
 
@@ -153,6 +157,18 @@ Taking an episode out by hand comes in two kinds:
 `QueueMaintainer` rebuilds the queue in one transaction; the app runs it after each refresh and after adding a show. Candidates are the newest **3** unplayed episodes of each subscribed show from the last **90 days**, plus anything started or placed by hand, so a show with a long back catalogue doesn't flood the queue.
 
 Serial shows (`itunes:type` serial) aren't handled yet; that needs the parser to read the tag.
+
+### Measuring the ranking
+
+`QueueReplay` replays listening history: for every episode started (once, and not when the player moved on by itself), it rebuilds the queue as a ranking would have built it just before, from what was out and what had been heard by then, and records where the episode was. It reports how often it was first and in the top 5, the mean reciprocal rank, how often it wasn't queued at all, and how often the first entry was started and then skipped early. It can't know past pins or hand placements, so it leaves them out for every ranking alike.
+
+To measure on real history, copy `library.sqlite` from a device (Xcode › Devices and Simulators › the app › Download Container, then `AppData/Library/Application Support/Queuecumber/library.sqlite`) and run
+
+```sh
+QUEUECUMBER_REPLAY_DB=/path/to/copy/library.sqlite swift test --package-path QueuecumberKit --filter replayRealHistory
+```
+
+It prints v1 against the current ranking. The copy is private listening history: keep it out of the repository. A change to the ranking should beat what it replaces here before it ships.
 
 ## Downloads (POD-3 decisions)
 

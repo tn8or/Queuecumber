@@ -41,7 +41,7 @@ struct CloudRecordsTests {
             .listeningEvent(ListeningEvent(
                 id: "e2", episodeKey: "show:ep", podcastKey: "show", kind: .switched, at: now, position: 1800,
                 duration: 3600, source: .carPlay, queuePosition: 4, queueReason: "explore", speed: 1.5,
-                route: .carPlay, device: .phone, timeZone: "Europe/Copenhagen"
+                route: .carPlay, device: .phone, timeZone: "Europe/Copenhagen", heard: 1500, skippedForward: 240
             )),
             .sharedQueue([SyncedQueueEntry(episodeKey: "a", origin: .manual, pinned: true), SyncedQueueEntry(episodeKey: "b")]),
         ]

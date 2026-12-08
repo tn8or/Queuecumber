@@ -260,6 +260,42 @@ struct PlaybackControllerTests {
         #expect(skipped.timeZone == "Europe/Copenhagen")
     }
 
+    @Test func eventsSayHowMuchWasHeardAndHowMuchJumpedOver() throws {
+        let player = controller()
+        try player.play(keys[0])
+        engine.duration = 3600
+        engine.currentTime = 300
+        try player.tick()
+        player.skipForward() // 300 -> 330
+        player.seek(to: 1000) // scrubbed 670 ahead
+        engine.currentTime = 1100
+        player.seek(to: 900) // back: not skipped, and heard again from 900
+        engine.currentTime = 950
+        try player.skipToNextEpisode()
+        let events = try library.listeningEvents()
+        let skipped = try #require(events.first { $0.kind == .skipped })
+        #expect(abs((skipped.heard ?? 0) - 450) < 1e-9) // 300 + 100 + 50
+        #expect(abs((skipped.skippedForward ?? 0) - 700) < 1e-9) // 30 + 670
+        let started = try #require(events.first { $0.kind == .started && $0.episodeKey == keys[0] })
+        #expect(started.heard == nil)
+        #expect(started.skippedForward == nil)
+    }
+
+    @Test func heardStartsOverForEachPlay() throws {
+        try library.savePosition(600, for: keys[1], at: now)
+        let player = controller()
+        try player.play(keys[1])
+        engine.duration = 3600
+        // The player may still say 0 just after loading at 600.
+        engine.currentTime = 0
+        try player.tick()
+        engine.currentTime = 660
+        try player.play(keys[0])
+        let switched = try #require(try library.listeningEvents().first { $0.kind == .switched })
+        #expect(switched.heard == 60)
+        #expect(switched.skippedForward == 0)
+    }
+
     @Test func choosingAnotherEpisodeMidwayRecordsASwitchAndKeepsItQueued() throws {
         let player = controller()
         try player.play(keys[0], source: .upNext)

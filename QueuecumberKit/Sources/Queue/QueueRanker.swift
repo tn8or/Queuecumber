@@ -52,10 +52,29 @@ public struct ListeningSignal: Equatable, Sendable {
     public var fractionHeard: Double?
     /// The episode was in the exploration slot: a skip counts half.
     public var explored: Bool
+    /// For `started`: how the user came to start it.
+    public var origin: Origin
+    /// When the episode came out, when known: how long after that the user
+    /// starts a show's episodes tells news from back catalogue.
+    public var publishedAt: Date?
+
+    /// How an episode came to be started.
+    public enum Origin: Sendable {
+        /// Not known (older events).
+        case unknown
+        /// The player moved on by itself, or a remote's "next" button.
+        case automatic
+        /// The first entry in Up Next: what the queue suggested.
+        case queueTop
+        /// Picked over the queue's first suggestion: further down Up Next,
+        /// or from Latest or a show's page. A clear "yes" to the show.
+        case chosen
+    }
 
     public init(
         episodeKey: String, podcastKey: String, kind: Kind, at: Date,
-        fractionHeard: Double? = nil, explored: Bool = false
+        fractionHeard: Double? = nil, explored: Bool = false,
+        origin: Origin = .unknown, publishedAt: Date? = nil
     ) {
         self.episodeKey = episodeKey
         self.podcastKey = podcastKey
@@ -63,6 +82,8 @@ public struct ListeningSignal: Equatable, Sendable {
         self.at = at
         self.fractionHeard = fractionHeard
         self.explored = explored
+        self.origin = origin
+        self.publishedAt = publishedAt
     }
 }
 
@@ -102,9 +123,32 @@ public struct RankedEntry: Equatable, Sendable {
     public var reason: QueueReason
 }
 
-/// Queue ranking v1 (see "Queue ranking v1" in ARCHITECTURE.md): plain,
-/// explainable rules over listening history.
+/// Queue ranking (see "Queue ranking" in ARCHITECTURE.md): plain,
+/// explainable rules over listening history. `QueueRanker.v1` is the first
+/// version, kept so `QueueReplay` can compare against it.
 public struct QueueRanker: Sendable {
+    /// How a show's history becomes its affinity.
+    public enum AffinityModel: Sendable {
+        /// v1: the faded sum of weights, squashed with tanh. 20 finished out
+        /// of 40 counts more than 3 out of 3.
+        case fadedSum
+        /// The faded share of good outcomes, smoothed towards 50 % so a
+        /// show with little history isn't judged on one or two episodes.
+        case smoothedRate
+    }
+
+    /// How the exploration slot picks its show.
+    public enum Exploration: Sendable {
+        /// v1: the show heard longest ago.
+        case longestUnheard
+        /// Thompson sampling: each show not heard lately draws from what
+        /// its history says it could be worth; little history means a wide
+        /// spread and so a fair chance, and a show skipped again and again
+        /// fades out. Seeded by the day, so the queue stays put within one.
+        case sampled
+    }
+
+
     /// How fast the history of a show fades.
     public var affinityHalfLife: TimeInterval = 60 * 86_400
     /// How fast an episode stops counting as fresh.
@@ -126,8 +170,38 @@ public struct QueueRanker: Sendable {
     public var mostlyHeard: Double = 0.5
     /// What "Skip This Episode" counts against the show.
     public var dismissWeight: Double = -0.3
+    public var affinityModel: AffinityModel = .smoothedRate
+    /// How many made-up outcomes, half good and half bad, a show's rate
+    /// starts from (`smoothedRate`).
+    public var priorStrength: Double = 2
+    /// What starting an episode the user picked over the queue's first
+    /// suggestion counts for the show.
+    public var chosenWeight: Double = 0.5
+    /// Learn per show how soon after release the user starts its episodes.
+    public var learnsListenLag = true
+    /// A show the user typically starts within this long of release is
+    /// news: its episodes go stale like a daily show's.
+    public var newsLag: TimeInterval = 1.5 * 86_400
+    /// A show the user typically starts this long or more after release is
+    /// back catalogue: how new an episode is hardly matters.
+    public var archiveLag: TimeInterval = 21 * 86_400
+    public var archiveFreshnessHalfLife: TimeInterval = 60 * 86_400
+    /// Starts needed before a show's listen lag counts.
+    public var listenLagMinimumSamples: Int = 3
+    public var exploration: Exploration = .sampled
 
     public init() {}
+
+    /// The first version (POD-20), before smoothed rates, listen lag, picks
+    /// over the queue and sampled exploration.
+    public static var v1: QueueRanker {
+        var ranker = QueueRanker()
+        ranker.affinityModel = .fadedSum
+        ranker.chosenWeight = 0
+        ranker.learnsListenLag = false
+        ranker.exploration = .longestUnheard
+        return ranker
+    }
 
     public func rank(
         candidates: [QueueCandidate],
@@ -142,14 +216,16 @@ public struct QueueRanker: Sendable {
             excluded.insert(signal.episodeKey)
         }
         let manualKeys = Set(manual.map(\.episodeKey))
-        let affinity = showAffinity(history, now: now)
+        let evidence = showEvidence(history, now: now)
+        let affinity = showAffinity(evidence)
         let daily = dailyShows(candidates)
+        let lag = learnsListenLag ? listenLag(history) : [:]
 
         var ranked: [RankedEntry] = []
         for candidate in candidates
         where !candidate.completed && !excluded.contains(candidate.episodeKey) && !manualKeys.contains(candidate.episodeKey) {
             let show = affinity[candidate.podcastKey] ?? 0
-            let halfLife = daily.contains(candidate.podcastKey) ? dailyFreshnessHalfLife : freshnessHalfLife
+            let halfLife = freshnessHalfLife(for: candidate.podcastKey, daily: daily, lag: lag)
             let age = max(0, now.timeIntervalSince(candidate.date))
             let freshness = pow(0.5, age / halfLife)
             let started = candidate.position > 0
@@ -174,7 +250,7 @@ public struct QueueRanker: Sendable {
             if a.score != b.score { return a.score > b.score }
             return a.episodeKey < b.episodeKey
         }
-        explore(&ranked, candidates: candidates, history: history)
+        explore(&ranked, candidates: candidates, history: history, evidence: evidence, now: now)
 
         // Trim the ranked entries before placing the manual ones, so trimming
         // never shifts a manual entry. Keep enough ranked entries to fill the
@@ -199,9 +275,14 @@ public struct QueueRanker: Sendable {
     /// Makes sure the first `explorationSlot + 1` entries hold an episode of
     /// a show not heard lately. If none does, the best such episode moves
     /// to the exploration slot (after any pinned shows): from the show heard
-    /// longest ago (never counts as longest), its newest episode.
-    /// Deterministic, so the queue doesn't jump between rebuilds.
-    func explore(_ ranked: inout [RankedEntry], candidates: [QueueCandidate], history: [ListeningSignal]) {
+    /// longest ago (never counts as longest), its newest episode; or, with
+    /// `.sampled`, the show that draws highest (see `Exploration`).
+    /// Deterministic within a day, so the queue doesn't jump between
+    /// rebuilds.
+    func explore(
+        _ ranked: inout [RankedEntry], candidates: [QueueCandidate], history: [ListeningSignal],
+        evidence: [String: ShowEvidence] = [:], now: Date = Date(timeIntervalSince1970: 0)
+    ) {
         let slot = max(0, explorationSlot)
         guard ranked.count > slot + 1 else { return }
         let byKey = Dictionary(candidates.map { ($0.episodeKey, $0) }, uniquingKeysWith: { first, _ in first })
@@ -225,16 +306,38 @@ public struct QueueRanker: Sendable {
         // Pinned shows are the user's own choice, not something different.
         if ranked.prefix(slot + 1).contains(where: { $0.reason != .pinnedShow && isFresh($0) }) { return }
 
-        var best: (index: Int, heard: Date, date: Date)?
+        // Higher is better: how long ago the show was heard, or its draw.
+        let day = Int((now.timeIntervalSince1970 / 86_400).rounded(.down))
+        func showScore(_ show: String) -> Double {
+            switch exploration {
+            case .longestUnheard:
+                return -(lastHeard[show] ?? .distantPast).timeIntervalSinceReferenceDate
+            case .sampled:
+                let seen = evidence[show] ?? ShowEvidence()
+                var generator = SeededGenerator(seed: "\(day)|\(show)")
+                return generator.nextBeta(
+                    alpha: seen.positive + priorStrength / 2,
+                    beta: seen.negative + priorStrength / 2
+                )
+            }
+        }
+        var scores: [String: Double] = [:]
+        var best: (index: Int, score: Double, date: Date)?
         for index in ranked.indices.dropFirst(slot + 1) {
             let entry = ranked[index]
             guard entry.reason != .pinnedShow, isFresh(entry), let candidate = byKey[entry.episodeKey] else { continue }
-            let heard = lastHeard[candidate.podcastKey] ?? .distantPast
-            if let current = best {
-                if heard > current.heard { continue }
-                if heard == current.heard, candidate.date <= current.date { continue }
+            let score: Double
+            if let known = scores[candidate.podcastKey] {
+                score = known
+            } else {
+                score = showScore(candidate.podcastKey)
+                scores[candidate.podcastKey] = score
             }
-            best = (index, heard, candidate.date)
+            if let current = best {
+                if score < current.score { continue }
+                if score == current.score, candidate.date <= current.date { continue }
+            }
+            best = (index, score, candidate.date)
         }
         guard let best else { return }
         var entry = ranked.remove(at: best.index)
@@ -243,15 +346,21 @@ public struct QueueRanker: Sendable {
         ranked.insert(entry, at: min(max(slot, pinned), ranked.count))
     }
 
+    /// What a show's history adds up to: faded good and bad outcomes.
+    struct ShowEvidence: Equatable {
+        var positive: Double = 0
+        var negative: Double = 0
+    }
+
     /// Per show: finished episodes count up; skips heard less than halfway,
     /// "Less From This Show" and abandoned ones count down; "Skip This
     /// Episode" counts down a little; switching to another episode counts
-    /// nothing. Faded over time and squashed into 0..<1 so a long history
-    /// can't drown out freshness completely. Moving an episode up or down
-    /// counts half. A skip of the exploration pick counts half too: it was
-    /// our idea, not the user's.
-    func showAffinity(_ history: [ListeningSignal], now: Date) -> [String: Double] {
-        var raw: [String: Double] = [:]
+    /// nothing. Moving an episode up or down counts half, and so does
+    /// starting one picked over the queue's first suggestion. A skip of the
+    /// exploration pick counts half too: it was our idea, not the user's.
+    /// Everything fades over time.
+    func showEvidence(_ history: [ListeningSignal], now: Date) -> [String: ShowEvidence] {
+        var evidence: [String: ShowEvidence] = [:]
         for signal in history {
             let mostlyHeard = (signal.fractionHeard ?? 0) >= self.mostlyHeard
             var weight: Double = switch signal.kind {
@@ -261,14 +370,69 @@ public struct QueueRanker: Sendable {
             case .abandoned, .removedFromQueue: -1
             case .movedUp: 0.5
             case .movedDown: -0.5
-            case .started, .switched: 0
+            case .started: signal.origin == .chosen ? chosenWeight : 0
+            case .switched: 0
             }
             if signal.explored, signal.kind == .skipped || signal.kind == .dismissed { weight /= 2 }
             guard weight != 0 else { continue }
             let age = max(0, now.timeIntervalSince(signal.at))
-            raw[signal.podcastKey, default: 0] += weight * pow(0.5, age / affinityHalfLife)
+            let faded = weight * pow(0.5, age / affinityHalfLife)
+            if faded > 0 {
+                evidence[signal.podcastKey, default: ShowEvidence()].positive += faded
+            } else {
+                evidence[signal.podcastKey, default: ShowEvidence()].negative -= faded
+            }
         }
-        return raw.mapValues { tanh($0 / 3) }
+        return evidence
+    }
+
+    /// Per show, in -1..<1 so a long history can't drown out freshness
+    /// completely. See `AffinityModel`.
+    func showAffinity(_ evidence: [String: ShowEvidence]) -> [String: Double] {
+        evidence.mapValues { seen in
+            switch affinityModel {
+            case .fadedSum:
+                return tanh((seen.positive - seen.negative) / 3)
+            case .smoothedRate:
+                let prior = max(priorStrength, 0.000_1)
+                let rate = (seen.positive + prior / 2) / (seen.positive + seen.negative + prior)
+                return 2 * rate - 1
+            }
+        }
+    }
+
+    func showAffinity(_ history: [ListeningSignal], now: Date) -> [String: Double] {
+        showAffinity(showEvidence(history, now: now))
+    }
+
+    /// Per show, the median time from an episode's release to the user
+    /// first starting it, for shows with at least
+    /// `listenLagMinimumSamples` such starts.
+    func listenLag(_ history: [ListeningSignal]) -> [String: TimeInterval] {
+        var firstStart: [String: (show: String, lag: TimeInterval)] = [:]
+        for signal in history where signal.kind == .started {
+            guard let published = signal.publishedAt else { continue }
+            let lag = max(0, signal.at.timeIntervalSince(published))
+            if let known = firstStart[signal.episodeKey], known.lag <= lag { continue }
+            firstStart[signal.episodeKey] = (signal.podcastKey, lag)
+        }
+        var lags: [String: [TimeInterval]] = [:]
+        for (_, start) in firstStart { lags[start.show, default: []].append(start.lag) }
+        var result: [String: TimeInterval] = [:]
+        for (show, showLags) in lags where showLags.count >= max(1, listenLagMinimumSamples) {
+            result[show] = showLags.sorted()[showLags.count / 2]
+        }
+        return result
+    }
+
+    /// How fast a show's episodes stop counting as fresh: what the user
+    /// does (listen lag) wins over how often the show comes out.
+    func freshnessHalfLife(for show: String, daily: Set<String>, lag: [String: TimeInterval]) -> TimeInterval {
+        if let typical = lag[show] {
+            if typical <= newsLag { return dailyFreshnessHalfLife }
+            if typical >= archiveLag { return archiveFreshnessHalfLife }
+        }
+        return daily.contains(show) ? dailyFreshnessHalfLife : freshnessHalfLife
     }
 
     /// Shows whose episodes come out about once a day or more often.

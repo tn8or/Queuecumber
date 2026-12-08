@@ -57,13 +57,7 @@ public struct QueueMaintainer: Sendable {
                 completed: inputs.playStates[episode.key]?.completedAt != nil
             )
         }
-        let history = inputs.history.compactMap { event -> ListeningSignal? in
-            guard let kind = ListeningSignal.Kind(rawValue: event.kind.rawValue) else { return nil }
-            return ListeningSignal(
-                episodeKey: event.episodeKey, podcastKey: event.podcastKey, kind: kind, at: event.at,
-                fractionHeard: event.fractionHeard, explored: event.queueReason == QueueReason.explore.rawValue
-            )
-        }
+        let history = Self.signals(from: inputs.history, publishedDates: inputs.publishedDates)
         // A finished episode leaves the queue even if it was placed by hand.
         let manual = inputs.queue
             .filter { $0.origin == .manual && inputs.playStates[$0.episodeKey]?.completedAt == nil }
@@ -71,5 +65,30 @@ public struct QueueMaintainer: Sendable {
 
         return ranker.rank(candidates: candidates, history: history, manual: manual, now: now)
             .map { QueuePick(episodeKey: $0.episodeKey, reason: $0.reason.rawValue) }
+    }
+
+    /// Listening events as the ranking reads them.
+    public static func signals(from events: [ListeningEvent], publishedDates: [String: Date] = [:]) -> [ListeningSignal] {
+        events.compactMap { event -> ListeningSignal? in
+            guard let kind = ListeningSignal.Kind(rawValue: event.kind.rawValue) else { return nil }
+            return ListeningSignal(
+                episodeKey: event.episodeKey, podcastKey: event.podcastKey, kind: kind, at: event.at,
+                fractionHeard: event.fractionHeard, explored: event.queueReason == QueueReason.explore.rawValue,
+                origin: origin(of: event), publishedAt: publishedDates[event.episodeKey]
+            )
+        }
+    }
+
+    /// How a started episode came to be started. Picking an episode the
+    /// queue didn't put first (further down Up Next, from Latest or a
+    /// show's page) is a clear "yes" to the show.
+    static func origin(of event: ListeningEvent) -> ListeningSignal.Origin {
+        guard event.kind == .started, let source = event.source else { return .unknown }
+        switch source {
+        case .automatic, .remote: return .automatic
+        case .other: return .unknown
+        case .upNext, .latest, .show, .player, .carPlay:
+            return event.queuePosition == 0 ? .queueTop : .chosen
+        }
     }
 }

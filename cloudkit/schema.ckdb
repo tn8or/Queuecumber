@@ -48,6 +48,8 @@ DEFINE SCHEMA
         route ENCRYPTED STRING,
         device ENCRYPTED STRING,
         timeZone ENCRYPTED STRING,
+        heard ENCRYPTED DOUBLE,
+        skippedForward ENCRYPTED DOUBLE,
         GRANT WRITE TO "_creator",
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
