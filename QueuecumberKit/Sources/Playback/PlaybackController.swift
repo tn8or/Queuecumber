@@ -161,7 +161,7 @@ public final class PlaybackController {
         if current?.key == state.episodeKey {
             // Only loaded, the player may not be at its start yet: compare
             // with where it was loaded.
-            let here = movedThisPlay ? engine.currentTime : loadedAt
+            let here = playerTime
             guard abs(here - state.position) > 1 else { return false }
             // Same episode: move there, without loading it again.
             engine.seek(to: state.position)
@@ -256,7 +256,7 @@ public final class PlaybackController {
         let upper = engine.duration ?? .greatestFiniteMagnitude
         let target = min(max(0, time), upper)
         observeProgress()
-        skippedForwardThisPlay += max(0, target - engine.currentTime)
+        skippedForwardThisPlay += max(0, target - playerTime)
         movedThisPlay = true
         touchedAt = clock()
         engine.seek(to: target)
@@ -265,7 +265,7 @@ public final class PlaybackController {
     }
 
     private func seek(by delta: TimeInterval) {
-        seek(to: engine.currentTime + delta)
+        seek(to: playerTime + delta)
     }
 
     /// The "next" button on headphones, in the car or on the lock screen.
@@ -433,6 +433,12 @@ public final class PlaybackController {
             heard: isCurrent ? heardThisPlay : nil,
             skippedForward: isCurrent ? skippedForwardThisPlay : nil
         )
+    }
+
+    /// Where playback is: until the episode has played or moved, where it
+    /// was loaded, since the player may still report 0 while it seeks there.
+    private var playerTime: TimeInterval {
+        movedThisPlay ? engine.currentTime : loadedAt
     }
 
     private func saveCurrentPosition() throws {

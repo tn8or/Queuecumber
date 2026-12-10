@@ -94,6 +94,17 @@ struct RestoreTests {
         #expect(try !library.listeningEvents().map(\.kind).contains(.switched))
     }
 
+    @Test func skippingRightAfterARestoreStartsFromTheSavedPosition() throws {
+        try library.savePosition(900, for: keys[1], at: at(-100))
+        let player = controller()
+        try player.restoreLastPlayed()
+        // The real player can still be at 0 while it seeks to the position.
+        engine.currentTime = 0
+        player.skipForward()
+        #expect(engine.currentTime == 930)
+        #expect(try library.playState(keys[1])?.position == 930)
+    }
+
     @Test func skipsFinishedSkippedAndUnfollowedEpisodes() throws {
         try library.savePosition(300, for: keys[0], at: at(-300))
         try library.savePosition(600, for: keys[1], at: at(-200))
