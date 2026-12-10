@@ -145,6 +145,7 @@ final class AppModel {
         }
         Self.current = self
         reloadQueue()
+        restoreLastPlayed()
         startTicking()
         runDownloads()
         startSyncIfWanted()
@@ -302,11 +303,13 @@ final class AppModel {
         cloudSync = nil
     }
 
-    /// Checks iCloud now and sends what's waiting, as the app comes to the front.
-    func syncNow() async {
+    /// Checks iCloud now and sends what's waiting, as the app comes to the
+    /// front, then picks up an episode played on another device meanwhile.
+    func syncNow(restoringPlayer: Bool = true) async {
         guard let cloudSync else { return }
         await cloudSync.fetchChanges()
         await cloudSync.sendChanges()
+        if restoringPlayer { restoreLastPlayed() }
     }
 
     /// Deletes the app's data in iCloud and turns sync off on every device.
@@ -331,6 +334,12 @@ final class AppModel {
             self.showTitles = [:]
             self.showArtwork = [:]
             self.rebuildQueue()
+            // In the background, wait for the app to come to the front
+            // (see `syncNow`), so a device playing elsewhere doesn't make
+            // this one load the episode over and over.
+            if UIApplication.shared.applicationState == .active {
+                self.restoreLastPlayed()
+            }
             await self.refresh()
         }
     }
@@ -361,7 +370,7 @@ final class AppModel {
 
     /// Background app refresh: check the feeds and fetch what's new.
     func backgroundRefresh() async {
-        await syncNow()
+        await syncNow(restoringPlayer: false)
         // refresh() starts a download run when it's done; wait for it.
         await refresh()
         await downloadRun?.value
@@ -415,6 +424,14 @@ final class AppModel {
         case .mac: .mac
         case .vision: .vision
         default: .other
+        }
+    }
+
+    /// Loads the episode played last, here or on another device, paused at
+    /// its position, unless something is playing or was done here since.
+    func restoreLastPlayed() {
+        if (try? playback.restoreLastPlayed()) == true {
+            nowPlaying?.update()
         }
     }
 

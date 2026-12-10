@@ -102,6 +102,19 @@ public final class PlaybackController {
     @ObservationIgnored private var skippedForwardThisPlay: TimeInterval = 0
     /// Where playback was when `heardThisPlay` was last brought up to date.
     @ObservationIgnored private var lastObservedTime: TimeInterval = 0
+    /// Whether the current episode has played or been moved since it was
+    /// opened. Until then its saved position stands: an episode only loaded
+    /// (restored at launch, or next in line) may not have reached that
+    /// position in the player yet, and saving would move it back or stamp
+    /// it as played just now.
+    @ObservationIgnored private var movedThisPlay = false
+    /// Where the current episode was loaded.
+    @ObservationIgnored private var loadedAt: TimeInterval = 0
+    /// When the user last did something with the player here (opened,
+    /// played, paused, moved, finished), or when the restored episode was
+    /// last played. A play from another device only replaces what's loaded
+    /// when it is newer.
+    @ObservationIgnored private var touchedAt: Date?
 
     /// - Parameter mediaURL: where to play an episode from: its downloaded
     ///   file when there is one, otherwise its enclosure URL.
@@ -132,13 +145,47 @@ public final class PlaybackController {
         try open(episodeKey, playing: true, source: source)
     }
 
+    /// Puts the episode played most recently back in the player, paused at
+    /// its saved position: at launch, and when another device played
+    /// something newer. Does nothing while playing, or when that episode is
+    /// already loaded at that position. Records nothing and saves nothing
+    /// for the episode it replaces: while paused, pausing and seeking have
+    /// already saved where it is, and the library holds the newest of that
+    /// and what other devices sent.
+    /// - Returns: whether it loaded an episode.
+    @discardableResult
+    public func restoreLastPlayed() throws -> Bool {
+        guard !isPlaying, let state = try library.lastPlayedEpisode() else { return false }
+        // Nothing older than what was last done here.
+        if let touchedAt, (state.lastPlayedAt ?? .distantPast) <= touchedAt { return false }
+        if current?.key == state.episodeKey {
+            // Only loaded, the player may not be at its start yet: compare
+            // with where it was loaded.
+            let here = playerTime
+            guard abs(here - state.position) > 1 else { return false }
+            // Same episode: move there, without loading it again.
+            engine.seek(to: state.position)
+            loadedAt = state.position
+            lastObservedTime = state.position
+            movedThisPlay = false
+            touchedAt = state.lastPlayedAt
+            return true
+        }
+        try open(state.episodeKey, playing: false, source: .other, leaving: false)
+        guard current?.key == state.episodeKey else { return false }
+        touchedAt = state.lastPlayedAt
+        return true
+    }
+
     /// Makes `episodeKey` the current episode, playing or paused. Leaving a
     /// started, unfinished episode for another one records `switched`: it
     /// stays in the queue and doesn't count for or against the show.
-    private func open(_ episodeKey: String, playing: Bool, source: ListeningSource) throws {
-        try saveCurrentPosition()
+    /// - Parameter leaving: whether to save and record leaving the current
+    ///   episode.
+    private func open(_ episodeKey: String, playing: Bool, source: ListeningSource, leaving recordLeaving: Bool = true) throws {
+        if recordLeaving { try saveCurrentPosition() }
         guard let episode = try library.episode(episodeKey) else { return }
-        if let leaving = current, leaving.key != episodeKey, startedThisPlay, !completedThisPlay {
+        if recordLeaving, let leaving = current, leaving.key != episodeKey, startedThisPlay, !completedThisPlay {
             try library.record(event(.switched, for: leaving, source: source))
         }
         openedFrom = source
@@ -149,10 +196,13 @@ public final class PlaybackController {
         current = episode
         completedThisPlay = false
         startedThisPlay = false
+        movedThisPlay = false
         isPlaying = false
         heardThisPlay = 0
         skippedForwardThisPlay = 0
         lastObservedTime = start
+        loadedAt = start
+        touchedAt = clock()
         engine.load(mediaURL(episode), startAt: start)
         if playing { resume() }
     }
@@ -170,6 +220,8 @@ public final class PlaybackController {
         guard let episode = current, !isPlaying else { return }
         engine.play(rate: Float(speed))
         isPlaying = true
+        movedThisPlay = true
+        touchedAt = clock()
         if !startedThisPlay {
             startedThisPlay = true
             try? library.record(event(.started, for: episode, source: source ?? openedFrom))
@@ -181,6 +233,7 @@ public final class PlaybackController {
         observeProgress()
         engine.pause()
         isPlaying = false
+        touchedAt = clock()
         try? saveCurrentPosition()
     }
 
@@ -203,14 +256,16 @@ public final class PlaybackController {
         let upper = engine.duration ?? .greatestFiniteMagnitude
         let target = min(max(0, time), upper)
         observeProgress()
-        skippedForwardThisPlay += max(0, target - engine.currentTime)
+        skippedForwardThisPlay += max(0, target - playerTime)
+        movedThisPlay = true
+        touchedAt = clock()
         engine.seek(to: target)
         lastObservedTime = target
         try? saveCurrentPosition()
     }
 
     private func seek(by delta: TimeInterval) {
-        seek(to: engine.currentTime + delta)
+        seek(to: playerTime + delta)
     }
 
     /// The "next" button on headphones, in the car or on the lock screen.
@@ -323,6 +378,7 @@ public final class PlaybackController {
     /// Marks the episode played and takes it out of the queue, once per play.
     private func complete(_ episode: Episode) throws {
         completedThisPlay = true
+        touchedAt = clock()
         try library.markCompleted(episode.key, at: clock())
         try library.record(event(.finished, for: episode, source: openedFrom))
         try library.removeFromQueue(episode.key)
@@ -379,10 +435,16 @@ public final class PlaybackController {
         )
     }
 
+    /// Where playback is: until the episode has played or moved, where it
+    /// was loaded, since the player may still report 0 while it seeks there.
+    private var playerTime: TimeInterval {
+        movedThisPlay ? engine.currentTime : loadedAt
+    }
+
     private func saveCurrentPosition() throws {
         guard let episode = current else { return }
         // A finished episode is left at the start for next time.
-        if completedThisPlay { return }
+        if completedThisPlay || !movedThisPlay { return }
         try library.savePosition(engine.currentTime, for: episode.key, at: clock())
     }
 }

@@ -38,6 +38,7 @@ The app target holds SwiftUI views, the player, and the CarPlay scene.
   - **autoplay off**: when an episode ends, the next one in the queue is loaded but waits;
   - back **15 s**, forward **30 s**; headphone/car/lock-screen next and previous skip time, or (a setting) episodes;
   - an episode counts as **played** in its last **120 s** (episodes over 10 minutes) or past **90 %**. It then leaves the queue and starts from the top next time.
+  - **at launch** the episode played last is loaded again, paused at its position, so play on the lock screen, headphones or in the car continues it. That's the most recently played episode that's started, not finished, of a show still followed, and wasn't left with a skip or taken out of Up Next. With sync on, a newer play from another device replaces what's loaded, while the app is in front or as it comes to the front, if nothing is playing and nothing was done in the player here since. It needs no record of its own: it's read from the synced `playState` (`lastPlayedAt`) and listening events.
 - Audio goes through an audio-processing tap from the start, so silence trimming and volume levelling can be added later without rebuilding the player.
 
 The feed parser is our own, built on Foundation's `XMLParser`, rather than a third-party feed library.
