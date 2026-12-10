@@ -45,6 +45,36 @@ extension Library {
         }
     }
 
+    /// The episode to put back in the player when the app starts, or when
+    /// another device played something newer: the one played most
+    /// recently that is started, not finished, of a show still followed,
+    /// and wasn't left with a skip or taken out of Up Next. Nil when there's
+    /// none.
+    public func lastPlayedEpisode() throws -> PlayState? {
+        try db.read { db in
+            let candidates = try PlayState.fetchAll(db, sql: """
+                SELECT playState.* FROM playState
+                JOIN episode ON episode.key = playState.episodeKey
+                JOIN podcast ON podcast.key = episode.podcastKey
+                WHERE playState.completedAt IS NULL
+                  AND playState.position > 0
+                  AND playState.lastPlayedAt IS NOT NULL
+                  AND podcast.unsubscribedAt IS NULL
+                ORDER BY playState.lastPlayedAt DESC
+                LIMIT 10
+                """)
+            let left: Set<ListeningEventKind> = [.skipped, .dismissed, .removedFromQueue, .abandoned]
+            for state in candidates {
+                let last = try ListeningEventKind.fetchOne(db, sql: """
+                    SELECT kind FROM listeningEvent WHERE episodeKey = ? ORDER BY at DESC LIMIT 1
+                    """, arguments: [state.episodeKey])
+                if let last, left.contains(last) { continue }
+                return state
+            }
+            return nil
+        }
+    }
+
     /// Marks an episode as not played, from the start.
     public func markUnplayed(_ episodeKey: String) throws {
         try db.write { db in
