@@ -18,6 +18,7 @@ let package = Package(
         .library(name: "Artwork", targets: ["Artwork"]),
         .library(name: "Sync", targets: ["Sync"]),
         .library(name: "Search", targets: ["Search"]),
+        .library(name: "Topics", targets: ["Topics"]),
     ],
     dependencies: [
         // The only third-party dependency (MIT). See docs/ARCHITECTURE.md.
@@ -48,6 +49,14 @@ let package = Package(
             dependencies: ["Storage"]
         ),
         .target(name: "Search"),
+        .target(
+            name: "Topics",
+            dependencies: ["Storage"]
+        ),
+        .testTarget(
+            name: "TopicsTests",
+            dependencies: ["Topics", "Storage", "Feeds", "Queue", "Refresh"]
+        ),
         .testTarget(
             name: "SearchTests",
             dependencies: ["Search"]

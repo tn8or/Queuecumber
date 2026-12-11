@@ -36,6 +36,16 @@ Use **Play Next**, **Play Last**, **Skip** or **Less From This Show** to change 
 
 **Autoplay** (on or off) decides whether the next episode starts by itself.
 
+### Shows, Topics and Suggestions
+
+Up Next has three lists:
+
+- **Shows** is your queue, as above. Downloads, autoplay and CarPlay follow it.
+- **Topics** holds new episodes about topics you like, from any show. Each episode's topics are found on your device from its title and show notes, and show under it. A topic counts as liked once you've finished episodes about it from at least two shows.
+- **Suggestions** holds the newest episode of each show you haven't listened to lately.
+
+Playing from Topics or Suggestions counts as picking the episode yourself. Swipe right or long press to add it to your queue.
+
 ## Downloads
 
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.

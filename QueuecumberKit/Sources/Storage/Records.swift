@@ -103,6 +103,10 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
     public var firstSeenAt: Date
     /// The episode's own artwork; the show's is used when this is nil.
     public var artworkURL: URL?
+    /// The full show notes (`content:encoded`), when the feed has them.
+    public var showNotes: String?
+    /// The feed's own keywords and categories for the episode.
+    public var keywords: [String]
     /// The episode's web page, from the feed. Shared by the share button.
     public var link: URL?
 
@@ -120,6 +124,8 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         summary: String? = nil,
         firstSeenAt: Date,
         artworkURL: URL? = nil,
+        showNotes: String? = nil,
+        keywords: [String] = [],
         link: URL? = nil
     ) {
         self.key = key
@@ -135,11 +141,53 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         self.summary = summary
         self.firstSeenAt = firstSeenAt
         self.artworkURL = artworkURL
+        self.showNotes = showNotes
+        self.keywords = keywords
         self.link = link
     }
 }
 
 
+
+/// Topics found in an episode's title and show notes, on this device.
+/// Derived data: never synced, and rebuilt when the text or the way of
+/// tagging changes (see "Episode topics" in ARCHITECTURE.md).
+public struct EpisodeTopics: Codable, Equatable, Sendable, FetchableRecord, PersistableRecord {
+    public static let databaseTableName = "episodeTopics"
+
+    /// How the topics were found.
+    public enum Source: String, Codable, Sendable, DatabaseValueConvertible {
+        /// Apple Intelligence (Foundation Models), on this device.
+        case model
+        /// The NaturalLanguage framework: names and frequent nouns.
+        case language
+    }
+
+    public var episodeKey: String
+    /// Short topics, most telling first, as shown to the user.
+    public var topics: [String]
+    /// A one-sentence summary, when the model made one.
+    public var summary: String?
+    public var source: Source
+    /// The tagger that ran (its kind and version); a different one tags again.
+    public var tagger: String
+    /// A hash of the text the topics came from; changed text is tagged again.
+    public var textHash: String
+    public var taggedAt: Date
+
+    public init(
+        episodeKey: String, topics: [String], summary: String? = nil, source: Source,
+        tagger: String, textHash: String, taggedAt: Date
+    ) {
+        self.episodeKey = episodeKey
+        self.topics = topics
+        self.summary = summary
+        self.source = source
+        self.tagger = tagger
+        self.textHash = textHash
+        self.taggedAt = taggedAt
+    }
+}
 
 /// Why an episode was downloaded. Decides which cleanup rules apply
 /// (see "Downloads" in ARCHITECTURE.md).

@@ -1,0 +1,182 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Feeds
+import Foundation
+import Storage
+import Testing
+@testable import Topics
+
+struct TopicTextTests {
+    @Test func cleanTakesOutHTMLLinksAndBoilerplate() {
+        let html = """
+            <p>We talk about the &quot;Mars&quot; mission &amp; NASA&#39;s plans.</p>
+            <p>This episode is sponsored by Example. Use code PICKLE for 20% off.</p>
+            <ul><li>Follow us on Instagram</li><li>https://example.com/show</li></ul>
+            <p>00:12:30</p>
+            """
+        #expect(TopicText.clean(html) == "We talk about the \"Mars\" mission & NASA's plans.")
+    }
+
+    @Test func cleanHandlesDanish() {
+        let html = "<p>Vi taler om sk&aelig;rgårdens &#248;er.</p><p>Støt podcasten på Patreon</p>"
+        #expect(TopicText.clean(html) == "Vi taler om skærgårdens øer.")
+    }
+
+    @Test func usesTheLongerOfShowNotesAndDescription() {
+        let episode = Episode(
+            key: "e", podcastKey: "p", guid: "g", title: " Brine ",
+            enclosureURL: URL(string: "https://example.com/e.mp3")!,
+            summary: "<p>Short.</p>", firstSeenAt: Date(),
+            showNotes: "<p>A much longer text about brine.</p>", keywords: ["dill"]
+        )
+        let text = TopicText(episode: episode)
+        #expect(text.title == "Brine")
+        #expect(text.body == "A much longer text about brine.")
+        #expect(text.keywords == ["dill"])
+    }
+
+    @Test func hashFollowsTheText() {
+        let a = TopicText(title: "A", body: "Body")
+        #expect(a.hash == TopicText(title: "A", body: "Body").hash)
+        #expect(a.hash != TopicText(title: "A", body: "Body!").hash)
+        #expect(a.hash != TopicText(title: "A", body: "Body", keywords: ["k"]).hash)
+    }
+}
+
+struct TopicNamesTests {
+    @Test func tidyTrimsDropsRepeatsAndUsesKnownSpelling() {
+        let tidy = TopicNames.tidy(["#AI ", "ai", "", "Space travel.", "Football"], known: ["AI", "space travel"], limit: 2)
+        #expect(tidy == ["AI", "space travel"])
+    }
+}
+
+struct LanguageTopicExtractorTests {
+    @Test func findsNamesAndRecurringNounsButNoFiller() async throws {
+        let text = TopicText(
+            title: "NASA and the race to Mars",
+            body: """
+                In this episode we look at how NASA plans to send astronauts to Mars. \
+                The rockets, the astronauts and the budget: why the rockets keep getting more expensive, \
+                and what the astronauts will do on Mars.
+                """
+        )
+        let found = try await LanguageTopicExtractor().topics(for: text, known: [])
+        let keys = found.topics.map { $0.lowercased() }
+        #expect(found.source == .language)
+        #expect(!found.topics.isEmpty && found.topics.count <= 5)
+        #expect(keys.contains("mars"))
+        #expect(!keys.contains("episode"))
+    }
+
+    @Test func feedKeywordsCount() async throws {
+        let text = TopicText(title: "Untitled", body: "", keywords: ["Fermentation", "Dill"])
+        let found = try await LanguageTopicExtractor().topics(for: text, known: ["dill"])
+        #expect(found.topics.contains("Fermentation"))
+        #expect(found.topics.contains("dill"))
+    }
+}
+
+/// Returns fixed topics, or fails, and counts its calls.
+private final class FakeExtractor: TopicExtractor, @unchecked Sendable {
+    let name: String
+    let fails: Bool
+    private let lock = NSLock()
+    private var _calls = 0
+    var calls: Int { lock.withLock { _calls } }
+
+    init(name: String = "fake-1", fails: Bool = false) {
+        self.name = name
+        self.fails = fails
+    }
+
+    func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
+        lock.withLock { _calls += 1 }
+        if fails { throw CancellationError() }
+        return ExtractedTopics(topics: ["Topic of \(text.title)"], summary: "About \(text.title).", source: .model)
+    }
+}
+
+struct TopicTaggerTests {
+    private let now = Date(timeIntervalSince1970: 1_796_191_200)
+
+    private func library(notes: String = "<p>Notes</p>") throws -> (Library, String) {
+        let library = try Library.inMemory()
+        let show = try library.subscribe(to: "https://show.example.com/feed", now: now)
+        let feed = ParsedFeed(
+            title: "Show", author: nil, artworkURL: nil, podcastGUID: nil,
+            episodes: [
+                ParsedEpisode(
+                    guid: "one", title: "One", publishedAt: now.addingTimeInterval(-86_400), duration: 600,
+                    enclosure: Enclosure(url: URL(string: "https://cdn.example.com/1.mp3")!, length: nil, mimeType: nil),
+                    summary: nil, showNotes: notes
+                ),
+            ]
+        )
+        try library.apply(.updated(feed, Validators(), movedTo: nil), to: show, now: now)
+        return (library, show)
+    }
+
+    @Test func tagsOnceAndAgainWhenTheTextChanges() async throws {
+        let (library, show) = try library()
+        let fake = FakeExtractor()
+        let tagger = TopicTagger(library: library, extractor: fake)
+
+        #expect(try await tagger.run(now: now) == 1)
+        let key = try #require(try library.episodes(of: show).first?.key)
+        let stored = try #require(try library.episodeTopics(keys: [key])[key])
+        #expect(stored.topics == ["Topic of One"])
+        #expect(stored.summary == "About One.")
+        #expect(stored.source == .model)
+        #expect(stored.tagger == "fake-1")
+
+        #expect(try await tagger.run(now: now) == 0)
+        #expect(fake.calls == 1)
+
+        // New show notes from the feed: tagged again.
+        let feed = ParsedFeed(
+            title: "Show", author: nil, artworkURL: nil, podcastGUID: nil,
+            episodes: [
+                ParsedEpisode(
+                    guid: "one", title: "One", publishedAt: now.addingTimeInterval(-86_400), duration: 600,
+                    enclosure: Enclosure(url: URL(string: "https://cdn.example.com/1.mp3")!, length: nil, mimeType: nil),
+                    summary: nil, showNotes: "<p>Changed notes</p>"
+                ),
+            ]
+        )
+        try library.apply(.updated(feed, Validators(), movedTo: nil), to: show, now: now)
+        #expect(try await tagger.run(now: now) == 1)
+        #expect(fake.calls == 2)
+    }
+
+    @Test func anotherExtractorTagsAgain() async throws {
+        let (library, _) = try library()
+        try await TopicTagger(library: library, extractor: FakeExtractor(name: "fake-1")).run(now: now)
+        #expect(try await TopicTagger(library: library, extractor: FakeExtractor(name: "fake-2")).run(now: now) == 1)
+    }
+
+    @Test func fallsBackWhenTheMainExtractorFails() async throws {
+        let (library, show) = try library()
+        let tagger = TopicTagger(library: library, extractor: FakeExtractor(fails: true), fallback: FakeFallback())
+        #expect(try await tagger.run(now: now) == 1)
+        let key = try #require(try library.episodes(of: show).first?.key)
+        let stored = try #require(try library.episodeTopics(keys: [key])[key])
+        #expect(stored.source == .language)
+        // Stored under the main extractor's name, so it isn't retried on every run.
+        #expect(stored.tagger == "fake-1")
+        #expect(try await tagger.run(now: now) == 0)
+    }
+
+    @Test func stopsAtTheLimit() async throws {
+        let (library, _) = try library()
+        #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
+    }
+}
+
+private struct FakeFallback: TopicExtractor {
+    let name = "fallback-1"
+    func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
+        ExtractedTopics(topics: ["fallback"], source: .language)
+    }
+}

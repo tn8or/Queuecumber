@@ -132,6 +132,8 @@ public final class Library: Sendable {
                     summary: parsed.summary,
                     firstSeenAt: firstSeen,
                     artworkURL: parsed.artworkURL,
+                    showNotes: parsed.showNotes,
+                    keywords: parsed.keywords,
                     link: parsed.link
                 ).save(db)
             }

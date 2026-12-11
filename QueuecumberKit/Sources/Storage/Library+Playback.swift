@@ -202,49 +202,65 @@ extension Library {
         _ build: (QueueInputs) throws -> [QueuePick]
     ) throws {
         try db.write { db in
-            let queue = try QueueEntry.order(Column("position")).fetchAll(db)
-            let states = Dictionary(
-                try PlayState.fetchAll(db).map { ($0.episodeKey, $0) },
-                uniquingKeysWith: { first, _ in first }
-            )
-            let started = states.values.filter { $0.completedAt == nil && $0.position > 0 }.map(\.episodeKey)
-            let cutoff = now.addingTimeInterval(-window)
-            let recent = try Episode.fetchAll(db, sql: """
-                SELECT episode.* FROM episode
-                JOIN podcast ON podcast.key = episode.podcastKey
-                LEFT JOIN playState ON playState.episodeKey = episode.key
-                WHERE podcast.unsubscribedAt IS NULL
-                  AND playState.completedAt IS NULL
-                  AND COALESCE(episode.publishedAt, episode.firstSeenAt) >= ?
-                """, arguments: [cutoff])
-            let extraKeys = Set(queue.map(\.episodeKey) + started).subtracting(recent.map(\.key))
-            // Queued or started episodes of a show the user has left go too;
-            // only ones placed by hand stay.
-            let manualKeys = Set(queue.filter { $0.origin == .manual }.map(\.episodeKey))
-            let leftShows = Set(try String.fetchAll(db, sql: "SELECT key FROM podcast WHERE unsubscribedAt IS NOT NULL"))
-            let extra = (extraKeys.isEmpty ? [] : try Episode.fetchAll(db, keys: Array(extraKeys)))
-                .filter { !leftShows.contains($0.podcastKey) || manualKeys.contains($0.key) }
-            let history = try ListeningEvent.filter(Column("at") >= historySince).order(Column("at")).fetchAll(db)
-            let published = try Row.fetchAll(db, sql: """
-                SELECT DISTINCT episode.key, episode.publishedAt FROM episode
-                JOIN listeningEvent ON listeningEvent.episodeKey = episode.key
-                WHERE listeningEvent.at >= ? AND episode.publishedAt IS NOT NULL
-                """, arguments: [historySince])
-            var publishedDates: [String: Date] = [:]
-            for row in published {
-                let key: String = row["key"]
-                let date: Date? = row["publishedAt"]
-                if let date { publishedDates[key] = date }
-            }
-
-            let picks = try build(QueueInputs(
-                candidates: recent + extra, playStates: states, history: history, queue: queue,
-                publishedDates: publishedDates
-            ))
+            let inputs = try Self.queueInputs(db, window: window, historySince: historySince, now: now)
+            let picks = try build(inputs)
+            let queue = inputs.queue
             var reasons: [String: String] = [:]
             for pick in picks { if let reason = pick.reason { reasons[pick.episodeKey] = reason } }
 
             try Self.writeQueue(db, picks.map(\.episodeKey), existing: queue, newOrigin: .auto, reasons: reasons)
         }
+    }
+
+    /// What the ranking reads, without changing anything: for lists other
+    /// than the queue (Topics, Suggestions).
+    public func queueInputs(
+        window: TimeInterval = 90 * 86_400,
+        historySince: Date,
+        now: Date = Date()
+    ) throws -> QueueInputs {
+        try db.read { db in try Self.queueInputs(db, window: window, historySince: historySince, now: now) }
+    }
+
+    static func queueInputs(_ db: Database, window: TimeInterval, historySince: Date, now: Date) throws -> QueueInputs {
+        let queue = try QueueEntry.order(Column("position")).fetchAll(db)
+        let states = Dictionary(
+            try PlayState.fetchAll(db).map { ($0.episodeKey, $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
+        let started = states.values.filter { $0.completedAt == nil && $0.position > 0 }.map(\.episodeKey)
+        let cutoff = now.addingTimeInterval(-window)
+        let recent = try Episode.fetchAll(db, sql: """
+            SELECT episode.* FROM episode
+            JOIN podcast ON podcast.key = episode.podcastKey
+            LEFT JOIN playState ON playState.episodeKey = episode.key
+            WHERE podcast.unsubscribedAt IS NULL
+              AND playState.completedAt IS NULL
+              AND COALESCE(episode.publishedAt, episode.firstSeenAt) >= ?
+            """, arguments: [cutoff])
+        let extraKeys = Set(queue.map(\.episodeKey) + started).subtracting(recent.map(\.key))
+        // Queued or started episodes of a show the user has left go too;
+        // only ones placed by hand stay.
+        let manualKeys = Set(queue.filter { $0.origin == .manual }.map(\.episodeKey))
+        let leftShows = Set(try String.fetchAll(db, sql: "SELECT key FROM podcast WHERE unsubscribedAt IS NOT NULL"))
+        let extra = (extraKeys.isEmpty ? [] : try Episode.fetchAll(db, keys: Array(extraKeys)))
+            .filter { !leftShows.contains($0.podcastKey) || manualKeys.contains($0.key) }
+        let history = try ListeningEvent.filter(Column("at") >= historySince).order(Column("at")).fetchAll(db)
+        let published = try Row.fetchAll(db, sql: """
+            SELECT DISTINCT episode.key, episode.publishedAt FROM episode
+            JOIN listeningEvent ON listeningEvent.episodeKey = episode.key
+            WHERE listeningEvent.at >= ? AND episode.publishedAt IS NOT NULL
+            """, arguments: [historySince])
+        var publishedDates: [String: Date] = [:]
+        for row in published {
+            let key: String = row["key"]
+            let date: Date? = row["publishedAt"]
+            if let date { publishedDates[key] = date }
+        }
+
+        return QueueInputs(
+            candidates: recent + extra, playStates: states, history: history, queue: queue,
+            publishedDates: publishedDates
+        )
     }
 }

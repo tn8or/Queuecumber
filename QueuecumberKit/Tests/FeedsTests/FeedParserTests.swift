@@ -45,6 +45,15 @@ struct FeedParserTests {
         #expect(episode.artworkURL == URL(string: "https://example.com/ep2.jpg"))
     }
 
+    @Test func readsShowNotesAndKeywords() throws {
+        let episodes = try FeedParser.parse(fixture("basic")).episodes
+        #expect(episodes[0].showNotes == "<p>All about <b>brine</b>: salt, dill and time.</p>")
+        // Keywords and categories together, without repeats.
+        #expect(episodes[0].keywords == ["brine", "fermentation", "Dill", "Food"])
+        #expect(episodes[1].showNotes == nil)
+        #expect(episodes[1].keywords.isEmpty)
+    }
+
     @Test func episodeArtworkDoesNotReplaceTheShows() throws {
         let feed = try FeedParser.parse(fixture("basic"))
         #expect(feed.artworkURL == URL(string: "https://example.com/art.jpg"))

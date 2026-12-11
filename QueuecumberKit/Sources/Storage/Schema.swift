@@ -139,7 +139,25 @@ enum Schema {
             }
         }
 
-        migrator.registerMigration("v8-share-links") { db in
+        migrator.registerMigration("v8-episode-topics") { db in
+            try db.alter(table: "episode") { t in
+                t.add(column: "showNotes", .text)
+                t.add(column: "keywords", .text).notNull().defaults(to: "[]")
+            }
+            // Derived on each device; no sync trigger.
+            try db.create(table: "episodeTopics") { t in
+                t.primaryKey("episodeKey", .text)
+                    .references("episode", onDelete: .cascade)
+                t.column("topics", .text).notNull()
+                t.column("summary", .text)
+                t.column("source", .text).notNull()
+                t.column("tagger", .text).notNull()
+                t.column("textHash", .text).notNull()
+                t.column("taggedAt", .datetime).notNull()
+            }
+        }
+
+        migrator.registerMigration("v9-share-links") { db in
             // Filled by the next refresh of each feed.
             try db.alter(table: "podcast") { t in
                 t.add(column: "websiteURL", .text)
