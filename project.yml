@@ -120,6 +120,7 @@ targets:
       - Queuecumber/App/AppModel.swift
       - Queuecumber/App/AppModel+Library.swift
       - Queuecumber/App/SearchProvider+Name.swift
+      - Queuecumber/Views/ArtworkView.swift
       - Queuecumber/Downloads/DownloadExecutor.swift
       - Queuecumber/Playback
       - Queuecumber/Resources/PrivacyInfo.xcprivacy
