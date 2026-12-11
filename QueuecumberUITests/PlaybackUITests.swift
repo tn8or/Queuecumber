@@ -229,11 +229,11 @@ final class PlaybackUITests: XCTestCase {
 
         if UIDevice.current.userInterfaceIdiom == .pad {
             // An iPad keeps the whole player in landscape, video included.
-            // Window frames don't follow the rotation on the iPad simulator,
-            // so this checks the player instead (screenshot 13 shows it).
+            // The iPad simulator reports an empty window frame, so this checks
+            // the player rather than the window's shape. Whether the app's
+            // window really turns needs a check on a real iPad.
             XCUIDevice.shared.orientation = .landscapeLeft
             sleep(2)
-            print("IPAD-WINDOW \(app.windows.firstMatch.frame) screen \(XCUIScreen.main.screenshot().image.size)")
             XCTAssertTrue(app.staticTexts["nowPlaying.title"].exists)
             XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
             screenshot("13 Video, landscape")
