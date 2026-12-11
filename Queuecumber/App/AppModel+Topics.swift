@@ -42,7 +42,17 @@ extension AppModel {
                 if tagged < batch { break }
             }
             // Only now, so a new run never overlaps one that's still saving.
-            self?.topicTagging = nil
+            let cancelled = Task.isCancelled
+            guard let self else { return }
+            self.topicTagging = nil
+            if self.retagRequested {
+                self.retagRequested = false
+                self.forgetTopics()
+            }
+            // Cancelled for going to the background or a retag: start again
+            // if the app is (back) in front (tagTopics checks that). A run
+            // that simply finished doesn't restart.
+            if cancelled { self.tagTopics() }
         }
     }
 
@@ -55,15 +65,19 @@ extension AppModel {
     /// Forgets every episode's topics and finds them again, once a run in
     /// progress has stopped (so it can't save stale topics afterwards).
     func retagTopics() {
-        let running = topicTagging
-        running?.cancel()
-        Task { [weak self] in
-            await running?.value
-            guard let self else { return }
-            try? self.library.deleteAllTopics()
-            self.reloadLists()
-            self.tagTopics()
+        if let running = topicTagging {
+            // The run clears the topics as it ends, then starts over.
+            retagRequested = true
+            running.cancel()
+        } else {
+            forgetTopics()
+            tagTopics()
         }
+    }
+
+    private func forgetTopics() {
+        try? library.deleteAllTopics()
+        reloadLists()
     }
 
     /// Rebuilds the Topics and Suggestions lists off the main thread, a

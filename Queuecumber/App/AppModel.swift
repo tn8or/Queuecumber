@@ -94,6 +94,8 @@ final class AppModel {
     @ObservationIgnored var topicTagging: Task<Void, Never>?
     /// A pending rebuild of the Topics and Suggestions lists.
     @ObservationIgnored var listsReload: Task<Void, Never>?
+    /// "Find Topics Again" was tapped during a run: it starts over when the run ends.
+    @ObservationIgnored var retagRequested = false
 
     init(
         library: Library? = nil,
