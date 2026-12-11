@@ -12,6 +12,8 @@ Reads `xcrun simctl list devices available -j` on stdin and prints
   duo:    iPhone Duo, on whichever runtime has it (it comes with a runtime
           of its own, such as iOS-27-2-iPhone19-4).
   ipad:   an iPad Pro or iPad Air on a general runtime, the newest there is.
+  iphone-max: the newest "Pro Max" iPhone, for 6.9" App Store screenshots.
+  ipad-13:    the newest 13-inch iPad Pro, for 13" App Store screenshots.
 """
 
 import json
@@ -47,7 +49,24 @@ def ipad(runtime, device_type):
     )
 
 
-wanted = {"iphone": ordinary, "duo": duo, "ipad": ipad}[kind]
+def iphone_max(runtime, device_type):
+    return ordinary(runtime, device_type) and device_type.endswith("-Pro-Max")
+
+
+def ipad_13(runtime, device_type):
+    return (
+        re.search(r"SimRuntime\.iOS-[0-9-]+$", runtime) is not None
+        and re.search(r"SimDeviceType\.iPad-Pro-13-inch", device_type) is not None
+    )
+
+
+wanted = {
+    "iphone": ordinary,
+    "duo": duo,
+    "ipad": ipad,
+    "iphone-max": iphone_max,
+    "ipad-13": ipad_13,
+}[kind]
 matches = [p for p in phones if wanted(*p)]
 if matches:
     print(*matches[-1])
