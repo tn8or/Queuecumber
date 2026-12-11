@@ -22,6 +22,7 @@ struct AddShowView: View {
     var initialImport: [String]?
     @State private var startedInitialImport = false
     @State private var shortcutImport = ShortcutImport.shared
+    @State private var showingAppleImport = false
     @State private var text = ""
     @State private var adding = false
     @State private var importing = false
@@ -67,8 +68,8 @@ struct AddShowView: View {
                 }
 
                 Section {
-                    NavigationLink {
-                        AppleImportView()
+                    Button {
+                        showingAppleImport = true
                     } label: {
                         Label("Import from Apple Podcasts", systemImage: "apple.podcasts.pages")
                     }
@@ -100,13 +101,14 @@ struct AddShowView: View {
                 startedInitialImport = true
                 addMany(initialImport)
             }
+            .navigationDestination(isPresented: $showingAppleImport) { AppleImportView() }
             // The Shortcut ran while this sheet was open: import here, as
-            // another sheet can't open on top of this one.
-            .onAppear { if initialImport == nil { shortcutImport.openAddSheets += 1 } }
-            .onDisappear { if initialImport == nil { shortcutImport.openAddSheets -= 1 } }
+            // another sheet can't open on top of this one. Back to the top
+            // first, so the progress shows.
             .onChange(of: shortcutImport.pending) {
                 guard initialImport == nil, let found = shortcutImport.pending, !adding else { return }
                 shortcutImport.pending = nil
+                showingAppleImport = false
                 addMany(found)
             }
             .fileImporter(
@@ -116,6 +118,10 @@ struct AddShowView: View {
                 if case let .success(url) = picked { importFile(url) }
             }
         }
+        // On the stack, not its root: pushing the Apple Podcasts screen
+        // covers the root and would count the sheet as closed.
+        .onAppear { if initialImport == nil { shortcutImport.openAddSheets += 1 } }
+        .onDisappear { if initialImport == nil { shortcutImport.openAddSheets -= 1 } }
     }
 
     // MARK: Search
