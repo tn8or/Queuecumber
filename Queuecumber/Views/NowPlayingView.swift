@@ -13,7 +13,7 @@ struct NowPlayingView: View {
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-    static let speeds: [Double] = [0.8, 1.0, 1.2, 1.5, 1.75, 2.0, 2.5, 3.0]
+    static let speeds = PlaybackSpeeds.all
 
     private var showsVideo: Bool { model.playback.current?.isVideo == true }
 
