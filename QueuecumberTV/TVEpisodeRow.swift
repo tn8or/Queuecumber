@@ -54,6 +54,7 @@ struct TVEpisodeRow<Actions: View>: View {
                 }
             }
         }
+        .accessibilityIdentifier("episode-\(episode.guid)")
         .contextMenu {
             Button("Play", systemImage: "play") {
                 model.play(episode.key, from: source)

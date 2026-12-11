@@ -12,6 +12,7 @@ Reads `xcrun simctl list devices available -j` on stdin and prints
   duo:    iPhone Duo, on whichever runtime has it (it comes with a runtime
           of its own, such as iOS-27-2-iPhone19-4).
   ipad:   an iPad Pro or iPad Air on a general runtime, the newest there is.
+  tv:     an Apple TV 4K on the newest tvOS runtime.
 """
 
 import json
@@ -47,7 +48,16 @@ def ipad(runtime, device_type):
     )
 
 
-wanted = {"iphone": ordinary, "duo": duo, "ipad": ipad}[kind]
-matches = [p for p in phones if wanted(*p)]
+if kind == "tv":
+    matches = [
+        (runtime, device["deviceTypeIdentifier"])
+        for runtime, ds in devices.items()
+        if "tvOS" in runtime
+        for device in ds
+        if device["name"].startswith("Apple TV 4K") and "1080p" not in device["name"]
+    ]
+else:
+    wanted = {"iphone": ordinary, "duo": duo, "ipad": ipad}[kind]
+    matches = [p for p in phones if wanted(*p)]
 if matches:
     print(*matches[-1])

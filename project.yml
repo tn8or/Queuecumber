@@ -129,6 +129,8 @@ targets:
       - Queuecumber/App/SearchProvider+Name.swift
       - Queuecumber/Views/ArtworkView.swift
       - Queuecumber/Views/VideoSurface.swift
+      - Queuecumber/App/UITestSeed.swift
+      - Queuecumber/Resources/UITest
       - Queuecumber/Downloads/DownloadExecutor.swift
       - Queuecumber/Playback
       - Queuecumber/Resources/PrivacyInfo.xcprivacy
@@ -181,8 +183,9 @@ targets:
         # Layered icon and Top Shelf images (design/tv-icon.py).
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-    # A shared scheme, so CI can build it (no tests yet).
-    scheme: {}
+    scheme:
+      testTargets:
+        - QueuecumberTVUITests
 
   QueuecumberTests:
     type: bundle.unit-test
@@ -208,3 +211,16 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: dk.queuecumber.app.uitests
         TEST_TARGET_NAME: Queuecumber
+
+  QueuecumberTVUITests:
+    type: bundle.ui-testing
+    platform: tvOS
+    sources:
+      - QueuecumberTVUITests
+    dependencies:
+      - target: QueuecumberTV
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: dk.queuecumber.app.tvuitests
+        TEST_TARGET_NAME: QueuecumberTV
