@@ -44,6 +44,11 @@ final class TVUITests: XCTestCase {
         app.buttons["episode-uitest-\(index)"]
     }
 
+    /// The list cell around an episode row: on tvOS the cell, not the button, has focus.
+    private func episodeCell(_ index: Int) -> XCUIElement {
+        app.cells.containing(.button, identifier: "episode-uitest-\(index)").firstMatch
+    }
+
     func testFirstLaunchAsksForICloudSync() {
         app.launchArguments.append("-UITestOnboarding")
         app.launch()
@@ -69,7 +74,12 @@ final class TVUITests: XCTestCase {
         check(episodeRow(2).exists, "Up Next should list all three episodes")
         screenshot("up-next")
 
-        check(focus(first, pressing: .down), "Couldn't move focus to the first episode")
+        // Down leaves the tab bar for the list; up again if it went past the first row.
+        let firstCell = episodeCell(0)
+        check(
+            focus(firstCell, pressing: .down, limit: 1) || focus(firstCell, pressing: .up, limit: 4),
+            "Couldn't move focus to the first episode"
+        )
         remote.press(.select)
 
         // Choosing it plays it and opens Now Playing.
