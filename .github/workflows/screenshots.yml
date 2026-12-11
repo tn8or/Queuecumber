@@ -1,0 +1,153 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# App Store screenshots, made on the project's Mac from the made-up library
+# (-ScreenshotSeed, never a real subscription list). Run it by hand from the
+# Actions tab; the full-size PNGs come out as one artifact per device, named
+# for App Store Connect.
+
+name: Screenshots
+
+on:
+  workflow_dispatch:
+  # Also on PRs that change what the screenshots are made from, so a broken
+  # seed or test shows up before the day the screenshots are needed.
+  pull_request:
+    paths:
+      - Queuecumber/App/ScreenshotSeed.swift
+      - Queuecumber/Resources/Screenshots/**
+      - QueuecumberUITests/ScreenshotTests.swift
+      - QueuecumberTVUITests/TVScreenshotTests.swift
+      - .github/workflows/screenshots.yml
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    # Only the project's Mac, never a fork's PR.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 6.9" iPhone and 13" iPad: App Store Connect scales these down for
+        # the smaller sizes. Apple TV 4K: 3840 x 2160.
+        device: [iphone-max, ipad-13, tv]
+        # English for every store page but Denmark's, Danish for that one.
+        language: [en, da]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select newest stable Xcode
+        uses: ./.github/actions/select-xcode
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: command -v xcodegen || brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Create a simulator for this job
+        env:
+          DEVICE: ${{ matrix.device }}
+          LANGUAGE: ${{ matrix.language }}
+        run: |
+          read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 ci/pick-simulator.py "$DEVICE") || true
+          if [ -z "$RUNTIME" ] || [ -z "$DEVICE_TYPE" ]; then
+            echo "::error::No $DEVICE simulator available. Install its runtime in Xcode › Settings › Components." >&2
+            xcrun simctl list devices available
+            exit 1
+          fi
+          UDID=$(xcrun simctl create "Shots-$GITHUB_RUN_ID-$DEVICE-$LANGUAGE" "$DEVICE_TYPE" "$RUNTIME")
+          echo "Created $UDID ($DEVICE_TYPE, $RUNTIME)"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+          # The simulator's own language and region, so the status bar reads
+          # 9:41 in English and 09.41 in Danish, whatever the Mac uses.
+          # The setting takes effect after a restart.
+          if [ "$LANGUAGE" = da ]; then LOCALE=da_DK; else LOCALE=en_US; fi
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANGUAGE"
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE"
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance light || true
+          # The status bar Apple's own screenshots use (Apple TV has none).
+          [ "$DEVICE" = tv ] || xcrun simctl status_bar "$UDID" override --time "9:41" \
+            --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 \
+            --batteryState discharging --batteryLevel 100
+
+      - name: Take the screenshots
+        env:
+          DEVICE: ${{ matrix.device }}
+          # xcodebuild hands TEST_RUNNER_ variables to the test runner, without
+          # the prefix: ScreenshotTests runs only with SCREENSHOTS=1.
+          TEST_RUNNER_SCREENSHOTS: "1"
+          TEST_RUNNER_SCREENSHOT_LANGUAGE: ${{ matrix.language }}
+        run: |
+          rm -rf Screenshots.xcresult
+          if [ "$DEVICE" = tv ]; then
+            SCHEME=QueuecumberTV; TESTS=QueuecumberTVUITests/TVScreenshotTests
+          else
+            SCHEME=Queuecumber; TESTS=QueuecumberUITests/ScreenshotTests
+          fi
+          xcodebuild test \
+            -project Queuecumber.xcodeproj \
+            -scheme "$SCHEME" \
+            -destination "id=$SIM_UDID" \
+            -only-testing:"$TESTS" \
+            -resultBundlePath Screenshots.xcresult \
+            -derivedDataPath "$HOME/Library/Caches/queuecumber-screenshots/$RUNNER_NAME-$DEVICE" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Name the screenshots
+        if: always()
+        env:
+          DEVICE: ${{ matrix.device }}-${{ matrix.language }}
+        run: |
+          rm -rf raw app-store
+          mkdir -p raw app-store
+          [ -d Screenshots.xcresult ] || exit 0
+          xcrun xcresulttool export attachments --path Screenshots.xcresult --output-path raw
+          # manifest.json maps each exported file to its attachment name.
+          xcrun python3 - "$DEVICE" <<'PY'
+          import json, shutil, sys
+          device = sys.argv[1]
+          for test in json.load(open("raw/manifest.json")):
+              for a in test.get("attachments", []):
+                  name = a.get("suggestedHumanReadableName", "")
+                  if name.startswith("AppStore-"):
+                      label = name[len("AppStore-"):].split("_")[0]
+                      shutil.copy(f"raw/{a['exportedFileName']}", f"app-store/{device}-{label}.png")
+          PY
+          for f in app-store/*.png; do
+            [ -f "$f" ] || continue
+            echo "$f: $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+            # A small JPEG copy in the log too, for reading where artifact
+            # storage isn't reachable.
+            sips -s format jpeg -s formatOptions 45 -Z 700 "$f" --out "/tmp/$(basename "${f%.png}").jpg" >/dev/null
+            echo "SCREENSHOT-BEGIN $(basename "${f%.png}")"
+            base64 -i "/tmp/$(basename "${f%.png}").jpg" | fold -w 1000
+            echo "SCREENSHOT-END"
+          done
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-store-screenshots-${{ matrix.device }}-${{ matrix.language }}
+          path: app-store
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Delete the job's simulator
+        if: always() && env.SIM_UDID != ''
+        run: |
+          xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
+          xcrun simctl delete "$SIM_UDID" || true
