@@ -5,6 +5,7 @@
 import Feeds
 import Foundation
 @testable import Refresh
+import Queue
 import Storage
 import Testing
 
@@ -121,6 +122,29 @@ struct QueueMaintainerTests {
         #expect(QueueMaintainer.origin(of: started(nil, at: 2)) == .unknown)
         let finished = ListeningEvent(episodeKey: "e", podcastKey: "p", kind: .finished, at: now, source: .latest)
         #expect(QueueMaintainer.origin(of: finished) == .unknown)
+    }
+
+    @Test func aSkipOfTheExplorationPickCountsAsOneAfterARebuild() throws {
+        // Started from the exploration slot; a refresh then re-ranks it as
+        // "in progress" before it's skipped.
+        let (library, keys) = try library(shows: ["a": 1])
+        let key = keys["a"]![0]
+        let show = try library.episode(key)!.podcastKey
+        try library.savePosition(120, for: key, at: now)
+        try QueueMaintainer().rebuild(library: library, now: now)
+        #expect(try library.queueEntry(key)?.reason == QueueReason.inProgress.rawValue)
+
+        let events = [
+            ListeningEvent(episodeKey: key, podcastKey: show, kind: .started, at: now, source: .upNext, queuePosition: 4, queueReason: "explore"),
+            ListeningEvent(
+                episodeKey: key, podcastKey: show, kind: .skipped, at: now.addingTimeInterval(600),
+                position: 120, duration: 1800, source: .player, queuePosition: 0, queueReason: "inProgress"
+            ),
+            // Another episode of the same show, later, from the top: not explored.
+            ListeningEvent(episodeKey: "other", podcastKey: show, kind: .skipped, at: now.addingTimeInterval(900), queueReason: "new"),
+        ]
+        let signals = QueueMaintainer.signals(from: events)
+        #expect(signals.map(\.explored) == [true, true, false])
     }
 
     @Test func historyKnowsWhenItsEpisodesCameOut() throws {

@@ -135,7 +135,7 @@ Plain, explainable rules, with no on-device ML yet. Each new or unplayed episode
   | Moved up / down by hand | +0.5 / −0.5 |
   | Started one the queue didn't put first: further down Up Next, from Latest or a show's page | +0.5 |
 
-  A skip or "Skip This Episode" of the exploration pick counts half: it was the ranking's idea, not yours.
+  A skip or "Skip This Episode" of the exploration pick counts half: it was the ranking's idea, not yours. For the same reason, starting the exploration pick isn't counted as picking it over the queue (otherwise its +0.5 would cancel the half skip, and a show you keep skipping would never fade out of exploration).
 
   The good and the bad add up separately into a **share of good outcomes**, smoothed towards 50 % as if every show started with one good and one bad: 3 out of 3 finished gives about +0.6, 12 finished and 12 skipped gives 0, and a long good record approaches +1. v1 squashed the plain sum instead, so 20 finished out of 40 started counted more than 3 out of 3.
 - **Exploration:** the 5th place goes to a show you haven't started an episode of in your last **10** plays, so the ranking doesn't only feed itself. Each such show draws a number from what its share of good outcomes could be (Thompson sampling): a show with little history has a wide spread and so a fair chance, a show you keep skipping fades out, and one you like comes back. The draw is seeded by the day, so the queue stays put within a day. Its newest episode takes the place. (v1 took the show heard longest ago.) If the top 5 already holds such a show, nothing changes. Pinned shows and episodes placed by hand still go first, and a pinned show doesn't count as something different. Its reason is "Something different: a show you haven't heard lately".
@@ -170,6 +170,8 @@ QUEUECUMBER_REPLAY_DB=/path/to/copy/library.sqlite swift test --package-path Que
 ```
 
 It prints v1 against the current ranking. The copy is private listening history: keep it out of the repository. A change to the ranking should beat what it replaces here before it ships.
+
+`QueueScenarioTests` checks the ranking without real listening: eight weeks of made-up shows on their own schedules and a listener who treats each show one way (finishes it, skips it early or only the outro, swipes it away, "Less From This Show", switches away and comes back, moves episodes by hand, sometimes picks from further down or the exploration slot). It checks every signal against the approved weights, that finished, skipped and removed episodes never come back, that a switched episode stays on top, the exploration rules at every rebuild, pins and hand placements, and that learning spares the listener at least half the episodes they don't want compared with a ranking that learns nothing. It runs with the other package tests in CI.
 
 ## Downloads (POD-3 decisions)
 

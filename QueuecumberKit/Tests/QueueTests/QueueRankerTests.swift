@@ -98,6 +98,18 @@ struct QueueRankerTests {
         #expect(abs(v1 - tanh(-0.5 * pow(0.5, day / ranker.affinityHalfLife) / 3)) < 1e-9)
     }
 
+    @Test func startingTheExplorationPickAndSkippingItCountsAgainstTheShow() {
+        // From the 5th place in Up Next: "chosen" by position, but the queue
+        // suggested it, so it mustn't cancel out the (half) skip.
+        let started = ListeningSignal(
+            episodeKey: "a0", podcastKey: "a", kind: .started, at: now.addingTimeInterval(-day),
+            explored: true, origin: .chosen
+        )
+        let history = [started, signal(.skipped, show: "a", episode: "a0", heard: 0.1, explored: true)]
+        #expect((ranker.showAffinity(history, now: now)["a"] ?? 0) < 0)
+        #expect(ranker.showAffinity([started], now: now)["a"] == nil)
+    }
+
     /// Six favourite-show episodes and one from a show not heard lately.
     private func explorationSetup() -> (candidates: [QueueCandidate], history: [ListeningSignal]) {
         var history: [ListeningSignal] = []
