@@ -31,10 +31,23 @@ public struct QueueMaintainer: Sendable {
 
     /// The ranking itself, separate from the database so it can be tested.
     func order(_ inputs: QueueInputs, now: Date) -> [QueuePick] {
+        let candidates = self.candidates(inputs)
+        let history = Self.signals(from: inputs.history, publishedDates: inputs.publishedDates)
+        // A finished episode leaves the queue even if it was placed by hand.
+        let manual = inputs.queue
+            .filter { $0.origin == .manual && inputs.playStates[$0.episodeKey]?.completedAt == nil }
+            .map { ManualPlacement(episodeKey: $0.episodeKey, position: $0.position) }
+
+        return ranker.rank(candidates: candidates, history: history, manual: manual, now: now)
+            .map { QueuePick(episodeKey: $0.episodeKey, reason: $0.reason.rawValue) }
+    }
+
+    /// Newest `perShowLimit` per show, plus anything started; not what was
+    /// placed by hand.
+    func candidates(_ inputs: QueueInputs) -> [QueueCandidate] {
         let manualKeys = Set(inputs.queue.filter { $0.origin == .manual }.map(\.episodeKey))
         let startedKeys = Set(inputs.playStates.values.filter { $0.completedAt == nil && $0.position > 0 }.map(\.episodeKey))
 
-        // Newest `perShowLimit` per show, plus anything started.
         var byShow: [String: [Episode]] = [:]
         for episode in inputs.candidates where !manualKeys.contains(episode.key) {
             byShow[episode.podcastKey, default: []].append(episode)
@@ -47,7 +60,7 @@ public struct QueueMaintainer: Sendable {
                 .map(\.element)
         }
 
-        let candidates = chosen.map { episode in
+        return chosen.map { episode in
             QueueCandidate(
                 episodeKey: episode.key,
                 podcastKey: episode.podcastKey,
@@ -57,14 +70,21 @@ public struct QueueMaintainer: Sendable {
                 completed: inputs.playStates[episode.key]?.completedAt != nil
             )
         }
-        let history = Self.signals(from: inputs.history, publishedDates: inputs.publishedDates)
-        // A finished episode leaves the queue even if it was placed by hand.
-        let manual = inputs.queue
-            .filter { $0.origin == .manual && inputs.playStates[$0.episodeKey]?.completedAt == nil }
-            .map { ManualPlacement(episodeKey: $0.episodeKey, position: $0.position) }
+    }
 
-        return ranker.rank(candidates: candidates, history: history, manual: manual, now: now)
-            .map { QueuePick(episodeKey: $0.episodeKey, reason: $0.reason.rawValue) }
+    /// The lists beside the queue (see "Topics and Suggestions" in
+    /// ARCHITECTURE.md), from the same candidates and history as the queue.
+    /// Read-only: nothing is stored.
+    public func lists(library: Library, now: Date = Date()) throws -> (topics: [ListPick], suggestions: [ListPick]) {
+        let inputs = try library.queueInputs(historySince: now.addingTimeInterval(-historyWindow), now: now)
+        let candidates = self.candidates(inputs)
+        let history = Self.signals(from: inputs.history, publishedDates: inputs.publishedDates)
+        let keys = Set(candidates.map(\.episodeKey)).union(history.map(\.episodeKey))
+        let topics = try library.episodeTopics(keys: keys).mapValues(\.topics)
+        return (
+            ranker.topicList(candidates: candidates, history: history, topics: topics, now: now),
+            ranker.suggestionList(candidates: candidates, history: history, now: now)
+        )
     }
 
     /// Listening events as the ranking reads them.

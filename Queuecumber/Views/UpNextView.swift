@@ -2,17 +2,93 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Queue
 import Storage
 import SwiftUI
 
-/// The queue: tap to play, swipe or long press for more, pull to refresh.
+/// The three lists of the Up Next tab. Shows is the queue itself, which
+/// downloads, autoplay and CarPlay follow; Topics and Suggestions are lists
+/// to pick from (see "Topics and Suggestions" in ARCHITECTURE.md).
+enum UpNextMode: String, CaseIterable, Identifiable {
+    case shows, topics, suggestions
+
+    var id: Self { self }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .shows: "Shows"
+        case .topics: "Topics"
+        case .suggestions: "Suggestions"
+        }
+    }
+}
+
+/// Up Next: the queue, or the Topics or Suggestions list.
 struct UpNextView: View {
-    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
     @Environment(AppModel.self) private var model
+    @AppStorage("upNextMode") private var mode = UpNextMode.shows
     @State private var addingShow = false
 
     var body: some View {
+        Group {
+            switch mode {
+            case .shows:
+                QueueListView()
+            case .topics:
+                PickListView(
+                    picks: model.topicPicks,
+                    emptyTitle: "No topics yet",
+                    emptyImage: "tag",
+                    emptyText: "Episodes about topics you like show up here, once you've finished episodes about them from at least two shows."
+                )
+            case .suggestions:
+                PickListView(
+                    picks: model.suggestionPicks,
+                    emptyTitle: "No suggestions",
+                    emptyImage: "sparkles",
+                    emptyText: "You've heard all your shows lately."
+                )
+            }
+        }
+        .safeAreaInset(edge: .top) {
+            VStack(spacing: 8) {
+                Picker("List", selection: $mode) {
+                    ForEach(UpNextMode.allCases) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("up-next-mode")
+                if let problem = model.problem {
+                    Text(problem)
+                        .font(.footnote)
+                        .padding(8)
+                        .frame(maxWidth: .infinity)
+                        .background(.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
+                        .accessibilityIdentifier("problem")
+                        .onTapGesture { model.problem = nil }
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom, 4)
+        }
+        .refreshable { await model.refresh(force: true) }
+        .navigationTitle("Up Next")
+        .toolbar {
+            Button("Add Show", systemImage: "plus") { addingShow = true }
+        }
+        .sheet(isPresented: $addingShow) { AddShowView() }
+    }
+}
+
+/// The queue: tap to play, swipe or long press for more, pull to refresh.
+private struct QueueListView: View {
+    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
         let downloads = model.downloadStates(model.queue)
+        let topics = model.topics(for: model.queue)
         List {
             ForEach(model.queue, id: \.key) { episode in
                 let download = downloads[episode.key]?.state
@@ -24,7 +100,8 @@ struct UpNextView: View {
                         show: model.showTitle(episode.podcastKey),
                         artwork: model.artworkURL(for: episode),
                         isCurrent: model.playback.current?.key == episode.key,
-                        download: download
+                        download: download,
+                        topics: topics[episode.key] ?? []
                     )
                 }
                 .buttonStyle(.plain)
@@ -60,24 +137,82 @@ struct UpNextView: View {
                 )
             }
         }
-        .safeAreaInset(edge: .top) {
-            if let problem = model.problem {
-                Text(problem)
-                    .font(.footnote)
-                    .padding(8)
-                    .frame(maxWidth: .infinity)
-                    .background(.red.opacity(0.15), in: RoundedRectangle(cornerRadius: 8))
-                    .padding(.horizontal)
-                    .accessibilityIdentifier("problem")
-                    .onTapGesture { model.problem = nil }
+    }
+}
+
+/// The Topics or Suggestions list: tap to play (it counts as picking the
+/// episode yourself), swipe or long press to queue it.
+private struct PickListView: View {
+    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
+    @Environment(AppModel.self) private var model
+    let picks: [ListPick]
+    let emptyTitle: LocalizedStringKey
+    let emptyImage: String
+    let emptyText: LocalizedStringKey
+
+    var body: some View {
+        let rows = model.rows(for: picks)
+        let episodes = rows.map(\.episode)
+        let downloads = model.downloadStates(episodes)
+        let topics = model.topics(for: episodes)
+        List {
+            ForEach(rows) { row in
+                let episode = row.episode
+                let download = downloads[episode.key]?.state
+                Button {
+                    model.play(episode.key, from: .latest)
+                } label: {
+                    EpisodeRow(
+                        episode: episode,
+                        show: model.showTitle(episode.podcastKey),
+                        artwork: model.artworkURL(for: episode),
+                        isCurrent: model.playback.current?.key == episode.key,
+                        download: download,
+                        topics: topics[episode.key] ?? [],
+                        note: Self.note(for: row.pick)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("pick-\(episode.guid)")
+                .swipeActions(edge: .leading) {
+                    Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                        model.addToQueue(episode.key, .next)
+                    }
+                    .tint(accent.color)
+                }
+                .contextMenu {
+                    Button("Play", systemImage: "play") { model.play(episode.key, from: .latest) }
+                    Button("Play Next", systemImage: "text.line.first.and.arrowtriangle.forward") {
+                        model.addToQueue(episode.key, .next)
+                    }
+                    Button("Play Last", systemImage: "text.line.last.and.arrowtriangle.forward") {
+                        model.addToQueue(episode.key, .last)
+                    }
+                    if download != .done && download != .queued && download != .downloading {
+                        Button("Download", systemImage: "arrow.down.circle") { model.download(episode.key) }
+                    }
+                }
             }
         }
-        .refreshable { await model.refresh(force: true) }
-        .navigationTitle("Up Next")
-        .toolbar {
-            Button("Add Show", systemImage: "plus") { addingShow = true }
+        .overlay {
+            if rows.isEmpty {
+                ContentUnavailableView(emptyTitle, systemImage: emptyImage, description: Text(emptyText))
+            }
         }
-        .sheet(isPresented: $addingShow) { AddShowView() }
+    }
+
+    /// Why the episode is in the list.
+    static func note(for pick: ListPick) -> String? {
+        switch pick.kind {
+        case .topic:
+            return pick.topic.map { String(localized: "A topic you like: \($0)") }
+        case .newShow:
+            return String(localized: "A show you haven't started yet")
+        case .notHeardLately:
+            guard let date = pick.lastHeard else { return nil }
+            let ago = RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date())
+            return String(localized: "Last heard \(ago)")
+        }
     }
 }
 
@@ -88,6 +223,10 @@ struct EpisodeRow: View {
     var isCurrent = false
     var download: DownloadState?
     var played = false
+    /// Topics found in the episode's title and show notes.
+    var topics: [String] = []
+    /// Why it's in a list, under the title.
+    var note: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -124,6 +263,19 @@ struct EpisodeRow: View {
             }
             .font(.caption)
             .foregroundStyle(.secondary)
+            if let note {
+                Text(note)
+                    .font(.caption)
+                    .foregroundStyle(.tint)
+                    .lineLimit(1)
+            }
+            if !topics.isEmpty {
+                Text(topics.joined(separator: " · "))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .accessibilityLabel(Text("Topics: \(topics.joined(separator: ", "))"))
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

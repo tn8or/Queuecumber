@@ -8,6 +8,7 @@ import Feeds
 import Foundation
 import Observation
 import Playback
+import Queue
 import Refresh
 import Search
 import Storage
@@ -28,6 +29,10 @@ final class AppModel {
     /// The queue, as episodes, in order.
     private(set) var queue: [Episode] = []
     private(set) var isRefreshing = false
+    /// The Topics and Suggestions lists beside Up Next; set by
+    /// `reloadLists()` (AppModel+Topics.swift).
+    var topicPicks: [ListPick] = []
+    var suggestionPicks: [ListPick] = []
     /// A message for the user when something went wrong. Never contains a
     /// feed address: private feeds carry their access token in it.
     var problem: String?
@@ -85,6 +90,8 @@ final class AppModel {
     @ObservationIgnored private var interruptionObserver: (any NSObjectProtocol)?
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var downloadRun: Task<Void, Never>?
+    /// Running while episode topics are being found (AppModel+Topics.swift).
+    @ObservationIgnored var topicTagging: Task<Void, Never>?
 
     init(
         library: Library? = nil,
@@ -145,6 +152,7 @@ final class AppModel {
         }
         Self.current = self
         reloadQueue()
+        tagTopics()
         restoreLastPlayed()
         startTicking()
         runDownloads()
@@ -199,6 +207,7 @@ final class AppModel {
         revision += 1
         let entries = (try? library.queue()) ?? []
         queue = entries.compactMap { try? library.episode($0.episodeKey) }
+        reloadLists()
     }
 
     /// Adds a show by its feed address, fetches it and rebuilds the queue.
@@ -268,6 +277,8 @@ final class AppModel {
         showArtwork = [:]
         reloadQueue()
         runDownloads()
+        // Only while the app is in front, never in a background refresh.
+        tagTopics()
     }
 
     /// Re-ranks the queue now (after an unsubscribe, say) instead of at the

@@ -23,8 +23,14 @@ struct QueuecumberApp: App {
                 .onChange(of: accent) { _, choice in choice.applyToWindows() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { Self.scheduleRefresh() }
-            if phase == .active { Task { await model.syncNow() } }
+            if phase == .background {
+                Self.scheduleRefresh()
+                model.stopTaggingTopics()
+            }
+            if phase == .active {
+                Task { await model.syncNow() }
+                model.tagTopics()
+            }
         }
         // iOS wakes the app now and then to check for new episodes.
         .backgroundTask(.appRefresh(Self.refreshTaskIdentifier)) { [model] in

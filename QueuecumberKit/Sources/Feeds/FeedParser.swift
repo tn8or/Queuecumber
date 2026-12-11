@@ -60,6 +60,8 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
         var enclosure: Enclosure?
         var description: String?
         var itunesSummary: String?
+        var showNotes: String?
+        var keywords: [String] = []
         var artworkURL: URL?
     }
 
@@ -152,6 +154,11 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
             case "itunes:duration": item?.duration = value.nilIfEmpty
             case "description": item?.description = value.nilIfEmpty
             case "itunes:summary": item?.itunesSummary = value.nilIfEmpty
+            case "content:encoded": item?.showNotes = value.nilIfEmpty
+            case "itunes:keywords":
+                item?.keywords += value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            case "category" where parent == "item":
+                item?.keywords.append(value)
             default: break
             }
             return
@@ -182,9 +189,19 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
                 duration: built.duration.flatMap(ITunesDuration.parse),
                 enclosure: enclosure,
                 summary: built.description ?? built.itunesSummary,
-                artworkURL: built.artworkURL
+                artworkURL: built.artworkURL,
+                showNotes: built.showNotes,
+                keywords: Self.unique(built.keywords)
             )
         )
+    }
+}
+
+extension RSSDelegate {
+    /// Non-empty, in order, without repeats (ignoring case).
+    static func unique(_ keywords: [String]) -> [String] {
+        var seen = Set<String>()
+        return keywords.filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
     }
 }
 
