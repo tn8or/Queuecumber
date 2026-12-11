@@ -15,6 +15,8 @@ Your subscriptions, listening history, play positions, queue, downloads and sett
 
 The queue is ranked on your device from your own listening history. Nothing about what you listen to is sent anywhere to do it. The history notes what you did with each episode and the context, such as how far in you were, the time of day, and whether you listened on the speaker, headphones or in the car, so the ranking can learn from it on your device.
 
+**On Apple TV** the app works the same way, but streams episodes instead of downloading them. tvOS may clear an app's stored data when it needs space; with iCloud sync on, your library comes back from your own iCloud.
+
 **Importing from Apple Podcasts** runs a Shortcut on your device that reads your Apple Podcasts subscriptions and hands the feed addresses to Queuecumber. iOS asks for your permission first. Nothing is sent anywhere in the process.
 
 ## What leaves your device, and to whom
