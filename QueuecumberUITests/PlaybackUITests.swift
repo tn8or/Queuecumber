@@ -201,6 +201,15 @@ final class PlaybackUITests: XCTestCase {
         // It stays there once the seek has landed, rather than going back.
         sleep(2)
         XCTAssertTrue(["0:00:14", "0:00:15", "0:00:16"].contains(elapsed.label), "elapsed is \(elapsed.label)")
+
+        // Playing, a scrub back to 0:00:05 plays on from there, not from
+        // where it was.
+        playPause.tap()
+        waitFor("label == 'Pause'", playPause)
+        scrubber.adjust(toNormalizedSliderPosition: 0.25)
+        waitFor("label IN {'0:00:04', '0:00:05', '0:00:06', '0:00:07', '0:00:08'}", elapsed)
+        XCTAssertEqual(playPause.label, "Pause")
+        screenshot("12c Video scrubbed back while playing")
     }
 
     func testVideoGoesFullScreenInLandscape() {

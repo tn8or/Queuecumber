@@ -22,6 +22,7 @@ struct NowPlayingView: View {
             if showsVideo && verticalSizeClass == .compact {
                 // Phone turned sideways: just the picture, edge to edge.
                 VideoSurface(player: model.engine.player)
+                    .overlay { SeekingIndicator() }
                     .ignoresSafeArea()
                     .background(.black)
                     .statusBarHidden()
@@ -42,6 +43,7 @@ struct NowPlayingView: View {
                     if episode.isVideo {
                         VideoSurface(player: model.engine.player)
                             .aspectRatio(16 / 9, contentMode: .fit)
+                            .overlay { SeekingIndicator() }
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     } else {
                         ArtworkView(url: model.artworkURL(for: episode), cornerRadius: 16)
@@ -133,6 +135,22 @@ struct NowPlayingView: View {
 
     static func format(_ speed: Double) -> String {
         speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+}
+
+/// A spinner over the video while the player fetches a new position.
+private struct SeekingIndicator: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.engine.isSeeking {
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+                .padding(12)
+                .background(.black.opacity(0.4), in: Circle())
+                .accessibilityIdentifier("nowPlaying.seeking")
+        }
     }
 }
 
