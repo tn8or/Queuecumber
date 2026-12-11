@@ -64,11 +64,19 @@ jobs:
         run: |
           # python3 ships with Xcode; jq may not be installed on a self-hosted Mac.
           read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 -c '
-          import json, sys
+          import json, re, sys
           devices = json.load(sys.stdin)["devices"]
           phones = [(runtime, d) for runtime, ds in devices.items() if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")]
-          if phones:
-              runtime, device = phones[-1]
+          # Prefer an ordinary iPhone (iPhone 17, 17 Pro, …) on a general
+          # runtime: a device-specific runtime (iOS-27-2-iPhone19-4) and new
+          # form factors such as iPhone Duo lay the app out differently, so
+          # the UI tests would fail for reasons that aren't the change.
+          def ordinary(runtime, device):
+              return (re.search(r"SimRuntime\.iOS-[0-9-]+$", runtime) is not None
+                      and re.search(r"SimDeviceType\.iPhone-[0-9]+(-Pro|-Pro-Max|-Plus|-Air)?$", device["deviceTypeIdentifier"]) is not None)
+          preferred = [p for p in phones if ordinary(*p)] or phones
+          if preferred:
+              runtime, device = preferred[-1]
               print(runtime, device["deviceTypeIdentifier"])
           ') || true
           if [ -z "$RUNTIME" ] || [ -z "$DEVICE_TYPE" ]; then
