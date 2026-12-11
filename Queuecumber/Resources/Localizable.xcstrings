@@ -1830,7 +1830,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop abonnement"
+            "value" : "Afmeld"
           }
         }
       }
@@ -1840,7 +1840,7 @@
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stop abonnement på %@?"
+            "value" : "Afmeld %@?"
           }
         }
       }

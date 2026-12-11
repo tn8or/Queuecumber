@@ -38,6 +38,6 @@ iPhone, iPad, CarPlay and Apple TV apps are in one String Catalog,
 | show | podcast |
 | episode | episode |
 | Play Next / Play Last | Afspil næste / Afspil sidst |
-| Unsubscribe | Stop abonnement |
+| Unsubscribe | Afmeld |
 | sleep timer | sleep-timer |
 | Sync with iCloud | Synkroniser med iCloud |
