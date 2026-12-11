@@ -151,12 +151,23 @@ final class AppModel {
         startSyncIfWanted()
     }
 
-    /// The library database in Application Support, or an empty in-memory
-    /// one if it can't be opened (the problem is shown to the user).
+    /// Where the library database lives: Application Support, or on Apple
+    /// TV the caches folder, the only storage tvOS gives apps. tvOS may
+    /// clear it while the app isn't running; the app then starts empty and
+    /// iCloud sync brings the library back (the sync engine's state is in
+    /// the same database, so it fetches everything again).
+    #if os(tvOS)
+    private static let libraryDirectory = FileManager.SearchPathDirectory.cachesDirectory
+    #else
+    private static let libraryDirectory = FileManager.SearchPathDirectory.applicationSupportDirectory
+    #endif
+
+    /// The library database, or an empty in-memory one if it can't be
+    /// opened (the problem is shown to the user).
     private static func openLibrary() -> Library {
         do {
             let folder = try FileManager.default.url(
-                for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
+                for: libraryDirectory, in: .userDomainMask, appropriateFor: nil, create: true
             ).appendingPathComponent("Queuecumber", isDirectory: true)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             return try Library(path: folder.appendingPathComponent("library.sqlite").path)

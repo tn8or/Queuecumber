@@ -9,6 +9,7 @@ options:
   bundleIdPrefix: dk.queuecumber
   deploymentTarget:
     iOS: "26.0" # current and previous major iOS only
+    tvOS: "26.0"
   createIntermediateGroups: true
 
 settings:
@@ -105,6 +106,76 @@ targets:
       testTargets:
         - QueuecumberTests
         - QueuecumberUITests
+
+  # Apple TV app (POD-15). Same bundle ID as the iPhone app (universal
+  # purchase) and the same iCloud container, so play state syncs. It shares
+  # the app model, player and Now Playing with the iPhone app; CarPlay,
+  # Picture in Picture, orientation lock, Shortcuts and OPML import and
+  # downloads stay iPhone-only.
+  QueuecumberTV:
+    type: application
+    platform: tvOS
+    sources:
+      - QueuecumberTV
+      - Queuecumber/App/AppModel.swift
+      - Queuecumber/App/AppModel+Library.swift
+      - Queuecumber/App/SearchProvider+Name.swift
+      - Queuecumber/Views/ArtworkView.swift
+      - Queuecumber/Views/VideoSurface.swift
+      - Queuecumber/Downloads/DownloadExecutor.swift
+      - Queuecumber/Playback
+      - Queuecumber/Resources/PrivacyInfo.xcprivacy
+    dependencies:
+      - package: QueuecumberKit
+        product: Feeds
+      - package: QueuecumberKit
+        product: Storage
+      - package: QueuecumberKit
+        product: Refresh
+      - package: QueuecumberKit
+        product: Queue
+      - package: QueuecumberKit
+        product: Playback
+      - package: QueuecumberKit
+        product: Artwork
+      - package: QueuecumberKit
+        product: Downloads
+      - package: QueuecumberKit
+        product: Sync
+      - package: QueuecumberKit
+        product: Search
+    configFiles:
+      Debug: Config/Search.xcconfig
+      Release: Config/Search.xcconfig
+    info:
+      path: QueuecumberTV/Info.plist
+      properties:
+        CFBundleDisplayName: Queuecumber
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UIBackgroundModes:
+          - audio
+          - remote-notification
+        ITSAppUsesNonExemptEncryption: false
+        PodcastIndexAPIKey: $(PODCASTINDEX_API_KEY)
+        PodcastIndexAPISecret: $(PODCASTINDEX_API_SECRET)
+    entitlements:
+      path: QueuecumberTV/QueuecumberTV.entitlements
+      properties:
+        com.apple.developer.icloud-container-identifiers:
+          - iCloud.dk.queuecumber.app
+        com.apple.developer.icloud-services:
+          - CloudKit
+        aps-environment: development
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dk.queuecumber.app
+        TARGETED_DEVICE_FAMILY: "3"
+        # Layered icon and Top Shelf images (design/tv-icon.py).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    # A shared scheme, so CI can build it (no tests yet).
+    scheme: {}
 
   QueuecumberTests:
     type: bundle.unit-test

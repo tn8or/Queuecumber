@@ -139,3 +139,52 @@ jobs:
         run: |
           xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
           xcrun simctl delete "$SIM_UDID" || true
+
+  # The Apple TV app (POD-15): built, not tested yet, so tvOS support can't
+  # silently break. Needs the tvOS platform on the Mac (Xcode › Settings ›
+  # Components).
+  build-tvos:
+    runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select newest stable Xcode
+        uses: ./.github/actions/select-xcode
+
+      - name: Choose build folders
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            BUILD="$HOME/Library/Caches/queuecumber-ci/$RUNNER_NAME"
+          else
+            BUILD="$GITHUB_WORKSPACE/.ci-build"
+          fi
+          mkdir -p "$BUILD"
+          echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
+
+      - name: Check the tvOS platform is installed
+        run: |
+          if ! xcrun simctl list runtimes available | grep -q "tvOS"; then
+            echo "::error::The tvOS platform isn't installed on this Mac. Install it in Xcode › Settings › Components." >&2
+            xcrun simctl list runtimes
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: command -v xcodegen || brew install xcodegen
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build the Apple TV app
+        run: |
+          xcodebuild build \
+            -project Queuecumber.xcodeproj \
+            -scheme QueuecumberTV \
+            -destination "generic/platform=tvOS Simulator" \
+            -derivedDataPath "$BUILD_DIR/DerivedData" \
+            -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
+            CODE_SIGNING_ALLOWED=NO

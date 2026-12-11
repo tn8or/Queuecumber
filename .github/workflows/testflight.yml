@@ -3,7 +3,9 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Builds the app from main and uploads it to TestFlight (internal testers
-# only). Started by hand: Actions › TestFlight › Run workflow.
+# only). Started by hand: Actions › TestFlight › Run workflow, choosing the
+# iPhone app, the Apple TV app or both (same bundle ID, one App Store
+# Connect app with both platforms).
 #
 # Needs, in the "testflight" environment (Settings › Environments):
 #   ASC_KEY_ID        App Store Connect API key ID
@@ -22,6 +24,11 @@ on:
       notes:
         description: What to test in this build (shown in the run summary)
         required: false
+      platform:
+        description: Which app to upload
+        type: choice
+        options: [iPhone, Apple TV, both]
+        default: iPhone
 
 permissions:
   contents: read
@@ -38,6 +45,16 @@ jobs:
     runs-on: [self-hosted, macOS]
     environment: testflight
     timeout-minutes: 45
+    strategy:
+      # One at a time: both use the Mac's signing keychain.
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(inputs.platform == 'both' && '[{"name":"iPhone","scheme":"Queuecumber","platform":"iOS","app":"Queuecumber","entitlements":"Queuecumber/Queuecumber.entitlements"},{"name":"Apple TV","scheme":"QueuecumberTV","platform":"tvOS","app":"QueuecumberTV","entitlements":"QueuecumberTV/QueuecumberTV.entitlements"}]' || inputs.platform == 'Apple TV' && '[{"name":"Apple TV","scheme":"QueuecumberTV","platform":"tvOS","app":"QueuecumberTV","entitlements":"QueuecumberTV/QueuecumberTV.entitlements"}]' || '[{"name":"iPhone","scheme":"Queuecumber","platform":"iOS","app":"Queuecumber","entitlements":"Queuecumber/Queuecumber.entitlements"}]') }}
+    env:
+      SCHEME: ${{ matrix.scheme }}
+      PLATFORM: ${{ matrix.platform }}
+      APP_NAME: ${{ matrix.app }}
+      ENTITLEMENTS: ${{ matrix.entitlements }}
     steps:
       - uses: actions/checkout@v7
 
@@ -78,10 +95,10 @@ jobs:
           # with cloud signing.
           xcodebuild archive \
             -project Queuecumber.xcodeproj \
-            -scheme Queuecumber \
+            -scheme "$SCHEME" \
             -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Queuecumber.xcarchive" \
+            -destination "generic/platform=$PLATFORM" \
+            -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
 
@@ -98,7 +115,7 @@ jobs:
             echo "::error::PODCASTINDEX_API_KEY and PODCASTINDEX_API_SECRET must be set in the testflight environment, or search won't work. See docs/testflight.md." >&2
             exit 1
           fi
-          PLIST="$RUNNER_TEMP/Queuecumber.xcarchive/Products/Applications/Queuecumber.app/Info.plist"
+          PLIST="$RUNNER_TEMP/$APP_NAME.xcarchive/Products/Applications/$APP_NAME.app/Info.plist"
           plutil -replace PodcastIndexAPIKey -string "$PODCASTINDEX_API_KEY" "$PLIST"
           plutil -replace PodcastIndexAPISecret -string "$PODCASTINDEX_API_SECRET" "$PLIST"
 
@@ -106,12 +123,12 @@ jobs:
         # An unsigned archive carries no entitlements (CarPlay audio, later
         # iCloud). Sign it ad hoc with them, so the export keeps them.
         run: |
-          APP="$RUNNER_TEMP/Queuecumber.xcarchive/Products/Applications/Queuecumber.app"
+          APP="$RUNNER_TEMP/$APP_NAME.xcarchive/Products/Applications/$APP_NAME.app"
           if [ -d "$APP/Frameworks" ]; then
             find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) \
               -exec codesign --force --sign - {} \;
           fi
-          codesign --force --sign - --entitlements Queuecumber/Queuecumber.entitlements "$APP"
+          codesign --force --sign - --entitlements "$ENTITLEMENTS" "$APP"
           codesign -d --entitlements - "$APP"
 
       - name: Sign and check
@@ -127,14 +144,14 @@ jobs:
           cp ci/ExportOptions.plist "$RUNNER_TEMP/ExportLocal.plist"
           plutil -replace destination -string export "$RUNNER_TEMP/ExportLocal.plist"
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Queuecumber.xcarchive" \
+            -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportLocal.plist" \
             -exportPath "$RUNNER_TEMP/check" \
             -allowProvisioningUpdates \
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-          ci/check-entitlements.sh "$RUNNER_TEMP/check"/*.ipa Queuecumber/Queuecumber.entitlements
+          ci/check-entitlements.sh "$RUNNER_TEMP/check"/*.ipa "$ENTITLEMENTS"
 
       - name: Upload to TestFlight
         env:
@@ -144,7 +161,7 @@ jobs:
           ci/signing-keychain.sh use
           trap 'ci/signing-keychain.sh restore' EXIT
           xcodebuild -exportArchive \
-            -archivePath "$RUNNER_TEMP/Queuecumber.xcarchive" \
+            -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
             -exportOptionsPlist ci/ExportOptions.plist \
             -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates \
@@ -156,9 +173,9 @@ jobs:
         env:
           NOTES: ${{ inputs.notes }}
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/Queuecumber.xcarchive/Info.plist")
+          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/$APP_NAME.xcarchive/Info.plist")
           {
-            echo "### Uploaded Queuecumber $VERSION ($BUILD_NUMBER)"
+            echo "### Uploaded Queuecumber for ${{ matrix.name }} $VERSION ($BUILD_NUMBER)"
             echo "From \`${GITHUB_SHA::7}\`. App Store Connect processes it for about 10–30 minutes before it shows up in TestFlight."
             if [ -n "$NOTES" ]; then echo; echo "$NOTES"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -166,6 +183,6 @@ jobs:
       - name: Clean up
         if: always()
         run: |
-          rm -rf "$RUNNER_TEMP/AuthKey_"*.p8 "$RUNNER_TEMP/Queuecumber.xcarchive" "$RUNNER_TEMP/export" "$RUNNER_TEMP/check"
+          rm -rf "$RUNNER_TEMP/AuthKey_"*.p8 "$RUNNER_TEMP/$APP_NAME.xcarchive" "$RUNNER_TEMP/export" "$RUNNER_TEMP/check"
           # In case the upload step was cancelled before its own restore.
           ci/signing-keychain.sh restore

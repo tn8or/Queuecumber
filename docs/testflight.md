@@ -30,6 +30,12 @@ Builds are marked **internal testing only**: they can go to the team's own teste
 4. **Capabilities.** Every entitlement in `Queuecumber/Queuecumber.entitlements` must be enabled on the App ID `dk.queuecumber.app` (*Certificates, Identifiers & Profiles › Identifiers*). CarPlay audio is a managed capability: Apple has to grant it to the account first, then it can be switched on there.
 5. **Internal testers.** In App Store Connect › the app › *TestFlight › Internal Testing*, create a group (e.g. `Team`), add yourself, and turn on *Automatic distribution* so new builds arrive without a click.
 
+## The Apple TV app
+
+The Apple TV app (`QueuecumberTV`) has the same bundle ID, so it's the same App Store Connect app with a second platform (universal purchase). Choose **Apple TV** or **both** when running the workflow; each app is archived, checked and uploaded on its own, one after the other. The TV app's entitlements are `QueuecumberTV/QueuecumberTV.entitlements` (iCloud and push, no CarPlay).
+
+One-time: in App Store Connect, open the app and add the **tvOS** platform (*Add Platform* next to the iOS version), then add TV screenshots before any review. TestFlight builds don't need the screenshots. Its icon and Top Shelf images are made from the iPhone icon by `design/tv-icon.py`.
+
 ## Uploading a build
 
 *Actions › TestFlight › Run workflow* on `main`. Optionally write what to test. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.

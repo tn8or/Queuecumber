@@ -28,7 +28,7 @@ One local Swift package, `QueuecumberKit`, holds everything that isn't UI, so it
 | `Search` | Podcast Index / Apple search clients (POD-11) |
 | `Feeds` (import) | OPML and pasted-list import (`FeedListImport`, POD-2) and OPML export (`OPMLExport`, POD-18) |
 
-The app target holds SwiftUI views, the player, and the CarPlay scene. It also holds the Shortcuts action **Import Shows** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
+The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple TV target (`QueuecumberTV`, in progress) has its own screens and shares the app model, the player and Now Playing with it; CarPlay, Picture in Picture, the orientation lock, imports and downloads stay iPhone-only. CI builds it for tvOS on every pull request. On TV the database lives in the caches folder, the only storage tvOS gives apps, and may be cleared while the app isn't running; it then starts empty and iCloud sync (with the engine state, kept in the same database) brings the library back. The first launch on TV asks to turn sync on, with Up Next shared. It also holds the Shortcuts action **Import Shows** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
 
 **Player:**
 - Built on `AVPlayer`, with Now Playing and remote commands. It plays audio and video episodes; video gets an inline player and Picture in Picture.
