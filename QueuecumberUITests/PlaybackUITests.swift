@@ -123,7 +123,7 @@ final class PlaybackUITests: XCTestCase {
         screenshot("10 Show")
 
         // Settings.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.backButton().tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         screenshot("11 Settings")
@@ -212,7 +212,7 @@ final class PlaybackUITests: XCTestCase {
         screenshot("12c Video scrubbed back while playing")
     }
 
-    func testVideoGoesFullScreenInLandscape() {
+    func testVideoGoesFullScreenInLandscape() throws {
         app.terminate()
         app.launchArguments += ["-UITestVideo"]
         app.launch()
@@ -228,9 +228,6 @@ final class PlaybackUITests: XCTestCase {
 
         // Turned sideways, the video fills the screen.
         XCUIDevice.shared.orientation = .landscapeLeft
-        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
-        XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
-        // Let the rotation finish before looking at it.
         let landscape = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
                 let frame = self.app.windows.firstMatch.frame
@@ -238,7 +235,19 @@ final class PlaybackUITests: XCTestCase {
             },
             object: nil
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [landscape], timeout: 5), .completed)
+        let turned = XCTWaiter.wait(for: [landscape], timeout: 5) == .completed
+        if !turned && XCUIScreen.screens.count > 1 {
+            // iPhone Duo (two displays): its simulator takes the orientation
+            // but never turns the app's window, so there is no landscape to
+            // test here. The player goes full screen on its shape, which
+            // ordinary iPhones test.
+            XCUIDevice.shared.orientation = .portrait
+            throw XCTSkip("The iPhone Duo simulator doesn't turn the app when XCUIDevice.orientation changes.")
+        }
+        XCTAssertTrue(turned, "the window never turned to landscape")
+        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
+        XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
+        // Let the rotation finish before looking at it.
         sleep(1)
         let video = app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].frame
         let window = app.windows.firstMatch.frame
