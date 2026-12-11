@@ -40,7 +40,8 @@ enum UITestSeed {
                 enclosure: Enclosure(url: clip, length: nil, mimeType: "audio/mp4"),
                 summary: nil,
                 // The second episode has its own artwork; the others use the show's.
-                artworkURL: index == 1 ? URL(string: "https://uitest.queuecumber.dk/episode-art.png") : nil
+                artworkURL: index == 1 ? URL(string: "https://uitest.queuecumber.dk/episode-art.png") : nil,
+                link: URL(string: "https://uitest.queuecumber.dk/episodes/\(index)")
             )
         }
         let videoEpisode = ParsedEpisode(
@@ -56,7 +57,8 @@ enum UITestSeed {
             author: "Queuecumber",
             artworkURL: URL(string: "https://uitest.queuecumber.dk/show-art.png"),
             podcastGUID: nil,
-            episodes: videoOnly ? [videoEpisode] : audioEpisodes
+            episodes: videoOnly ? [videoEpisode] : audioEpisodes,
+            websiteURL: URL(string: "https://uitest.queuecumber.dk/")
         )
         try! library.apply(.updated(feed, Validators(), movedTo: nil), to: key, now: now)
         try! QueueMaintainer().rebuild(library: library, now: now)

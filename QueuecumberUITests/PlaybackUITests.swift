@@ -151,6 +151,35 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["settings.done"].tap()
     }
 
+    func testSharingAShowAndAnEpisode() {
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+
+        // An episode, from its long-press menu in Up Next.
+        episodeRow(0).press(forDuration: 1)
+        XCTAssertTrue(app.buttons["Share Episode"].waitForExistence(timeout: 5))
+        screenshot("15 Episode menu with Share")
+
+        // Close the menu by tapping outside it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+
+        // In Now Playing.
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 5))
+        episodeRow(0).tap()
+        let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
+        waitFor("label CONTAINS 'First Episode'", miniInfo)
+        miniInfo.tap()
+        XCTAssertTrue(app.buttons["share.episode"].waitForExistence(timeout: 5))
+        app.buttons["nowPlaying.close"].tap()
+
+        // A show, from its page in the Library.
+        app.tab("Library").tap()
+        let show = app.buttons["show-Test Show"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        show.tap()
+        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 5))
+        screenshot("17 Show with Share")
+    }
+
     func testUpNextLongPressOpensAMenuAndSkips() {
         XCTAssertTrue(episodeRow(2).waitForExistence(timeout: 10))
 

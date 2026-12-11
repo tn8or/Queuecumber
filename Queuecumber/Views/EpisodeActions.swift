@@ -6,7 +6,7 @@ import Storage
 import SwiftUI
 
 /// Swipe actions and a long-press menu for an episode outside Up Next:
-/// queue it, download it, mark it played.
+/// queue it, download it, mark it played, share it.
 struct EpisodeActions: ViewModifier {
     @Environment(AppModel.self) private var model
     @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
@@ -47,6 +47,7 @@ struct EpisodeActions: ViewModifier {
                 } else {
                     Button("Mark as Played", systemImage: "checkmark.circle") { model.markPlayed(episode.key, true) }
                 }
+                ShareEpisodeButton(episode: episode)
             }
     }
 

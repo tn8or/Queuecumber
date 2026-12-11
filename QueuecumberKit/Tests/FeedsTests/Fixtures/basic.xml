@@ -20,11 +20,13 @@
     <image>
       <url>https://example.com/rss-image.png</url>
       <title>Pickled Thoughts</title>
+      <link>https://example.com/image-link</link>
     </image>
 
     <item>
       <title>Episode 2: Brine</title>
       <guid isPermaLink="false">ep-2</guid>
+      <link>https://example.com/pickled/brine</link>
       <pubDate>Wed, 02 Dec 2026 06:00:00 GMT</pubDate>
       <itunes:duration>01:02:03</itunes:duration>
       <description><![CDATA[<p>All about <b>brine</b>.</p>]]></description>
@@ -37,6 +39,7 @@
       <pubDate>Tue, 1 Dec 2026 07:30:00 +0100</pubDate>
       <itunes:duration>1800</itunes:duration>
       <itunes:summary>How thin is too thin?</itunes:summary>
+      <link>mailto:slicing@example.com</link>
       <enclosure url="https://cdn.example.com/ep1.mp4" length="0" type="video/mp4"/>
     </item>
 

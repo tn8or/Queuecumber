@@ -18,6 +18,14 @@ struct FeedParserTests {
         #expect(feed.author == "Example Studio")
         #expect(feed.artworkURL == URL(string: "https://example.com/art.jpg"))
         #expect(feed.podcastGUID == "917393e3-1b1e-5cef-ace4-edaa54e1f810")
+        #expect(feed.websiteURL == URL(string: "https://example.com/pickled"))
+    }
+
+    @Test func readsEpisodeLinks() throws {
+        let feed = try FeedParser.parse(fixture("basic"))
+        #expect(feed.episodes[0].link == URL(string: "https://example.com/pickled/brine"))
+        #expect(feed.episodes[1].link == nil) // not a web address
+        #expect(feed.websiteURL == URL(string: "https://example.com/pickled")) // not the <image>'s link
     }
 
     @Test func skipsItemsWithoutEnclosure() throws {

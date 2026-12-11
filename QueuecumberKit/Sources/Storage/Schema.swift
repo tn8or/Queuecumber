@@ -139,6 +139,16 @@ enum Schema {
             }
         }
 
+        migrator.registerMigration("v8-share-links") { db in
+            // Filled by the next refresh of each feed.
+            try db.alter(table: "podcast") { t in
+                t.add(column: "websiteURL", .text)
+            }
+            try db.alter(table: "episode") { t in
+                t.add(column: "link", .text)
+            }
+        }
+
         return migrator
     }
 }

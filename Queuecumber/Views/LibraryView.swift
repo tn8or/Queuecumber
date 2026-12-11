@@ -166,6 +166,11 @@ struct ShowView: View {
         }
         .navigationTitle(show.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                ShareShowButton(show: show)
+            }
+        }
         .refreshable { await model.refresh(force: true) }
         .confirmationDialog(
             "Unsubscribe from \(show.title)?",

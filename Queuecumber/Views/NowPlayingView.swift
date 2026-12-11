@@ -99,6 +99,11 @@ struct NowPlayingView: View {
                     Button("Close", systemImage: "chevron.down") { dismiss() }
                         .accessibilityIdentifier("nowPlaying.close")
                 }
+                if let episode = model.playback.current {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareEpisodeButton(episode: episode)
+                    }
+                }
             }
         }
     }

@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@\nRSS feed: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@\nRSS-feed: %@"
+          }
+        }
+      }
+    },
     "%@ couldn't search right now. Try again later." : {
       "localizations" : {
         "da" : {
@@ -1449,6 +1459,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indstillinger"
+          }
+        }
+      }
+    },
+    "Share Episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del episode"
+          }
+        }
+      }
+    },
+    "Share Show" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Del podcast"
           }
         }
       }

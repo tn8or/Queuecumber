@@ -42,6 +42,8 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
     /// When the last refresh failed with a network error (offline, timeout,
     /// unreachable host). Cleared by the next answer from the feed's host.
     public var lastNetworkFailureAt: Date?
+    /// The show's website, from the feed. Shared by the share button.
+    public var websiteURL: URL?
 
     public init(
         key: String,
@@ -60,7 +62,8 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         playbackSpeed: Double = 1.0,
         subscribedAt: Date,
         unsubscribedAt: Date? = nil,
-        lastNetworkFailureAt: Date? = nil
+        lastNetworkFailureAt: Date? = nil,
+        websiteURL: URL? = nil
     ) {
         self.key = key
         self.feedURL = feedURL
@@ -79,6 +82,7 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         self.subscribedAt = subscribedAt
         self.unsubscribedAt = unsubscribedAt
         self.lastNetworkFailureAt = lastNetworkFailureAt
+        self.websiteURL = websiteURL
     }
 }
 
@@ -99,6 +103,8 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
     public var firstSeenAt: Date
     /// The episode's own artwork; the show's is used when this is nil.
     public var artworkURL: URL?
+    /// The episode's web page, from the feed. Shared by the share button.
+    public var link: URL?
 
     public init(
         key: String,
@@ -113,7 +119,8 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         isVideo: Bool = false,
         summary: String? = nil,
         firstSeenAt: Date,
-        artworkURL: URL? = nil
+        artworkURL: URL? = nil,
+        link: URL? = nil
     ) {
         self.key = key
         self.podcastKey = podcastKey
@@ -128,6 +135,7 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         self.summary = summary
         self.firstSeenAt = firstSeenAt
         self.artworkURL = artworkURL
+        self.link = link
     }
 }
 
