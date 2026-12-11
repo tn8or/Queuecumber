@@ -169,6 +169,40 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(episodeRow(1).exists)
     }
 
+    func testScrubbingAVideoLandsWhereReleased() {
+        app.terminate()
+        app.launchArguments += ["-UITestVideo"]
+        app.launch()
+
+        let row = app.buttons["episode-uitest-video"]
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        row.tap()
+        let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
+        waitFor("label CONTAINS 'Video Episode'", miniInfo)
+        miniInfo.tap()
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
+
+        // Paused, so the time only moves when we move it.
+        let playPause = app.buttons["nowPlaying.playPause"]
+        waitFor("label == 'Pause'", playPause)
+        playPause.tap()
+        waitFor("label == 'Play'", playPause)
+
+        // The clip is 20 seconds: three quarters in is 0:00:15.
+        let scrubber = app.sliders["nowPlaying.scrubber"]
+        waitFor("isEnabled == true", scrubber)
+        scrubber.adjust(toNormalizedSliderPosition: 0.75)
+        let elapsed = app.staticTexts["nowPlaying.elapsed"]
+        let remaining = app.staticTexts["nowPlaying.remaining"]
+        waitFor("label IN {'0:00:14', '0:00:15', '0:00:16'}", elapsed)
+        waitFor("label IN {'-0:00:04', '-0:00:05', '-0:00:06'}", remaining)
+        screenshot("12b Video scrubbed to 0:15")
+
+        // It stays there once the seek has landed, rather than going back.
+        sleep(2)
+        XCTAssertTrue(["0:00:14", "0:00:15", "0:00:16"].contains(elapsed.label), "elapsed is \(elapsed.label)")
+    }
+
     func testVideoGoesFullScreenInLandscape() {
         app.terminate()
         app.launchArguments += ["-UITestVideo"]
