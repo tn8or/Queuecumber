@@ -11,6 +11,7 @@ Reads `xcrun simctl list devices available -j` on stdin and prints
           runtime, the newest there is.
   duo:    iPhone Duo, on whichever runtime has it (it comes with a runtime
           of its own, such as iOS-27-2-iPhone19-4).
+  tv:     an Apple TV 4K on the newest tvOS runtime.
 """
 
 import json
@@ -39,7 +40,16 @@ def duo(runtime, device_type):
     return re.search(r"SimDeviceType\.iPhone-Duo", device_type) is not None
 
 
-wanted = {"iphone": ordinary, "duo": duo}[kind]
-matches = [p for p in phones if wanted(*p)]
+if kind == "tv":
+    matches = [
+        (runtime, device["deviceTypeIdentifier"])
+        for runtime, ds in devices.items()
+        if "tvOS" in runtime
+        for device in ds
+        if device["name"].startswith("Apple TV 4K") and "1080p" not in device["name"]
+    ]
+else:
+    wanted = {"iphone": ordinary, "duo": duo}[kind]
+    matches = [p for p in phones if wanted(*p)]
 if matches:
     print(*matches[-1])

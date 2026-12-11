@@ -1,0 +1,95 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import XCTest
+
+/// The Apple TV app, driven with the Siri Remote, on the UI test library
+/// (`-UITestSeed`: one show, three short local clips, no iCloud).
+final class TVUITests: XCTestCase {
+    private var app: XCUIApplication!
+    private let remote = XCUIRemote.shared
+
+    override func setUp() {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-UITestSeed", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    }
+
+    private func screenshot(_ name: String) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private func check(_ ok: Bool, _ message: String) {
+        if !ok {
+            print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
+            screenshot("failure")
+        }
+        XCTAssertTrue(ok, message)
+    }
+
+    /// Presses `direction` until `element` has focus, at most `limit` times.
+    private func focus(_ element: XCUIElement, pressing direction: XCUIRemote.Button, limit: Int = 8) -> Bool {
+        for _ in 0..<limit {
+            if element.hasFocus { return true }
+            remote.press(direction)
+        }
+        return element.hasFocus
+    }
+
+    private func episodeRow(_ index: Int) -> XCUIElement {
+        app.buttons["episode-uitest-\(index)"]
+    }
+
+    func testFirstLaunchAsksForICloudSync() {
+        app.launchArguments.append("-UITestOnboarding")
+        app.launch()
+
+        let notNow = app.buttons["Not Now"]
+        check(notNow.waitForExistence(timeout: 15), "The iCloud question never appeared")
+        check(app.buttons["Turn On iCloud Sync"].exists, "No button to turn on iCloud sync")
+        screenshot("onboarding")
+
+        check(focus(notNow, pressing: .right), "Couldn't move focus to Not Now")
+        remote.press(.select)
+
+        // Gone, and Up Next is behind it.
+        check(episodeRow(0).waitForExistence(timeout: 10), "Up Next didn't show after Not Now")
+        check(!notNow.exists, "The iCloud question stayed up")
+    }
+
+    func testUpNextPlaysWithTheRemote() {
+        app.launch()
+
+        let first = episodeRow(0)
+        check(first.waitForExistence(timeout: 15), "Up Next has no episodes")
+        check(episodeRow(2).exists, "Up Next should list all three episodes")
+        screenshot("up-next")
+
+        check(focus(first, pressing: .down), "Couldn't move focus to the first episode")
+        remote.press(.select)
+
+        // Choosing it plays it and opens Now Playing.
+        let state = app.descendants(matching: .any)["tvNowPlaying.state"]
+        check(state.waitForExistence(timeout: 10), "Now Playing didn't open")
+        check(
+            XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Playing'"), object: state)], timeout: 10) == .completed,
+            "The episode didn't start playing"
+        )
+        screenshot("now-playing")
+
+        // Play/pause on the remote pauses it.
+        remote.press(.playPause)
+        check(
+            XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == 'Paused'"), object: state)], timeout: 10) == .completed,
+            "Play/pause on the remote didn't pause"
+        )
+
+        // Menu closes the player and goes back to Up Next.
+        remote.press(.menu)
+        check(first.waitForExistence(timeout: 10), "Menu didn't go back to Up Next")
+    }
+}

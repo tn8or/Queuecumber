@@ -79,6 +79,8 @@ struct TVNowPlayingView: View {
             TVProgress()
             HStack(spacing: 40) {
                 Image(systemName: model.playback.isPlaying ? "pause.fill" : "play.fill")
+                    .accessibilityLabel(model.playback.isPlaying ? "Playing" : "Paused")
+                    .accessibilityIdentifier("tvNowPlaying.state")
                 Text(TVShowView.speedText(model.playback.speed))
                     .monospacedDigit()
                 if model.playback.sleepTimer != nil {
