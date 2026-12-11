@@ -84,7 +84,7 @@ let package = Package(
         ),
         .testTarget(
             name: "StorageTests",
-            dependencies: ["Storage", "Feeds"]
+            dependencies: ["Storage", "Feeds", .product(name: "GRDB", package: "GRDB.swift")]
         ),
         .testTarget(
             name: "DownloadsTests",

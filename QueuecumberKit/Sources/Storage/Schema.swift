@@ -158,13 +158,16 @@ enum Schema {
         }
 
         migrator.registerMigration("v9-share-links") { db in
-            // Filled by the next refresh of each feed.
             try db.alter(table: "podcast") { t in
                 t.add(column: "websiteURL", .text)
             }
             try db.alter(table: "episode") { t in
                 t.add(column: "link", .text)
             }
+            // Filled by the next refresh of each feed: forget the
+            // validators, so a feed that hasn't changed is still read
+            // in full instead of answering "not modified".
+            try db.execute(sql: "UPDATE podcast SET etag = NULL, lastModified = NULL")
         }
 
         return migrator
