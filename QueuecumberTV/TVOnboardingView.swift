@@ -41,5 +41,15 @@ struct TVOnboardingView: View {
         }
         .frame(maxWidth: 1200)
         .padding(80)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // A full-screen cover on tvOS is see-through: dim and blur what's
+        // behind, or the Up Next list shows through the text.
+        .background {
+            ZStack {
+                Rectangle().fill(.ultraThinMaterial)
+                Color.black.opacity(0.6)
+            }
+            .ignoresSafeArea()
+        }
     }
 }
