@@ -84,6 +84,9 @@ struct NowPlayingView: View {
                         Spacer()
                         sleepMenu
                         Spacer()
+                        ShareEpisodeButton(episode: episode)
+                            .labelStyle(.iconOnly)
+                        Spacer()
                         Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
                             .labelStyle(.iconOnly)
                     }
@@ -98,11 +101,6 @@ struct NowPlayingView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "chevron.down") { dismiss() }
                         .accessibilityIdentifier("nowPlaying.close")
-                }
-                if let episode = model.playback.current {
-                    ToolbarItem(placement: .primaryAction) {
-                        ShareEpisodeButton(episode: episode)
-                    }
                 }
             }
         }
