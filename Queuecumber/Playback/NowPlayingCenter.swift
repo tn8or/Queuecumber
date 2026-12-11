@@ -62,7 +62,7 @@ final class NowPlayingCenter {
 
         // CarPlay's rate button watches this command to label itself (see
         // CPNowPlayingPlaybackRateButton); without it the label stays "0x".
-        commands.changePlaybackRateCommand.supportedPlaybackRates = NowPlayingView.speeds.map { NSNumber(value: $0) }
+        commands.changePlaybackRateCommand.supportedPlaybackRates = PlaybackSpeeds.all.map { NSNumber(value: $0) }
         commands.changePlaybackRateCommand.addTarget { [weak self] event in
             guard let event = event as? MPChangePlaybackRateCommandEvent else { return .commandFailed }
             let rate = Double(event.playbackRate)

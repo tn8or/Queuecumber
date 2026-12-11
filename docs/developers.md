@@ -13,7 +13,7 @@ How the app is put together, the data model, sync design and download rules: **[
 
 ## Building
 
-You need Xcode with the iOS 26 SDK or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need Xcode with the iOS 26 SDK or later (and the tvOS platform, from Xcode › Settings › Components, for the Apple TV app), and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 brew install xcodegen
@@ -34,6 +34,7 @@ swift test --package-path QueuecumberKit
 | Path | What |
 |---|---|
 | `Queuecumber/` | The app: SwiftUI views, player, CarPlay |
+| `QueuecumberTV/` | The Apple TV app (in progress); it shares the app model and player with `Queuecumber/` |
 | `QueuecumberKit/` | Feeds, storage, queue, downloads, sync, search, import |
 | `design/` | Icon source artwork |
 | `docs/` | This site (Jekyll, published by GitHub Pages) |
