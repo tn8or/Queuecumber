@@ -81,9 +81,11 @@ final class ScreenshotTests: XCTestCase {
         field.typeText("gardening\n")
         XCTAssertTrue(app.staticTexts["Gardening After Dark"].waitForExistence(timeout: 5))
         shoot("06-search")
-        app.buttons["Cancel"].firstMatch.tap()
 
-        // 6. Settings: sync and search provider.
+        // 6. Settings: sync and search provider. A fresh start, rather than
+        // finding the sheet's close button while the search field is active.
+        app.terminate()
+        app.launch()
         app.tab("Library").tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))

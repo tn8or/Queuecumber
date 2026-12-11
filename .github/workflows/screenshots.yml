@@ -64,12 +64,19 @@ jobs:
           echo "Created $UDID ($DEVICE_TYPE, $RUNTIME)"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
+          # English (US) for the whole simulator, so the status bar reads
+          # 9:41 rather than the Mac's own format (09.41 on a Danish Mac).
+          # The setting takes effect after a restart.
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array en
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string en_US
+          xcrun simctl shutdown "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
           # The status bar Apple's own screenshots use, in light mode.
           xcrun simctl ui "$UDID" appearance light
           xcrun simctl status_bar "$UDID" override --time "9:41" \
             --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 \
-            --batteryState charged --batteryLevel 100
+            --batteryState discharging --batteryLevel 100
 
       - name: Take the screenshots
         env:
