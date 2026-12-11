@@ -146,12 +146,13 @@ jobs:
           xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
           xcrun simctl delete "$SIM_UDID" || true
 
-  # The Apple TV app (POD-15): built, not tested yet, so tvOS support can't
-  # silently break. Needs the tvOS platform on the Mac (Xcode › Settings ›
-  # Components).
-  build-tvos:
+  # The Apple TV app (POD-15): the package's tests on tvOS, then the TV
+  # app's UI tests on an Apple TV simulator, driven with the Siri Remote.
+  # Needs the tvOS platform on the Mac (Xcode › Settings › Components).
+  build-and-test-tvos:
+    name: build-and-test (tvos)
     runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
 
@@ -168,14 +169,6 @@ jobs:
           mkdir -p "$BUILD"
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
 
-      - name: Check the tvOS platform is installed
-        run: |
-          if ! xcrun simctl list runtimes available | grep -q "tvOS"; then
-            echo "::error::The tvOS platform isn't installed on this Mac. Install it in Xcode › Settings › Components." >&2
-            xcrun simctl list runtimes
-            exit 1
-          fi
-
       - name: Install XcodeGen
         env:
           HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -185,15 +178,73 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Build the Apple TV app
+      - name: Create an Apple TV simulator for this job
         run: |
-          xcodebuild build \
+          read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 ci/pick-simulator.py tv) || true
+          if [ -z "$RUNTIME" ] || [ -z "$DEVICE_TYPE" ]; then
+            echo "::error::No Apple TV simulator available. Install the tvOS platform in Xcode › Settings › Components." >&2
+            xcrun simctl list runtimes
+            exit 1
+          fi
+          UDID=$(xcrun simctl create "CI-TV-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$DEVICE_TYPE" "$RUNTIME")
+          echo "Created $UDID ($DEVICE_TYPE, $RUNTIME)"
+          echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Test QueuecumberKit on tvOS
+        working-directory: QueuecumberKit
+        run: |
+          xcodebuild test \
+            -scheme QueuecumberKit-Package \
+            -destination "id=$SIM_UDID" \
+            -derivedDataPath "$BUILD_DIR/DerivedData-tvkit" \
+            -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build and test the Apple TV app
+        run: |
+          rm -rf TestResults.xcresult
+          xcodebuild test \
             -project Queuecumber.xcodeproj \
             -scheme QueuecumberTV \
-            -destination "generic/platform=tvOS Simulator" \
+            -destination "id=$SIM_UDID" \
+            -resultBundlePath TestResults.xcresult \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Check Danish translations
         run: python3 ci/check-localizations.py "$BUILD_DIR/DerivedData" QueuecumberTV
+
+      - name: Export UI test screenshots
+        if: always()
+        run: |
+          rm -rf screenshots
+          mkdir -p screenshots
+          if [ -d TestResults.xcresult ]; then
+            xcrun xcresulttool export attachments --path TestResults.xcresult --output-path screenshots || true
+          fi
+          ls screenshots
+          for f in screenshots/*.png; do
+            [ -f "$f" ] || continue
+            sips -s format jpeg -s formatOptions 45 -Z 700 "$f" --out "${f%.png}.jpg" >/dev/null
+            echo "SCREENSHOT-BEGIN $(basename "${f%.png}")"
+            base64 -i "${f%.png}.jpg" | fold -w 1000
+            echo "SCREENSHOT-END"
+          done
+          if [ -f screenshots/manifest.json ]; then cat screenshots/manifest.json; fi
+
+      - name: Upload UI test screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-test-screenshots-tvos
+          path: screenshots
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Delete the job's simulator
+        if: always() && env.SIM_UDID != ''
+        run: |
+          xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
+          xcrun simctl delete "$SIM_UDID" || true
