@@ -88,7 +88,7 @@ final class PlaybackUITests: XCTestCase {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
         // The list may still be redrawing as the player sheet closes.
-        XCTAssertTrue(episodeRow(1).waitForExistence(timeout: 5))
+        waitFor("exists == true", episodeRow(1), timeout: 5)
         XCTAssertTrue(episodeRow(2).exists)
         screenshot("06 Queue after")
     }
@@ -159,12 +159,9 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Share Episode"].waitForExistence(timeout: 5))
         screenshot("15 Episode menu with Share")
 
-        // Close the menu by tapping outside it.
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
-
-        // In Now Playing.
-        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 5))
-        episodeRow(0).tap()
+        // In Now Playing: play it from the menu. (The mini player's button
+        // is also labelled "Play" while nothing plays.)
+        app.buttons.matching(NSPredicate(format: "label == 'Play' AND identifier != 'miniPlayer.playPause'")).firstMatch.tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         waitFor("label CONTAINS 'First Episode'", miniInfo)
         miniInfo.tap()
