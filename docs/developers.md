@@ -7,6 +7,10 @@ permalink: /developers.html
 
 Queuecumber is open source under the [Mozilla Public License 2.0](https://github.com/tn8or/QueueCumber/blob/main/LICENSE). The code lives at [github.com/tn8or/QueueCumber](https://github.com/tn8or/QueueCumber).
 
+## Translations
+
+The app is in English and Danish: **[Translating Queuecumber]({{ '/localization.html' | relative_url }})**.
+
 ## Architecture
 
 How the app is put together, the data model, sync design and download rules: **[Architecture]({{ '/ARCHITECTURE.html' | relative_url }})**.

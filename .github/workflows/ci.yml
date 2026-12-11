@@ -105,6 +105,12 @@ jobs:
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
             CODE_SIGNING_ALLOWED=NO
 
+      - name: Check Danish translations
+        # Every string the build extracted needs a Danish translation in the
+        # String Catalog (docs/localization.md). Once is enough.
+        if: matrix.device == 'iphone'
+        run: python3 ci/check-localizations.py "$BUILD_DIR/DerivedData" Queuecumber
+
       - name: Export UI test screenshots
         if: always()
         run: |
@@ -188,3 +194,6 @@ jobs:
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Check Danish translations
+        run: python3 ci/check-localizations.py "$BUILD_DIR/DerivedData" QueuecumberTV
