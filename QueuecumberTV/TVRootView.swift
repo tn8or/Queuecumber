@@ -9,6 +9,7 @@ import SwiftUI
 /// through iCloud.
 struct TVRootView: View {
     @Environment(AppModel.self) private var model
+    @State private var showingPlayer = false
 
     var body: some View {
         @Bindable var model = model
@@ -28,6 +29,11 @@ struct TVRootView: View {
             Tab("Settings", systemImage: "gear") {
                 NavigationStack { TVSettingsView() }
             }
+        }
+        .environment(\.showNowPlaying) { showingPlayer = true }
+        .fullScreenCover(isPresented: $showingPlayer) {
+            TVNowPlayingView()
+                .environment(model)
         }
         .alert(
             "Something went wrong",

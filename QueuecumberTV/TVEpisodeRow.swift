@@ -6,9 +6,10 @@ import Storage
 import SwiftUI
 
 /// An episode in a TV list: artwork, title, show and length. Selecting it
-/// plays it; a long press opens `actions`.
+/// plays it and opens the player; a long press opens `actions`.
 struct TVEpisodeRow<Actions: View>: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.showNowPlaying) private var showNowPlaying
     let episode: Episode
     let source: ListeningSource
     var showsShow = true
@@ -18,11 +19,12 @@ struct TVEpisodeRow<Actions: View>: View {
         let isCurrent = model.playback.current?.key == episode.key
         let played = model.isPlayed(episode.key)
         Button {
-            if isCurrent {
-                model.togglePlayPause()
-            } else {
+            if !isCurrent {
                 model.play(episode.key, from: source)
+            } else if !model.playback.isPlaying {
+                model.resume()
             }
+            showNowPlaying()
         } label: {
             HStack(spacing: 30) {
                 ArtworkView(url: model.artworkURL(for: episode), cornerRadius: 12)
@@ -53,7 +55,10 @@ struct TVEpisodeRow<Actions: View>: View {
             }
         }
         .contextMenu {
-            Button("Play", systemImage: "play") { model.play(episode.key, from: source) }
+            Button("Play", systemImage: "play") {
+                model.play(episode.key, from: source)
+                showNowPlaying()
+            }
             actions()
             if played {
                 Button("Mark as Unplayed", systemImage: "circle") { model.markPlayed(episode.key, false) }
@@ -67,6 +72,7 @@ struct TVEpisodeRow<Actions: View>: View {
 /// Queue actions for an episode outside Up Next.
 struct TVQueueActions: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.showNowPlaying) private var showNowPlaying
     let episode: Episode
 
     var body: some View {
