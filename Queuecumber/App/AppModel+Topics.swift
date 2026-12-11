@@ -28,37 +28,61 @@ extension AppModel {
         topicTagging = Task { [weak self] in
             for _ in 0..<batches {
                 // Off the main thread: the model takes a moment per episode.
-                let tagged = await Task.detached(priority: .utility) {
+                // A detached task doesn't inherit cancellation, so pass it on.
+                let work = Task.detached(priority: .utility) {
                     (try? await tagger.run(limit: batch)) ?? 0
-                }.value
-                guard let self, !Task.isCancelled else { return }
+                }
+                let tagged = await withTaskCancellationHandler {
+                    await work.value
+                } onCancel: {
+                    work.cancel()
+                }
+                guard let self, !Task.isCancelled else { break }
                 if tagged > 0 { self.reloadLists() }
                 if tagged < batch { break }
             }
+            // Only now, so a new run never overlaps one that's still saving.
             self?.topicTagging = nil
         }
     }
 
-    /// Stops tagging, as the app leaves the front.
+    /// Stops tagging, as the app leaves the front. The run ends after the
+    /// episode it's on.
     func stopTaggingTopics() {
         topicTagging?.cancel()
-        topicTagging = nil
     }
 
-    /// Forgets every episode's topics and finds them again.
+    /// Forgets every episode's topics and finds them again, once a run in
+    /// progress has stopped (so it can't save stale topics afterwards).
     func retagTopics() {
-        stopTaggingTopics()
-        try? library.deleteAllTopics()
-        reloadLists()
-        tagTopics()
+        let running = topicTagging
+        running?.cancel()
+        Task { [weak self] in
+            await running?.value
+            guard let self else { return }
+            try? self.library.deleteAllTopics()
+            self.reloadLists()
+            self.tagTopics()
+        }
     }
 
-    /// Rebuilds the Topics and Suggestions lists. Cheap; nothing is stored.
+    /// Rebuilds the Topics and Suggestions lists off the main thread, a
+    /// moment after the last change, so a burst of changes (play, pause,
+    /// a refresh) costs one rebuild. Nothing is stored.
     func reloadLists() {
-        revision += 1
-        let lists = try? QueueMaintainer().lists(library: library)
-        topicPicks = lists?.topics ?? []
-        suggestionPicks = lists?.suggestions ?? []
+        listsReload?.cancel()
+        let library = library
+        listsReload = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            let lists = await Task.detached(priority: .userInitiated) {
+                try? QueueMaintainer().lists(library: library)
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.topicPicks = lists?.topics ?? []
+            self.suggestionPicks = lists?.suggestions ?? []
+            self.revision += 1
+        }
     }
 
     /// Picks of one list with their episodes, in order.

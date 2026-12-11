@@ -92,6 +92,8 @@ final class AppModel {
     @ObservationIgnored private var downloadRun: Task<Void, Never>?
     /// Running while episode topics are being found (AppModel+Topics.swift).
     @ObservationIgnored var topicTagging: Task<Void, Never>?
+    /// A pending rebuild of the Topics and Suggestions lists.
+    @ObservationIgnored var listsReload: Task<Void, Never>?
 
     init(
         library: Library? = nil,
