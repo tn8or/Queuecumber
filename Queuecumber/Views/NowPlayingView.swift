@@ -11,7 +11,9 @@ struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Wider than tall. Not the size class: on iPhone Duo unfolded both
+    /// size classes stay regular when it turns sideways.
+    @State private var isLandscape = false
 
     static let speeds: [Double] = [0.8, 1.0, 1.2, 1.5, 1.75, 2.0, 2.5, 3.0]
 
@@ -19,7 +21,7 @@ struct NowPlayingView: View {
 
     var body: some View {
         Group {
-            if showsVideo && verticalSizeClass == .compact {
+            if showsVideo && isLandscape {
                 // Phone turned sideways: just the picture, edge to edge.
                 VideoSurface(player: model.engine.player)
                     .overlay { SeekingIndicator() }
@@ -31,6 +33,7 @@ struct NowPlayingView: View {
                 player
             }
         }
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .onAppear { OrientationLock.allowLandscape(showsVideo) }
         .onChange(of: showsVideo) { _, video in OrientationLock.allowLandscape(video) }
         .onDisappear { OrientationLock.allowLandscape(false) }

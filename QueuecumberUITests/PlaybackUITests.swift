@@ -96,7 +96,7 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
 
         // Latest: every episode, newest first.
-        app.tabBars.buttons["Latest"].tap()
+        app.tab("Latest").tap()
         let latestFirst = app.buttons["latest-uitest-0"]
         XCTAssertTrue(latestFirst.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["latest-uitest-2"].exists)
@@ -109,12 +109,12 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Mark as Played"].tap()
 
         // Marked played, it leaves Up Next.
-        app.tabBars.buttons["Up Next"].tap()
+        app.tab("Up Next").tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
 
         // Library: the show and its page.
-        app.tabBars.buttons["Library"].tap()
+        app.tab("Library").tap()
         let show = app.buttons["show-Test Show"]
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         screenshot("09 Library")
@@ -139,7 +139,7 @@ final class PlaybackUITests: XCTestCase {
         // After a restart, everything starts in the chosen color.
         app.terminate()
         app.launch()
-        app.tabBars.buttons["Library"].tap()
+        app.tab("Library").tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         screenshot("11c Orange after restart")
@@ -228,7 +228,7 @@ final class PlaybackUITests: XCTestCase {
 
         // Turned sideways, the video fills the screen.
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].waitForExistence(timeout: 5))
+        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
         XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
         // Let the rotation finish before looking at it.
         let landscape = XCTNSPredicateExpectation(
