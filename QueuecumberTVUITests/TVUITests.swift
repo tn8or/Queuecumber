@@ -8,7 +8,7 @@ import XCTest
 /// (`-UITestSeed`: one show, three short local clips, no iCloud).
 final class TVUITests: XCTestCase {
     private var app: XCUIApplication!
-    private let remote = XCUIRemote.shared
+    private var remote: XCUIRemote { XCUIRemote.shared }
 
     override func setUp() {
         continueAfterFailure = false
