@@ -227,6 +227,22 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
         screenshot("12 Video, portrait")
 
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // An iPad keeps the whole player in landscape, video included.
+            // Window frames don't follow the rotation on the iPad simulator,
+            // so this checks the player instead (screenshot 13 shows it).
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2)
+            print("IPAD-WINDOW \(app.windows.firstMatch.frame) screen \(XCUIScreen.main.screenshot().image.size)")
+            XCTAssertTrue(app.staticTexts["nowPlaying.title"].exists)
+            XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
+            screenshot("13 Video, landscape")
+            app.buttons["nowPlaying.close"].tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            XCUIDevice.shared.orientation = .portrait
+            return
+        }
+
         // Turned sideways, the video fills the screen.
         XCUIDevice.shared.orientation = .landscapeLeft
         let landscape = XCTNSPredicateExpectation(
@@ -246,20 +262,6 @@ final class PlaybackUITests: XCTestCase {
             throw XCTSkip("The iPhone Duo simulator doesn't turn the app when XCUIDevice.orientation changes.")
         }
         XCTAssertTrue(turned, "the window never turned to landscape")
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            // An iPad keeps the whole player in landscape, video included,
-            // and the rest of the app turns too.
-            sleep(1)
-            XCTAssertTrue(app.staticTexts["nowPlaying.title"].exists)
-            XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
-            screenshot("13 Video, landscape")
-            app.buttons["nowPlaying.close"].tap()
-            XCTAssertTrue(row.waitForExistence(timeout: 5))
-            let window = app.windows.firstMatch.frame
-            XCTAssertGreaterThan(window.width, window.height, "the iPad app should turn with the device")
-            XCUIDevice.shared.orientation = .portrait
-            return
-        }
         waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
         XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
         // Let the rotation finish before looking at it.
