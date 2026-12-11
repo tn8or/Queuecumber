@@ -55,8 +55,6 @@ final class DanishUITests: XCTestCase {
             "Autoplay switch"
         )
         screenshot("93 Danish Settings")
-        app.swipeUp()
-        screenshot("94 Danish Settings, lower")
         app.buttons["settings.done"].tap()
 
         // Add Shows.
