@@ -19,8 +19,10 @@ struct VideoSurface: UIViewControllerRepresentable {
         controller.player = player
         controller.videoGravity = .resizeAspect
         controller.showsPlaybackControls = showsControls
+        #if os(iOS)
         // The app's own Now Playing info stays in charge of the lock screen.
         controller.updatesNowPlayingInfoCenter = false
+        #endif
         return controller
     }
 
