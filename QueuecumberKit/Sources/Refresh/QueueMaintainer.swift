@@ -69,11 +69,23 @@ public struct QueueMaintainer: Sendable {
 
     /// Listening events as the ranking reads them.
     public static func signals(from events: [ListeningEvent], publishedDates: [String: Date] = [:]) -> [ListeningSignal] {
-        events.compactMap { event -> ListeningSignal? in
+        // An episode started as the exploration pick stays one: once it has
+        // been started, a rebuild gives its queue entry the reason "in
+        // progress", so a later skip no longer says "explore" by itself.
+        let exploreReason = QueueReason.explore.rawValue
+        var firstExploredStart: [String: Date] = [:]
+        for event in events where event.kind == .started && event.queueReason == exploreReason {
+            firstExploredStart[event.episodeKey] = min(firstExploredStart[event.episodeKey] ?? event.at, event.at)
+        }
+        return events.compactMap { event -> ListeningSignal? in
             guard let kind = ListeningSignal.Kind(rawValue: event.kind.rawValue) else { return nil }
+            var explored = event.queueReason == exploreReason
+            if !explored, let since = firstExploredStart[event.episodeKey], event.at >= since {
+                explored = true
+            }
             return ListeningSignal(
                 episodeKey: event.episodeKey, podcastKey: event.podcastKey, kind: kind, at: event.at,
-                fractionHeard: event.fractionHeard, explored: event.queueReason == QueueReason.explore.rawValue,
+                fractionHeard: event.fractionHeard, explored: explored,
                 origin: origin(of: event), publishedAt: publishedDates[event.episodeKey]
             )
         }

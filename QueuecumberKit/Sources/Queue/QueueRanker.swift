@@ -356,7 +356,8 @@ public struct QueueRanker: Sendable {
     /// "Less From This Show" and abandoned ones count down; "Skip This
     /// Episode" counts down a little; switching to another episode counts
     /// nothing. Moving an episode up or down counts half, and so does
-    /// starting one picked over the queue's first suggestion. A skip of the
+    /// starting one picked over the queue's first suggestion (but not the
+    /// exploration pick, which the queue suggested). A skip of the
     /// exploration pick counts half too: it was our idea, not the user's.
     /// Everything fades over time.
     func showEvidence(_ history: [ListeningSignal], now: Date) -> [String: ShowEvidence] {
@@ -370,7 +371,9 @@ public struct QueueRanker: Sendable {
             case .abandoned, .removedFromQueue: -1
             case .movedUp: 0.5
             case .movedDown: -0.5
-            case .started: signal.origin == .chosen ? chosenWeight : 0
+            // The exploration pick was the queue's idea: starting it isn't
+            // choosing the show over the queue.
+            case .started: signal.origin == .chosen && !signal.explored ? chosenWeight : 0
             case .switched: 0
             }
             if signal.explored, signal.kind == .skipped || signal.kind == .dismissed { weight /= 2 }
