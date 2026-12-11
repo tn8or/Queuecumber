@@ -10,7 +10,8 @@ struct QueuecumberApp: App {
     nonisolated static let refreshTaskIdentifier = "dk.queuecumber.refresh"
 
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @State private var model = UITestSeed.isActive ? UITestSeed.makeModel() : AppModel()
+    @State private var model = ScreenshotSeed.isActive ? ScreenshotSeed.makeModel()
+        : UITestSeed.isActive ? UITestSeed.makeModel() : AppModel()
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
 

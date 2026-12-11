@@ -7,6 +7,9 @@ name: Queuecumber
 
 options:
   bundleIdPrefix: dk.queuecumber
+  # English is the source language; Danish comes from
+  # Queuecumber/Resources/Localizable.xcstrings (docs/localization.md).
+  developmentLanguage: en
   deploymentTarget:
     iOS: "26.0" # current and previous major iOS only
     tvOS: "26.0"
@@ -21,6 +24,10 @@ settings:
     # signed app). Forks: replace with your own, see docs/developers.md.
     DEVELOPMENT_TEAM: 4Q57LAWR77
     CODE_SIGN_STYLE: Automatic
+    # Extract every localizable string at build time, so CI can check that
+    # each one has a Danish translation (ci/check-localizations.py).
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
 
 packages:
   QueuecumberKit:
@@ -62,6 +69,8 @@ targets:
       path: Queuecumber/Info.plist
       properties:
         CFBundleDisplayName: Queuecumber
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, da]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -134,9 +143,12 @@ targets:
       - Queuecumber/Views/VideoSurface.swift
       - Queuecumber/App/UITestSeed.swift
       - Queuecumber/Resources/UITest
+      - Queuecumber/App/ScreenshotSeed.swift
+      - Queuecumber/Resources/Screenshots
       - Queuecumber/Downloads/DownloadExecutor.swift
       - Queuecumber/Playback
       - Queuecumber/Resources/PrivacyInfo.xcprivacy
+      - Queuecumber/Resources/Localizable.xcstrings
     dependencies:
       - package: QueuecumberKit
         product: Feeds
@@ -165,6 +177,8 @@ targets:
       path: QueuecumberTV/Info.plist
       properties:
         CFBundleDisplayName: Queuecumber
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, da]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UIBackgroundModes:
