@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import UIKit
 import XCTest
 
 /// Taps through the player with the app's built-in test library (one show,
@@ -225,6 +226,22 @@ final class PlaybackUITests: XCTestCase {
         miniInfo.tap()
         XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
         screenshot("12 Video, portrait")
+
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // An iPad keeps the whole player in landscape, video included.
+            // The iPad simulator reports an empty window frame, so this checks
+            // the player rather than the window's shape. Whether the app's
+            // window really turns needs a check on a real iPad.
+            XCUIDevice.shared.orientation = .landscapeLeft
+            sleep(2)
+            XCTAssertTrue(app.staticTexts["nowPlaying.title"].exists)
+            XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
+            screenshot("13 Video, landscape")
+            app.buttons["nowPlaying.close"].tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            XCUIDevice.shared.orientation = .portrait
+            return
+        }
 
         // Turned sideways, the video fills the screen.
         XCUIDevice.shared.orientation = .landscapeLeft
