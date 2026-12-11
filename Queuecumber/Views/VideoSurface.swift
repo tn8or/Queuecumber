@@ -10,14 +10,19 @@ import SwiftUI
 /// and it's what Picture in Picture builds on.
 struct VideoSurface: UIViewControllerRepresentable {
     let player: AVPlayer
+    /// The system's own controls. Off on Apple TV, where the app's Now
+    /// Playing handles the remote, so its state stays in step.
+    var showsControls = true
 
     func makeUIViewController(context: Context) -> AVPlayerViewController {
         let controller = AVPlayerViewController()
         controller.player = player
         controller.videoGravity = .resizeAspect
-        controller.showsPlaybackControls = true
+        controller.showsPlaybackControls = showsControls
+        #if os(iOS)
         // The app's own Now Playing info stays in charge of the lock screen.
         controller.updatesNowPlayingInfoCenter = false
+        #endif
         return controller
     }
 

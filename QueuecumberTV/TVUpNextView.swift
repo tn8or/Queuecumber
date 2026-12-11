@@ -8,9 +8,19 @@ import SwiftUI
 /// or hear less of its show.
 struct TVUpNextView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.showNowPlaying) private var showNowPlaying
 
     var body: some View {
         List {
+            if let current = model.playback.current, !model.queue.contains(where: { $0.key == current.key }) {
+                Section("Now Playing") {
+                    Button {
+                        showNowPlaying()
+                    } label: {
+                        Label(current.title, systemImage: model.playback.isPlaying ? "speaker.wave.2.fill" : "pause.fill")
+                    }
+                }
+            }
             ForEach(model.queue, id: \.key) { episode in
                 TVEpisodeRow(episode: episode, source: .upNext) {
                     Button("Skip This Episode", systemImage: "forward") { model.skipEpisode(episode.key) }
