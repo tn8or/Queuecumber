@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import UIKit
 import XCTest
 
 /// Taps through the player with the app's built-in test library (one show,
@@ -245,6 +246,20 @@ final class PlaybackUITests: XCTestCase {
             throw XCTSkip("The iPhone Duo simulator doesn't turn the app when XCUIDevice.orientation changes.")
         }
         XCTAssertTrue(turned, "the window never turned to landscape")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            // An iPad keeps the whole player in landscape, video included,
+            // and the rest of the app turns too.
+            sleep(1)
+            XCTAssertTrue(app.staticTexts["nowPlaying.title"].exists)
+            XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
+            screenshot("13 Video, landscape")
+            app.buttons["nowPlaying.close"].tap()
+            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            let window = app.windows.firstMatch.frame
+            XCTAssertGreaterThan(window.width, window.height, "the iPad app should turn with the device")
+            XCUIDevice.shared.orientation = .portrait
+            return
+        }
         waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
         XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
         // Let the rotation finish before looking at it.

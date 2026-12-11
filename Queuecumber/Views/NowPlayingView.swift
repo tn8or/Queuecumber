@@ -21,8 +21,9 @@ struct NowPlayingView: View {
 
     var body: some View {
         Group {
-            if showsVideo && isLandscape {
-                // Phone turned sideways: just the picture, edge to edge.
+            if showsVideo && isLandscape && OrientationLock.isPhone {
+                // Phone turned sideways: just the picture, edge to edge. An
+                // iPad keeps the player: its screen has room for both.
                 VideoSurface(player: model.engine.player)
                     .overlay { SeekingIndicator() }
                     .ignoresSafeArea()

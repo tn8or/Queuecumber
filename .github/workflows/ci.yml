@@ -26,12 +26,12 @@ jobs:
     # GitHub-hosted runners, e.g. while the Mac is asleep or away.
     runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
     timeout-minutes: 30
-    # The UI tests run on an ordinary iPhone and on iPhone Duo, whose tab
-    # bar and rotation differ.
+    # The UI tests run on an ordinary iPhone, on iPhone Duo and on iPad,
+    # whose tab bar and rotation differ.
     strategy:
       fail-fast: false
       matrix:
-        device: [iphone, duo]
+        device: [iphone, duo, ipad]
     steps:
       - uses: actions/checkout@v7
 
