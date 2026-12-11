@@ -47,7 +47,7 @@ final class ImportUITests: XCTestCase {
     }
 
     func testLibraryOffersOPMLExport() {
-        app.tabBars.buttons["Library"].firstMatch.tap()
+        app.tab("Library").tap()
         let export = app.buttons["library.exportOPML"]
         if !export.waitForExistence(timeout: 5) {
             app.swipeUp()

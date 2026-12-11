@@ -26,6 +26,12 @@ jobs:
     # GitHub-hosted runners, e.g. while the Mac is asleep or away.
     runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
     timeout-minutes: 30
+    # The UI tests run on an ordinary iPhone and on iPhone Duo, whose tab
+    # bar and rotation differ.
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [iphone, duo]
     steps:
       - uses: actions/checkout@v7
 
@@ -47,6 +53,8 @@ jobs:
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
 
       - name: Test QueuecumberKit
+        # The package has no UI: once is enough.
+        if: matrix.device == 'iphone'
         run: swift test --package-path QueuecumberKit --scratch-path "$BUILD_DIR/swiftpm"
 
       - name: Install XcodeGen
@@ -61,30 +69,23 @@ jobs:
       - name: Create a simulator for this job
         # A fresh simulator per job: two runners on one Mac would otherwise
         # share (and shut down, or reinstall on) the same device.
+        env:
+          DEVICE: ${{ matrix.device }}
         run: |
           # python3 ships with Xcode; jq may not be installed on a self-hosted Mac.
-          read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 -c '
-          import json, re, sys
-          devices = json.load(sys.stdin)["devices"]
-          phones = [(runtime, d) for runtime, ds in devices.items() if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")]
-          # Prefer an ordinary iPhone (iPhone 17, 17 Pro, …) on a general
-          # runtime: a device-specific runtime (iOS-27-2-iPhone19-4) and new
-          # form factors such as iPhone Duo lay the app out differently, so
-          # the UI tests would fail for reasons other than the change.
-          def ordinary(runtime, device):
-              return (re.search(r"SimRuntime\.iOS-[0-9-]+$", runtime) is not None
-                      and re.search(r"SimDeviceType\.iPhone-[0-9]+(-Pro|-Pro-Max|-Plus|-Air)?$", device["deviceTypeIdentifier"]) is not None)
-          preferred = [p for p in phones if ordinary(*p)] or phones
-          if preferred:
-              runtime, device = preferred[-1]
-              print(runtime, device["deviceTypeIdentifier"])
-          ') || true
+          read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 ci/pick-simulator.py "$DEVICE") || true
           if [ -z "$RUNTIME" ] || [ -z "$DEVICE_TYPE" ]; then
-            echo "::error::No iPhone simulator runtime available. Install one in Xcode › Settings › Components." >&2
+            if [ "$DEVICE" = duo ] && [ "$RUNNER_ENVIRONMENT" != "self-hosted" ]; then
+              # GitHub's Macs may not have the iPhone Duo runtime yet.
+              echo "::notice::No iPhone Duo simulator on this runner: skipping the iPhone Duo tests."
+              echo "SKIP_TESTS=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            echo "::error::No $DEVICE simulator available. Install its runtime in Xcode › Settings › Components." >&2
             xcrun simctl list devices available
             exit 1
           fi
-          UDID=$(xcrun simctl create "CI-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$DEVICE_TYPE" "$RUNTIME")
+          UDID=$(xcrun simctl create "CI-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$DEVICE" "$DEVICE_TYPE" "$RUNTIME")
           echo "Created $UDID ($DEVICE_TYPE, $RUNTIME)"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           # Boot it now and wait until it's fully up, so the first UI test
@@ -92,6 +93,7 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
 
       - name: Build and test
+        if: env.SKIP_TESTS != '1'
         run: |
           rm -rf TestResults.xcresult
           xcodebuild test \
@@ -127,7 +129,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ui-test-screenshots
+          name: ui-test-screenshots-${{ matrix.device }}
           path: screenshots
           if-no-files-found: ignore
           retention-days: 14
