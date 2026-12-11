@@ -59,4 +59,4 @@ If you ship a fork, please:
 
 ## App Store screenshots
 
-The **Screenshots** workflow (Actions tab, run by hand) makes the App Store screenshots on the project's Mac: a 6.9-inch iPhone and a 13-inch iPad. The app starts with `-ScreenshotSeed`, a made-up library of invented shows with original artwork (`Queuecumber/Resources/Screenshots`, drawn by `design/screenshot-art.py`), so no real subscription list is ever shown. `ScreenshotTests` taps through the app, and the full-size PNGs come out as one artifact per device.
+The **Screenshots** workflow (Actions tab, run by hand) makes the App Store screenshots on the project's Mac: a 6.9-inch iPhone, a 13-inch iPad and Apple TV 4K, in English and Danish. The app starts with `-ScreenshotSeed`, a made-up library of invented shows with original artwork (`Queuecumber/Resources/Screenshots`, drawn by `design/screenshot-art.py`), so no real subscription list is ever shown. `ScreenshotTests` (and `TVScreenshotTests` on Apple TV) taps through the app, and the full-size PNGs come out as one artifact per device.

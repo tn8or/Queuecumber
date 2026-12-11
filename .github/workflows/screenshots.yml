@@ -18,6 +18,7 @@ on:
       - Queuecumber/App/ScreenshotSeed.swift
       - Queuecumber/Resources/Screenshots/**
       - QueuecumberUITests/ScreenshotTests.swift
+      - QueuecumberTVUITests/TVScreenshotTests.swift
       - .github/workflows/screenshots.yml
 
 permissions:
@@ -33,8 +34,8 @@ jobs:
       fail-fast: false
       matrix:
         # 6.9" iPhone and 13" iPad: App Store Connect scales these down for
-        # the smaller sizes.
-        device: [iphone-max, ipad-13]
+        # the smaller sizes. Apple TV 4K: 3840 x 2160.
+        device: [iphone-max, ipad-13, tv]
         # English for every store page but Denmark's, Danish for that one.
         language: [en, da]
     steps:
@@ -75,28 +76,34 @@ jobs:
           xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE"
           xcrun simctl shutdown "$UDID"
           xcrun simctl bootstatus "$UDID" -b
-          # The status bar Apple's own screenshots use, in light mode.
-          xcrun simctl ui "$UDID" appearance light
-          xcrun simctl status_bar "$UDID" override --time "9:41" \
+          xcrun simctl ui "$UDID" appearance light || true
+          # The status bar Apple's own screenshots use (Apple TV has none).
+          [ "$DEVICE" = tv ] || xcrun simctl status_bar "$UDID" override --time "9:41" \
             --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 \
             --batteryState discharging --batteryLevel 100
 
       - name: Take the screenshots
         env:
+          DEVICE: ${{ matrix.device }}
           # xcodebuild hands TEST_RUNNER_ variables to the test runner, without
           # the prefix: ScreenshotTests runs only with SCREENSHOTS=1.
           TEST_RUNNER_SCREENSHOTS: "1"
           TEST_RUNNER_SCREENSHOT_LANGUAGE: ${{ matrix.language }}
         run: |
           rm -rf Screenshots.xcresult
+          if [ "$DEVICE" = tv ]; then
+            SCHEME=QueuecumberTV; TESTS=QueuecumberTVUITests/TVScreenshotTests
+          else
+            SCHEME=Queuecumber; TESTS=QueuecumberUITests/ScreenshotTests
+          fi
           xcodebuild test \
             -project Queuecumber.xcodeproj \
-            -scheme Queuecumber \
+            -scheme "$SCHEME" \
             -destination "id=$SIM_UDID" \
-            -only-testing:QueuecumberUITests/ScreenshotTests \
+            -only-testing:"$TESTS" \
             -resultBundlePath Screenshots.xcresult \
-            -derivedDataPath "$HOME/Library/Caches/queuecumber-screenshots/$RUNNER_NAME" \
+            -derivedDataPath "$HOME/Library/Caches/queuecumber-screenshots/$RUNNER_NAME-$DEVICE" \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Name the screenshots
