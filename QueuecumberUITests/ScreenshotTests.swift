@@ -7,8 +7,24 @@ import XCTest
 /// The App Store screenshots, from the made-up library (`-ScreenshotSeed`).
 /// Runs only from the Screenshots workflow (screenshots.yml), which sets
 /// SCREENSHOTS=1 and saves the full-size images it attaches.
+/// SCREENSHOT_LANGUAGE=da makes the Danish set.
 final class ScreenshotTests: XCTestCase {
     private var app: XCUIApplication!
+
+    private static var danish: Bool {
+        ProcessInfo.processInfo.environment["SCREENSHOT_LANGUAGE"] == "da"
+    }
+
+    /// Labels the test finds things by, in the language being shot.
+    private func label(_ english: String) -> String {
+        guard Self.danish else { return english }
+        return [
+            "Up Next": "Næste",
+            "Latest": "Nyeste",
+            "Library": "Bibliotek",
+            "Add Show": "Tilføj podcast",
+        ][english] ?? english
+    }
 
     override func setUpWithError() throws {
         try XCTSkipUnless(
@@ -17,7 +33,9 @@ final class ScreenshotTests: XCTestCase {
         )
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-ScreenshotSeed", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = Self.danish
+            ? ["-ScreenshotSeed", "-AppleLanguages", "(da)", "-AppleLocale", "da_DK"]
+            : ["-ScreenshotSeed", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
     }
 
@@ -56,13 +74,13 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["nowPlaying.close"].tap()
 
         // 3. Latest episodes from every show.
-        app.tab("Latest").tap()
+        app.tab(label("Latest")).tap()
         sleep(1)
         shoot("03-latest")
 
         // 4. Library, then one show.
-        app.tab("Library").tap()
-        let show = app.buttons["show-The Quiet Engine"]
+        app.tab(label("Library")).tap()
+        let show = app.buttons[Self.danish ? "show-Den stille motor" : "show-The Quiet Engine"]
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         shoot("04-library")
         show.tap()
@@ -71,22 +89,22 @@ final class ScreenshotTests: XCTestCase {
         app.backButton().tap()
 
         // 5. Searching for a show.
-        app.tab("Up Next").tap()
-        let addShow = app.buttons["Add Show"].firstMatch
+        app.tab(label("Up Next")).tap()
+        let addShow = app.buttons[label("Add Show")].firstMatch
         XCTAssertTrue(addShow.waitForExistence(timeout: 5))
         addShow.tap()
         let field = app.searchFields.firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5))
         field.tap()
-        field.typeText("gardening\n")
-        XCTAssertTrue(app.staticTexts["Gardening After Dark"].waitForExistence(timeout: 5))
+        field.typeText(Self.danish ? "have\n" : "gardening\n")
+        XCTAssertTrue(app.staticTexts[Self.danish ? "Haven efter mørke" : "Gardening After Dark"].waitForExistence(timeout: 5))
         shoot("06-search")
 
         // 6. Settings: sync and search provider. A fresh start, rather than
         // finding the sheet's close button while the search field is active.
         app.terminate()
         app.launch()
-        app.tab("Library").tap()
+        app.tab(label("Library")).tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         _ = app.scrolledTo(app.descendants(matching: .any)["settings.searchProvider"])

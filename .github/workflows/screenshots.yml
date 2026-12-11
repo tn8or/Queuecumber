@@ -35,6 +35,8 @@ jobs:
         # 6.9" iPhone and 13" iPad: App Store Connect scales these down for
         # the smaller sizes.
         device: [iphone-max, ipad-13]
+        # English for every store page but Denmark's, Danish for that one.
+        language: [en, da]
     steps:
       - uses: actions/checkout@v7
 
@@ -53,6 +55,7 @@ jobs:
       - name: Create a simulator for this job
         env:
           DEVICE: ${{ matrix.device }}
+          LANGUAGE: ${{ matrix.language }}
         run: |
           read -r RUNTIME DEVICE_TYPE < <(xcrun simctl list devices available -j | xcrun python3 ci/pick-simulator.py "$DEVICE") || true
           if [ -z "$RUNTIME" ] || [ -z "$DEVICE_TYPE" ]; then
@@ -60,15 +63,16 @@ jobs:
             xcrun simctl list devices available
             exit 1
           fi
-          UDID=$(xcrun simctl create "Shots-$GITHUB_RUN_ID-$DEVICE" "$DEVICE_TYPE" "$RUNTIME")
+          UDID=$(xcrun simctl create "Shots-$GITHUB_RUN_ID-$DEVICE-$LANGUAGE" "$DEVICE_TYPE" "$RUNTIME")
           echo "Created $UDID ($DEVICE_TYPE, $RUNTIME)"
           echo "SIM_UDID=$UDID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$UDID" -b
-          # English (US) for the whole simulator, so the status bar reads
-          # 9:41 rather than the Mac's own format (09.41 on a Danish Mac).
+          # The simulator's own language and region, so the status bar reads
+          # 9:41 in English and 09.41 in Danish, whatever the Mac uses.
           # The setting takes effect after a restart.
-          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array en
-          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string en_US
+          if [ "$LANGUAGE" = da ]; then LOCALE=da_DK; else LOCALE=en_US; fi
+          xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array "$LANGUAGE"
+          xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string "$LOCALE"
           xcrun simctl shutdown "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           # The status bar Apple's own screenshots use, in light mode.
@@ -83,6 +87,7 @@ jobs:
           # xcodebuild hands TEST_RUNNER_ variables to the test runner, without
           # the prefix: ScreenshotTests runs only with SCREENSHOTS=1.
           TEST_RUNNER_SCREENSHOTS: "1"
+          TEST_RUNNER_SCREENSHOT_LANGUAGE: ${{ matrix.language }}
         run: |
           rm -rf Screenshots.xcresult
           xcodebuild test \
@@ -97,7 +102,7 @@ jobs:
       - name: Name the screenshots
         if: always()
         env:
-          DEVICE: ${{ matrix.device }}
+          DEVICE: ${{ matrix.device }}-${{ matrix.language }}
         run: |
           rm -rf raw app-store
           mkdir -p raw app-store
@@ -129,7 +134,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: app-store-screenshots-${{ matrix.device }}
+          name: app-store-screenshots-${{ matrix.device }}-${{ matrix.language }}
           path: app-store
           if-no-files-found: error
           retention-days: 30
