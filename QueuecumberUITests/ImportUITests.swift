@@ -42,6 +42,7 @@ final class ImportUITests: XCTestCase {
         let found = step.waitForExistence(timeout: 5)
         dumpOnFailure(found)
         XCTAssertTrue(found)
+        XCTAssertTrue(app.descendants(matching: .any)["appleImport.addShortcut"].firstMatch.exists)
         screenshot("20 Import from Apple Podcasts")
     }
 
