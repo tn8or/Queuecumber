@@ -3,24 +3,40 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import AVFoundation
+import Observation
 import Playback
 
 /// `PlayerEngine` on top of `AVPlayer`.
+///
+/// A seek pauses the player until it has landed, then plays on if it was
+/// playing. Without that, a streamed episode (video above all) keeps
+/// playing from where it was while it fetches the new position, so what's
+/// heard and seen doesn't match the time shown.
+@Observable
 @MainActor
 final class AVPlayerEngine: PlayerEngine {
-    let player = AVPlayer()
-    var onFinish: (@MainActor () -> Void)?
+    @ObservationIgnored let player = AVPlayer()
+    @ObservationIgnored var onFinish: (@MainActor () -> Void)?
 
-    private var endObserver: (any NSObjectProtocol)?
+    @ObservationIgnored private var endObserver: (any NSObjectProtocol)?
 
-    /// Where the last seek is going, until it lands. `AVPlayer` keeps
-    /// reporting the old time while it seeks (longer for video, which has
-    /// to decode up to the exact frame), so without this the scrubber
-    /// jumps back after a release and a position saved right after a seek
-    /// is the old one.
-    private var pendingSeek: TimeInterval?
-    /// Counts seeks, so only the latest one clears `pendingSeek`.
-    private var seekGeneration = 0
+    /// Where the last seek is going, until it lands. `AVPlayer` reports the
+    /// old time while it seeks, so without this the scrubber jumps back
+    /// after a release and a position saved right after a seek is the old
+    /// one.
+    private(set) var pendingSeek: TimeInterval?
+    /// Counts seeks, so only the latest one ends the wait.
+    @ObservationIgnored private var seekGeneration = 0
+    /// Play once the pending seek has landed: it was playing when the seek
+    /// began, or play was pressed during it.
+    @ObservationIgnored private var resumeAfterSeek = false
+
+    /// How long to wait for a seek before playing on anyway, so a seek that
+    /// never finishes (a stalled stream) can't leave the player stuck.
+    static let seekTimeout: Duration = .seconds(15)
+
+    /// Fetching a new position; the player is held paused meanwhile.
+    var isSeeking: Bool { pendingSeek != nil }
 
     var currentTime: TimeInterval {
         if let pendingSeek { return pendingSeek }
@@ -37,7 +53,9 @@ final class AVPlayerEngine: PlayerEngine {
         let item = AVPlayerItem(url: url)
         // Keeps voices natural at higher speeds.
         item.audioTimePitchAlgorithm = .timeDomain
-        pendingSeek = nil
+        // Starts paused: the controller plays it when it should.
+        endSeek()
+        player.pause()
         player.replaceCurrentItem(with: item)
         if startAt > 0 {
             seekExactly(to: startAt)
@@ -54,10 +72,16 @@ final class AVPlayerEngine: PlayerEngine {
 
     func play(rate: Float) {
         player.defaultRate = rate
-        player.play()
+        if isSeeking {
+            // Starts once the new position is there.
+            resumeAfterSeek = true
+        } else {
+            player.play()
+        }
     }
 
     func pause() {
+        resumeAfterSeek = false
         player.pause()
     }
 
@@ -68,15 +92,19 @@ final class AVPlayerEngine: PlayerEngine {
     func unload() {
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
         endObserver = nil
-        pendingSeek = nil
+        endSeek()
         player.replaceCurrentItem(with: nil)
     }
 
-    /// Seeks to the exact time asked for. The default tolerance lets a
-    /// video land on the nearest keyframe, which can be many seconds off
-    /// and doesn't match the time shown. A newer seek cancels an older one
-    /// still in flight.
+    /// Pauses, seeks to the exact time asked for, and plays on once it has
+    /// landed if it was playing. The default tolerance lets a video land on
+    /// the nearest keyframe, which can be many seconds off. A newer seek
+    /// replaces one still in flight.
     private func seekExactly(to time: TimeInterval) {
+        if player.timeControlStatus != .paused {
+            resumeAfterSeek = true
+            player.pause()
+        }
         seekGeneration += 1
         let generation = seekGeneration
         pendingSeek = time
@@ -85,10 +113,23 @@ final class AVPlayerEngine: PlayerEngine {
             toleranceBefore: .zero,
             toleranceAfter: .zero
         ) { [weak self] _ in
-            Task { @MainActor in
-                guard let self, self.seekGeneration == generation else { return }
-                self.pendingSeek = nil
-            }
+            Task { @MainActor in self?.seekLanded(generation) }
         }
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.seekTimeout)
+            self?.seekLanded(generation)
+        }
+    }
+
+    private func seekLanded(_ generation: Int) {
+        guard generation == seekGeneration, isSeeking else { return }
+        let resume = resumeAfterSeek
+        endSeek()
+        if resume { player.play() }
+    }
+
+    private func endSeek() {
+        pendingSeek = nil
+        resumeAfterSeek = false
     }
 }

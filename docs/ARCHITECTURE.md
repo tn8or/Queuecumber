@@ -36,6 +36,7 @@ The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple
 - v1: playback speed per show (0.5–3×) and a sleep timer (a set time, or the end of the episode).
 - Playback logic lives in the `Playback` module (`PlaybackController`), behind a small `PlayerEngine` protocol, so it's tested without a device and shared by iPhone, iPad and Apple TV. Defaults:
   - **autoplay off**: when an episode ends, the next one in the queue is loaded but waits;
+  - a seek (scrubbing or skipping) pauses until the new position has loaded, with a spinner over a video, then plays on; a seek lands on the exact time, not the nearest keyframe;
   - back **15 s**, forward **30 s**; headphone/car/lock-screen next and previous skip time, or (a setting) episodes;
   - an episode counts as **played** in its last **120 s** (episodes over 10 minutes) or past **90 %**. It then leaves the queue and starts from the top next time.
   - **at launch** the episode played last is loaded again, paused at its position, so play on the lock screen, headphones or in the car continues it. That's the most recently played episode that's started, not finished, of a show still followed, and wasn't left with a skip or taken out of Up Next. With sync on, a newer play from another device replaces what's loaded, while the app is in front or as it comes to the front, if nothing is playing and nothing was done in the player here since. It needs no record of its own: it's read from the synced `playState` (`lastPlayedAt`) and listening events.

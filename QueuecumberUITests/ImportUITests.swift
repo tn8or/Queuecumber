@@ -42,11 +42,12 @@ final class ImportUITests: XCTestCase {
         let found = step.waitForExistence(timeout: 5)
         dumpOnFailure(found)
         XCTAssertTrue(found)
+        XCTAssertTrue(app.descendants(matching: .any)["appleImport.addShortcut"].firstMatch.exists)
         screenshot("20 Import from Apple Podcasts")
     }
 
     func testLibraryOffersOPMLExport() {
-        app.tabBars.buttons["Library"].firstMatch.tap()
+        app.tab("Library").tap()
         let export = app.buttons["library.exportOPML"]
         if !export.waitForExistence(timeout: 5) {
             app.swipeUp()

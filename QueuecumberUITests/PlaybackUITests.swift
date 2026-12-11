@@ -96,7 +96,7 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
 
         // Latest: every episode, newest first.
-        app.tabBars.buttons["Latest"].tap()
+        app.tab("Latest").tap()
         let latestFirst = app.buttons["latest-uitest-0"]
         XCTAssertTrue(latestFirst.waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons["latest-uitest-2"].exists)
@@ -109,12 +109,12 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Mark as Played"].tap()
 
         // Marked played, it leaves Up Next.
-        app.tabBars.buttons["Up Next"].tap()
+        app.tab("Up Next").tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
 
         // Library: the show and its page.
-        app.tabBars.buttons["Library"].tap()
+        app.tab("Library").tap()
         let show = app.buttons["show-Test Show"]
         XCTAssertTrue(show.waitForExistence(timeout: 5))
         screenshot("09 Library")
@@ -123,13 +123,13 @@ final class PlaybackUITests: XCTestCase {
         screenshot("10 Show")
 
         // Settings.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        app.backButton().tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         screenshot("11 Settings")
 
         // The accent colour follows the setting at once.
-        app.buttons["settings.accent"].tap()
+        app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Orange"].tap()
         // Picking a color goes back to Settings by itself.
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
@@ -139,12 +139,12 @@ final class PlaybackUITests: XCTestCase {
         // After a restart, everything starts in the chosen color.
         app.terminate()
         app.launch()
-        app.tabBars.buttons["Library"].tap()
+        app.tab("Library").tap()
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         screenshot("11c Orange after restart")
         // Back to the default for the tests that follow.
-        app.buttons["settings.accent"].tap()
+        app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Cucumber"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         app.buttons["settings.done"].tap()
@@ -201,9 +201,18 @@ final class PlaybackUITests: XCTestCase {
         // It stays there once the seek has landed, rather than going back.
         sleep(2)
         XCTAssertTrue(["0:00:14", "0:00:15", "0:00:16"].contains(elapsed.label), "elapsed is \(elapsed.label)")
+
+        // Playing, a scrub back to 0:00:05 plays on from there, not from
+        // where it was.
+        playPause.tap()
+        waitFor("label == 'Pause'", playPause)
+        scrubber.adjust(toNormalizedSliderPosition: 0.25)
+        waitFor("label IN {'0:00:04', '0:00:05', '0:00:06', '0:00:07', '0:00:08'}", elapsed)
+        XCTAssertEqual(playPause.label, "Pause")
+        screenshot("12c Video scrubbed back while playing")
     }
 
-    func testVideoGoesFullScreenInLandscape() {
+    func testVideoGoesFullScreenInLandscape() throws {
         app.terminate()
         app.launchArguments += ["-UITestVideo"]
         app.launch()
@@ -219,9 +228,6 @@ final class PlaybackUITests: XCTestCase {
 
         // Turned sideways, the video fills the screen.
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
-        // Let the rotation finish before looking at it.
         let landscape = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in
                 let frame = self.app.windows.firstMatch.frame
@@ -229,7 +235,19 @@ final class PlaybackUITests: XCTestCase {
             },
             object: nil
         )
-        XCTAssertEqual(XCTWaiter.wait(for: [landscape], timeout: 5), .completed)
+        let turned = XCTWaiter.wait(for: [landscape], timeout: 5) == .completed
+        if !turned && XCUIScreen.screens.count > 1 {
+            // iPhone Duo (two displays): its simulator takes the orientation
+            // but never turns the app's window, so there is no landscape to
+            // test here. The player goes full screen on its shape, which
+            // ordinary iPhones test.
+            XCUIDevice.shared.orientation = .portrait
+            throw XCTSkip("The iPhone Duo simulator doesn't turn the app when XCUIDevice.orientation changes.")
+        }
+        XCTAssertTrue(turned, "the window never turned to landscape")
+        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
+        XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
+        // Let the rotation finish before looking at it.
         sleep(1)
         let video = app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].frame
         let window = app.windows.firstMatch.frame

@@ -53,8 +53,9 @@ final class ShortcutImport {
     var openAddSheets = 0
 }
 
-/// The ready-made Apple Podcasts Shortcut, shared from iCloud. Until it's
-/// published, the import screen shows how to build it instead.
+/// The ready-made Apple Podcasts Shortcut, shared from iCloud. The import
+/// screen also shows how to build it, for anyone who'd rather not add a
+/// shared Shortcut.
 enum AppleImportShortcut {
-    static let link: URL? = nil
+    static let link: URL? = URL(string: "https://www.icloud.com/shortcuts/eec0cbef10894a8da0d76cff1376a808")
 }

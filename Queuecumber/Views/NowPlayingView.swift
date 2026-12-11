@@ -11,7 +11,9 @@ struct NowPlayingView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
-    @Environment(\.verticalSizeClass) private var verticalSizeClass
+    /// Wider than tall. Not the size class: on iPhone Duo unfolded both
+    /// size classes stay regular when it turns sideways.
+    @State private var isLandscape = false
 
     static let speeds = PlaybackSpeeds.all
 
@@ -19,9 +21,10 @@ struct NowPlayingView: View {
 
     var body: some View {
         Group {
-            if showsVideo && verticalSizeClass == .compact {
+            if showsVideo && isLandscape {
                 // Phone turned sideways: just the picture, edge to edge.
                 VideoSurface(player: model.engine.player)
+                    .overlay { SeekingIndicator() }
                     .ignoresSafeArea()
                     .background(.black)
                     .statusBarHidden()
@@ -30,6 +33,7 @@ struct NowPlayingView: View {
                 player
             }
         }
+        .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { isLandscape = $0 }
         .onAppear { OrientationLock.allowLandscape(showsVideo) }
         .onChange(of: showsVideo) { _, video in OrientationLock.allowLandscape(video) }
         .onDisappear { OrientationLock.allowLandscape(false) }
@@ -42,6 +46,7 @@ struct NowPlayingView: View {
                     if episode.isVideo {
                         VideoSurface(player: model.engine.player)
                             .aspectRatio(16 / 9, contentMode: .fit)
+                            .overlay { SeekingIndicator() }
                             .clipShape(RoundedRectangle(cornerRadius: 12))
                     } else {
                         ArtworkView(url: model.artworkURL(for: episode), cornerRadius: 16)
@@ -133,6 +138,22 @@ struct NowPlayingView: View {
 
     static func format(_ speed: Double) -> String {
         speed.formatted(.number.precision(.fractionLength(0...2))) + "×"
+    }
+}
+
+/// A spinner over the video while the player fetches a new position.
+private struct SeekingIndicator: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        if model.engine.isSeeking {
+            ProgressView()
+                .controlSize(.large)
+                .tint(.white)
+                .padding(12)
+                .background(.black.opacity(0.4), in: Circle())
+                .accessibilityIdentifier("nowPlaying.seeking")
+        }
     }
 }
 
