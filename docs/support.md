@@ -1,0 +1,32 @@
+---
+layout: page
+title: Support
+permalink: /support.html
+---
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+Need help with Queuecumber, found a bug or have an idea? Here's how to get in touch.
+
+## Get help
+
+- **Email:** [t@tommyeriksen.dk](mailto:t@tommyeriksen.dk). Please say which iPhone and iOS version you use, and what happened.
+- **Bugs and ideas:** open an issue on [GitHub](https://github.com/tn8or/QueueCumber/issues). Issues there are public, so leave out private feed addresses.
+
+Queuecumber is made by one person in Denmark, so answers can take a few days.
+
+## Common questions
+
+**How do I move my shows from Apple Podcasts?**
+Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-shows-from-apple-podcasts) walks through it.
+
+**Do I need an account?**
+No. Queuecumber has no account and no server. iCloud sync is optional and uses your own iCloud.
+
+**A show says "Not available securely".**
+Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).
+
+**Sync doesn't work.**
+Check that you're signed in to the same iCloud account on both devices, then turn **Sync with iCloud** on in Queuecumber's settings on each device. Settings shows whether iCloud is available.
+
+**How do I delete my data?**
+Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** in settings first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).

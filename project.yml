@@ -69,10 +69,16 @@ targets:
           - remote-notification
         BGTaskSchedulerPermittedIdentifiers:
           - dk.queuecumber.refresh
-        # Landscape is only allowed while a video plays (OrientationLock.swift);
-        # the app is otherwise portrait.
+        # iPhone: landscape is only allowed while a video plays
+        # (OrientationLock.swift); the app is otherwise portrait.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # iPad: every orientation, as iPadOS windows can take any shape.
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
@@ -101,7 +107,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dk.queuecumber.app
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"
+        # iPhone and iPad (the iPad app also runs on Apple silicon Macs).
+        TARGETED_DEVICE_FAMILY: "1,2"
     scheme:
       testTargets:
         - QueuecumberTests

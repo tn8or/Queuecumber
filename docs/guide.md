@@ -31,9 +31,8 @@ Your queue ranks new and unfinished episodes by a few simple rules:
 - **Something different:** the 5th place in Up Next goes to a show you haven't listened to lately, so the queue doesn't only feed itself.
 - **Newer episodes** rank higher. Daily news shows fade faster than weekly ones.
 - **Episodes you've started** stay near the top. For serial shows, the next episode follows the last one you finished.
-- **Pinned shows** always go first.
 
-Move or remove anything by hand: your changes stay put and also teach the ranking. Queuecumber can tell you why an episode is where it is.
+Use **Play Next**, **Play Last**, **Skip** or **Less From This Show** to change the order by hand: your changes stay put and also teach the ranking.
 
 **Autoplay** (on or off) decides whether the next episode starts by itself.
 
@@ -42,7 +41,7 @@ Move or remove anything by hand: your changes stay put and also teach the rankin
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.
 - Per show you can choose **Follow the queue**, **Always download** (with a maximum number of episodes, 3 by default) or **Never download**.
 - A **storage cap** (5 GB by default) limits the total. When it's full, fewer episodes are downloaded; nothing in your top 5 is deleted to make room.
-- **Wi-Fi only** keeps downloads and sync off mobile data.
+- **Only on Wi-Fi** keeps downloads off mobile data.
 
 Downloads clean up after themselves:
 

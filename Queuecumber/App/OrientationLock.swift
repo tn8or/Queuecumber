@@ -4,11 +4,13 @@
 
 import UIKit
 
-/// The app is portrait, except while the player shows a video: then the
-/// phone may turn to landscape for a full-screen picture.
+/// On iPhone the app is portrait, except while the player shows a video:
+/// then the phone may turn to landscape for a full-screen picture. On iPad
+/// every orientation is allowed all the time.
 @MainActor
 final class AppDelegate: NSObject, UIApplicationDelegate {
-    fileprivate static var allowed: UIInterfaceOrientationMask = .portrait
+    fileprivate static var allowed: UIInterfaceOrientationMask =
+        OrientationLock.isPhone ? .portrait : .all
 
     func application(
         _ application: UIApplication,
@@ -20,8 +22,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
 @MainActor
 enum OrientationLock {
+    /// iPhone (iPhone Duo included): the only devices that lock to portrait.
+    static var isPhone: Bool { UIDevice.current.userInterfaceIdiom == .phone }
+
     /// Allows landscape (a video is on screen) or goes back to portrait.
+    /// Does nothing on iPad, which turns freely.
     static func allowLandscape(_ allow: Bool) {
+        guard isPhone else { return }
         let mask: UIInterfaceOrientationMask = allow ? .allButUpsideDown : .portrait
         guard AppDelegate.allowed != mask else { return }
         AppDelegate.allowed = mask
