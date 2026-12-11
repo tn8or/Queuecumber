@@ -139,35 +139,60 @@ struct NowPlayingView: View {
 /// Elapsed and remaining time with a scrubber, refreshed every second.
 private struct ProgressSection: View {
     @Environment(AppModel.self) private var model
-    @State private var scrubbing: Double?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { _ in
             // Until the player has loaded the item (say, a position synced
             // from another device, not yet played here), use the length
             // the feed gives, so the scrubber isn't drawn as full.
-            let duration = model.engine.duration ?? model.playback.current?.duration ?? 0
-            let elapsed = scrubbing ?? model.engine.currentTime
-            VStack(spacing: 4) {
-                Slider(
-                    value: Binding(get: { elapsed }, set: { scrubbing = $0 }),
-                    in: 0...max(duration, 1),
-                    onEditingChanged: { editing in
-                        if !editing, let target = scrubbing {
-                            model.seek(to: target)
-                            scrubbing = nil
-                        }
+            ProgressScrubber(
+                playerTime: model.engine.currentTime,
+                duration: model.engine.duration ?? model.playback.current?.duration ?? 0,
+                seek: { model.seek(to: $0) }
+            )
+        }
+    }
+}
+
+/// The scrubber and its labels. While a finger is on it, the labels follow
+/// the finger, not the player, and the player isn't moved until it's let
+/// go. Its own view, so the drag state is read in its own `body` and the
+/// labels redraw on every move, not just on the timeline's tick.
+private struct ProgressScrubber: View {
+    let playerTime: TimeInterval
+    let duration: TimeInterval
+    let seek: (TimeInterval) -> Void
+
+    @State private var scrubbing: Double?
+
+    var body: some View {
+        let elapsed = scrubbing ?? playerTime
+        VStack(spacing: 4) {
+            Slider(
+                value: Binding(get: { elapsed }, set: { scrubbing = $0 }),
+                in: 0...max(duration, 1),
+                onEditingChanged: { editing in
+                    if editing {
+                        // Hold the thumb where it was touched, so a tick of
+                        // the timeline can't pull it back mid-drag.
+                        if scrubbing == nil { scrubbing = elapsed }
+                    } else if let target = scrubbing {
+                        seek(target)
+                        scrubbing = nil
                     }
-                )
-                .disabled(duration == 0)
-                HStack {
-                    Text(Duration.seconds(elapsed), format: .time(pattern: .hourMinuteSecond))
-                    Spacer()
-                    Text("-\(Duration.seconds(max(0, duration - elapsed)).formatted(.time(pattern: .hourMinuteSecond)))")
                 }
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+            )
+            .disabled(duration == 0)
+            .accessibilityIdentifier("nowPlaying.scrubber")
+            HStack {
+                Text(Duration.seconds(elapsed), format: .time(pattern: .hourMinuteSecond))
+                    .accessibilityIdentifier("nowPlaying.elapsed")
+                Spacer()
+                Text("-\(Duration.seconds(max(0, duration - elapsed)).formatted(.time(pattern: .hourMinuteSecond)))")
+                    .accessibilityIdentifier("nowPlaying.remaining")
             }
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
         }
     }
 }
