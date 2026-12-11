@@ -147,12 +147,32 @@
         }
       }
     },
+    "A show you haven't started yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En podcast, du ikke er begyndt på endnu"
+          }
+        }
+      }
+    },
     "A standard file other podcast apps can import. Private feed addresses are included, so share it only with apps you trust." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En standardfil, som andre podcast-apps kan importere. Private feed-adresser kommer med, så del den kun med apps, du stoler på."
+          }
+        }
+      }
+    },
+    "A topic you like: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et emne, du kan lide: %@"
           }
         }
       }
@@ -303,6 +323,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Udseende"
+          }
+        }
+      }
+    },
+    "Apple Intelligence" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence"
           }
         }
       }
@@ -569,6 +599,16 @@
         }
       }
     },
+    "Episodes about topics you like show up here, once you've finished episodes about them from at least two shows." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Episoder om emner, du kan lide, vises her, når du har hørt episoder om dem fra mindst to podcasts."
+          }
+        }
+      }
+    },
     "Episodes are downloaded when they're near the top of Up Next." : {
       "localizations" : {
         "da" : {
@@ -585,6 +625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Episoder tæt på toppen af Næste downloades på Wi-Fi."
+          }
+        }
+      }
+    },
+    "Episodes with topics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Episoder med emner"
           }
         }
       }
@@ -629,6 +679,16 @@
         }
       }
     },
+    "Find Topics Again" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find emner igen"
+          }
+        }
+      }
+    },
     "Follow the queue" : {
       "localizations" : {
         "da" : {
@@ -661,6 +721,16 @@
         }
       }
     },
+    "Found with" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundet med"
+          }
+        }
+      }
+    },
     "Graphite" : {
       "localizations" : {
         "da" : {
@@ -677,6 +747,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold nede for at ændre hastighed eller indstille sleep-timer"
+          }
+        }
+      }
+    },
+    "Language analysis" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sproganalyse"
+          }
+        }
+      }
+    },
+    "Last heard %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidst hørt %@"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste"
+          }
+        }
+      }
+    },
+    "No suggestions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen forslag"
+          }
+        }
+      }
+    },
+    "No topics yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen emner endnu"
+          }
+        }
+      }
+    },
+    "Suggestions" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forslag"
+          }
+        }
+      }
+    },
+    "Topics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner"
+          }
+        }
+      }
+    },
+    "Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed, mens appen er åben. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke."
+          }
+        }
+      }
+    },
+    "Topics: %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner: %@"
+          }
+        }
+      }
+    },
+    "You've heard all your shows lately." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du har hørt alle dine podcasts for nylig."
           }
         }
       }

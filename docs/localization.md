@@ -41,3 +41,4 @@ iPhone, iPad, CarPlay and Apple TV apps are in one String Catalog,
 | Unsubscribe | Afmeld |
 | sleep timer | sleep-timer |
 | Sync with iCloud | Synkroniser med iCloud |
+| Topics / Suggestions | Emner / Forslag |
