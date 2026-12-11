@@ -56,3 +56,7 @@ If you ship a fork, please:
 - Every source file starts with the MPL 2.0 header; please add it to new files.
 - No analytics, crash reporting or other third-party SDKs.
 - Pull requests run the full test suite in CI. Branches in this repository build on the project's self-hosted Mac; pull requests from forks build on a GitHub-hosted runner, after a maintainer approves the run. Setting the repository variable `CI_RUNNER` to `github` sends every run to GitHub-hosted runners, for when the Mac is away.
+
+## App Store screenshots
+
+The **Screenshots** workflow (Actions tab, run by hand) makes the App Store screenshots on the project's Mac: a 6.9-inch iPhone, a 13-inch iPad and Apple TV 4K, in English and Danish. The app starts with `-ScreenshotSeed`, a made-up library of invented shows with original artwork (`Queuecumber/Resources/Screenshots`, drawn by `design/screenshot-art.py`), so no real subscription list is ever shown. `ScreenshotTests` (and `TVScreenshotTests` on Apple TV) taps through the app, and the full-size PNGs come out as one artifact per device.

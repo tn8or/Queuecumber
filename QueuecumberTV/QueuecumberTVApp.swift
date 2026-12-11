@@ -8,11 +8,12 @@ import SwiftUI
 /// downloads: tvOS only gives apps cache storage, so episodes stream.
 @main
 struct QueuecumberTVApp: App {
-    @State private var model = UITestSeed.isActive ? UITestSeed.makeModel() : AppModel(downloadsEnabled: false)
+    @State private var model = ScreenshotSeed.isActive ? ScreenshotSeed.makeModel()
+        : UITestSeed.isActive ? UITestSeed.makeModel() : AppModel(downloadsEnabled: false)
     @Environment(\.scenePhase) private var scenePhase
     /// First launch asks to turn on iCloud sync. UI tests ask for it with
     /// `-UITestOnboarding`, so it doesn't depend on what an earlier run saved.
-    @State private var showingOnboarding = UITestSeed.isActive
+    @State private var showingOnboarding = UITestSeed.isActive || ScreenshotSeed.isActive
         ? ProcessInfo.processInfo.arguments.contains("-UITestOnboarding")
         : !UserDefaults.standard.bool(forKey: TVOnboardingView.shownKey)
 
@@ -29,7 +30,7 @@ struct QueuecumberTVApp: App {
                 }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active && !UITestSeed.isActive {
+            if phase == .active && !UITestSeed.isActive && !ScreenshotSeed.isActive {
                 Task {
                     await model.syncNow()
                     await model.refresh()
