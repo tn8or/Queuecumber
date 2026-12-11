@@ -33,4 +33,13 @@ extension XCUIApplication {
         print("UI-TREE-BEGIN back\n\(debugDescription)\nUI-TREE-END")
         return inBar
     }
+
+    /// The element, after swiping up until it is on screen: on a shorter
+    /// window, such as iPhone Duo's, a list's lower rows aren't there yet.
+    func scrolledTo(_ element: XCUIElement) -> XCUIElement {
+        for _ in 0..<5 where !(element.exists && element.isHittable) {
+            swipeUp()
+        }
+        return element
+    }
 }

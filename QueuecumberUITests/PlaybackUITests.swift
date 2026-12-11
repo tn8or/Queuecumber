@@ -129,7 +129,7 @@ final class PlaybackUITests: XCTestCase {
         screenshot("11 Settings")
 
         // The accent colour follows the setting at once.
-        app.buttons["settings.accent"].tap()
+        app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Orange"].tap()
         // Picking a color goes back to Settings by itself.
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
@@ -144,7 +144,7 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         screenshot("11c Orange after restart")
         // Back to the default for the tests that follow.
-        app.buttons["settings.accent"].tap()
+        app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Cucumber"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         app.buttons["settings.done"].tap()
