@@ -31,9 +31,18 @@ enum RootTab: String, CaseIterable, Identifiable {
 
 struct RootView: View {
     @State private var selection: RootTab = .upNext
+    @State private var shortcutImport = ShortcutImport.shared
+
+    /// Shows handed over by the Apple Podcasts Shortcut, unless an open
+    /// Add Shows sheet takes them.
+    private var pendingImport: PendingImport? {
+        guard shortcutImport.openAddSheets == 0 else { return nil }
+        return shortcutImport.pending.map(PendingImport.init)
+    }
 
     var body: some View {
-        TabView(selection: $selection) {
+        _ = pendingImport // Read here, so the sheet follows changes.
+        return TabView(selection: $selection) {
             ForEach(RootTab.allCases) { tab in
                 Tab(tab.title, systemImage: tab.systemImage, value: tab) {
                     NavigationStack {
@@ -52,7 +61,18 @@ struct RootView: View {
         .tabViewBottomAccessory {
             MiniPlayer()
         }
+        .sheet(item: Binding(
+            get: { pendingImport },
+            set: { if $0 == nil { shortcutImport.pending = nil } }
+        )) { pending in
+            AddShowView(initialImport: pending.addresses)
+        }
     }
+}
+
+private struct PendingImport: Identifiable {
+    var addresses: [String]
+    var id: [String] { addresses }
 }
 
 #Preview {

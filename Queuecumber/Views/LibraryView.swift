@@ -41,6 +41,16 @@ struct LibraryView: View {
                     .accessibilityIdentifier("show-\(show.title)")
                 }
             }
+            if !shows.isEmpty {
+                Section {
+                    ShareLink(item: OPMLFile(shows), preview: SharePreview("Queuecumber Subscriptions")) {
+                        Label("Export Shows as OPML", systemImage: "square.and.arrow.up")
+                    }
+                    .accessibilityIdentifier("library.exportOPML")
+                } footer: {
+                    Text("A standard file other podcast apps can import. Private feed addresses are included, so share it only with apps you trust.")
+                }
+            }
         }
         .overlay {
             if shows.isEmpty {

@@ -15,13 +15,13 @@ Tap **+** (Add Show) and search by name. The search goes to Podcast Index, or to
 
 Apple Podcasts has no export button, so Queuecumber uses a Shortcut:
 
-1. In Queuecumber, choose **Import from Apple Podcasts** and add the Shortcut it offers.
+1. In Queuecumber, tap **+** and choose **Import from Apple Podcasts**. Add the Shortcut it offers, or make it yourself from three actions, as the screen shows: **Get Podcasts from Library**, **Get Details of Podcasts** (Feed URL), then Queuecumber's **Import Shows**.
 2. Run it. iOS asks whether the Shortcut may share your podcasts with another app. Choose **Allow once** or **Always allow**.
 3. Queuecumber opens with the list and subscribes to every show.
 
 Everything happens on your iPhone. The list goes straight from Apple Podcasts to Queuecumber.
 
-You can also import or export a standard OPML file to move to or from any other podcast app.
+You can also import or export a standard OPML file to move to or from any other podcast app: import it under **+**, export it with **Export Shows as OPML** at the bottom of **Library**. The export includes private feed addresses, so only share it with apps you trust.
 
 ## How the queue is built
 

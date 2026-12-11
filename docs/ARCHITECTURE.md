@@ -26,9 +26,9 @@ One local Swift package, `QueuecumberKit`, holds everything that isn't UI, so it
 | `Artwork` | Show and episode artwork: fetched once over https, scaled to 1000 px, kept as JPEG in the Caches folder |
 | `Sync` | `CKSyncEngine` mapping between local records and CloudKit |
 | `Search` | Podcast Index / Apple search clients (POD-11) |
-| `Import` | Shortcut hand-off and OPML import/export (POD-2) |
+| `Feeds` (import) | OPML and pasted-list import (`FeedListImport`, POD-2) and OPML export (`OPMLExport`, POD-18) |
 
-The app target holds SwiftUI views, the player, and the CarPlay scene.
+The app target holds SwiftUI views, the player, and the CarPlay scene. It also holds the Shortcuts action **Import Shows** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
 
 **Player:**
 - Built on `AVPlayer`, with Now Playing and remote commands. It plays audio and video episodes; video gets an inline player and Picture in Picture.

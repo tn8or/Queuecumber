@@ -9,7 +9,8 @@ import UniformTypeIdentifiers
 
 /// Adds shows by searching for them, or by feed address, including private
 /// (paid) feeds. Several addresses can be pasted at once, or imported from
-/// an OPML file exported by another podcast app.
+/// an OPML file exported by another podcast app, or handed over by the
+/// Apple Podcasts Shortcut (`initialImport`).
 ///
 /// A search is sent only when the user submits it, not while typing, and
 /// only to the provider chosen in Settings. Results show no artwork, so
@@ -17,6 +18,10 @@ import UniformTypeIdentifiers
 struct AddShowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    /// Addresses to subscribe to as soon as the sheet opens.
+    var initialImport: [String]?
+    @State private var startedInitialImport = false
+    @State private var shortcutImport = ShortcutImport.shared
     @State private var text = ""
     @State private var adding = false
     @State private var importing = false
@@ -62,9 +67,15 @@ struct AddShowView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        AppleImportView()
+                    } label: {
+                        Label("Import from Apple Podcasts", systemImage: "apple.podcasts.pages")
+                    }
+                    .accessibilityIdentifier("addShow.appleImport")
                     Button("Import OPML File…", systemImage: "square.and.arrow.down") { importing = true }
                 } footer: {
-                    Text("Most podcast apps can export your subscriptions as an OPML file.")
+                    Text("Apple Podcasts has no export, so a Shortcut brings your shows over. Most other podcast apps can export your subscriptions as an OPML file.")
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search for shows"))
@@ -84,6 +95,20 @@ struct AddShowView: View {
                 }
             }
             .overlay { if adding { ProgressView() } }
+            .task {
+                guard let initialImport, !startedInitialImport else { return }
+                startedInitialImport = true
+                addMany(initialImport)
+            }
+            // The Shortcut ran while this sheet was open: import here, as
+            // another sheet can't open on top of this one.
+            .onAppear { if initialImport == nil { shortcutImport.openAddSheets += 1 } }
+            .onDisappear { if initialImport == nil { shortcutImport.openAddSheets -= 1 } }
+            .onChange(of: shortcutImport.pending) {
+                guard initialImport == nil, let found = shortcutImport.pending, !adding else { return }
+                shortcutImport.pending = nil
+                addMany(found)
+            }
             .fileImporter(
                 isPresented: $importing,
                 allowedContentTypes: [UTType(filenameExtension: "opml") ?? .xml, .xml, .plainText]
