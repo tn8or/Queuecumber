@@ -63,6 +63,16 @@ struct SettingsView: View {
                     Text("The top \(model.downloadSettings.queueDepth) episodes in Up Next are kept downloaded. Played episodes are removed a day later. Downloads you start yourself use any connection.")
                 }
 
+                Section {
+                    LabeledContent("Found with", value: model.topicsMethod)
+                    LabeledContent("Episodes with topics", value: "\(model.taggedEpisodeCount())")
+                    Button("Find Topics Again") { model.retagTopics() }
+                } header: {
+                    Text("Topics")
+                } footer: {
+                    Text("Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced.")
+                }
+
                 Section("Appearance") {
                     Picker("Color", selection: $accent) {
                         ForEach(AccentChoice.allCases) { choice in

@@ -1,0 +1,135 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Foundation
+import Queue
+import Refresh
+import Storage
+import Topics
+import UIKit
+
+/// Episode topics and the Topics and Suggestions lists beside Up Next
+/// (see "Episode topics" in ARCHITECTURE.md). Topics are found on this
+/// device, only while the app is open, from text the feeds already gave.
+extension AppModel {
+    /// Episodes tagged per run of the tagger, between list updates.
+    private static let taggingBatch = 40
+    /// At most this many batches each time the app comes to the front.
+    private static let taggingBatches = 10
+
+    /// Finds topics for episodes that have none yet (or whose show notes
+    /// changed), in batches, while the app is in front. Does nothing in the
+    /// background: no churning through text while the phone is in a pocket.
+    func tagTopics() {
+        guard topicTagging == nil, UIApplication.shared.applicationState == .active else { return }
+        let tagger = TopicTagger(library: library)
+        let batch = Self.taggingBatch, batches = Self.taggingBatches
+        topicTagging = Task { [weak self] in
+            for _ in 0..<batches {
+                // Off the main thread: the model takes a moment per episode.
+                // A detached task doesn't inherit cancellation, so pass it on.
+                let work = Task.detached(priority: .utility) {
+                    (try? await tagger.run(limit: batch)) ?? 0
+                }
+                let tagged = await withTaskCancellationHandler {
+                    await work.value
+                } onCancel: {
+                    work.cancel()
+                }
+                guard let self, !Task.isCancelled else { break }
+                if tagged > 0 { self.reloadLists() }
+                if tagged < batch { break }
+            }
+            // Only now, so a new run never overlaps one that's still saving.
+            let cancelled = Task.isCancelled
+            guard let self else { return }
+            self.topicTagging = nil
+            if self.retagRequested {
+                self.retagRequested = false
+                self.forgetTopics()
+            }
+            // Cancelled for going to the background or a retag: start again
+            // if the app is (back) in front (tagTopics checks that). A run
+            // that simply finished doesn't restart.
+            if cancelled { self.tagTopics() }
+        }
+    }
+
+    /// Stops tagging, as the app leaves the front. The run ends after the
+    /// episode it's on.
+    func stopTaggingTopics() {
+        topicTagging?.cancel()
+    }
+
+    /// Forgets every episode's topics and finds them again, once a run in
+    /// progress has stopped (so it can't save stale topics afterwards).
+    func retagTopics() {
+        if let running = topicTagging {
+            // The run clears the topics as it ends, then starts over.
+            retagRequested = true
+            running.cancel()
+        } else {
+            forgetTopics()
+            tagTopics()
+        }
+    }
+
+    private func forgetTopics() {
+        try? library.deleteAllTopics()
+        reloadLists()
+    }
+
+    /// Rebuilds the Topics and Suggestions lists off the main thread, a
+    /// moment after the last change, so a burst of changes (play, pause,
+    /// a refresh) costs one rebuild. Nothing is stored.
+    func reloadLists() {
+        listsReload?.cancel()
+        let library = library
+        listsReload = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(300))
+            guard !Task.isCancelled else { return }
+            let lists = await Task.detached(priority: .userInitiated) {
+                try? QueueMaintainer().lists(library: library)
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            self.topicPicks = lists?.topics ?? []
+            self.suggestionPicks = lists?.suggestions ?? []
+            self.revision += 1
+        }
+    }
+
+    /// Picks of one list with their episodes, in order.
+    func rows(for picks: [ListPick]) -> [ListRow] {
+        _ = revision
+        let episodes = (try? library.episodes(keys: picks.map(\.episodeKey))) ?? []
+        let byKey = Dictionary(episodes.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        return picks.compactMap { pick in byKey[pick.episodeKey].map { ListRow(episode: $0, pick: pick) } }
+    }
+
+    /// Each episode's topics, for the line under it.
+    func topics(for episodes: [Episode]) -> [String: [String]] {
+        _ = revision
+        return ((try? library.episodeTopics(keys: episodes.map(\.key))) ?? [:]).mapValues(\.topics)
+    }
+
+    /// How topics are found on this device, for Settings.
+    var topicsMethod: String {
+        TopicTagger(library: library).usesModel
+            ? String(localized: "Apple Intelligence")
+            : String(localized: "Language analysis")
+    }
+
+    /// How many episodes have topics, for Settings.
+    func taggedEpisodeCount() -> Int {
+        _ = revision
+        return (try? library.allEpisodeTopics().count) ?? 0
+    }
+}
+
+/// An entry of the Topics or Suggestions list, with its episode.
+struct ListRow: Identifiable {
+    let episode: Episode
+    let pick: ListPick
+    var id: String { episode.key }
+}

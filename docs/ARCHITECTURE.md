@@ -26,6 +26,7 @@ One local Swift package, `QueuecumberKit`, holds everything that isn't UI, so it
 | `Artwork` | Show and episode artwork: fetched once over https, scaled to 1000 px, kept as JPEG in the Caches folder |
 | `Sync` | `CKSyncEngine` mapping between local records and CloudKit |
 | `Search` | Podcast Index / Apple search clients (POD-11) |
+| `Topics` | Episode topics from title and show notes: NaturalLanguage everywhere, Foundation Models where Apple Intelligence is on (see "Episode topics") |
 | `Feeds` (import) | OPML and pasted-list import (`FeedListImport`, POD-2) and OPML export (`OPMLExport`, POD-18) |
 
 The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple TV target (`QueuecumberTV`, in progress) has its own screens and shares the app model, the player and Now Playing with it; CarPlay, Picture in Picture, the orientation lock, imports and downloads stay iPhone-only. CI runs the package tests on tvOS and the TV app's UI tests on an Apple TV simulator, driven with the Siri Remote, on every pull request. On TV the database lives in the caches folder, the only storage tvOS gives apps, and may be cleared while the app isn't running; it then starts empty and iCloud sync (with the engine state, kept in the same database) brings the library back. The first launch on TV asks to turn sync on, with Up Next shared. It also holds the Shortcuts action **Import Shows** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
@@ -54,7 +55,8 @@ All IDs are deterministic, so two devices create the same IDs for the same show 
 | Table | Key fields | Synced |
 |---|---|---|
 | `podcast` | key, feedURL, title, author, artworkURL, podcastGUID, etag, lastModified, lastRefreshAt, **downloadPolicy** (`followQueue` / `always` / `never`), **alwaysMaxEpisodes** (default 3), **playbackSpeed** (default 1.0), subscribedAt | Subscription, title, downloadPolicy, alwaysMaxEpisodes and playbackSpeed |
-| `episode` | key, podcastKey, guid, title, publishedAt, duration, enclosureURL, enclosureLength, mimeType, summary, artworkURL (the episode's own image; the show's is used when empty) | **No.** Rebuilt from the feeds on each device |
+| `episode` | key, podcastKey, guid, title, publishedAt, duration, enclosureURL, enclosureLength, mimeType, summary, artworkURL (the episode's own image; the show's is used when empty), showNotes (`content:encoded`), keywords (`itunes:keywords` and `<category>`) | **No.** Rebuilt from the feeds on each device |
+| `episodeTopics` | episodeKey, topics, summary, source (`model` / `language`), tagger, textHash, taggedAt | **No.** Derived on each device (see "Episode topics") |
 | `playState` | episodeKey, position, completedAt, lastPlayedAt | Yes |
 | `listeningEvent` | id, episodeKey, podcastKey, kind (`started`, `finished`, `skipped`, `abandoned`, `removedFromQueue`, `movedUp`, `movedDown`, `dismissed`: "Skip This Episode", `switched`: left unfinished for another episode), at, position; context (see below): duration, source, queuePosition, queueReason, speed, route, device, timeZone, heard, skippedForward | Yes (append-only) |
 | `queueEntry` | episodeKey, position, origin (`auto` / `manual`), pinned, reason (why the ranking put it there; device-local) | Only in shared-queue mode (see Sync), without reason |
@@ -121,7 +123,7 @@ The app has the CarPlay audio entitlement. A `CPTemplateApplicationScene` (decla
 
 ## Queue ranking
 
-Plain, explainable rules, with no on-device ML yet. Each new or unplayed episode gets a score. The first version (POD-20) is kept as `QueueRanker.v1`, so changes can be measured against it (see "Measuring the ranking").
+Plain, explainable rules; episode topics feed only the Topics list beside the queue (see "Episode topics"), not the queue itself. Each new or unplayed episode gets a score. The first version (POD-20) is kept as `QueueRanker.v1`, so changes can be measured against it (see "Measuring the ranking").
 
 - **Show affinity:** the show's listening signals, decayed over about 60 days:
 
@@ -173,6 +175,23 @@ QUEUECUMBER_REPLAY_DB=/path/to/copy/library.sqlite swift test --package-path Que
 It prints v1 against the current ranking. The copy is private listening history: keep it out of the repository. A change to the ranking should beat what it replaces here before it ships.
 
 `QueueScenarioTests` checks the ranking without real listening: eight weeks of made-up shows on their own schedules and a listener who treats each show one way (finishes it, skips it early or only the outro, swipes it away, "Less From This Show", switches away and comes back, moves episodes by hand, sometimes picks from further down or the exploration slot). It checks every signal against the approved weights, that finished, skipped and removed episodes never come back, that a switched episode stays on top, the exploration rules at every rebuild, pins and hand placements, and that learning spares the listener at least half the episodes they don't want compared with a ranking that learns nothing. It runs with the other package tests in CI.
+
+## Episode topics
+
+Each episode gets up to 5 short topics, found on the device from text the feed already gave: the title, the cleaned show notes (the longer of `content:encoded` and the description, without HTML, links, and lines about sponsors, codes, "follow us" and the like) and the feed's `itunes:keywords` and `<category>`. No audio is downloaded or transcribed for it, and nothing is fetched: Podcasting 2.0 transcripts and chapters would mean an extra request to the show's host per episode, so they're left out.
+
+- **Apple Intelligence** (Foundation Models, guided generation): 3–5 topics in the episode's own language and a one-sentence summary. The model is given the topics already in use, so the same subject keeps one name. Used when `SystemLanguageModel.default.isAvailable` (Apple Intelligence on, and the device language supported; Danish from iOS 26.1).
+- **Language analysis** (NaturalLanguage) everywhere else, including Apple TV, and when the model fails on an episode: names of people, places and organisations, and nouns in the title or recurring in the notes, plus the feed's keywords.
+- **When:** only while the app is in front: at launch, when it comes to the front and after a refresh, in batches of 40, at most 400 each time. Cancelled when the app goes to the background (the run stops after the episode it is on); a background refresh never tags. Queued episodes first, then recent episodes of current shows, then episodes heard in the last 180 days (what learning reads).
+- **Stored** in `episodeTopics`, never synced: each device finds its own. An episode is tagged again when its text changes (`textHash`) or another tagger ran (`tagger`, e.g. `model-1`). Settings › Topics shows which is in use and can start over.
+
+### Topics and Suggestions
+
+The Up Next tab has three lists. **Shows** is the queue, unchanged: downloads, autoplay, CarPlay and sync follow it, including its exploration slot. **Topics** and **Suggestions** are lists to pick from, rebuilt off the main thread a moment after the queue, history or topics change, and never stored (`QueueMaintainer.lists`, from the same candidates and history as the queue). Playing from them is logged with source `latest`, so it counts as picking the episode over the queue (+0.5 for the show).
+
+- **Topics:** a topic's outcomes are counted like a show's (the same weights, faded the same way) over the episodes that have it, and smoothed the same way. It counts as liked when the outcomes lean good, add up to at least **1.5**, and come from at least **2 shows** (otherwise it's just a favourite show by another name). Each candidate scores by its best liked topic, plus a little for being new; at most 2 per show, 30 in all. Started episodes aren't in it (they're in Shows).
+- **Suggestions:** the newest episode of each show not started in the last 10 plays, ordered by the exploration slot's draw (seeded by the day). 20 at most. A show never heard says "A show you haven't started yet", others "Last heard …".
+- **Measuring:** `QueueReplay.runLists` takes every episode picked over the queue and checks whether the Topics and Suggestions lists, rebuilt just before, held it in their first 10. `TopicsOnLibraryTests` runs it on a copy of a real library (`QUEUECUMBER_REPLAY_DB`, as above), with stored topics or, for episodes without, language analysis, and prints how much text each feed carries.
 
 ## Downloads (POD-3 decisions)
 

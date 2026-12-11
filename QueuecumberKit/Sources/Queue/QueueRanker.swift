@@ -189,6 +189,11 @@ public struct QueueRanker: Sendable {
     /// Starts needed before a show's listen lag counts.
     public var listenLagMinimumSamples: Int = 3
     public var exploration: Exploration = .sampled
+    /// The Topics list (`topicList`): a topic counts as liked once its
+    /// faded outcomes add up to this much...
+    public var topicMinimumEvidence: Double = 1.5
+    /// ...and come from at least this many shows.
+    public var topicMinimumShows: Int = 2
 
     public init() {}
 
@@ -363,30 +368,36 @@ public struct QueueRanker: Sendable {
     func showEvidence(_ history: [ListeningSignal], now: Date) -> [String: ShowEvidence] {
         var evidence: [String: ShowEvidence] = [:]
         for signal in history {
-            let mostlyHeard = (signal.fractionHeard ?? 0) >= self.mostlyHeard
-            var weight: Double = switch signal.kind {
-            case .finished: 1
-            case .skipped: mostlyHeard ? 0 : -1
-            case .dismissed: mostlyHeard ? 0 : dismissWeight
-            case .abandoned, .removedFromQueue: -1
-            case .movedUp: 0.5
-            case .movedDown: -0.5
-            // The exploration pick was the queue's idea: starting it isn't
-            // choosing the show over the queue.
-            case .started: signal.origin == .chosen && !signal.explored ? chosenWeight : 0
-            case .switched: 0
-            }
-            if signal.explored, signal.kind == .skipped || signal.kind == .dismissed { weight /= 2 }
-            guard weight != 0 else { continue }
-            let age = max(0, now.timeIntervalSince(signal.at))
-            let faded = weight * pow(0.5, age / affinityHalfLife)
+            let faded = fadedWeight(of: signal, now: now)
             if faded > 0 {
                 evidence[signal.podcastKey, default: ShowEvidence()].positive += faded
-            } else {
+            } else if faded < 0 {
                 evidence[signal.podcastKey, default: ShowEvidence()].negative -= faded
             }
         }
         return evidence
+    }
+
+    /// What one listening signal counts for (see `showEvidence`), faded
+    /// by its age. Zero when it says nothing.
+    func fadedWeight(of signal: ListeningSignal, now: Date) -> Double {
+        let mostlyHeard = (signal.fractionHeard ?? 0) >= self.mostlyHeard
+        var weight: Double = switch signal.kind {
+        case .finished: 1
+        case .skipped: mostlyHeard ? 0 : -1
+        case .dismissed: mostlyHeard ? 0 : dismissWeight
+        case .abandoned, .removedFromQueue: -1
+        case .movedUp: 0.5
+        case .movedDown: -0.5
+        // The exploration pick was the queue's idea: starting it isn't
+        // choosing the show over the queue.
+        case .started: signal.origin == .chosen && !signal.explored ? chosenWeight : 0
+        case .switched: 0
+        }
+        if signal.explored, signal.kind == .skipped || signal.kind == .dismissed { weight /= 2 }
+        guard weight != 0 else { return 0 }
+        let age = max(0, now.timeIntervalSince(signal.at))
+        return weight * pow(0.5, age / affinityHalfLife)
     }
 
     /// Per show, in -1..<1 so a long history can't drown out freshness

@@ -114,6 +114,12 @@ public struct QueueReplay: Sendable {
 
     /// The queue as the ranking would have built it at `date`.
     func rebuild(episodes: [Episode], history: [ListeningSignal], at date: Date) -> [String] {
+        ranker.rank(candidates: candidates(episodes: episodes, history: history, at: date), history: history, now: date)
+            .map(\.episodeKey)
+    }
+
+    /// The candidates the queue would have been built from at `date`.
+    func candidates(episodes: [Episode], history: [ListeningSignal], at date: Date) -> [QueueCandidate] {
         var finished = Set<String>()
         var started = Set<String>()
         for signal in history {
@@ -140,6 +146,47 @@ public struct QueueReplay: Sendable {
             }
         }
         candidates.sort { $0.episodeKey < $1.episodeKey }
-        return ranker.rank(candidates: candidates, history: history, now: date).map(\.episodeKey)
+        return candidates
+    }
+
+    /// How the lists beside the queue would have done.
+    public struct ListResult: Equatable, Sendable {
+        /// Episodes started from anywhere but the top of Up Next or the
+        /// player moving on: the ones the queue's first suggestion missed.
+        public var plays = 0
+        /// Of those, how many were in the first `depth` of the Topics list.
+        public var inTopics = 0
+        /// ...and of the Suggestions list.
+        public var inSuggestions = 0
+        /// Times the Topics list had anything in it.
+        public var topicsShown = 0
+
+        public var summary: String {
+            "\(plays) picks off the top: in Topics \(inTopics), in Suggestions \(inSuggestions); "
+                + "Topics list had entries at \(topicsShown) of them"
+        }
+    }
+
+    /// For each episode the user picked other than from the top of Up Next,
+    /// rebuilds the Topics and Suggestions lists as they would have been
+    /// just before, and checks whether it was in the first `depth`.
+    public func runLists(
+        episodes: [Episode], history: [ListeningSignal], topics: [String: [String]], depth: Int = 10
+    ) -> ListResult {
+        let history = history.sorted { $0.at < $1.at }
+        var result = ListResult()
+        var counted = Set<String>()
+        for (index, play) in history.enumerated() where play.kind == .started && play.origin == .chosen {
+            guard counted.insert(play.episodeKey).inserted else { continue }
+            let before = Array(history[..<index].filter { play.at.timeIntervalSince($0.at) <= historyWindow })
+            let pool = self.candidates(episodes: episodes, history: before, at: play.at)
+            let topicList = ranker.topicList(candidates: pool, history: before, topics: topics, now: play.at)
+            let suggestions = ranker.suggestionList(candidates: pool, history: before, now: play.at)
+            result.plays += 1
+            if !topicList.isEmpty { result.topicsShown += 1 }
+            if topicList.prefix(depth).contains(where: { $0.episodeKey == play.episodeKey }) { result.inTopics += 1 }
+            if suggestions.prefix(depth).contains(where: { $0.episodeKey == play.episodeKey }) { result.inSuggestions += 1 }
+        }
+        return result
     }
 }

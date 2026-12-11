@@ -130,7 +130,9 @@ public final class Library: Sendable {
                     isVideo: parsed.enclosure.isVideo,
                     summary: parsed.summary,
                     firstSeenAt: firstSeen,
-                    artworkURL: parsed.artworkURL
+                    artworkURL: parsed.artworkURL,
+                    showNotes: parsed.showNotes,
+                    keywords: parsed.keywords
                 ).save(db)
             }
         }

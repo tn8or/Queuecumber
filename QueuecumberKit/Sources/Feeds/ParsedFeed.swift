@@ -33,6 +33,10 @@ public struct ParsedEpisode: Equatable, Sendable {
     public var summary: String?
     /// The episode's own `<itunes:image>`, when it has one.
     public var artworkURL: URL?
+    /// The full show notes, `<content:encoded>`, when the feed has them.
+    public var showNotes: String?
+    /// The episode's `<itunes:keywords>` and `<category>` values.
+    public var keywords: [String]
 
     public init(
         guid: String,
@@ -41,7 +45,9 @@ public struct ParsedEpisode: Equatable, Sendable {
         duration: TimeInterval?,
         enclosure: Enclosure,
         summary: String?,
-        artworkURL: URL? = nil
+        artworkURL: URL? = nil,
+        showNotes: String? = nil,
+        keywords: [String] = []
     ) {
         self.guid = guid
         self.title = title
@@ -50,6 +56,8 @@ public struct ParsedEpisode: Equatable, Sendable {
         self.enclosure = enclosure
         self.summary = summary
         self.artworkURL = artworkURL
+        self.showNotes = showNotes
+        self.keywords = keywords
     }
 }
 
