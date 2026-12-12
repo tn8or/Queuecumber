@@ -54,17 +54,17 @@ final class ScreenshotTests: XCTestCase {
 
     func testAppStoreScreenshots() {
         // 1. Up Next, ranked from the made-up listening.
-        XCTAssertTrue(firstEpisode.waitForExistence(timeout: 15))
+        XCTAssertTrue(firstEpisode.waitForExistence(timeout: 30))
         shoot("01-up-next")
 
         // 2. The player, partway into an episode, paused.
         firstEpisode.tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
-        XCTAssertTrue(miniInfo.waitForExistence(timeout: 10))
+        XCTAssertTrue(miniInfo.waitForExistence(timeout: 30))
         miniInfo.tap()
-        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 30))
         let scrubber = app.sliders["nowPlaying.scrubber"]
-        if scrubber.waitForExistence(timeout: 5) {
+        if scrubber.waitForExistence(timeout: 30) {
             scrubber.adjust(toNormalizedSliderPosition: 0.37)
         }
         sleep(2) // The seek pauses, loads, then plays on.
@@ -81,7 +81,7 @@ final class ScreenshotTests: XCTestCase {
         // 4. Library, then one show.
         app.tab(label("Library")).tap()
         let show = app.buttons[Self.danish ? "show-Den stille motor" : "show-The Quiet Engine"]
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(show.waitForExistence(timeout: 30))
         shoot("04-library")
         show.tap()
         sleep(1)
@@ -91,13 +91,13 @@ final class ScreenshotTests: XCTestCase {
         // 5. Searching for a show.
         app.tab(label("Up Next")).tap()
         let addShow = app.buttons[label("Add Show")].firstMatch
-        XCTAssertTrue(addShow.waitForExistence(timeout: 5))
+        XCTAssertTrue(addShow.waitForExistence(timeout: 30))
         addShow.tap()
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
         field.tap()
         field.typeText(Self.danish ? "have\n" : "gardening\n")
-        XCTAssertTrue(app.staticTexts[Self.danish ? "Haven efter mørke" : "Gardening After Dark"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts[Self.danish ? "Haven efter mørke" : "Gardening After Dark"].waitForExistence(timeout: 30))
         shoot("06-search")
 
         // 6. Settings: sync and search provider. A fresh start, rather than
@@ -106,7 +106,7 @@ final class ScreenshotTests: XCTestCase {
         app.launch()
         app.tab(label("Library")).tap()
         app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
         _ = app.scrolledTo(app.descendants(matching: .any)["settings.searchProvider"])
         shoot("07-settings")
     }

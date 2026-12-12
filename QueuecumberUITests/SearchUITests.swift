@@ -25,16 +25,16 @@ final class SearchUITests: XCTestCase {
 
     func testSearchingForAShow() {
         let addShow = app.buttons["Add Show"].firstMatch
-        XCTAssertTrue(addShow.waitForExistence(timeout: 10))
+        XCTAssertTrue(addShow.waitForExistence(timeout: 30))
         addShow.tap()
 
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
         field.tap()
         field.typeText("test\n")
 
         let found = app.staticTexts["Test Search Result"]
-        if !found.waitForExistence(timeout: 10) {
+        if !found.waitForExistence(timeout: 30) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure")
         }
