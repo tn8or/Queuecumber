@@ -131,6 +131,9 @@ final class PlaybackUITests: XCTestCase {
 
         // The accent colour follows the setting at once.
         accent.tap()
+        // The color list is pushed onto the Profile tab's stack; on iPad it
+        // can take a moment.
+        waitFor("exists == true", app.buttons["Orange"])
         app.buttons["Orange"].tap()
         // Picking a color goes back to Profile by itself.
         XCTAssertTrue(app.buttons["settings.accent"].waitForExistence(timeout: 5))
@@ -144,6 +147,7 @@ final class PlaybackUITests: XCTestCase {
         screenshot("11c Orange after restart")
         // Back to the default for the tests that follow.
         app.buttons["settings.accent"].tap()
+        waitFor("exists == true", app.buttons["Cucumber"])
         app.buttons["Cucumber"].tap()
         XCTAssertTrue(app.buttons["settings.accent"].waitForExistence(timeout: 5))
     }
