@@ -10,7 +10,7 @@ import Search
 import Storage
 
 /// A made-up library for the App Store screenshots: launched with
-/// `-ScreenshotSeed`, the app shows invented shows with original artwork
+/// `-ScreenshotSeed`, the app shows 16 invented series with original artwork
 /// (Resources/Screenshots, made by design/screenshot-art.py), never a real
 /// subscription list. Every episode plays the same silent 47-minute file.
 @MainActor
@@ -26,43 +26,101 @@ enum ScreenshotSeed {
         var title: (en: String, da: String)
         var author: String
         var art: String
+        /// The feed's own keywords, English and Danish: the Topics list
+        /// starts from these.
+        var topics: (en: [String], da: [String])
         /// English title, Danish title, hours since it came out, minutes.
         var episodes: [(String, String, Double, Double)]
     }
 
     static let shows: [Show] = [
-        Show(title: ("The Long Commute", "Vejen på arbejde"), author: "Ida Holm", art: "art-commute", episodes: [
+        Show(title: ("The Long Commute", "Vejen på arbejde"), author: "Ida Holm", art: "art-commute",
+             topics: (["Cities", "Transport"], ["Byer", "Transport"]), episodes: [
             ("Why every city has the same traffic jam", "Hvorfor alle byer har den samme kø", 5, 47),
             ("The bridge that took forty years", "Broen, der tog fyrre år", 29, 52),
             ("Night buses, explained", "Natbusser, forklaret", 53, 44),
         ]),
-        Show(title: ("Saltmarsh Stories", "Historier fra marsken"), author: "Kystlyd", art: "art-saltmarsh", episodes: [
+        Show(title: ("Saltmarsh Stories", "Historier fra marsken"), author: "Kystlyd", art: "art-saltmarsh",
+             topics: (["Nature", "Coast"], ["Natur", "Kyst"]), episodes: [
             ("The lighthouse keeper's last winter", "Fyrpasserens sidste vinter", 9, 38),
             ("Low tide at Fanø", "Lavvande på Fanø", 177, 41),
         ]),
-        Show(title: ("The Quiet Engine", "Den stille motor"), author: "M. Okafor & J. Lind", art: "art-engine", episodes: [
+        Show(title: ("The Quiet Engine", "Den stille motor"), author: "M. Okafor & J. Lind", art: "art-engine",
+             topics: (["Technology", "Energy"], ["Teknologi", "Energi"]), episodes: [
             ("How batteries got cheap", "Sådan blev batterier billige", 14, 61),
             ("The repair café movement", "Reparationscaféerne", 182, 55),
         ]),
-        Show(title: ("Morning Ledger", "Morgenregnskabet"), author: "Morgenregnskabet", art: "art-ledger", episodes: [
+        Show(title: ("Morning Ledger", "Morgenregnskabet"), author: "Morgenregnskabet", art: "art-ledger",
+             topics: (["Economy", "Money"], ["Økonomi", "Penge"]), episodes: [
             ("Rates, rent and your grocery bill", "Renter, husleje og din indkøbskurv", 3, 18),
             ("What a strong krone means for you", "Hvad en stærk krone betyder for dig", 27, 21),
+            ("Should you pay off the mortgage early?", "Skal du betale lånet ud før tid?", 51, 19),
         ]),
-        Show(title: ("Copper & Clay", "Kobber og ler"), author: "Studio Halvtag", art: "art-clay", episodes: [
+        Show(title: ("Copper & Clay", "Kobber og ler"), author: "Studio Halvtag", art: "art-clay",
+             topics: (["Crafts", "Design"], ["Håndværk", "Design"]), episodes: [
             ("Glazes that go wrong on purpose", "Glasurer, der går galt med vilje", 40, 33),
             ("A potter's wheel from a washing machine", "En drejeskive af en vaskemaskine", 210, 36),
         ]),
-        Show(title: ("Field Notes from Nowhere", "Noter fra ingensteds"), author: "Ana Ruiz", art: "art-fieldnotes", episodes: [
+        Show(title: ("Field Notes from Nowhere", "Noter fra ingensteds"), author: "Ana Ruiz", art: "art-fieldnotes",
+             topics: (["Travel", "Hiking"], ["Rejser", "Vandring"]), episodes: [
             ("Sleeping in a fire lookout", "En nat i et brandtårn", 70, 49),
+            ("Lost on purpose in the Faroes", "Faret vild med vilje på Færøerne", 236, 54),
         ]),
-        Show(title: ("Half-Time Talk", "Pausesnak"), author: "Klumpfod FC", art: "art-halftime", episodes: [
+        Show(title: ("Half-Time Talk", "Pausesnak"), author: "Klumpfod FC", art: "art-halftime",
+             topics: (["Football", "Sport"], ["Fodbold", "Sport"]), episodes: [
             ("The offside rule nobody understands", "Offsidereglen, ingen forstår", 20, 58),
             ("Sunday league, ranked", "Søndagsbold, rangeret", 140, 62),
+        ]),
+        Show(title: ("Starlight Hour", "Stjernetimen"), author: "Planetariet på Bakken", art: "art-starlight",
+             topics: (["Space", "Astronomy"], ["Rummet", "Astronomi"]), episodes: [
+            ("What Saturn's rings are made of", "Hvad Saturns ringe er lavet af", 11, 42),
+            ("Finding the North Star in a city", "Find Nordstjernen midt i byen", 98, 37),
+        ]),
+        Show(title: ("The Slow Kitchen", "Det langsomme køkken"), author: "Jonas & Mette", art: "art-kitchen",
+             topics: (["Food", "Cooking"], ["Mad", "Madlavning"]), episodes: [
+            ("Sourdough for the impatient", "Surdej for utålmodige", 7, 34),
+            ("A week of soups", "En uge med suppe", 76, 29),
+            ("Why tomatoes taste of nothing", "Hvorfor tomater ikke smager af noget", 150, 31),
+        ]),
+        Show(title: ("Yesterday's News", "Gårsdagens nyheder"), author: "Historiehuset", art: "art-yesterday",
+             topics: (["History", "Media"], ["Historie", "Medier"]), episodes: [
+            ("The first newspaper weather map", "Avisens første vejrkort", 33, 46),
+            ("1953: the year TV came to Denmark", "1953: året fjernsynet kom til Danmark", 190, 51),
+        ]),
+        Show(title: ("Head Space", "Hjernerum"), author: "Dr. Sara Krogh", art: "art-mind",
+             topics: (["Psychology", "Health"], ["Psykologi", "Sundhed"]), episodes: [
+            ("Why we put things off", "Hvorfor vi udskyder ting", 17, 39),
+            ("The science of a good nap", "Videnskaben bag en god lur", 122, 27),
+        ]),
+        Show(title: ("Spines & Stories", "Ryg og roman"), author: "Bogklubben", art: "art-books",
+             topics: (["Books", "Literature"], ["Bøger", "Litteratur"]), episodes: [
+            ("Ten books to read on a train", "Ti bøger til togturen", 23, 44),
+            ("Translating a crime novel", "At oversætte en krimi", 260, 48),
+        ]),
+        Show(title: ("The Vinyl Hours", "Vinyltimerne"), author: "Radio Rille", art: "art-vinyl",
+             topics: (["Music", "Jazz"], ["Musik", "Jazz"]), episodes: [
+            ("Jazz records for a rainy Sunday", "Jazzplader til en regnvejrssøndag", 45, 56),
+            ("How a record is pressed", "Sådan presses en plade", 168, 40),
+        ]),
+        Show(title: ("Run Slow", "Løb langsomt"), author: "Peter Bak", art: "art-run",
+             topics: (["Running", "Fitness"], ["Løb", "Motion"]), episodes: [
+            ("Your first 5 km, slowly", "Dine første 5 km, langsomt", 2, 24),
+            ("Running in the dark", "Løb i mørket", 99, 26),
+        ]),
+        Show(title: ("Why Is the Sky?", "Hvorfor er himlen?"), author: "Lille Lab", art: "art-sky",
+             topics: (["Science", "Kids"], ["Videnskab", "Børn"]), episodes: [
+            ("Why is the sky blue?", "Hvorfor er himlen blå?", 60, 15),
+            ("Where does the rain come from?", "Hvor kommer regnen fra?", 130, 14),
+        ]),
+        Show(title: ("The Garden Gate", "Havelågen"), author: "Muld & Mos", art: "art-garden",
+             topics: (["Gardening", "Nature"], ["Have", "Natur"]), episodes: [
+            ("Planting bulbs before the frost", "Løg i jorden før frosten", 26, 35),
+            ("A meadow in a window box", "En eng i altankassen", 200, 30),
         ]),
     ]
 
     /// Episodes already half-heard, so Up Next shows progress: show, episode, fraction.
-    static let started: [(Int, Int, Double)] = [(2, 0, 0.4), (1, 0, 0.7)]
+    static let started: [(Int, Int, Double)] = [(2, 0, 0.4), (1, 0, 0.7), (8, 0, 0.25)]
 
     static func makeModel() -> AppModel {
         let library = try! Library.inMemory()
@@ -78,7 +136,8 @@ enum ScreenshotSeed {
                     publishedAt: now.addingTimeInterval(-episode.2 * 3600),
                     duration: episode.3 * 60,
                     enclosure: Enclosure(url: audio, length: nil, mimeType: "audio/mp4"),
-                    summary: nil
+                    summary: nil,
+                    keywords: danish ? show.topics.da : show.topics.en
                 )
             }
             let feed = ParsedFeed(

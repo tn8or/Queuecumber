@@ -23,6 +23,7 @@ final class ScreenshotTests: XCTestCase {
             "Latest": "Nyeste",
             "Library": "Bibliotek",
             "Add Series": "Tilføj serier",
+            "Topics": "Emner",
         ][english] ?? english
     }
 
@@ -57,7 +58,17 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(firstEpisode.waitForExistence(timeout: 15))
         shoot("01-up-next")
 
-        // 2. The player, partway into an episode, paused.
+        // 2. Topics found on the device from the episodes' keywords.
+        let modes = app.segmentedControls["up-next-mode"]
+        if modes.waitForExistence(timeout: 5) {
+            modes.buttons[label("Topics")].tap()
+            sleep(4) // Tagging runs in the background as the app opens.
+            shoot("02-topics")
+            modes.buttons.element(boundBy: 0).tap()
+            XCTAssertTrue(firstEpisode.waitForExistence(timeout: 5))
+        }
+
+        // 3. The player, partway into an episode, paused.
         firstEpisode.tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         XCTAssertTrue(miniInfo.waitForExistence(timeout: 10))
@@ -70,25 +81,25 @@ final class ScreenshotTests: XCTestCase {
         sleep(2) // The seek pauses, loads, then plays on.
         let playPause = app.buttons["nowPlaying.playPause"]
         if playPause.exists { playPause.tap() }
-        shoot("02-now-playing")
+        shoot("03-now-playing")
         app.buttons["nowPlaying.close"].tap()
 
-        // 3. Latest episodes from every show.
+        // 4. Latest episodes from every show.
         app.tab(label("Latest")).tap()
         sleep(1)
-        shoot("03-latest")
+        shoot("04-latest")
 
-        // 4. Library, then one show.
+        // 5. Library, then one show.
         app.tab(label("Library")).tap()
         let show = app.buttons[Self.danish ? "show-Den stille motor" : "show-The Quiet Engine"]
         XCTAssertTrue(show.waitForExistence(timeout: 5))
-        shoot("04-library")
+        shoot("05-library")
         show.tap()
         sleep(1)
-        shoot("05-show")
+        shoot("06-series")
         app.backButton().tap()
 
-        // 5. Searching for a show.
+        // 6. Searching for a show.
         app.tab(label("Up Next")).tap()
         let addShow = app.buttons[label("Add Series")].firstMatch
         XCTAssertTrue(addShow.waitForExistence(timeout: 5))
@@ -98,9 +109,9 @@ final class ScreenshotTests: XCTestCase {
         field.tap()
         field.typeText(Self.danish ? "have\n" : "gardening\n")
         XCTAssertTrue(app.staticTexts[Self.danish ? "Haven efter mørke" : "Gardening After Dark"].waitForExistence(timeout: 5))
-        shoot("06-search")
+        shoot("07-search")
 
-        // 6. Settings: sync and search provider. A fresh start, rather than
+        // 7. Settings: sync and search provider. A fresh start, rather than
         // finding the sheet's close button while the search field is active.
         app.terminate()
         app.launch()
@@ -108,6 +119,6 @@ final class ScreenshotTests: XCTestCase {
         app.buttons["library.settings"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         _ = app.scrolledTo(app.descendants(matching: .any)["settings.searchProvider"])
-        shoot("07-settings")
+        shoot("08-settings")
     }
 }
