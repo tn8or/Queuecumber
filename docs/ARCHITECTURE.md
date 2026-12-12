@@ -78,7 +78,7 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
 
 ## Sync (when enabled)
 
-- Off until the user turns it on in Settings (as the privacy policy says).
+- Off until the user turns it on on the Profile tab (as the privacy policy says).
 - `CKSyncEngine` against the user's **private** database, in a custom zone `Library`. CloudKit container: `iCloud.dk.queuecumber.app`. Schema: `cloudkit/schema.ckdb`; setup in `docs/icloud.md`.
 - Every field is stored encrypted (`encryptedValues`): paid feed addresses carry their token, and the history is private.
 - **When changes arrive:** CloudKit sends a silent push when another device saves a change (`aps-environment`, `remote-notification` background mode), and the engine fetches it. The app also checks when it comes to the front and in background refresh, as pushes can be delayed or dropped.
@@ -223,11 +223,11 @@ So every download has a cleanup path.
 
 ## Search (POD-11)
 
-- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
+- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen on the Profile tab: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
 - Only the search words go out: an ephemeral session with no cookies or cache, the usual `Queuecumber/<version>` User-Agent, and for Apple no country or language. Podcast Index requests are signed with the app's key (`X-Auth-Key`, `X-Auth-Date`, `Authorization` = SHA-1 of key + secret + date), which is the same in every copy of the app.
 - Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing (the + on a row) adds the feed as if its address had been pasted.
 - Tapping a result opens a sheet (`SearchResultView`) that fetches that feed once (`AppModel.previewFeed`, the same `FeedFetcher` rules) to show artwork, the channel description, episode count and newest episodes, with a Subscribe button. Nothing is stored until the user subscribes. This contacts the publisher (and its artwork host) only on that tap, as subscribing would; the privacy policy says so.
-- **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (Settings says so) and Apple search still works; CI and UI tests use a stub.
+- **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (the Profile tab says so) and Apple search still works; CI and UI tests use a stub.
 
 ## Network calls (for the privacy policy)
 
