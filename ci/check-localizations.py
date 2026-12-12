@@ -71,6 +71,10 @@ def extracted_keys(derived_data, targets):
         if data.get("source") and not os.path.exists(source):
             continue
         mtime = os.path.getmtime(path)
+        # Skip an extraction older than its source file: another branch's
+        # build left it, and this checkout has since rewritten the file.
+        if data.get("source") and mtime < os.path.getmtime(source):
+            continue
         if source not in newest or mtime > newest[source][0]:
             newest[source] = (mtime, data)
     for source, (_, data) in sorted(newest.items()):
