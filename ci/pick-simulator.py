@@ -22,6 +22,14 @@ import re
 import sys
 
 kind = sys.argv[1]
+
+
+def version(runtime):
+    """(27, 2) for ...SimRuntime.iOS-27-2 or ...SimRuntime.iOS-27-2-iPhone19-4."""
+    m = re.search(r"SimRuntime\.[A-Za-z]+-([0-9]+(?:-[0-9]+)*)", runtime)
+    return tuple(int(x) for x in m.group(1).split("-")) if m else ()
+
+
 devices = json.load(sys.stdin)["devices"]
 phones = [
     (runtime, device["deviceTypeIdentifier"])
@@ -78,11 +86,15 @@ else:
         "ipad-13": ipad_13,
     }[kind]
     matches = [p for p in phones if wanted(*p)]
-    if kind == "iphone":
-        # The same iPhone on every Mac: GitHub's images also carry newer
-        # models (iPhone 18 Pro), whose slider drags land elsewhere.
-        newest = matches[-1][0] if matches else None
-        same = [p for p in matches if p[0] == newest and p[1].endswith("SimDeviceType.iPhone-17")]
-        matches = same or matches
+# Oldest runtime first, so the last match is on the newest runtime: simctl
+# doesn't list runtimes in version order (GitHub's Macs list tvOS 27.0
+# after 27.2, where Xcode 27.2 at times fails to test on 27.0).
+matches.sort(key=lambda p: version(p[0]))
+if kind == "iphone":
+    # The same iPhone on every Mac: GitHub's images also carry newer
+    # models (iPhone 18 Pro), whose slider drags land elsewhere.
+    newest = matches[-1][0] if matches else None
+    same = [p for p in matches if p[0] == newest and p[1].endswith("SimDeviceType.iPhone-17")]
+    matches = same or matches
 if matches:
     print(*matches[-1])
