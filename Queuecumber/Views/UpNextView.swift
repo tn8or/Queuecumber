@@ -16,7 +16,7 @@ enum UpNextMode: String, CaseIterable, Identifiable {
 
     var title: LocalizedStringKey {
         switch self {
-        case .shows: "Shows"
+        case .shows: "Series"
         case .topics: "Topics"
         case .suggestions: "Suggestions"
         }
@@ -39,14 +39,14 @@ struct UpNextView: View {
                     picks: model.topicPicks,
                     emptyTitle: "No topics yet",
                     emptyImage: "tag",
-                    emptyText: "Episodes about topics you like show up here, once you've finished episodes about them from at least two shows."
+                    emptyText: "Episodes about topics you like show up here, once you've finished episodes about them from at least two series."
                 )
             case .suggestions:
                 PickListView(
                     picks: model.suggestionPicks,
                     emptyTitle: "No suggestions",
                     emptyImage: "sparkles",
-                    emptyText: "You've heard all your shows lately."
+                    emptyText: "You've heard all your series lately."
                 )
             }
         }
@@ -75,7 +75,7 @@ struct UpNextView: View {
         .refreshable { await model.refresh(force: true) }
         .navigationTitle("Up Next")
         .toolbar {
-            Button("Add Show", systemImage: "plus") { addingShow = true }
+            Button("Add Series", systemImage: "plus") { addingShow = true }
         }
         .sheet(isPresented: $addingShow) { AddShowView() }
     }
@@ -133,7 +133,7 @@ private struct QueueListView: View {
                 ContentUnavailableView(
                     "Nothing queued",
                     systemImage: "list.bullet",
-                    description: Text("Add a show, then pull down to check for episodes.")
+                    description: Text("Add a series, then pull down to check for episodes.")
                 )
             }
         }
@@ -207,7 +207,7 @@ private struct PickListView: View {
         case .topic:
             return pick.topic.map { String(localized: "A topic you like: \($0)") }
         case .newShow:
-            return String(localized: "A show you haven't started yet")
+            return String(localized: "A series you haven't started yet")
         case .notHeardLately:
             guard let date = pick.lastHeard else { return nil }
             let ago = RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date())
@@ -329,7 +329,7 @@ private struct UpNextMenu: View {
         ShareEpisodeButton(episode: episode)
         Divider()
         Button("Skip This Episode", systemImage: "forward") { model.skipEpisode(episode.key) }
-        Button("Less From This Show", systemImage: "hand.thumbsdown", role: .destructive) {
+        Button("Less From This Series", systemImage: "hand.thumbsdown", role: .destructive) {
             model.removeFromQueue(episode.key)
         }
     }

@@ -68,6 +68,7 @@ enum UITestSeed {
             library: library,
             artwork: ArtworkStore(directory: artworkCache, source: BundledArtwork()),
             search: StubSearch(),
+            previewFeeds: StubPreviewFeeds(),
             downloadsEnabled: false,
             syncAllowed: false
         )
@@ -97,5 +98,35 @@ struct StubSearch: PodcastSearching {
             author: "Queuecumber",
             feedURL: URL(string: "https://uitest.queuecumber.dk/search.xml")!
         )]
+    }
+}
+
+/// The feed of the made-up search result, without the network.
+struct StubPreviewFeeds: FeedSource {
+    static let episodeTitle = "Test Preview Episode"
+
+    func fetch(
+        _ feedURL: URL,
+        validators: Validators,
+        upgradedFromHTTP: Bool,
+        policy: NetworkPolicy
+    ) async throws(FeedFetchError) -> FetchResult {
+        let clip = Bundle.main.url(forResource: "clip", withExtension: "m4a")!
+        let feed = ParsedFeed(
+            title: StubSearch.resultTitle,
+            author: "Queuecumber",
+            artworkURL: URL(string: "https://uitest.queuecumber.dk/show-art.png"),
+            podcastGUID: nil,
+            episodes: [ParsedEpisode(
+                guid: "uitest-preview",
+                title: Self.episodeTitle,
+                publishedAt: Date().addingTimeInterval(-86_400),
+                duration: 1_800,
+                enclosure: Enclosure(url: clip, length: nil, mimeType: "audio/mp4"),
+                summary: nil
+            )],
+            description: "A made-up series for UI tests."
+        )
+        return .updated(feed, Validators(), movedTo: nil)
     }
 }

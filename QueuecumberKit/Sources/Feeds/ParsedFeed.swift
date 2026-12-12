@@ -14,6 +14,9 @@ public struct ParsedFeed: Equatable, Sendable {
     public var episodes: [ParsedEpisode]
     /// The show's website, from the channel's `<link>`. Only http(s).
     public var websiteURL: URL?
+    /// The channel's `<description>` (or `<itunes:summary>`), as plain text.
+    /// Only for showing a series before subscribing; it isn't stored.
+    public var description: String?
 
     public init(
         title: String,
@@ -21,7 +24,8 @@ public struct ParsedFeed: Equatable, Sendable {
         artworkURL: URL?,
         podcastGUID: String?,
         episodes: [ParsedEpisode],
-        websiteURL: URL? = nil
+        websiteURL: URL? = nil,
+        description: String? = nil
     ) {
         self.title = title
         self.author = author
@@ -29,6 +33,7 @@ public struct ParsedFeed: Equatable, Sendable {
         self.podcastGUID = podcastGUID
         self.episodes = episodes
         self.websiteURL = websiteURL
+        self.description = description
     }
 }
 
