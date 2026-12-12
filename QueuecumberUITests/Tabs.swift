@@ -36,10 +36,19 @@ extension XCUIApplication {
 
     /// The element, after swiping up until it is on screen: on a shorter
     /// window, such as iPhone Duo's, a list's lower rows aren't there yet.
+    /// It must also be clear of the bottom of the window, where the mini
+    /// player floats over the list (and takes the tap) while the element
+    /// still counts as hittable.
     func scrolledTo(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<5 where !(element.exists && element.isHittable) {
+        for _ in 0..<5 where !(element.exists && element.isHittable && clearOfBottom(element)) {
             swipeUp()
         }
         return element
+    }
+
+    private func clearOfBottom(_ element: XCUIElement) -> Bool {
+        let window = windows.firstMatch.frame
+        guard !window.isEmpty else { return true }
+        return element.frame.maxY < window.maxY - 140
     }
 }
