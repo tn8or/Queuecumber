@@ -17,15 +17,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    # Pushes and PRs from this repository run on the project's self-hosted
-    # Mac (about 3x faster than a GitHub-hosted runner). PRs from forks
-    # never touch it: they run on a GitHub-hosted runner (free for public
-    # repositories), after a maintainer approves the run.
-    # Set the repository variable CI_RUNNER to "github" to send every run to
-    # GitHub-hosted runners, e.g. while the Mac is asleep or away.
-    runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
+  # The package's own tests on macOS. It has no UI, so it runs once, in a
+  # job of its own beside the simulator jobs.
+  package-tests:
+    runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select newest stable Xcode
+        uses: ./.github/actions/select-xcode
+
+      - name: Choose build folder
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = "self-hosted" ]; then
+            BUILD="$HOME/Library/Caches/queuecumber-ci/$RUNNER_NAME"
+          else
+            BUILD="$GITHUB_WORKSPACE/.ci-build"
+          fi
+          mkdir -p "$BUILD"
+          echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
+
+      - name: Cache Swift packages
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v6
+        with:
+          path: .ci-build/swiftpm
+          key: swiftpm-${{ runner.os }}-${{ hashFiles('QueuecumberKit/Package.swift') }}
+          restore-keys: swiftpm-${{ runner.os }}-
+
+      - name: Test QueuecumberKit
+        run: swift test --package-path QueuecumberKit --scratch-path "$BUILD_DIR/swiftpm"
+
+  build-and-test:
+    # Every job runs on GitHub-hosted Macs (free for public repositories),
+    # side by side. The xcode-27 image has the same Xcode as the project's
+    # Mac and the iPhone Duo, iPad and Apple TV simulators.
+    # Set the repository variable CI_RUNNER to "self-hosted" to send pushes
+    # and PRs from this repository to the project's own Mac instead. PRs
+    # from forks never touch it.
+    runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
+    timeout-minutes: 60
     # The UI tests run on an ordinary iPhone, on iPhone Duo and on iPad,
     # whose tab bar and rotation differ.
     strategy:
@@ -46,16 +78,20 @@ jobs:
             # folder per runner so two runners on one Mac don't clash.
             BUILD="$HOME/Library/Caches/queuecumber-ci/$RUNNER_NAME"
           else
-            # Fork PRs on a GitHub-hosted runner build from scratch.
+            # A GitHub-hosted runner starts clean: only the downloaded
+            # packages are cached (next step).
             BUILD="$GITHUB_WORKSPACE/.ci-build"
           fi
           mkdir -p "$BUILD"
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
 
-      - name: Test QueuecumberKit
-        # The package has no UI: once is enough.
-        if: matrix.device == 'iphone'
-        run: swift test --package-path QueuecumberKit --scratch-path "$BUILD_DIR/swiftpm"
+      - name: Cache Swift packages
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v6
+        with:
+          path: .ci-build/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('QueuecumberKit/Package.swift', 'project.yml') }}
+          restore-keys: spm-${{ runner.os }}-
 
       - name: Install XcodeGen
         env:
@@ -151,8 +187,8 @@ jobs:
   # Needs the tvOS platform on the Mac (Xcode › Settings › Components).
   build-and-test-tvos:
     name: build-and-test (tvos)
-    runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"macos-26"') }}
-    timeout-minutes: 40
+    runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
 
@@ -168,6 +204,14 @@ jobs:
           fi
           mkdir -p "$BUILD"
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
+
+      - name: Cache Swift packages
+        if: runner.environment == 'github-hosted'
+        uses: actions/cache@v6
+        with:
+          path: .ci-build/SourcePackages
+          key: spm-tvos-${{ runner.os }}-${{ hashFiles('QueuecumberKit/Package.swift', 'project.yml') }}
+          restore-keys: spm-tvos-${{ runner.os }}-
 
       - name: Install XcodeGen
         env:
