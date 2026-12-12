@@ -7,53 +7,53 @@ permalink: /guide.html
 
 *Queuecumber is still being built. This guide describes how version 1 will work.*
 
-## Finding shows
+## Finding series
 
-Tap **+** (Add Show) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Profile › Search**; only your search words are sent. Tap **+** next to a show to subscribe. You can also paste a show's feed address, or import an OPML file from another podcast app.
+Tap **+** (Add Series) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Profile › Search**; only your search words are sent. Tap a result to see its description and newest episodes, and subscribe from there, or tap **+** next to it to subscribe straight away. You can also paste a series' feed address, or import an OPML file from another podcast app.
 
-## Bringing your shows from Apple Podcasts
+## Bringing your series from Apple Podcasts
 
 Apple Podcasts has no export button, so Queuecumber uses a Shortcut:
 
-1. In Queuecumber, tap **+** and choose **Import from Apple Podcasts**. Add the Shortcut it offers, or make it yourself from three actions, as the screen shows: **Get Podcasts from Library**, **Get Details of Podcasts** (Feed URL), then Queuecumber's **Import Shows**.
+1. In Queuecumber, tap **+** and choose **Import from Apple Podcasts**. Add the Shortcut it offers, or make it yourself from three actions, as the screen shows: **Get Podcasts from Library**, **Get Details of Podcasts** (Feed URL), then Queuecumber's **Import Series**.
 2. Run it. iOS asks whether the Shortcut may share your podcasts with another app. Choose **Allow once** or **Always allow**.
-3. Queuecumber opens with the list and subscribes to every show.
+3. Queuecumber opens with the list and subscribes to every series.
 
 Everything happens on your iPhone. The list goes straight from Apple Podcasts to Queuecumber.
 
-You can also import or export a standard OPML file to move to or from any other podcast app: import it under **+**, export it with **Export Shows as OPML** at the bottom of **Library**. The export includes private feed addresses, so only share it with apps you trust.
+You can also import or export a standard OPML file to move to or from any other podcast app: import it under **+**, export it with **Export Series as OPML** at the bottom of **Library**. The export includes private feed addresses, so only share it with apps you trust.
 
 ## How the queue is built
 
 Your queue ranks new and unfinished episodes by a few simple rules:
 
-- **Shows you finish** move up. **Shows you skip** early move down. Skipping near the end, or switching to another episode halfway through, counts for nothing.
-- **Something different:** the 5th place in Up Next goes to a show you haven't listened to lately, so the queue doesn't only feed itself.
-- **Newer episodes** rank higher. Daily news shows fade faster than weekly ones.
-- **Episodes you've started** stay near the top. For serial shows, the next episode follows the last one you finished.
+- **Series you finish** move up. **Series you skip** early move down. Skipping near the end, or switching to another episode halfway through, counts for nothing.
+- **Something different:** the 5th place in Up Next goes to a series you haven't listened to lately, so the queue doesn't only feed itself.
+- **Newer episodes** rank higher. Daily news series fade faster than weekly ones.
+- **Episodes you've started** stay near the top. For serial series, the next episode follows the last one you finished.
 
-Use **Play Next**, **Play Last**, **Skip** or **Less From This Show** to change the order by hand: your changes stay put and also teach the ranking.
+Use **Play Next**, **Play Last**, **Skip** or **Less From This Series** to change the order by hand: your changes stay put and also teach the ranking.
 
 **Autoplay** (on or off) decides whether the next episode starts by itself.
 
-### Shows, Topics and Suggestions
+### Series, Topics and Suggestions
 
 Up Next has three lists:
 
-- **Shows** is your queue, as above. Downloads, autoplay and CarPlay follow it.
-- **Topics** holds new episodes about topics you like, from any show. Each episode's topics are found on your device from its title and show notes, and show under it. A topic counts as liked once you've finished episodes about it from at least two shows.
-- **Suggestions** holds the newest episode of each show you haven't listened to lately.
+- **Series** is your queue, as above. Downloads, autoplay and CarPlay follow it.
+- **Topics** holds new episodes about topics you like, from any series. Each episode's topics are found on your device from its title and show notes, and show under it. A topic counts as liked once you've finished episodes about it from at least two series.
+- **Suggestions** holds the newest episode of each series you haven't listened to lately.
 
 Playing from Topics or Suggestions counts as picking the episode yourself. Swipe right or long press to add it to your queue.
 
 ## Profile
 
-The **Profile** tab has every setting, and **Your Topics**: the topics of the episodes you've played, the most recent first, with how many episodes had each. Tap a topic to see the episodes of your shows about it, or to search for new shows about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
+The **Profile** tab has every setting, and **Your Topics**: the topics of the episodes you've played, the most recent first, with how many episodes had each. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
 
 ## Downloads
 
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.
-- Per show you can choose **Follow the queue**, **Always download** (with a maximum number of episodes, 3 by default) or **Never download**.
+- Per series you can choose **Follow the queue**, **Always download** (with a maximum number of episodes, 3 by default) or **Never download**.
 - A **storage cap** (5 GB by default) limits the total. When it's full, fewer episodes are downloaded; nothing in your top 5 is deleted to make room.
 - **Only on Wi-Fi** keeps downloads off mobile data.
 
@@ -62,17 +62,17 @@ Downloads clean up after themselves:
 | Download | Removed |
 |---|---|
 | From the queue | 24 h after it's played, skipped, or drops below the top 5 (it stays if it climbs back within those 24 h) |
-| Manual, or from an "Always download" show | 24 h after it's played |
+| Manual, or from an "Always download" series | 24 h after it's played |
 | Manual or "Always", never played | Kept, unless **Keep manual downloads for X days** is on (7 days by default) |
-| From a show you unsubscribed from | 24 h after unsubscribing, so you can undo it |
+| From a series you unsubscribed from | 24 h after unsubscribing, so you can undo it |
 
-## Sharing shows and episodes
+## Sharing series and episodes
 
-Tap the share button on a show's page, or in Now Playing, or long-press an episode and choose **Share Episode**. A show is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the show's feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
+Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. A series is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the series' feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
 
 ## "Not available securely"
 
-Queuecumber only connects over encrypted connections. If a show's feed is only offered over plain `http://`, Queuecumber tries the secure address instead. If the host doesn't offer a secure connection there, the show is marked **Not available securely** and isn't updated. If the secure address answers with an error instead, the show is shown as broken, like any feed that stops working. Ask the show's host to offer an https feed.
+Queuecumber only connects over encrypted connections. If a series' feed is only offered over plain `http://`, Queuecumber tries the secure address instead. If the host doesn't offer a secure connection there, the series is marked **Not available securely** and isn't updated. If the secure address answers with an error instead, the series is shown as broken, like any feed that stops working. Ask the series' host to offer an https feed.
 
 ## Sync between devices
 

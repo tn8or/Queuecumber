@@ -127,12 +127,12 @@
         }
       }
     },
-    "4. Add **Import Shows** (from Queuecumber)." : {
+    "4. Add **Import Series** (from Queuecumber)." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "4. Tilføj **Importér podcasts** (fra Queuecumber)."
+            "value" : "4. Tilføj **Importér serier** (fra Queuecumber)."
           }
         }
       }
@@ -147,12 +147,12 @@
         }
       }
     },
-    "A show you haven't started yet" : {
+    "A series you haven't started yet" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En podcast, du ikke er begyndt på endnu"
+            "value" : "En serie, du ikke er begyndt på endnu"
           }
         }
       }
@@ -207,42 +207,32 @@
         }
       }
     },
-    "Add a show, then pull down to check for episodes." : {
+    "Add a series, then pull down to check for episodes." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilføj en podcast, og træk ned for at tjekke for episoder."
+            "value" : "Tilføj en serie, og træk ned for at tjekke for episoder."
           }
         }
       }
     },
-    "Add Show" : {
+    "Add Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilføj podcast"
+            "value" : "Tilføj serier"
           }
         }
       }
     },
-    "Add Shows" : {
+    "Add series on your iPhone" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tilføj podcasts"
-          }
-        }
-      }
-    },
-    "Add shows on your iPhone" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tilføj podcasts på din iPhone"
+            "value" : "Tilføj serier på din iPhone"
           }
         }
       }
@@ -257,17 +247,17 @@
         }
       }
     },
-    "Added %lld shows. %lld couldn't be added or fetched yet; added ones are tried again on the next refresh." : {
+    "Added %lld series. %lld couldn't be added or fetched yet; added ones are tried again on the next refresh." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podcasts tilføjet: %1$lld. %2$lld kunne ikke tilføjes eller hentes endnu; de tilføjede prøves igen ved næste opdatering."
+            "value" : "Serier tilføjet: %1$lld. %2$lld kunne ikke tilføjes eller hentes endnu; de tilføjede prøves igen ved næste opdatering."
           }
         }
       }
     },
-    "Adding %lld shows…" : {
+    "Adding %lld series…" : {
       "localizations" : {
         "da" : {
           "variations" : {
@@ -275,13 +265,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tilføjer %lld podcast…"
+                  "value" : "Tilføjer %lld serie…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Tilføjer %lld podcasts…"
+                  "value" : "Tilføjer %lld serier…"
                 }
               }
             }
@@ -293,13 +283,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Adding %lld show…"
+                  "value" : "Adding %lld series…"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Adding %lld shows…"
+                  "value" : "Adding %lld series…"
                 }
               }
             }
@@ -357,22 +347,22 @@
         }
       }
     },
-    "Apple Podcasts has no export, so a Shortcut brings your shows over. Most other podcast apps can export your subscriptions as an OPML file." : {
+    "Apple Podcasts has no export, so a Shortcut brings your series over. Most other podcast apps can export your subscriptions as an OPML file." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Podcasts kan ikke eksportere, så en genvej henter dine podcasts over. De fleste andre podcast-apps kan eksportere dine abonnementer som en OPML-fil."
+            "value" : "Apple Podcasts kan ikke eksportere, så en genvej henter dine serier over. De fleste andre podcast-apps kan eksportere dine abonnementer som en OPML-fil."
           }
         }
       }
     },
-    "Apple TV can clear an app's data when it needs space. With sync on, your library comes back by itself. Without it, you may have to add your shows again." : {
+    "Apple TV can clear an app's data when it needs space. With sync on, your library comes back by itself. Without it, you may have to add your series again." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple TV kan rydde en apps data, når den mangler plads. Med synkronisering slået til kommer dit bibliotek tilbage af sig selv. Uden den skal du måske tilføje dine podcasts igen."
+            "value" : "Apple TV kan rydde en apps data, når den mangler plads. Med synkronisering slået til kommer dit bibliotek tilbage af sig selv. Uden den skal du måske tilføje dine serier igen."
           }
         }
       }
@@ -439,12 +429,12 @@
         }
       }
     },
-    "Couldn't add the show." : {
+    "Couldn't add the series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podcasten kunne ikke tilføjes."
+            "value" : "Serien kunne ikke tilføjes."
           }
         }
       }
@@ -479,12 +469,12 @@
         }
       }
     },
-    "Couldn't refresh your shows." : {
+    "Couldn't refresh your series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine podcasts kunne ikke opdateres."
+            "value" : "Dine serier kunne ikke opdateres."
           }
         }
       }
@@ -609,12 +599,12 @@
         }
       }
     },
-    "Episodes about topics you like show up here, once you've finished episodes about them from at least two shows." : {
+    "Episodes about topics you like show up here, once you've finished episodes about them from at least two series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Episoder om emner, du kan lide, vises her, når du har hørt episoder om dem fra mindst to podcasts."
+            "value" : "Episoder om emner, du kan lide, vises her, når du har hørt episoder om dem fra mindst to serier."
           }
         }
       }
@@ -639,12 +629,12 @@
         }
       }
     },
-    "Episodes of Your Shows" : {
+    "Episodes of Your Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Episoder fra dine podcasts"
+            "value" : "Episoder fra dine serier"
           }
         }
       }
@@ -659,22 +649,22 @@
         }
       }
     },
-    "Everything happens on this device: the list goes straight from Apple Podcasts to Queuecumber. Paid shows bought in Apple Podcasts only play in Apple's app and can't be brought over." : {
+    "Everything happens on this device: the list goes straight from Apple Podcasts to Queuecumber. Paid series bought in Apple Podcasts only play in Apple's app and can't be brought over." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alt sker på denne enhed: Listen går direkte fra Apple Podcasts til Queuecumber. Betalte podcasts købt i Apple Podcasts kan kun afspilles i Apples app og kan ikke flyttes med."
+            "value" : "Alt sker på denne enhed: Listen går direkte fra Apple Podcasts til Queuecumber. Betalte serier købt i Apple Podcasts kan kun afspilles i Apples app og kan ikke flyttes med."
           }
         }
       }
     },
-    "Export Shows as OPML" : {
+    "Export Series as OPML" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eksportér podcasts som OPML"
+            "value" : "Eksportér serier som OPML"
           }
         }
       }
@@ -741,12 +731,12 @@
         }
       }
     },
-    "Found on this device from what you've played, and not synced. Tap one to find episodes and shows about it." : {
+    "Found on this device from what you've played, and not synced. Tap one to find episodes and series about it." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder og podcasts om det."
+            "value" : "Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder og serier om det."
           }
         }
       }
@@ -831,12 +821,12 @@
         }
       }
     },
-    "None of your shows' episodes are about this." : {
+    "None of your series' episodes are about this." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen af dine podcasts' episoder handler om det."
+            "value" : "Ingen af dine seriers episoder handler om det."
           }
         }
       }
@@ -861,12 +851,12 @@
         }
       }
     },
-    "Search for Shows About “%@”" : {
+    "Search for Series About “%@”" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søg efter podcasts om “%@”"
+            "value" : "Søg efter serier om “%@”"
           }
         }
       }
@@ -951,22 +941,22 @@
         }
       }
     },
-    "Turn on iCloud sync on the Profile tab to bring your shows from your iPhone, or search for a show to add." : {
+    "Turn on iCloud sync on the Profile tab to bring your series from your iPhone, or search for a series to add." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå iCloud-synkronisering til på fanen Profil for at hente dine podcasts fra din iPhone, eller søg efter en podcast at tilføje."
+            "value" : "Slå iCloud-synkronisering til på fanen Profil for at hente dine serier fra din iPhone, eller søg efter en serie at tilføje."
           }
         }
       }
     },
-    "You've heard all your shows lately." : {
+    "You've heard all your series lately." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du har hørt alle dine podcasts for nylig."
+            "value" : "Du har hørt alle dine serier for nylig."
           }
         }
       }
@@ -1041,12 +1031,12 @@
         }
       }
     },
-    "Import Shows" : {
+    "Import Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importér podcasts"
+            "value" : "Importér serier"
           }
         }
       }
@@ -1113,12 +1103,12 @@
         }
       }
     },
-    "Less From This Show" : {
+    "Less From This Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mindre fra denne podcast"
+            "value" : "Mindre fra denne serie"
           }
         }
       }
@@ -1183,12 +1173,12 @@
         }
       }
     },
-    "New episodes from your shows show up here." : {
+    "New episodes from your series show up here." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nye episoder fra dine podcasts vises her."
+            "value" : "Nye episoder fra dine serier vises her."
           }
         }
       }
@@ -1213,12 +1203,12 @@
         }
       }
     },
-    "No connection. The show will be checked again later." : {
+    "No connection. The series will be checked again later." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen forbindelse. Podcasten tjekkes igen senere."
+            "value" : "Ingen forbindelse. Serien tjekkes igen senere."
           }
         }
       }
@@ -1253,37 +1243,37 @@
         }
       }
     },
-    "No podcast feed addresses were passed to Import Shows." : {
+    "No podcast feed addresses were passed to Import Series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Importér podcasts fik ingen feed-adresser."
+            "value" : "Importér serier fik ingen feed-adresser."
           }
         }
       }
     },
-    "No shows found." : {
+    "No series found." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen podcasts fundet."
+            "value" : "Ingen serier fundet."
           }
         }
       }
     },
-    "No shows yet" : {
+    "No series yet" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ingen podcasts endnu"
+            "value" : "Ingen serier endnu"
           }
         }
       }
     },
-    "None of the %lld shows could be added." : {
+    "None of the %lld series could be added." : {
       "localizations" : {
         "da" : {
           "variations" : {
@@ -1291,13 +1281,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Podcasten kunne ikke tilføjes."
+                  "value" : "Serien kunne ikke tilføjes."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Ingen af de %lld podcasts kunne tilføjes."
+                  "value" : "Ingen af de %lld serier kunne tilføjes."
                 }
               }
             }
@@ -1309,13 +1299,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The show couldn't be added."
+                  "value" : "The series couldn't be added."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "None of the %lld shows could be added."
+                  "value" : "None of the %lld series could be added."
                 }
               }
             }
@@ -1443,12 +1433,12 @@
         }
       }
     },
-    "Paste a show's RSS feed address, or several at once. Paid shows from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud." : {
+    "Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Indsæt en podcasts RSS-feed-adresse, eller flere på én gang. Betalte podcasts fra tjenester som Patreon eller Supporting Cast giver dig en privat adresse; den bliver på denne enhed og i din egen iCloud."
+            "value" : "Indsæt RSS-feed-adressen på en serie, eller flere på én gang. Betalte serier fra tjenester som Patreon eller Supporting Cast giver dig en privat adresse; den bliver på denne enhed og i din egen iCloud."
           }
         }
       }
@@ -1653,22 +1643,22 @@
         }
       }
     },
-    "Search for a show, or turn on iCloud sync to bring your shows from your iPhone." : {
+    "Search for a series, or turn on iCloud sync to bring your series from your iPhone." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søg efter en podcast, eller slå iCloud-synkronisering til for at hente dine podcasts fra din iPhone."
+            "value" : "Søg efter en serie, eller slå iCloud-synkronisering til for at hente dine serier fra din iPhone."
           }
         }
       }
     },
-    "Search for shows" : {
+    "Search for series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Søg efter podcasts"
+            "value" : "Søg efter serier"
           }
         }
       }
@@ -1733,12 +1723,12 @@
         }
       }
     },
-    "Share Show" : {
+    "Share Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Del podcast"
+            "value" : "Del serie"
           }
         }
       }
@@ -1753,22 +1743,22 @@
         }
       }
     },
-    "Show not found" : {
+    "Series not found" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podcasten blev ikke fundet"
+            "value" : "Serien blev ikke fundet"
           }
         }
       }
     },
-    "Shows" : {
+    "Series" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podcasts"
+            "value" : "Serier"
           }
         }
       }
@@ -1963,12 +1953,12 @@
         }
       }
     },
-    "Tap + to add a show by its feed address." : {
+    "Tap + to add a series by its feed address." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryk på + for at tilføje en podcast med dens feed-adresse."
+            "value" : "Tryk på + for at tilføje en serie med dens feed-adresse."
           }
         }
       }
@@ -2045,22 +2035,22 @@
         }
       }
     },
-    "Then run it. When iOS asks whether the Shortcut may share your podcasts with Queuecumber, choose Allow Once or Always Allow. Queuecumber opens and subscribes to every show." : {
+    "Then run it. When iOS asks whether the Shortcut may share your podcasts with Queuecumber, choose Allow Once or Always Allow. Queuecumber opens and subscribes to every series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kør den derefter. Når iOS spørger, om genvejen må dele dine podcasts med Queuecumber, så vælg Tillad én gang eller Tillad altid. Queuecumber åbner og abonnerer på alle podcasts."
+            "value" : "Kør den derefter. Når iOS spørger, om genvejen må dele dine podcasts med Queuecumber, så vælg Tillad én gang eller Tillad altid. Queuecumber åbner og abonnerer på alle serierne."
           }
         }
       }
     },
-    "This show is not available securely." : {
+    "This series is not available securely." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Denne podcast kan ikke hentes over en sikker forbindelse."
+            "value" : "Denne serie kan ikke hentes over en sikker forbindelse."
           }
         }
       }
@@ -2125,12 +2115,12 @@
         }
       }
     },
-    "When you search for a show, only your search words are sent, to %@. It sees your IP address, as any website does." : {
+    "When you search for a series, only your search words are sent, to %@. It sees your IP address, as any website does." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Når du søger efter en podcast, sendes kun dine søgeord, til %@. Den ser din IP-adresse, som ethvert websted gør."
+            "value" : "Når du søger efter en serie, sendes kun dine søgeord, til %@. Den ser din IP-adresse, som ethvert websted gør."
           }
         }
       }
@@ -2145,32 +2135,132 @@
         }
       }
     },
-    "Your shows, what you've played and your listening history sync through your own iCloud account, encrypted. Apple TV can clear an app's data when it needs space; with sync on, it comes back by itself." : {
+    "Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Apple TV can clear an app's data when it needs space; with sync on, it comes back by itself." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine podcasts, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Apple TV kan rydde en apps data, når den mangler plads; med synkronisering slået til kommer det tilbage af sig selv."
+            "value" : "Dine serier, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Apple TV kan rydde en apps data, når den mangler plads; med synkronisering slået til kommer det tilbage af sig selv."
           }
         }
       }
     },
-    "Your shows, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
+    "Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine podcasts, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Downloads bliver på hver enhed. Når Næste er delt, afspiller alle enheder, der deler den, fra den samme liste."
+            "value" : "Dine serier, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Downloads bliver på hver enhed. Når Næste er delt, afspiller alle enheder, der deler den, fra den samme liste."
           }
         }
       }
     },
-    "Your shows, where you are in each episode and Up Next come from your other devices, through your own iCloud account, encrypted." : {
+    "Your series, where you are in each episode and Up Next come from your other devices, through your own iCloud account, encrypted." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine podcasts, hvor du er nået til i hver episode, og Næste kommer krypteret fra dine andre enheder gennem din egen iCloud-konto."
+            "value" : "Dine serier, hvor du er nået til i hver episode, og Næste kommer krypteret fra dine andre enheder gennem din egen iCloud-konto."
+          }
+        }
+      }
+    },
+    "Loading…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indlæser…"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mere"
+          }
+        }
+      }
+    },
+    "Couldn't load more about this series right now. You can still subscribe." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke hente mere om serien lige nu. Du kan stadig abonnere."
+          }
+        }
+      }
+    },
+    "Newest Episodes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyeste episoder"
+          }
+        }
+      }
+    },
+    "Opening a series fetches its feed and artwork from its publisher, as subscribing does." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Når du åbner en serie, hentes dens feed og billede fra udgiveren, ligesom når du abonnerer."
+          }
+        }
+      }
+    },
+    "%lld episodes" : {
+      "localizations" : {
+        "da" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episoder"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episode"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld episodes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Shows more about this series" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viser mere om serien"
           }
         }
       }

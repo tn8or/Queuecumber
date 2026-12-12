@@ -99,7 +99,7 @@ struct SettingsSections: View {
             Text("Search")
         } footer: {
             if model.search.supports(model.searchProvider) {
-                Text("When you search for a show, only your search words are sent, to \(model.searchProvider.name). It sees your IP address, as any website does.")
+                Text("When you search for a series, only your search words are sent, to \(model.searchProvider.name). It sees your IP address, as any website does.")
             } else {
                 Text("Searching \(model.searchProvider.name) isn't available in this build.")
             }
@@ -121,7 +121,7 @@ struct SettingsSections: View {
         } header: {
             Text("iCloud")
         } footer: {
-            Text("Your shows, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
+            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
         }
         .task(id: model.syncSettings.enabled) {
             accountStatus = await model.cloudSync?.accountStatus()

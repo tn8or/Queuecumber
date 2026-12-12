@@ -14,8 +14,9 @@ import UniformTypeIdentifiers
 /// search for a topic.
 ///
 /// A search is sent only when the user submits it, not while typing, and
-/// only to the provider chosen in Settings. Results show no artwork, so
-/// searching contacts nobody but that provider.
+/// only to the provider chosen on the Profile tab. Results show no artwork, so
+/// searching contacts nobody but that provider. Tapping a result opens
+/// `SearchResultView`, which fetches that series' own feed.
 struct AddShowView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -39,6 +40,8 @@ struct AddShowView: View {
     @State private var searchTask: Task<Void, Never>?
     /// Results being subscribed to, by id.
     @State private var subscribing: Set<String> = []
+    /// The result whose details are open.
+    @State private var details: SearchResult?
     @FocusState private var editing: Bool
 
     private var addresses: [String] { FeedListImport.addresses(in: text) }
@@ -69,7 +72,7 @@ struct AddShowView: View {
                         .lineLimit(1...8)
                         .accessibilityIdentifier("addShow.address")
                 } footer: {
-                    Text("Paste a show's RSS feed address, or several at once. Paid shows from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud.")
+                    Text("Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud.")
                 }
 
                 Section {
@@ -81,15 +84,15 @@ struct AddShowView: View {
                     .accessibilityIdentifier("addShow.appleImport")
                     Button("Import OPML File…", systemImage: "square.and.arrow.down") { importing = true }
                 } footer: {
-                    Text("Apple Podcasts has no export, so a Shortcut brings your shows over. Most other podcast apps can export your subscriptions as an OPML file.")
+                    Text("Apple Podcasts has no export, so a Shortcut brings your series over. Most other podcast apps can export your subscriptions as an OPML file.")
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search for shows"))
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search for series"))
             .onSubmit(of: .search) { runSearch() }
             .onChange(of: query) {
                 if query.isEmpty { clearSearch() }
             }
-            .navigationTitle("Add Shows")
+            .navigationTitle("Add Series")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -113,6 +116,10 @@ struct AddShowView: View {
                 addMany(initialImport)
             }
             .navigationDestination(isPresented: $showingAppleImport) { AppleImportView() }
+            .sheet(item: $details) { found in
+                SearchResultView(result: found)
+                    .presentationDetents([.medium, .large])
+            }
             // The Shortcut ran while this sheet was open: import here, as
             // another sheet can't open on top of this one. Back to the top
             // first, so the progress shows.
@@ -148,7 +155,7 @@ struct AddShowView: View {
             } else if let searchMessage {
                 Text(searchMessage).foregroundStyle(.secondary)
             } else if searchResults?.isEmpty == true {
-                Text("No shows found.").foregroundStyle(.secondary)
+                Text("No series found.").foregroundStyle(.secondary)
             }
             if !searching {
                 ForEach(searchResults ?? []) { found in
@@ -158,23 +165,34 @@ struct AddShowView: View {
         } header: {
             Text("Search Results")
         } footer: {
-            Text("Only your search words are sent, to \(model.searchProvider.name). You can change where on the Profile tab.")
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Only your search words are sent, to \(model.searchProvider.name). You can change where on the Profile tab.")
+                Text("Opening a series fetches its feed and artwork from its publisher, as subscribing does.")
+            }
         }
     }
 
     private func resultRow(_ found: SearchResult, subscribed: Bool) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(found.title)
-                    .lineLimit(2)
-                if let author = found.author {
-                    Text(author)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
+            Button {
+                details = found
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(found.title)
+                        .lineLimit(2)
+                    if let author = found.author {
+                        Text(author)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 8)
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows more about this series")
+            .accessibilityIdentifier("search.details")
             if subscribed {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.title2)
@@ -303,17 +321,17 @@ struct AddShowView: View {
         Task {
             adding = true
             model.problem = nil
-            result = String(localized: "Adding \(found.count) shows…")
+            result = String(localized: "Adding \(found.count) series…")
             let outcome = await model.subscribeAll(found)
             adding = false
             if outcome.added > 0 {
                 // Done: what didn't work is shown in the banner on Up Next.
                 if outcome.failed > 0 && model.problem == nil {
-                    model.problem = String(localized: "Added \(outcome.added) shows. \(outcome.failed) couldn't be added or fetched yet; added ones are tried again on the next refresh.")
+                    model.problem = String(localized: "Added \(outcome.added) series. \(outcome.failed) couldn't be added or fetched yet; added ones are tried again on the next refresh.")
                 }
                 dismiss()
             } else {
-                result = String(localized: "None of the \(found.count) shows could be added.")
+                result = String(localized: "None of the \(found.count) series could be added.")
             }
         }
     }

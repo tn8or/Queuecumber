@@ -15,7 +15,7 @@ struct ShareShowButton: View {
     var body: some View {
         if let link = ShareLinks.show(website: show.websiteURL, feed: show.feedURL) {
             ShareLink(item: link, subject: Text(verbatim: show.title), message: message) {
-                Label("Share Show", systemImage: "square.and.arrow.up")
+                Label("Share Series", systemImage: "square.and.arrow.up")
             }
             .accessibilityIdentifier("share.show")
         }

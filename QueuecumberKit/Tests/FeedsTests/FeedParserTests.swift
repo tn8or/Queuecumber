@@ -19,6 +19,13 @@ struct FeedParserTests {
         #expect(feed.artworkURL == URL(string: "https://example.com/art.jpg"))
         #expect(feed.podcastGUID == "917393e3-1b1e-5cef-ace4-edaa54e1f810")
         #expect(feed.websiteURL == URL(string: "https://example.com/pickled"))
+        #expect(feed.description == "A show about & for cucumbers.")
+    }
+
+    @Test func descriptionIsPlainText() {
+        #expect(PlainText.from("<p>One &amp; <b>two</b></p><p>Three&nbsp;&#228;&#xE5;</p>\n\n\n") == "One & two\nThree äå")
+        #expect(PlainText.from("Line<br/>next") == "Line\nnext")
+        #expect(PlainText.from("&amp;lt;kept&amp;gt;") == "&lt;kept&gt;")
     }
 
     @Test func readsEpisodeLinks() throws {

@@ -57,19 +57,28 @@ def extracted_keys(derived_data, targets):
         )
         files += glob.glob(pattern, recursive=True)
     files = sorted(set(files))
+    # The CI Mac keeps DerivedData between runs, and a target can have
+    # several build variants there (simulator, device, architectures). Read
+    # only the newest extraction of each source file, so the strings an
+    # older build found in it don't come back after they were changed.
+    newest = {}
     for path in files:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-        # The CI Mac keeps DerivedData between runs: skip what an earlier
-        # build left behind for a file this checkout doesn't have.
-        source = data.get("source")
-        if source and not os.path.exists(source):
+        source = data.get("source") or path
+        # Skip what an earlier build left behind for a file this checkout
+        # doesn't have.
+        if data.get("source") and not os.path.exists(source):
             continue
+        mtime = os.path.getmtime(path)
+        if source not in newest or mtime > newest[source][0]:
+            newest[source] = (mtime, data)
+    for source, (_, data) in sorted(newest.items()):
         for table, entries in data.get("tables", {}).items():
             if table != "Localizable":
                 continue
             for item in entries:
-                keys.setdefault(item["key"], os.path.basename(data.get("source", path)))
+                keys.setdefault(item["key"], os.path.basename(source))
     return files, keys
 
 

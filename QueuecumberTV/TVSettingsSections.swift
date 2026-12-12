@@ -30,7 +30,7 @@ struct TVSettingsSections: View {
         } header: {
             Text("iCloud")
         } footer: {
-            Text("Your shows, what you've played and your listening history sync through your own iCloud account, encrypted. Apple TV can clear an app's data when it needs space; with sync on, it comes back by itself.")
+            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Apple TV can clear an app's data when it needs space; with sync on, it comes back by itself.")
         }
         .task(id: model.syncSettings.enabled) {
             accountStatus = await model.cloudSync?.accountStatus()
@@ -55,7 +55,7 @@ struct TVSettingsSections: View {
         } header: {
             Text("Search")
         } footer: {
-            Text("When you search for a show, only your search words are sent, to \(model.searchProvider.name). It sees your IP address, as any website does.")
+            Text("When you search for a series, only your search words are sent, to \(model.searchProvider.name). It sees your IP address, as any website does.")
         }
 
         Section("About") {

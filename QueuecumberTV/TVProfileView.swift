@@ -37,7 +37,7 @@ struct TVProfileView: View {
             } header: {
                 Text("Your Topics")
             } footer: {
-                Text("Found on this device from what you've played, and not synced. Tap one to find episodes and shows about it.")
+                Text("Found on this device from what you've played, and not synced. Tap one to find episodes and series about it.")
             }
 
             TVSettingsSections()
@@ -58,14 +58,14 @@ private struct TVTopicView: View {
                 NavigationLink {
                     TVSearchView(initialQuery: topic)
                 } label: {
-                    Label("Search for Shows About “\(topic)”", systemImage: "magnifyingglass")
+                    Label("Search for Series About “\(topic)”", systemImage: "magnifyingglass")
                 }
             } footer: {
                 Text("Sends “\(topic)” to \(model.searchProvider.name), and nothing else.")
             }
-            Section("Episodes of Your Shows") {
+            Section("Episodes of Your Series") {
                 if episodes.isEmpty {
-                    Text("None of your shows' episodes are about this.")
+                    Text("None of your series' episodes are about this.")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(episodes, id: \.key) { episode in

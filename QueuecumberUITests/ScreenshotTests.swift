@@ -23,7 +23,7 @@ final class ScreenshotTests: XCTestCase {
             "Latest": "Nyeste",
             "Library": "Bibliotek",
             "Profile": "Profil",
-            "Add Show": "Tilføj podcast",
+            "Add Series": "Tilføj serier",
         ][english] ?? english
     }
 
@@ -91,7 +91,7 @@ final class ScreenshotTests: XCTestCase {
 
         // 5. Searching for a show.
         app.tab(label("Up Next")).tap()
-        let addShow = app.buttons[label("Add Show")].firstMatch
+        let addShow = app.buttons[label("Add Series")].firstMatch
         XCTAssertTrue(addShow.waitForExistence(timeout: 5))
         addShow.tap()
         let field = app.searchFields.firstMatch

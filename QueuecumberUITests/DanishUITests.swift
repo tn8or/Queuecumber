@@ -37,7 +37,7 @@ final class DanishUITests: XCTestCase {
         assertExists(upNext, "tab Næste")
         assertExists(app.tab("Nyeste"), "tab Nyeste")
         assertExists(app.tab("Bibliotek"), "tab Bibliotek")
-        assertExists(app.buttons["Tilføj podcast"].firstMatch, "button Tilføj podcast")
+        assertExists(app.buttons["Tilføj serier"].firstMatch, "button Tilføj serier")
         screenshot("90 Danish Up Next")
 
         app.tab("Nyeste").tap()
@@ -58,9 +58,9 @@ final class DanishUITests: XCTestCase {
         screenshot("93 Danish Profile")
         app.tab("Næste").tap()
 
-        // Add Shows.
-        app.buttons["Tilføj podcast"].firstMatch.tap()
+        // Add Series.
+        app.buttons["Tilføj serier"].firstMatch.tap()
         assertExists(app.buttons["Annuller"].firstMatch, "Cancel button")
-        screenshot("95 Danish Add Shows")
+        screenshot("95 Danish Add Series")
     }
 }

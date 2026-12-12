@@ -24,7 +24,7 @@ struct TVUpNextView: View {
             ForEach(model.queue, id: \.key) { episode in
                 TVEpisodeRow(episode: episode, source: .upNext) {
                     Button("Skip This Episode", systemImage: "forward") { model.skipEpisode(episode.key) }
-                    Button("Less From This Show", systemImage: "hand.thumbsdown") {
+                    Button("Less From This Series", systemImage: "hand.thumbsdown") {
                         model.removeFromQueue(episode.key)
                     }
                 }
@@ -35,7 +35,7 @@ struct TVUpNextView: View {
                 ContentUnavailableView(
                     "Nothing in Up Next",
                     systemImage: "list.bullet",
-                    description: Text("Turn on iCloud sync on the Profile tab to bring your shows from your iPhone, or search for a show to add.")
+                    description: Text("Turn on iCloud sync on the Profile tab to bring your series from your iPhone, or search for a series to add.")
                 )
             }
         }
