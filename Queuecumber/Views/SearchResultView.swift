@@ -102,7 +102,7 @@ struct SearchResultView: View {
     private var header: some View {
         VStack(spacing: 12) {
             ArtworkView(url: feed?.artworkURL ?? result.artworkURL, cornerRadius: 12)
-                .frame(maxWidth: 180)
+                .frame(maxWidth: 140)
             VStack(spacing: 4) {
                 Text(feed?.title ?? result.title)
                     .font(.title3.bold())
