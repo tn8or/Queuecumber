@@ -5,7 +5,7 @@
 import XCTest
 
 extension XCUIApplication {
-    /// One of the app's tabs (Up Next, Latest, Library).
+    /// One of the app's tabs (Up Next, Latest, Library, Profile).
     ///
     /// On an ordinary iPhone the tabs are buttons in the tab bar at the
     /// bottom. On iPhone Duo they are buttons in a capsule at the side, which

@@ -1,0 +1,74 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Feeds
+import Foundation
+@testable import Storage
+import Testing
+
+/// The keyword history on the Profile tab: topics of episodes you've played.
+struct HeardTopicsTests {
+    private let now = Date(timeIntervalSince1970: 1_796_191_200)
+
+    /// A library with one show of four episodes, ep-0 newest.
+    private func library(titles: [String] = ["Brine basics", "Slicing", "Fermenting kimchi", "Jars"]) throws -> (Library, String, [String]) {
+        let library = try Library.inMemory()
+        let show = try library.subscribe(to: "https://example.com/feed", now: now)
+        let feed = ParsedFeed(
+            title: "Pickled Thoughts", author: nil, artworkURL: nil, podcastGUID: nil,
+            episodes: titles.enumerated().map { index, title in
+                ParsedEpisode(
+                    guid: "ep-\(index)", title: title,
+                    publishedAt: now.addingTimeInterval(TimeInterval(-index) * 86_400),
+                    duration: 1800,
+                    enclosure: Enclosure(url: URL(string: "https://cdn.example.com/\(index).mp3")!, length: nil, mimeType: "audio/mpeg"),
+                    summary: nil
+                )
+            }
+        )
+        try library.apply(.updated(feed, Validators(), movedTo: nil), to: show, now: now)
+        let keys = titles.indices.map { Keys.episodeKey(podcastKey: show, guid: "ep-\($0)") }
+        return (library, show, keys)
+    }
+
+    private func tag(_ library: Library, _ key: String, _ topics: [String]) throws {
+        try library.saveTopics(EpisodeTopics(
+            episodeKey: key, topics: topics, source: .language, tagger: "test", textHash: "h", taggedAt: now
+        ))
+    }
+
+    @Test func listsTopicsOfPlayedEpisodesNewestFirst() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine", "Salt"])
+        try tag(library, keys[1], ["Knives", "salt"])
+        try tag(library, keys[2], ["Kimchi"]) // Never played.
+        try library.record(ListeningEvent(episodeKey: keys[1], podcastKey: show, kind: .started, at: now.addingTimeInterval(-600)))
+        try library.record(ListeningEvent(episodeKey: keys[0], podcastKey: show, kind: .started, at: now.addingTimeInterval(-300)))
+        try library.record(ListeningEvent(episodeKey: keys[0], podcastKey: show, kind: .finished, at: now))
+
+        let heard = try library.heardTopics()
+        #expect(heard.map(\.topic) == ["Salt", "Brine", "Knives"])
+        #expect(heard.first?.episodeCount == 2)
+        #expect(heard.first?.lastHeard == now)
+        #expect(try library.heardTopics(limit: 1).map(\.topic) == ["Salt"])
+    }
+
+    @Test func skippingOrRemovingDoesNotCountAsHeard() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine"])
+        try library.record(ListeningEvent(episodeKey: keys[0], podcastKey: show, kind: .removedFromQueue, at: now))
+        #expect(try library.heardTopics().isEmpty)
+    }
+
+    @Test func findsEpisodesByTopicOrTitle() throws {
+        let (library, _, keys) = try library()
+        try tag(library, keys[1], ["Brine"])
+        try tag(library, keys[3], ["brine", "Glass"])
+        // ep-0 has it in its title, ep-1 and ep-3 as a topic; newest first.
+        #expect(try library.episodes(matchingTopic: "BRINE").map(\.key) == [keys[0], keys[1], keys[3]])
+        #expect(try library.episodes(matchingTopic: "kimchi").map(\.key) == [keys[2]])
+        #expect(try library.episodes(matchingTopic: "%").isEmpty)
+        #expect(try library.episodes(matchingTopic: "  ").isEmpty)
+    }
+}

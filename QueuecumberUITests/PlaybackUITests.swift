@@ -123,32 +123,57 @@ final class PlaybackUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Episodes"].waitForExistence(timeout: 5) || app.buttons["Unsubscribe"].exists)
         screenshot("10 Show")
 
-        // Settings.
-        app.backButton().tap()
-        app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        // Settings, on the Profile tab.
+        app.tab("Profile").tap()
+        let accent = app.scrolledTo(app.buttons["settings.accent"])
+        XCTAssertTrue(accent.waitForExistence(timeout: 5))
         screenshot("11 Settings")
 
         // The accent colour follows the setting at once.
-        app.scrolledTo(app.buttons["settings.accent"]).tap()
+        accent.tap()
         app.buttons["Orange"].tap()
-        // Picking a color goes back to Settings by itself.
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        // Picking a color goes back to Profile by itself.
+        XCTAssertTrue(app.buttons["settings.accent"].waitForExistence(timeout: 5))
         screenshot("11b Orange accent")
-        app.buttons["settings.done"].tap()
 
         // After a restart, everything starts in the chosen color.
         app.terminate()
         app.launch()
-        app.tab("Library").tap()
-        app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        app.tab("Profile").tap()
+        XCTAssertTrue(app.scrolledTo(app.buttons["settings.accent"]).waitForExistence(timeout: 5))
         screenshot("11c Orange after restart")
         // Back to the default for the tests that follow.
-        app.scrolledTo(app.buttons["settings.accent"]).tap()
+        app.buttons["settings.accent"].tap()
         app.buttons["Cucumber"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
-        app.buttons["settings.done"].tap()
+        XCTAssertTrue(app.buttons["settings.accent"].waitForExistence(timeout: 5))
+    }
+
+    func testFindingMoreAboutATopicYouHeard() {
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+
+        // Nothing played yet: no topics on the Profile tab.
+        app.tab("Profile").tap()
+        let anyTopic = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'topic-'")).firstMatch
+        XCTAssertFalse(anyTopic.exists)
+
+        // Play an episode; its topics show up on the Profile tab.
+        app.tab("Up Next").tap()
+        episodeRow(0).tap()
+        waitFor("label == 'Pause'", app.buttons["miniPlayer.playPause"])
+        app.buttons["miniPlayer.playPause"].tap()
+        app.tab("Profile").tap()
+        waitFor("exists == true", anyTopic, timeout: 20)
+        screenshot("16 Profile with topics")
+
+        // A topic lists the episodes of your shows about it.
+        anyTopic.tap()
+        waitFor("exists == true", app.buttons["topicEpisode-uitest-0"])
+        screenshot("17 Topic")
+
+        // And searches for shows about it, with one tap.
+        app.buttons["topic.searchShows"].tap()
+        waitFor("exists == true", app.staticTexts["Test Search Result"])
+        screenshot("18 Topic search")
     }
 
     func testSharingAShowAndAnEpisode() {

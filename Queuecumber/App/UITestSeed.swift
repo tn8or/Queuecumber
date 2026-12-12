@@ -41,6 +41,8 @@ enum UITestSeed {
                 summary: nil,
                 // The second episode has its own artwork; the others use the show's.
                 artworkURL: index == 1 ? URL(string: "https://uitest.queuecumber.dk/episode-art.png") : nil,
+                // A feed keyword, so every tagger finds at least one topic.
+                keywords: ["Cucumbers"],
                 link: URL(string: "https://uitest.queuecumber.dk/episodes/\(index)")
             )
         }

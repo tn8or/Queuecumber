@@ -4,7 +4,8 @@
 
 import SwiftUI
 
-/// The TV app's tabs: Up Next, Latest, Library, Search and Settings.
+/// The TV app's tabs: Up Next, Latest, Library, Search and Profile
+/// (topics you've heard, and the settings).
 /// Bigger jobs (imports, feed addresses) are done on the phone and arrive
 /// through iCloud.
 struct TVRootView: View {
@@ -26,8 +27,8 @@ struct TVRootView: View {
             Tab("Search", systemImage: "magnifyingglass") {
                 NavigationStack { TVSearchView() }
             }
-            Tab("Settings", systemImage: "gear") {
-                NavigationStack { TVSettingsView() }
+            Tab("Profile", systemImage: "person.crop.circle") {
+                NavigationStack { TVProfileView() }
             }
         }
         .environment(\.showNowPlaying) { showingPlayer = true }

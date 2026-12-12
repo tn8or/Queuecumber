@@ -9,6 +9,7 @@ enum RootTab: String, CaseIterable, Identifiable {
     case upNext
     case latest
     case library
+    case profile
 
     var id: String { rawValue }
 
@@ -17,6 +18,7 @@ enum RootTab: String, CaseIterable, Identifiable {
         case .upNext: "Up Next"
         case .latest: "Latest"
         case .library: "Library"
+        case .profile: "Profile"
         }
     }
 
@@ -25,6 +27,7 @@ enum RootTab: String, CaseIterable, Identifiable {
         case .upNext: "list.bullet"
         case .latest: "clock"
         case .library: "square.stack"
+        case .profile: "person.crop.circle"
         }
     }
 }
@@ -53,6 +56,8 @@ struct RootView: View {
                             LatestView()
                         case .library:
                             LibraryView()
+                        case .profile:
+                            ProfileView()
                         }
                     }
                 }

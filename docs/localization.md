@@ -35,6 +35,8 @@ iPhone, iPad, CarPlay and Apple TV apps are in one String Catalog,
 | Up Next | Næste |
 | Latest | Nyeste |
 | Library | Bibliotek |
+| Profile | Profil |
+| topic | emne |
 | show | podcast |
 | episode | episode |
 | Play Next / Play Last | Afspil næste / Afspil sidst |
