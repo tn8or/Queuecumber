@@ -91,9 +91,13 @@ final class ScreenshotTests: XCTestCase {
 
         // 5. Library, then one show.
         app.tab(label("Library")).tap()
-        let show = app.buttons[Self.danish ? "show-Den stille motor" : "show-The Quiet Engine"]
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'show-'")).firstMatch
+            .waitForExistence(timeout: 5))
         shoot("05-library")
+        // With 16 series the list is longer than the screen: scroll to the one about privacy.
+        let show = app.buttons[Self.danish ? "show-Den stille motor" : "show-The Quiet Engine"]
+        for _ in 0..<6 where !show.isHittable { app.swipeUp() }
+        XCTAssertTrue(show.isHittable)
         show.tap()
         sleep(1)
         shoot("06-series")
