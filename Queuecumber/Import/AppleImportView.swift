@@ -6,7 +6,7 @@ import SwiftUI
 
 /// How to bring your shows over from Apple Podcasts, which has no export:
 /// a Shortcut reads the feed addresses from the Podcasts library on this
-/// device and hands them to Queuecumber's "Import Shows" action.
+/// device and hands them to Queuecumber's "Import Series" action.
 struct AppleImportView: View {
     var body: some View {
         Form {
@@ -17,7 +17,7 @@ struct AppleImportView: View {
                     }
                     .accessibilityIdentifier("appleImport.addShortcut")
                 } footer: {
-                    Text("Then run it. When iOS asks whether the Shortcut may share your podcasts with Queuecumber, choose Allow Once or Always Allow. Queuecumber opens and subscribes to every show.")
+                    Text("Then run it. When iOS asks whether the Shortcut may share your podcasts with Queuecumber, choose Allow Once or Always Allow. Queuecumber opens and subscribes to every series.")
                 }
             }
 
@@ -25,12 +25,12 @@ struct AppleImportView: View {
                 Text("1. In the Shortcuts app, tap **+** to make a new Shortcut.")
                 Text("2. Add **Get Podcasts from Library** (from Podcasts).")
                 Text("3. Add **Get Details of Podcasts** and choose **Feed URL**.")
-                Text("4. Add **Import Shows** (from Queuecumber).")
+                Text("4. Add **Import Series** (from Queuecumber).")
                 Text("5. Run it, and allow it to share your podcasts with Queuecumber.")
             } header: {
                 Text(AppleImportShortcut.link == nil ? "Make the Shortcut" : "Or make it yourself")
             } footer: {
-                Text("Everything happens on this device: the list goes straight from Apple Podcasts to Queuecumber. Paid shows bought in Apple Podcasts only play in Apple's app and can't be brought over.")
+                Text("Everything happens on this device: the list goes straight from Apple Podcasts to Queuecumber. Paid series bought in Apple Podcasts only play in Apple's app and can't be brought over.")
             }
         }
         .navigationTitle("Apple Podcasts")

@@ -29,7 +29,7 @@ One local Swift package, `QueuecumberKit`, holds everything that isn't UI, so it
 | `Topics` | Episode topics from title and show notes: NaturalLanguage everywhere, Foundation Models where Apple Intelligence is on (see "Episode topics") |
 | `Feeds` (import) | OPML and pasted-list import (`FeedListImport`, POD-2) and OPML export (`OPMLExport`, POD-18) |
 
-The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple TV target (`QueuecumberTV`, in progress) has its own screens and shares the app model, the player and Now Playing with it; CarPlay, Picture in Picture, the orientation lock, imports and downloads stay iPhone-only. CI runs the package tests on tvOS and the TV app's UI tests on an Apple TV simulator, driven with the Siri Remote, on every pull request. On TV the database lives in the caches folder, the only storage tvOS gives apps, and may be cleared while the app isn't running; it then starts empty and iCloud sync (with the engine state, kept in the same database) brings the library back. The first launch on TV asks to turn sync on, with Up Next shared. It also holds the Shortcuts action **Import Shows** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
+The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple TV target (`QueuecumberTV`, in progress) has its own screens and shares the app model, the player and Now Playing with it; CarPlay, Picture in Picture, the orientation lock, imports and downloads stay iPhone-only. CI runs the package tests on tvOS and the TV app's UI tests on an Apple TV simulator, driven with the Siri Remote, on every pull request. On TV the database lives in the caches folder, the only storage tvOS gives apps, and may be cleared while the app isn't running; it then starts empty and iCloud sync (with the engine state, kept in the same database) brings the library back. The first launch on TV asks to turn sync on, with Up Next shared. It also holds the Shortcuts action **Import Series** (`ImportShowsIntent`), which the Apple Podcasts Shortcut feeds with the Feed URL of every show in the Podcasts library, as Apple Podcasts has no export. It opens the app and imports them as a pasted list would; nothing leaves the device.
 
 **Player:**
 - Built on `AVPlayer`, with Now Playing and remote commands. It plays audio and video episodes; video gets an inline player and Picture in Picture.
@@ -134,7 +134,7 @@ Plain, explainable rules; episode topics feed only the Topics list beside the qu
   | Skipped in the player, halfway or more | 0 (you heard most of it; often just the outro) |
   | Chose another episode midway (`switched`) | 0, however far in: it stays in the queue, started |
   | "Skip This Episode", less than halfway in | −0.3 |
-  | "Less From This Show" | −1 |
+  | "Less From This Series" | −1 |
   | Moved up / down by hand | +0.5 / −0.5 |
   | Started one the queue didn't put first: further down Up Next, from Latest or a show's page | +0.5 |
 
@@ -156,7 +156,7 @@ Starting values, to be tuned with real listening:
 
 Taking an episode out by hand comes in two kinds:
 - **Skip This Episode** (`dismissed`, the full swipe in Up Next) takes it out and counts a little against the show (−0.3, see above), so many of them add up. The episode stays unplayed in Latest and on the show's page.
-- **Less From This Show** (`removedFromQueue`) takes it out and counts against the show, like skipping it half-heard in the player (`skipped`).
+- **Less From This Series** (`removedFromQueue`) takes it out and counts against the show, like skipping it half-heard in the player (`skipped`).
 
 `QueueMaintainer` rebuilds the queue in one transaction; the app runs it after each refresh and after adding a show. Candidates are the newest **3** unplayed episodes of each subscribed show from the last **90 days**, plus anything started or placed by hand, so a show with a long back catalogue doesn't flood the queue.
 
@@ -174,7 +174,7 @@ QUEUECUMBER_REPLAY_DB=/path/to/copy/library.sqlite swift test --package-path Que
 
 It prints v1 against the current ranking. The copy is private listening history: keep it out of the repository. A change to the ranking should beat what it replaces here before it ships.
 
-`QueueScenarioTests` checks the ranking without real listening: eight weeks of made-up shows on their own schedules and a listener who treats each show one way (finishes it, skips it early or only the outro, swipes it away, "Less From This Show", switches away and comes back, moves episodes by hand, sometimes picks from further down or the exploration slot). It checks every signal against the approved weights, that finished, skipped and removed episodes never come back, that a switched episode stays on top, the exploration rules at every rebuild, pins and hand placements, and that learning spares the listener at least half the episodes they don't want compared with a ranking that learns nothing. It runs with the other package tests in CI.
+`QueueScenarioTests` checks the ranking without real listening: eight weeks of made-up shows on their own schedules and a listener who treats each show one way (finishes it, skips it early or only the outro, swipes it away, "Less From This Series", switches away and comes back, moves episodes by hand, sometimes picks from further down or the exploration slot). It checks every signal against the approved weights, that finished, skipped and removed episodes never come back, that a switched episode stays on top, the exploration rules at every rebuild, pins and hand placements, and that learning spares the listener at least half the episodes they don't want compared with a ranking that learns nothing. It runs with the other package tests in CI.
 
 ## Episode topics
 
@@ -222,9 +222,10 @@ So every download has a cleanup path.
 
 ## Search (POD-11)
 
-- Add Shows has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
+- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
 - Only the search words go out: an ephemeral session with no cookies or cache, the usual `Queuecumber/<version>` User-Agent, and for Apple no country or language. Podcast Index requests are signed with the app's key (`X-Auth-Key`, `X-Auth-Date`, `Authorization` = SHA-1 of key + secret + date), which is the same in every copy of the app.
-- Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing adds the feed as if its address had been pasted.
+- Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing (the + on a row) adds the feed as if its address had been pasted.
+- Tapping a result opens a sheet (`SearchResultView`) that fetches that feed once (`AppModel.previewFeed`, the same `FeedFetcher` rules) to show artwork, the channel description, episode count and newest episodes, with a Subscribe button. Nothing is stored until the user subscribes. This contacts the publisher (and its artwork host) only on that tap, as subscribing would; the privacy policy says so.
 - **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (Settings says so) and Apple search still works; CI and UI tests use a stub.
 
 ## Network calls (for the privacy policy)

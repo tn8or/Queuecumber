@@ -6,12 +6,12 @@ import AppIntents
 import Feeds
 import Observation
 
-/// The Shortcuts action "Import Shows": takes feed addresses, opens the app
+/// The Shortcuts action "Import Series": takes feed addresses, opens the app
 /// and subscribes to them. The Apple Podcasts Shortcut reads the feed
 /// address of every show in the Podcasts library and hands them to it, as
 /// Apple Podcasts itself has no export. Nothing leaves the device.
 struct ImportShowsIntent: AppIntent {
-    static let title: LocalizedStringResource = "Import Shows"
+    static let title: LocalizedStringResource = "Import Series"
     static let openAppWhenRun = true
 
     @Parameter(title: "Feed Addresses")
@@ -37,7 +37,7 @@ enum ImportShowsError: Error, CustomLocalizedStringResourceConvertible {
     case noAddresses
 
     var localizedStringResource: LocalizedStringResource {
-        "No podcast feed addresses were passed to Import Shows."
+        "No podcast feed addresses were passed to Import Series."
     }
 }
 

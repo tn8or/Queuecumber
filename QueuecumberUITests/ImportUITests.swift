@@ -30,7 +30,7 @@ final class ImportUITests: XCTestCase {
     }
 
     func testAppleImportExplainsTheShortcut() {
-        let addShow = app.buttons["Add Show"].firstMatch
+        let addShow = app.buttons["Add Series"].firstMatch
         XCTAssertTrue(addShow.waitForExistence(timeout: 10))
         addShow.tap()
 
