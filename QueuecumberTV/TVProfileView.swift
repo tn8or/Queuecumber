@@ -25,9 +25,14 @@ struct TVProfileView: View {
                     NavigationLink {
                         TVTopicView(topic: topic.topic)
                     } label: {
-                        Text(topic.topic)
+                        // tvOS has no list badges: the count goes at the end.
+                        HStack {
+                            Text(topic.topic)
+                            Spacer()
+                            Text(topic.episodeCount, format: .number)
+                                .foregroundStyle(.secondary)
+                        }
                     }
-                    .badge(topic.episodeCount)
                 }
             } header: {
                 Text("Your Topics")
