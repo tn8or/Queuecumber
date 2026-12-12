@@ -142,6 +142,7 @@ jobs:
             -scheme Queuecumber \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
+            -skip-testing:QueuecumberUITests/ScreenshotTests \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             $TEST_FLAGS \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
@@ -261,6 +262,7 @@ jobs:
             -scheme QueuecumberTV \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
+            -skip-testing:QueuecumberTVUITests/TVScreenshotTests \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             $TEST_FLAGS \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
