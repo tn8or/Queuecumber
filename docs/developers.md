@@ -55,7 +55,7 @@ If you ship a fork, please:
 
 - Every source file starts with the MPL 2.0 header; please add it to new files.
 - No analytics, crash reporting or other third-party SDKs.
-- Pull requests run the full test suite in CI. The iPhone and iPad UI tests run on the project's own Mac, the iPhone Duo and Apple TV tests and the package tests on GitHub-hosted Macs (the `xcode-27` image), all at once; pull requests from forks run only on GitHub's Macs, after a maintainer approves the run. The repository variable `CI_RUNNER` sends every job to one place: `self-hosted` to the project's Mac, `github` to GitHub's. TestFlight and App Store screenshots run on the project's Mac only.
+- Pull requests run the full test suite in CI. The iPhone, iPad and iPhone Duo UI tests run on the project's own Mac, the Apple TV tests and the package tests on GitHub-hosted Macs (the `xcode-27` image), all at once; pull requests from forks run only on GitHub's Macs, after a maintainer approves the run. The repository variable `CI_RUNNER` sends every job to one place: `self-hosted` to the project's Mac, `github` to GitHub's. TestFlight and App Store screenshots run on the project's Mac only.
 
 ## App Store screenshots
 

@@ -51,10 +51,11 @@ jobs:
 
   build-and-test:
     name: build-and-test (${{ matrix.device }})
-    # Both kinds of Mac at once: the two heaviest UI test jobs (iPhone and
-    # iPad) on the project's own Mac, whose two runners are 2-3x faster;
-    # Duo, Apple TV and the package tests on GitHub-hosted Macs (free for
-    # public repositories, at most 5 jobs at a time). The xcode-27 image has
+    # Both kinds of Mac at once: the iPhone, iPad and Duo UI tests on the
+    # project's own Mac, whose two runners are 2-3x faster (a Duo job took
+    # 27 minutes on GitHub, 8 on the Mac); Apple TV and the package tests on
+    # GitHub-hosted Macs (free for public repositories, at most 5 jobs at a
+    # time), at the same time. The xcode-27 image has
     # the same Xcode and simulators as the project's Mac.
     # The repository variable CI_RUNNER sends every job to one place:
     # "self-hosted" to the project's Mac, "github" to GitHub's Macs (while
@@ -70,7 +71,7 @@ jobs:
           - device: iphone
             mac: true
           - device: duo
-            mac: false
+            mac: true
           - device: ipad
             mac: true
     steps:
