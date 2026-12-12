@@ -326,6 +326,7 @@ private struct UpNextMenu: View {
             Button("Download", systemImage: "arrow.down.circle") { model.download(episode.key) }
         }
         Button("Mark as Played", systemImage: "checkmark.circle") { model.markPlayed(episode.key, true) }
+        ShareEpisodeButton(episode: episode)
         Divider()
         Button("Skip This Episode", systemImage: "forward") { model.skipEpisode(episode.key) }
         Button("Less From This Show", systemImage: "hand.thumbsdown", role: .destructive) {

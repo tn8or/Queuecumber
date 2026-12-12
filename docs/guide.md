@@ -62,6 +62,10 @@ Downloads clean up after themselves:
 | Manual or "Always", never played | Kept, unless **Keep manual downloads for X days** is on (7 days by default) |
 | From a show you unsubscribed from | 24 h after unsubscribing, so you can undo it |
 
+## Sharing shows and episodes
+
+Tap the share button on a show's page, or in Now Playing, or long-press an episode and choose **Share Episode**. A show is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the show's feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
+
 ## "Not available securely"
 
 Queuecumber only connects over encrypted connections. If a show's feed is only offered over plain `http://`, Queuecumber tries the secure address instead. If the host doesn't offer a secure connection there, the show is marked **Not available securely** and isn't updated. If the secure address answers with an error instead, the show is shown as broken, like any feed that stops working. Ask the show's host to offer an https feed.

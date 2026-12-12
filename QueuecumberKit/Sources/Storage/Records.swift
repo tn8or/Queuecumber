@@ -42,6 +42,8 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
     /// When the last refresh failed with a network error (offline, timeout,
     /// unreachable host). Cleared by the next answer from the feed's host.
     public var lastNetworkFailureAt: Date?
+    /// The show's website, from the feed. Shared by the share button.
+    public var websiteURL: URL?
 
     public init(
         key: String,
@@ -60,7 +62,8 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         playbackSpeed: Double = 1.0,
         subscribedAt: Date,
         unsubscribedAt: Date? = nil,
-        lastNetworkFailureAt: Date? = nil
+        lastNetworkFailureAt: Date? = nil,
+        websiteURL: URL? = nil
     ) {
         self.key = key
         self.feedURL = feedURL
@@ -79,6 +82,7 @@ public struct Podcast: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         self.subscribedAt = subscribedAt
         self.unsubscribedAt = unsubscribedAt
         self.lastNetworkFailureAt = lastNetworkFailureAt
+        self.websiteURL = websiteURL
     }
 }
 
@@ -103,6 +107,8 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
     public var showNotes: String?
     /// The feed's own keywords and categories for the episode.
     public var keywords: [String]
+    /// The episode's web page, from the feed. Shared by the share button.
+    public var link: URL?
 
     public init(
         key: String,
@@ -119,7 +125,8 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         firstSeenAt: Date,
         artworkURL: URL? = nil,
         showNotes: String? = nil,
-        keywords: [String] = []
+        keywords: [String] = [],
+        link: URL? = nil
     ) {
         self.key = key
         self.podcastKey = podcastKey
@@ -136,6 +143,7 @@ public struct Episode: Codable, Equatable, Sendable, FetchableRecord, Persistabl
         self.artworkURL = artworkURL
         self.showNotes = showNotes
         self.keywords = keywords
+        self.link = link
     }
 }
 

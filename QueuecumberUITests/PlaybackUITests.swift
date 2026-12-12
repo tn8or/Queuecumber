@@ -88,7 +88,7 @@ final class PlaybackUITests: XCTestCase {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
         XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
         // The list may still be redrawing as the player sheet closes.
-        XCTAssertTrue(episodeRow(1).waitForExistence(timeout: 5))
+        waitFor("exists == true", episodeRow(1), timeout: 5)
         XCTAssertTrue(episodeRow(2).exists)
         screenshot("06 Queue after")
     }
@@ -149,6 +149,32 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["Cucumber"].tap()
         XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
         app.buttons["settings.done"].tap()
+    }
+
+    func testSharingAShowAndAnEpisode() {
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+
+        // An episode, from its long-press menu in Up Next.
+        episodeRow(0).press(forDuration: 1)
+        XCTAssertTrue(app.buttons["Share Episode"].waitForExistence(timeout: 5))
+        screenshot("15 Episode menu with Share")
+
+        // In Now Playing: play it from the menu. (The mini player's button
+        // is also labelled "Play" while nothing plays.)
+        app.buttons.matching(NSPredicate(format: "label == 'Play' AND identifier != 'miniPlayer.playPause'")).firstMatch.tap()
+        let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
+        waitFor("label CONTAINS 'First Episode'", miniInfo)
+        miniInfo.tap()
+        XCTAssertTrue(app.buttons["share.episode"].waitForExistence(timeout: 5))
+        app.buttons["nowPlaying.close"].tap()
+
+        // A show, from its page in the Library.
+        app.tab("Library").tap()
+        let show = app.buttons["show-Test Show"]
+        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        show.tap()
+        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 5))
+        screenshot("17 Show with Share")
     }
 
     func testUpNextLongPressOpensAMenuAndSkips() {

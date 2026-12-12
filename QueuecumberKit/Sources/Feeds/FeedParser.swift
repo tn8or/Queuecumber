@@ -47,6 +47,7 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
     private var artworkURL: URL?
     private var imageURLFromRSS: URL?
     private var podcastGUID: String?
+    private var websiteURL: URL?
     private var episodes: [ParsedEpisode] = []
 
     private var item: ItemBuilder?
@@ -63,6 +64,7 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
         var showNotes: String?
         var keywords: [String] = []
         var artworkURL: URL?
+        var link: URL?
     }
 
     func feed() -> ParsedFeed? {
@@ -72,7 +74,8 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
             author: author,
             artworkURL: artworkURL ?? imageURLFromRSS,
             podcastGUID: podcastGUID,
-            episodes: episodes
+            episodes: episodes,
+            websiteURL: websiteURL
         )
     }
 
@@ -159,6 +162,7 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
                 item?.keywords += value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
             case "category" where parent == "item":
                 item?.keywords.append(value)
+            case "link" where parent == "item": item?.link = webURL(value)
             default: break
             }
             return
@@ -173,6 +177,8 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
             imageURLFromRSS = URL(string: value)
         case ("podcast:guid", "channel"):
             podcastGUID = value.nilIfEmpty
+        case ("link", "channel"):
+            websiteURL = webURL(value)
         default:
             break
         }
@@ -191,9 +197,19 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
                 summary: built.description ?? built.itunesSummary,
                 artworkURL: built.artworkURL,
                 showNotes: built.showNotes,
-                keywords: Self.unique(built.keywords)
+                keywords: Self.unique(built.keywords),
+                link: built.link
             )
         )
+    }
+
+    /// A web page address, or nil when it isn't an http(s) URL with a host.
+    private func webURL(_ value: String) -> URL? {
+        guard let url = URL(string: value),
+              let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+              url.host() != nil
+        else { return nil }
+        return url
     }
 }
 

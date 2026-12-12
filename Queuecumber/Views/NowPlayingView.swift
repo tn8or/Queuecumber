@@ -84,6 +84,9 @@ struct NowPlayingView: View {
                         Spacer()
                         sleepMenu
                         Spacer()
+                        ShareEpisodeButton(episode: episode)
+                            .labelStyle(.iconOnly)
+                        Spacer()
                         Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
                             .labelStyle(.iconOnly)
                     }

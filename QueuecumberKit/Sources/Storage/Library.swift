@@ -104,6 +104,7 @@ public final class Library: Sendable {
             podcast.author = feed.author
             podcast.artworkURL = feed.artworkURL
             podcast.podcastGUID = feed.podcastGUID
+            podcast.websiteURL = feed.websiteURL
             podcast.etag = validators.etag
             podcast.lastModified = validators.lastModified
             if let movedTo, let newAddress = try? FeedURL.normalise(movedTo.absoluteString),
@@ -132,7 +133,8 @@ public final class Library: Sendable {
                     firstSeenAt: firstSeen,
                     artworkURL: parsed.artworkURL,
                     showNotes: parsed.showNotes,
-                    keywords: parsed.keywords
+                    keywords: parsed.keywords,
+                    link: parsed.link
                 ).save(db)
             }
         }

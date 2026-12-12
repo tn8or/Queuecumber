@@ -4,6 +4,7 @@
 
 import Feeds
 import Foundation
+import GRDB
 import Testing
 @testable import Storage
 
@@ -63,6 +64,19 @@ struct LibraryTests {
 
         let episodes = try library.episodes(of: key)
         #expect(episodes.map(\.artworkURL) == [URL(string: "https://example.com/brine.jpg"), nil])
+    }
+
+    @Test func shareLinksAreStored() throws {
+        let library = try Library.inMemory()
+        let key = try library.subscribe(to: "https://example.com/feed", now: now)
+        var parsed = feed(titles: ["Brine", "Slicing"])
+        parsed.websiteURL = URL(string: "https://example.com/pickled")
+        parsed.episodes[0].link = URL(string: "https://example.com/pickled/brine")
+        try library.apply(.updated(parsed, Validators(), movedTo: nil), to: key, now: now)
+
+        #expect(try library.podcast(key)?.websiteURL == URL(string: "https://example.com/pickled"))
+        let episodes = try library.episodes(of: key)
+        #expect(episodes.map(\.link) == [URL(string: "https://example.com/pickled/brine"), nil])
     }
 
     @Test func reapplyingKeepsFirstSeenAndUpdatesTitles() throws {
@@ -159,5 +173,30 @@ struct LibraryTests {
         try library.apply(.updated(feed(titles: [], title: "zebra talk"), Validators(), movedTo: nil), to: z, now: now)
         try library.apply(.updated(feed(titles: [], title: "Apple pie"), Validators(), movedTo: nil), to: a, now: now)
         #expect(try library.subscriptions().map(\.title) == ["Apple pie", "zebra talk"])
+    }
+}
+
+struct ShareLinksMigrationTests {
+    /// Upgrading forgets each feed's validators, so the next refresh reads
+    /// the whole feed and fills in the new website and episode links.
+    @Test func upgradeClearsValidators() throws {
+        let db = try DatabaseQueue()
+        try Schema.migrator.migrate(db, upTo: "v8-episode-topics")
+        try db.write { db in
+            try db.execute(
+                sql: """
+                    INSERT INTO podcast (key, feedURL, title, etag, lastModified, status, upgradedFromHTTP,
+                        downloadPolicy, alwaysMaxEpisodes, playbackSpeed, subscribedAt)
+                    VALUES ('p', 'https://example.com/feed', 'Pickled', '"v1"', 'Wed, 02 Dec 2026 06:00:00 GMT',
+                        'ok', 0, 'followQueue', 3, 1.0, ?)
+                    """,
+                arguments: [Date()]
+            )
+        }
+        try Schema.migrator.migrate(db)
+        let podcast = try #require(try db.read { try Podcast.fetchOne($0, key: "p") })
+        #expect(podcast.etag == nil)
+        #expect(podcast.lastModified == nil)
+        #expect(podcast.websiteURL == nil)
     }
 }

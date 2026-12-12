@@ -12,13 +12,23 @@ public struct ParsedFeed: Equatable, Sendable {
     /// The Podcasting 2.0 `<podcast:guid>`, if the feed has one.
     public var podcastGUID: String?
     public var episodes: [ParsedEpisode]
+    /// The show's website, from the channel's `<link>`. Only http(s).
+    public var websiteURL: URL?
 
-    public init(title: String, author: String?, artworkURL: URL?, podcastGUID: String?, episodes: [ParsedEpisode]) {
+    public init(
+        title: String,
+        author: String?,
+        artworkURL: URL?,
+        podcastGUID: String?,
+        episodes: [ParsedEpisode],
+        websiteURL: URL? = nil
+    ) {
         self.title = title
         self.author = author
         self.artworkURL = artworkURL
         self.podcastGUID = podcastGUID
         self.episodes = episodes
+        self.websiteURL = websiteURL
     }
 }
 
@@ -37,6 +47,8 @@ public struct ParsedEpisode: Equatable, Sendable {
     public var showNotes: String?
     /// The episode's `<itunes:keywords>` and `<category>` values.
     public var keywords: [String]
+    /// The episode's web page, from the item's `<link>`. Only http(s).
+    public var link: URL?
 
     public init(
         guid: String,
@@ -47,7 +59,8 @@ public struct ParsedEpisode: Equatable, Sendable {
         summary: String?,
         artworkURL: URL? = nil,
         showNotes: String? = nil,
-        keywords: [String] = []
+        keywords: [String] = [],
+        link: URL? = nil
     ) {
         self.guid = guid
         self.title = title
@@ -58,6 +71,7 @@ public struct ParsedEpisode: Equatable, Sendable {
         self.artworkURL = artworkURL
         self.showNotes = showNotes
         self.keywords = keywords
+        self.link = link
     }
 }
 
