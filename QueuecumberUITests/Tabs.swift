@@ -34,21 +34,38 @@ extension XCUIApplication {
         return inBar
     }
 
-    /// The element, after swiping up until it is on screen: on a shorter
+    /// The element, scrolled to the middle band of the window. On a shorter
     /// window, such as iPhone Duo's, a list's lower rows aren't there yet.
-    /// It must also be clear of the bottom of the window, where the mini
-    /// player floats over the list (and takes the tap) while the element
-    /// still counts as hittable.
+    /// Near the bottom the mini player floats over the list, and near the
+    /// top the navigation bar and status bar do (a tap there scrolls the
+    /// list back to the top): both take the tap while the element still
+    /// counts as hittable. Short drags, so one doesn't overshoot the band.
     func scrolledTo(_ element: XCUIElement) -> XCUIElement {
-        for _ in 0..<5 where !(element.exists && element.isHittable && clearOfBottom(element)) {
-            swipeUp()
+        for _ in 0..<12 {
+            let window = windows.firstMatch.frame
+            guard element.exists, !window.isEmpty else {
+                drag(by: -0.3)
+                continue
+            }
+            let frame = element.frame
+            if frame.maxY > window.maxY - 140 {
+                drag(by: -0.25)
+            } else if frame.minY < window.minY + 140 {
+                drag(by: 0.2)
+            } else if element.isHittable {
+                break
+            } else {
+                drag(by: -0.25)
+            }
         }
         return element
     }
 
-    private func clearOfBottom(_ element: XCUIElement) -> Bool {
-        let window = windows.firstMatch.frame
-        guard !window.isEmpty else { return true }
-        return element.frame.maxY < window.maxY - 140
+    /// Drags the middle of the window by a share of its height: negative
+    /// moves the content up (shows what's further down).
+    private func drag(by share: CGFloat) {
+        let middle = coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
+        let end = coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5 + share))
+        middle.press(forDuration: 0.05, thenDragTo: end)
     }
 }
