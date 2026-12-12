@@ -2,7 +2,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# App Store screenshots, made on the project's Mac from the made-up library
+# App Store screenshots, made on GitHub's Macs from the made-up library
 # (-ScreenshotSeed, never a real subscription list). Run it by hand from the
 # Actions tab; the full-size PNGs come out as one artifact per device, named
 # for App Store Connect.
@@ -26,10 +26,12 @@ permissions:
 
 jobs:
   screenshots:
-    # Only the project's Mac, never a fork's PR.
+    # Never a fork's PR. GitHub-hosted Macs (xcode-27 image, the same
+    # simulators as the project's Mac), all six side by side; the repository
+    # variable CI_RUNNER=self-hosted sends them to the project's Mac instead.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, macOS]
-    timeout-minutes: 30
+    runs-on: ${{ fromJSON(vars.CI_RUNNER == 'self-hosted' && '["self-hosted","macOS"]' || '"xcode-27"') }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +45,12 @@ jobs:
 
       - name: Select newest stable Xcode
         uses: ./.github/actions/select-xcode
+
+      - name: Test settings for GitHub's Macs
+        if: runner.environment == 'github-hosted'
+        # Their simulators are slower: stop a hung test after 5 minutes and
+        # give a failed one another try, as in CI.
+        run: echo "TEST_FLAGS=-test-timeouts-enabled YES -default-test-execution-time-allowance 300 -retry-tests-on-failure -test-iterations 2" >> "$GITHUB_ENV"
 
       - name: Install XcodeGen
         env:
@@ -104,6 +112,7 @@ jobs:
             -only-testing:"$TESTS" \
             -resultBundlePath Screenshots.xcresult \
             -derivedDataPath "$HOME/Library/Caches/queuecumber-screenshots/$RUNNER_NAME-$DEVICE" \
+            $TEST_FLAGS \
             CODE_SIGNING_ALLOWED=NO
 
       - name: Name the screenshots
