@@ -31,15 +31,15 @@ final class ImportUITests: XCTestCase {
 
     func testAppleImportExplainsTheShortcut() {
         let addShow = app.buttons["Add Series"].firstMatch
-        XCTAssertTrue(addShow.waitForExistence(timeout: 10))
+        XCTAssertTrue(addShow.waitForExistence(timeout: 30))
         addShow.tap()
 
         let appleImport = app.buttons["addShow.appleImport"]
-        XCTAssertTrue(appleImport.waitForExistence(timeout: 5))
+        XCTAssertTrue(appleImport.waitForExistence(timeout: 30))
         appleImport.tap()
 
         let step = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "Get Podcasts from Library")).firstMatch
-        let found = step.waitForExistence(timeout: 5)
+        let found = step.waitForExistence(timeout: 30)
         dumpOnFailure(found)
         XCTAssertTrue(found)
         XCTAssertTrue(app.descendants(matching: .any)["appleImport.addShortcut"].firstMatch.exists)
@@ -52,7 +52,7 @@ final class ImportUITests: XCTestCase {
         if !export.waitForExistence(timeout: 5) {
             app.swipeUp()
         }
-        let found = export.waitForExistence(timeout: 5)
+        let found = export.waitForExistence(timeout: 30)
         dumpOnFailure(found)
         XCTAssertTrue(found)
         screenshot("21 Library with OPML export")

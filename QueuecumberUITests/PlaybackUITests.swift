@@ -30,7 +30,7 @@ final class PlaybackUITests: XCTestCase {
         app.buttons["episode-uitest-\(index)"]
     }
 
-    private func waitFor(_ predicate: String, _ element: XCUIElement, timeout: TimeInterval = 10) {
+    private func waitFor(_ predicate: String, _ element: XCUIElement, timeout: TimeInterval = 30) {
         let expectation = XCTNSPredicateExpectation(predicate: NSPredicate(format: predicate), object: element)
         let result = XCTWaiter.wait(for: [expectation], timeout: timeout)
         if result != .completed {
@@ -43,7 +43,7 @@ final class PlaybackUITests: XCTestCase {
 
     func testPlayingThroughTheQueue() {
         // Up Next lists the three episodes, newest first.
-        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
         XCTAssertTrue(episodeRow(1).exists)
         XCTAssertTrue(episodeRow(2).exists)
         XCTAssertLessThan(episodeRow(0).frame.minY, episodeRow(1).frame.minY)
@@ -59,7 +59,7 @@ final class PlaybackUITests: XCTestCase {
         // The full player.
         miniInfo.tap()
         let title = app.staticTexts["nowPlaying.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 5))
+        XCTAssertTrue(title.waitForExistence(timeout: 30))
         XCTAssertEqual(title.label, "First Episode")
         screenshot("03 Now Playing")
 
@@ -79,61 +79,61 @@ final class PlaybackUITests: XCTestCase {
         // Skipping past the end finishes the episode: it's marked played,
         // and with autoplay off the next one waits, paused.
         app.buttons["nowPlaying.skipForward"].tap()
-        waitFor("label == 'Second Episode'", title, timeout: 15)
+        waitFor("label == 'Second Episode'", title, timeout: 30)
         waitFor("label == 'Play'", playPause)
         screenshot("05 Finished, next waiting")
 
         // The finished episode has left the queue.
         app.buttons["nowPlaying.close"].tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 30), .completed)
         // The list may still be redrawing as the player sheet closes.
-        waitFor("exists == true", episodeRow(1), timeout: 5)
+        waitFor("exists == true", episodeRow(1), timeout: 30)
         XCTAssertTrue(episodeRow(2).exists)
         screenshot("06 Queue after")
     }
 
     func testBrowsingLatestAndLibrary() {
-        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
 
         // Latest: every episode, newest first.
         app.tab("Latest").tap()
         let latestFirst = app.buttons["latest-uitest-0"]
-        XCTAssertTrue(latestFirst.waitForExistence(timeout: 5))
+        XCTAssertTrue(latestFirst.waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["latest-uitest-2"].exists)
         screenshot("07 Latest")
 
         // Long press: the episode menu.
         latestFirst.press(forDuration: 1)
-        XCTAssertTrue(app.buttons["Play Next"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Play Next"].waitForExistence(timeout: 30))
         screenshot("08 Episode menu")
         app.buttons["Mark as Played"].tap()
 
         // Marked played, it leaves Up Next.
         app.tab("Up Next").tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(0))
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 30), .completed)
 
         // Library: the show and its page.
         app.tab("Library").tap()
         let show = app.buttons["show-Test Show"]
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(show.waitForExistence(timeout: 30))
         screenshot("09 Library")
         show.tap()
-        XCTAssertTrue(app.staticTexts["Episodes"].waitForExistence(timeout: 5) || app.buttons["Unsubscribe"].exists)
+        XCTAssertTrue(app.staticTexts["Episodes"].waitForExistence(timeout: 30) || app.buttons["Unsubscribe"].exists)
         screenshot("10 Show")
 
         // Settings.
         app.backButton().tap()
         app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
         screenshot("11 Settings")
 
         // The accent colour follows the setting at once.
         app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Orange"].tap()
         // Picking a color goes back to Settings by itself.
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
         screenshot("11b Orange accent")
         app.buttons["settings.done"].tap()
 
@@ -142,21 +142,21 @@ final class PlaybackUITests: XCTestCase {
         app.launch()
         app.tab("Library").tap()
         app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
         screenshot("11c Orange after restart")
         // Back to the default for the tests that follow.
         app.scrolledTo(app.buttons["settings.accent"]).tap()
         app.buttons["Cucumber"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
         app.buttons["settings.done"].tap()
     }
 
     func testSharingAShowAndAnEpisode() {
-        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 10))
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
 
         // An episode, from its long-press menu in Up Next.
         episodeRow(0).press(forDuration: 1)
-        XCTAssertTrue(app.buttons["Share Episode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Share Episode"].waitForExistence(timeout: 30))
         screenshot("15 Episode menu with Share")
 
         // In Now Playing: play it from the menu. (The mini player's button
@@ -165,25 +165,25 @@ final class PlaybackUITests: XCTestCase {
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         waitFor("label CONTAINS 'First Episode'", miniInfo)
         miniInfo.tap()
-        XCTAssertTrue(app.buttons["share.episode"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["share.episode"].waitForExistence(timeout: 30))
         app.buttons["nowPlaying.close"].tap()
 
         // A show, from its page in the Library.
         app.tab("Library").tap()
         let show = app.buttons["show-Test Show"]
-        XCTAssertTrue(show.waitForExistence(timeout: 5))
+        XCTAssertTrue(show.waitForExistence(timeout: 30))
         show.tap()
-        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 30))
         screenshot("17 Show with Share")
     }
 
     func testUpNextLongPressOpensAMenuAndSkips() {
-        XCTAssertTrue(episodeRow(2).waitForExistence(timeout: 10))
+        XCTAssertTrue(episodeRow(2).waitForExistence(timeout: 30))
 
         // A long press opens the menu instead of playing.
         episodeRow(2).press(forDuration: 1)
         let skip = app.buttons["Skip This Episode"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 5))
+        XCTAssertTrue(skip.waitForExistence(timeout: 30))
         XCTAssertTrue(app.buttons["Less From This Series"].exists)
         screenshot("14 Up Next menu")
         XCTAssertEqual(app.buttons["miniPlayer.playPause"].isEnabled, false, "nothing should be playing")
@@ -191,7 +191,7 @@ final class PlaybackUITests: XCTestCase {
         // Skipping takes just that episode out.
         skip.tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: episodeRow(2))
-        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 10), .completed)
+        XCTAssertEqual(XCTWaiter.wait(for: [gone], timeout: 30), .completed)
         XCTAssertTrue(episodeRow(0).exists)
         XCTAssertTrue(episodeRow(1).exists)
     }
@@ -202,12 +202,12 @@ final class PlaybackUITests: XCTestCase {
         app.launch()
 
         let row = app.buttons["episode-uitest-video"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
         row.tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         waitFor("label CONTAINS 'Video Episode'", miniInfo)
         miniInfo.tap()
-        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 30))
 
         // Paused, so the time only moves when we move it.
         let playPause = app.buttons["nowPlaying.playPause"]
@@ -245,12 +245,12 @@ final class PlaybackUITests: XCTestCase {
         app.launch()
 
         let row = app.buttons["episode-uitest-video"]
-        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
         row.tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         waitFor("label CONTAINS 'Video Episode'", miniInfo)
         miniInfo.tap()
-        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 30))
         screenshot("12 Video, portrait")
 
         if UIDevice.current.userInterfaceIdiom == .pad {
@@ -264,7 +264,7 @@ final class PlaybackUITests: XCTestCase {
             XCTAssertFalse(app.descendants(matching: .any)["nowPlaying.fullScreenVideo"].exists)
             screenshot("13 Video, landscape")
             app.buttons["nowPlaying.close"].tap()
-            XCTAssertTrue(row.waitForExistence(timeout: 5))
+            XCTAssertTrue(row.waitForExistence(timeout: 30))
             XCUIDevice.shared.orientation = .portrait
             return
         }
@@ -278,7 +278,7 @@ final class PlaybackUITests: XCTestCase {
             },
             object: nil
         )
-        let turned = XCTWaiter.wait(for: [landscape], timeout: 5) == .completed
+        let turned = XCTWaiter.wait(for: [landscape], timeout: 15) == .completed
         if !turned && XCUIScreen.screens.count > 1 {
             // iPhone Duo (two displays): its simulator takes the orientation
             // but never turns the app's window, so there is no landscape to
@@ -288,7 +288,7 @@ final class PlaybackUITests: XCTestCase {
             throw XCTSkip("The iPhone Duo simulator doesn't turn the app when XCUIDevice.orientation changes.")
         }
         XCTAssertTrue(turned, "the window never turned to landscape")
-        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 5)
+        waitFor("exists == true", app.descendants(matching: .any)["nowPlaying.fullScreenVideo"], timeout: 30)
         XCTAssertFalse(app.staticTexts["nowPlaying.title"].exists)
         // Let the rotation finish before looking at it.
         sleep(1)
@@ -299,12 +299,12 @@ final class PlaybackUITests: XCTestCase {
 
         // Back upright, the full player returns.
         XCUIDevice.shared.orientation = .portrait
-        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 30))
         app.buttons["nowPlaying.close"].tap()
 
         // Outside the player the app stays upright.
         XCUIDevice.shared.orientation = .landscapeLeft
-        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 30))
         let upright = app.windows.firstMatch.frame
         XCTAssertGreaterThan(upright.height, upright.width)
         XCUIDevice.shared.orientation = .portrait

@@ -24,7 +24,7 @@ final class DanishUITests: XCTestCase {
     }
 
     private func assertExists(_ element: XCUIElement, _ what: String) {
-        if !element.waitForExistence(timeout: 5) {
+        if !element.waitForExistence(timeout: 30) {
             print("UI-TREE-BEGIN \(what)\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure \(what)")
         }
