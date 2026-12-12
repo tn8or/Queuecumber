@@ -61,6 +61,14 @@ struct HeardTopicsTests {
         #expect(try library.heardTopics().isEmpty)
     }
 
+    @Test func titleMatchFoldsCaseBeyondASCII() throws {
+        let (library, _, keys) = try library(titles: ["Ørsted og vinden", "Æbler", "Arbejde"])
+        #expect(try library.episodes(matchingTopic: "ørsted").map(\.key) == [keys[0]])
+        #expect(try library.episodes(matchingTopic: "ÆBLER").map(\.key) == [keys[1]])
+        // Å isn't A: Danish letters aren't folded into others.
+        #expect(try library.episodes(matchingTopic: "årbejde").isEmpty)
+    }
+
     @Test func findsEpisodesByTopicOrTitle() throws {
         let (library, _, keys) = try library()
         try tag(library, keys[1], ["Brine"])
@@ -69,6 +77,7 @@ struct HeardTopicsTests {
         #expect(try library.episodes(matchingTopic: "BRINE").map(\.key) == [keys[0], keys[1], keys[3]])
         #expect(try library.episodes(matchingTopic: "kimchi").map(\.key) == [keys[2]])
         #expect(try library.episodes(matchingTopic: "%").isEmpty)
+        #expect(try library.episodes(matchingTopic: "_").isEmpty)
         #expect(try library.episodes(matchingTopic: "  ").isEmpty)
     }
 }

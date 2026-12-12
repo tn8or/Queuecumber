@@ -138,28 +138,23 @@ extension Library {
         let name = Self.topicName(topic)
         guard !name.isEmpty else { return [] }
         return try db.read { db in
-            let tagged = try EpisodeTopics.fetchAll(db)
+            let tagged = try Set(EpisodeTopics.fetchAll(db)
                 .filter { $0.topics.contains { Self.topicName($0) == name } }
-                .map(\.episodeKey)
-            let pattern = "%" + name
-                .replacingOccurrences(of: "\\", with: "\\\\")
-                .replacingOccurrences(of: "%", with: "\\%")
-                .replacingOccurrences(of: "_", with: "\\_") + "%"
-            let keyList = tagged.isEmpty ? "NULL" : tagged.map { _ in "?" }.joined(separator: ",")
-            var arguments: StatementArguments = StatementArguments(tagged)
-            arguments += [pattern, limit]
-            return try Episode.fetchAll(
+                .map(\.episodeKey))
+            // Titles are matched here rather than with SQL's LIKE, which
+            // folds case only for ASCII: "Ørsted" must find "ørsted" too.
+            let episodes = try Episode.fetchAll(
                 db,
                 sql: """
                 SELECT episode.* FROM episode
                 JOIN podcast ON podcast.key = episode.podcastKey
                 WHERE podcast.unsubscribedAt IS NULL
-                  AND (episode.key IN (\(keyList)) OR episode.title LIKE ? ESCAPE '\\')
                 ORDER BY COALESCE(episode.publishedAt, episode.firstSeenAt) DESC
-                LIMIT ?
-                """,
-                arguments: arguments
+                """
             )
+            return Array(episodes.lazy.filter {
+                tagged.contains($0.key) || $0.title.range(of: name, options: .caseInsensitive) != nil
+            }.prefix(limit))
         }
     }
 
