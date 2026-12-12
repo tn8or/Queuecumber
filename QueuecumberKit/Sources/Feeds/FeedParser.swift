@@ -48,6 +48,8 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
     private var imageURLFromRSS: URL?
     private var podcastGUID: String?
     private var websiteURL: URL?
+    private var channelDescription: String?
+    private var channelSummary: String?
     private var episodes: [ParsedEpisode] = []
 
     private var item: ItemBuilder?
@@ -75,7 +77,8 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
             artworkURL: artworkURL ?? imageURLFromRSS,
             podcastGUID: podcastGUID,
             episodes: episodes,
-            websiteURL: websiteURL
+            websiteURL: websiteURL,
+            description: (channelDescription ?? channelSummary).map(PlainText.from).flatMap(\.nilIfEmpty)
         )
     }
 
@@ -179,6 +182,10 @@ private final class RSSDelegate: NSObject, XMLParserDelegate {
             podcastGUID = value.nilIfEmpty
         case ("link", "channel"):
             websiteURL = webURL(value)
+        case ("description", "channel"):
+            channelDescription = value.nilIfEmpty
+        case ("itunes:summary", "channel"):
+            channelSummary = value.nilIfEmpty
         default:
             break
         }

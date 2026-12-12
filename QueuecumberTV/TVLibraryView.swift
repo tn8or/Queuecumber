@@ -34,9 +34,9 @@ struct TVLibraryView: View {
         .overlay {
             if shows.isEmpty {
                 ContentUnavailableView(
-                    "No shows yet",
+                    "No series yet",
                     systemImage: "square.stack",
-                    description: Text("Search for a show, or turn on iCloud sync to bring your shows from your iPhone.")
+                    description: Text("Search for a series, or turn on iCloud sync to bring your series from your iPhone.")
                 )
             }
         }

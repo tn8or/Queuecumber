@@ -16,13 +16,13 @@ Queuecumber is made by one person in Denmark, so answers can take a few days.
 
 ## Common questions
 
-**How do I move my shows from Apple Podcasts?**
-Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-shows-from-apple-podcasts) walks through it.
+**How do I move my series from Apple Podcasts?**
+Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-series-from-apple-podcasts) walks through it.
 
 **Do I need an account?**
 No. Queuecumber has no account and no server. iCloud sync is optional and uses your own iCloud.
 
-**A show says "Not available securely".**
+**A series says "Not available securely".**
 Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).
 
 **Sync doesn't work.**

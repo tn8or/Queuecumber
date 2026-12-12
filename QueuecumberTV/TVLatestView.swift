@@ -22,7 +22,7 @@ struct TVLatestView: View {
                 ContentUnavailableView(
                     "No episodes yet",
                     systemImage: "clock",
-                    description: Text("New episodes from your shows show up here.")
+                    description: Text("New episodes from your series show up here.")
                 )
             }
         }

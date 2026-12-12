@@ -22,7 +22,7 @@ struct LibraryView: View {
                 }
                 .accessibilityIdentifier("library.downloads")
             }
-            Section("Shows") {
+            Section("Series") {
                 ForEach(shows, id: \.key) { show in
                     NavigationLink {
                         ShowView(podcastKey: show.key)
@@ -44,7 +44,7 @@ struct LibraryView: View {
             if !shows.isEmpty {
                 Section {
                     ShareLink(item: OPMLFile(shows), preview: SharePreview("Queuecumber Subscriptions")) {
-                        Label("Export Shows as OPML", systemImage: "square.and.arrow.up")
+                        Label("Export Series as OPML", systemImage: "square.and.arrow.up")
                     }
                     .accessibilityIdentifier("library.exportOPML")
                 } footer: {
@@ -55,9 +55,9 @@ struct LibraryView: View {
         .overlay {
             if shows.isEmpty {
                 ContentUnavailableView(
-                    "No shows yet",
+                    "No series yet",
                     systemImage: "square.stack",
-                    description: Text("Tap + to add a show by its feed address.")
+                    description: Text("Tap + to add a series by its feed address.")
                 )
             }
         }
@@ -68,7 +68,7 @@ struct LibraryView: View {
                     .accessibilityIdentifier("library.settings")
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Add Show", systemImage: "plus") { addingShow = true }
+                Button("Add Series", systemImage: "plus") { addingShow = true }
             }
         }
         .sheet(isPresented: $addingShow) { AddShowView() }
@@ -87,7 +87,7 @@ struct ShowView: View {
         if let show = model.podcast(podcastKey) {
             content(show)
         } else {
-            ContentUnavailableView("Show not found", systemImage: "questionmark.square.dashed")
+            ContentUnavailableView("Series not found", systemImage: "questionmark.square.dashed")
         }
     }
 

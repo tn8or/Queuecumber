@@ -22,7 +22,7 @@ struct TVSearchView: View {
         let subscribed = Set(model.subscriptions().map(\.key))
         List {
             Section {
-                TextField("Search for shows", text: $query)
+                TextField("Search for series", text: $query)
                     .onSubmit(runSearch)
             } footer: {
                 Text("Only your search words are sent, to \(model.searchProvider.name). You can change where in Settings.")
@@ -33,7 +33,7 @@ struct TVSearchView: View {
                 } else if let message {
                     Text(message).foregroundStyle(.secondary)
                 } else if results?.isEmpty == true {
-                    Text("No shows found.").foregroundStyle(.secondary)
+                    Text("No series found.").foregroundStyle(.secondary)
                 }
                 if !searching {
                     ForEach(results ?? []) { found in

@@ -25,6 +25,9 @@ final class AppModel {
     let artwork: ArtworkStore
     /// Nil in UI tests, whose episodes are local files.
     let downloads: DownloadExecutor?
+    /// Fetches a feed to show a series from search before subscribing.
+    /// A stub in UI tests.
+    @ObservationIgnored let previewFeeds: any FeedSource
 
     /// The queue, as episodes, in order.
     private(set) var queue: [Episode] = []
@@ -101,6 +104,7 @@ final class AppModel {
         library: Library? = nil,
         artwork: ArtworkStore? = nil,
         search: (any PodcastSearching)? = nil,
+        previewFeeds: (any FeedSource)? = nil,
         downloadsEnabled: Bool = true,
         syncAllowed: Bool = true
     ) {
@@ -136,6 +140,7 @@ final class AppModel {
             source: ArtworkFetcher(appVersion: version)
         )
         self.refresher = FeedRefresher(source: FeedFetcher(appVersion: version))
+        self.previewFeeds = previewFeeds ?? FeedFetcher(appVersion: version)
 
         AudioSession.configure()
         nowPlaying = NowPlayingCenter(model: self)
@@ -228,9 +233,28 @@ final class AppModel {
         } catch is FeedURLError {
             problem = String(localized: "That doesn't look like a podcast feed address.")
         } catch {
-            problem = String(localized: "Couldn't add the show.")
+            problem = String(localized: "Couldn't add the series.")
         }
         return false
+    }
+
+    /// The feed of a series found by search, fetched to show it before
+    /// subscribing. Nothing is stored.
+    func previewFeed(_ feedURL: URL) async throws(FeedFetchError) -> ParsedFeed {
+        let normalised: URL
+        do {
+            normalised = try FeedURL.normalise(feedURL.absoluteString)
+        } catch {
+            throw .parse(.notAFeed)
+        }
+        let upgraded = FeedURL.wasUpgraded(feedURL.absoluteString)
+        switch try await previewFeeds.fetch(
+            normalised, validators: Validators(), upgradedFromHTTP: upgraded, policy: NetworkPolicy(wifiOnly: false)
+        ) {
+        case let .updated(feed, _, _): return feed
+        // Never sent validators, so a 304 can't come back.
+        case .notModified: throw .httpStatus(304)
+        }
     }
 
     /// Subscribes to many shows at once (an OPML import or a pasted list)
@@ -256,7 +280,7 @@ final class AppModel {
             failed += summary.failed.count
             try maintainer.rebuild(library: library)
         } catch {
-            problem = String(localized: "Couldn't refresh your shows.")
+            problem = String(localized: "Couldn't refresh your series.")
         }
         showTitles = [:]
         showArtwork = [:]
@@ -275,7 +299,7 @@ final class AppModel {
             _ = try await refresher.refreshAll(library: library, policy: NetworkPolicy(wifiOnly: false), force: force)
             try maintainer.rebuild(library: library)
         } catch {
-            problem = String(localized: "Couldn't refresh your shows.")
+            problem = String(localized: "Couldn't refresh your series.")
         }
         showTitles = [:]
         showArtwork = [:]
@@ -404,10 +428,10 @@ final class AppModel {
 
     private static func describe(_ error: FeedFetchError) -> String {
         switch error {
-        case .insecureOnly: String(localized: "This show is not available securely.")
+        case .insecureOnly: String(localized: "This series is not available securely.")
         case .httpStatus(401), .httpStatus(403): String(localized: "The feed refused access. Check the address or login.")
         case .httpStatus, .parse: String(localized: "The feed couldn't be read.")
-        case .network: String(localized: "No connection. The show will be checked again later.")
+        case .network: String(localized: "No connection. The series will be checked again later.")
         }
     }
 
@@ -419,7 +443,7 @@ final class AppModel {
         leaveQueue(episodeKey, holdAgainstShow: false)
     }
 
-    /// "Less From This Show": out of Up Next, and the show ranks lower.
+    /// "Less From This Series": out of Up Next, and the show ranks lower.
     func removeFromQueue(_ episodeKey: String) {
         leaveQueue(episodeKey, holdAgainstShow: true)
     }

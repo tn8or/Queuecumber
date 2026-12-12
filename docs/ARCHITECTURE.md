@@ -222,9 +222,10 @@ So every download has a cleanup path.
 
 ## Search (POD-11)
 
-- Add Shows has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
+- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
 - Only the search words go out: an ephemeral session with no cookies or cache, the usual `Queuecumber/<version>` User-Agent, and for Apple no country or language. Podcast Index requests are signed with the app's key (`X-Auth-Key`, `X-Auth-Date`, `Authorization` = SHA-1 of key + secret + date), which is the same in every copy of the app.
-- Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing adds the feed as if its address had been pasted.
+- Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing (the + on a row) adds the feed as if its address had been pasted.
+- Tapping a result opens a sheet (`SearchResultView`) that fetches that feed once (`AppModel.previewFeed`, the same `FeedFetcher` rules) to show artwork, the channel description, episode count and newest episodes, with a Subscribe button. Nothing is stored until the user subscribes. This contacts the publisher (and its artwork host) only on that tap, as subscribing would; the privacy policy says so.
 - **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (Settings says so) and Apple search still works; CI and UI tests use a stub.
 
 ## Network calls (for the privacy policy)

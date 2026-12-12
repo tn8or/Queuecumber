@@ -184,7 +184,7 @@ final class PlaybackUITests: XCTestCase {
         episodeRow(2).press(forDuration: 1)
         let skip = app.buttons["Skip This Episode"]
         XCTAssertTrue(skip.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["Less From This Show"].exists)
+        XCTAssertTrue(app.buttons["Less From This Series"].exists)
         screenshot("14 Up Next menu")
         XCTAssertEqual(app.buttons["miniPlayer.playPause"].isEnabled, false, "nothing should be playing")
 

@@ -20,9 +20,9 @@ struct TVOnboardingView: View {
                 .foregroundStyle(.tint)
             Text("Sync with iCloud")
                 .font(.title)
-            Text("Your shows, where you are in each episode and Up Next come from your other devices, through your own iCloud account, encrypted.")
+            Text("Your series, where you are in each episode and Up Next come from your other devices, through your own iCloud account, encrypted.")
                 .multilineTextAlignment(.center)
-            Text("Apple TV can clear an app's data when it needs space. With sync on, your library comes back by itself. Without it, you may have to add your shows again.")
+            Text("Apple TV can clear an app's data when it needs space. With sync on, your library comes back by itself. Without it, you may have to add your series again.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
             HStack(spacing: 40) {

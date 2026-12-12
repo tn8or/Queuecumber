@@ -29,7 +29,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         library.tabImage = UIImage(systemName: "square.stack")
         upNext.emptyViewTitleVariants = [String(localized: "Nothing in Up Next")]
         latest.emptyViewTitleVariants = [String(localized: "No episodes yet")]
-        library.emptyViewTitleVariants = [String(localized: "Add shows on your iPhone")]
+        library.emptyViewTitleVariants = [String(localized: "Add series on your iPhone")]
 
         let tabs = CPTabBarTemplate(templates: [upNext, latest, library])
         interfaceController.setRootTemplate(tabs, animated: false, completion: nil)
