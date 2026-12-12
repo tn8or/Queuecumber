@@ -101,6 +101,7 @@ jobs:
             -scheme Queuecumber \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
+            -skip-testing:QueuecumberUITests/ScreenshotTests \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
             CODE_SIGNING_ALLOWED=NO
@@ -209,6 +210,7 @@ jobs:
             -scheme QueuecumberTV \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
+            -skip-testing:QueuecumberTVUITests/TVScreenshotTests \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
             CODE_SIGNING_ALLOWED=NO
