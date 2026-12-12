@@ -47,6 +47,8 @@ enum ScreenshotSeed {
         ]),
         Show(title: ("The Quiet Engine", "Den stille motor"), author: "M. Okafor & J. Lind", art: "art-engine",
              topics: (["Technology", "Privacy"], ["Teknologi", "Privatliv"]), episodes: [
+            ("Meet Queuecumber, the podcast app that keeps your listening to yourself",
+             "Mød Queuecumber, podcastappen der holder din lytning for dig selv", 2, 38),
             ("Who owns your listening history?", "Hvem ejer din lyttehistorik?", 4, 44),
             ("How batteries got cheap", "Sådan blev batterier billige", 14, 61),
             ("The repair café movement", "Reparationscaféerne", 182, 55),
