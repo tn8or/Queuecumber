@@ -47,24 +47,28 @@ final class SearchUITests: XCTestCase {
         // stub in tests), with a Subscribe button.
         found.tap()
         let subscribe = app.buttons["searchResult.subscribe"]
-        let description = app.staticTexts["searchResult.description"]
-        if !description.waitForExistence(timeout: 10) {
+        if !subscribe.waitForExistence(timeout: 10) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure details")
         }
-        XCTAssertTrue(description.exists)
         XCTAssertTrue(subscribe.exists)
 
-        // The sheet opens at half height: pull it up to see the episodes.
+        // The sheet opens at half height: pull it up, then scroll to the
+        // description and episodes (short screens like iPhone Duo).
         app.navigationBars["Test Search Result"].swipeUp()
+        let description = app.staticTexts["searchResult.description"]
         let episode = app.staticTexts.containing(
             NSPredicate(format: "label CONTAINS %@", "Test Preview Episode")
         ).firstMatch
+        for _ in 0..<3 where !(description.exists && episode.exists) {
+            app.swipeUp()
+        }
         if !episode.waitForExistence(timeout: 5) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure episodes")
         }
         XCTAssertTrue(episode.exists)
+        XCTAssertTrue(description.exists)
         screenshot("11 Search result details")
     }
 }
