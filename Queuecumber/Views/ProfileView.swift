@@ -1,0 +1,142 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import Storage
+import SwiftUI
+
+/// The Profile tab: the topics of episodes you've played, to find more
+/// about them, and every setting. Both stay on this device.
+struct ProfileView: View {
+    @Environment(AppModel.self) private var model
+    @AppStorage(AccentChoice.storageKey) private var accent = AccentChoice.cucumber
+
+    /// Topics shown before "All Topics".
+    static let shownTopics = 8
+
+    var body: some View {
+        let heard = model.heardTopics()
+        Form {
+            Section {
+                if heard.isEmpty {
+                    Text("Topics of the episodes you play show up here.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(heard.prefix(Self.shownTopics), id: \.self) { topic in
+                    HeardTopicLink(heard: topic)
+                }
+                if heard.count > Self.shownTopics {
+                    NavigationLink {
+                        AllTopicsView()
+                    } label: {
+                        Text("All Topics")
+                    }
+                    .badge(heard.count)
+                    .accessibilityIdentifier("profile.allTopics")
+                }
+            } header: {
+                Text("Your Topics")
+            } footer: {
+                Text("Found on this device from what you've played, and not synced. Tap one to find episodes and series about it.")
+            }
+
+            SettingsSections()
+        }
+        .tint(accent.color)
+        .navigationTitle("Profile")
+    }
+}
+
+/// Every topic you've heard, most recent first.
+private struct AllTopicsView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        List(model.heardTopics(), id: \.self) { topic in
+            HeardTopicLink(heard: topic)
+        }
+        .navigationTitle("Your Topics")
+    }
+}
+
+/// A heard topic, with how often and when; opens what's about it.
+private struct HeardTopicLink: View {
+    let heard: HeardTopic
+
+    var body: some View {
+        NavigationLink {
+            TopicView(topic: heard.topic)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(heard.topic)
+                Text(Self.lastHeard(heard.lastHeard))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        // How many episodes you've played with it.
+        .badge(heard.episodeCount)
+        .accessibilityIdentifier("topic-\(heard.topic)")
+    }
+
+    static func lastHeard(_ date: Date) -> String {
+        let ago = RelativeDateTimeFormatter().localizedString(for: date, relativeTo: Date())
+        return String(localized: "Last heard \(ago)")
+    }
+}
+
+/// One topic: the episodes of your shows about it, found on this device,
+/// and a search for shows about it, sent only when you tap it.
+struct TopicView: View {
+    @Environment(AppModel.self) private var model
+    let topic: String
+    @State private var searchingShows = false
+
+    var body: some View {
+        let episodes = model.episodes(matchingTopic: topic)
+        let downloads = model.downloadStates(episodes)
+        let topics = model.topics(for: episodes)
+        List {
+            Section {
+                Button {
+                    searchingShows = true
+                } label: {
+                    Label("Search for Series About “\(topic)”", systemImage: "magnifyingglass")
+                }
+                .accessibilityIdentifier("topic.searchShows")
+            } footer: {
+                Text("Sends “\(topic)” to \(model.searchProvider.name), and nothing else.")
+            }
+
+            Section("Episodes of Your Series") {
+                if episodes.isEmpty {
+                    Text("None of your series' episodes are about this.")
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(episodes, id: \.key) { episode in
+                    let download = downloads[episode.key]?.state
+                    let played = model.isPlayed(episode.key)
+                    Button {
+                        // Like the Topics list: picking it over the queue.
+                        model.play(episode.key, from: .latest)
+                    } label: {
+                        EpisodeRow(
+                            episode: episode,
+                            show: model.showTitle(episode.podcastKey),
+                            artwork: model.artworkURL(for: episode),
+                            isCurrent: model.playback.current?.key == episode.key,
+                            download: download,
+                            played: played,
+                            topics: topics[episode.key] ?? []
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("topicEpisode-\(episode.guid)")
+                    .episodeActions(episode, download: download, played: played, source: .latest)
+                }
+            }
+        }
+        .navigationTitle(topic)
+        .sheet(isPresented: $searchingShows) { AddShowView(initialSearch: topic) }
+    }
+}

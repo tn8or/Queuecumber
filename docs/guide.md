@@ -9,7 +9,7 @@ permalink: /guide.html
 
 ## Finding series
 
-Tap **+** (Add Series) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Settings › Search**; only your search words are sent. Tap a result to see its description and newest episodes, and subscribe from there, or tap **+** next to it to subscribe straight away. You can also paste a series' feed address, or import an OPML file from another podcast app.
+Tap **+** (Add Series) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Profile › Search**; only your search words are sent. Tap a result to see its description and newest episodes, and subscribe from there, or tap **+** next to it to subscribe straight away. You can also paste a series' feed address, or import an OPML file from another podcast app.
 
 ## Bringing your series from Apple Podcasts
 
@@ -45,6 +45,10 @@ Up Next has three lists:
 - **Suggestions** holds the newest episode of each series you haven't listened to lately.
 
 Playing from Topics or Suggestions counts as picking the episode yourself. Swipe right or long press to add it to your queue.
+
+## Profile
+
+The **Profile** tab has every setting, and **Your Topics**: the topics of the episodes you've played, the most recent first, with how many episodes had each. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
 
 ## Downloads
 

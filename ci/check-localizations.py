@@ -55,7 +55,13 @@ def extracted_keys(derived_data, targets):
             derived_data, "Build", "Intermediates.noindex", "**",
             f"{target}.build", "**", "*.stringsdata",
         )
-        files += glob.glob(pattern, recursive=True)
+        # The project's own folder is also "<name>.build" and holds every
+        # target, so the app's pattern matches the TV target's files too:
+        # keep a file only if the innermost ".build" folder is the target's.
+        for path in glob.glob(pattern, recursive=True):
+            builds = [part for part in path.split(os.sep) if part.endswith(".build")]
+            if builds and builds[-1] == f"{target}.build":
+                files.append(path)
     files = sorted(set(files))
     # The CI Mac keeps DerivedData between runs, and a target can have
     # several build variants there (simulator, device, architectures). Read

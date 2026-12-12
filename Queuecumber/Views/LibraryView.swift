@@ -5,11 +5,10 @@
 import Storage
 import SwiftUI
 
-/// Your shows, your downloads and the settings.
+/// Your shows and your downloads. Settings are on the Profile tab.
 struct LibraryView: View {
     @Environment(AppModel.self) private var model
     @State private var addingShow = false
-    @State private var showingSettings = false
 
     var body: some View {
         let shows = model.subscriptions()
@@ -63,16 +62,11 @@ struct LibraryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Settings", systemImage: "gearshape") { showingSettings = true }
-                    .accessibilityIdentifier("library.settings")
-            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Add Series", systemImage: "plus") { addingShow = true }
             }
         }
         .sheet(isPresented: $addingShow) { AddShowView() }
-        .sheet(isPresented: $showingSettings) { SettingsView() }
     }
 }
 

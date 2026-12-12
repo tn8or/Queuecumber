@@ -8,6 +8,7 @@ import Foundation
 import Refresh
 import Search
 import Storage
+import Topics
 
 /// A fixed library for UI tests: launched with `-UITestSeed`, the app uses
 /// an in-memory library with one show and three short local clips, so the
@@ -61,6 +62,15 @@ enum UITestSeed {
             websiteURL: URL(string: "https://uitest.queuecumber.dk/")
         )
         try! library.apply(.updated(feed, Validators(), movedTo: nil), to: key, now: now)
+        // Fixed topics, stored as the tagger on this device would store
+        // them, so it leaves them be: tests can count on a topic being there.
+        let tagger = TopicTagger.bestExtractor().name
+        for episode in try! library.episodes(of: key) where !videoOnly {
+            try! library.saveTopics(EpisodeTopics(
+                episodeKey: episode.key, topics: ["Cucumbers", "Gardening"], source: .language,
+                tagger: tagger, textHash: TopicText(episode: episode).hash, taggedAt: now
+            ))
+        }
         try! QueueMaintainer().rebuild(library: library, now: now)
         let artworkCache = FileManager.default.temporaryDirectory
             .appendingPathComponent("uitest-artwork-\(UUID().uuidString)", isDirectory: true)

@@ -35,7 +35,7 @@ struct TVUpNextView: View {
                 ContentUnavailableView(
                     "Nothing in Up Next",
                     systemImage: "list.bullet",
-                    description: Text("Turn on iCloud sync in Settings to bring your series from your iPhone, or search for a series to add.")
+                    description: Text("Turn on iCloud sync on the Profile tab to bring your series from your iPhone, or search for a series to add.")
                 )
             }
         }

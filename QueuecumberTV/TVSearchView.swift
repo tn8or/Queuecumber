@@ -11,6 +11,9 @@ import SwiftUI
 /// user submits it, and only the search words go to the chosen provider.
 struct TVSearchView: View {
     @Environment(AppModel.self) private var model
+    /// Words to search for at once (a topic from the Profile tab).
+    var initialQuery: String?
+    @State private var startedInitialQuery = false
     @State private var query = ""
     @State private var results: [SearchResult]?
     @State private var searching = false
@@ -25,7 +28,7 @@ struct TVSearchView: View {
                 TextField("Search for series", text: $query)
                     .onSubmit(runSearch)
             } footer: {
-                Text("Only your search words are sent, to \(model.searchProvider.name). You can change where in Settings.")
+                Text("Only your search words are sent, to \(model.searchProvider.name). You can change where on the Profile tab.")
             }
             Section {
                 if searching {
@@ -43,6 +46,12 @@ struct TVSearchView: View {
             }
         }
         .navigationTitle("Search")
+        .task {
+            guard let initialQuery, !startedInitialQuery else { return }
+            startedInitialQuery = true
+            query = initialQuery
+            runSearch()
+        }
     }
 
     private func row(_ found: SearchResult, subscribed: Bool) -> some View {
@@ -84,7 +93,7 @@ struct TVSearchView: View {
         guard model.search.supports(provider) else {
             results = nil
             searching = false
-            message = String(localized: "Searching \(provider.name) isn't available in this build. Choose another provider in Settings.")
+            message = String(localized: "Searching \(provider.name) isn't available in this build. Choose another provider on the Profile tab.")
             return
         }
         message = nil
