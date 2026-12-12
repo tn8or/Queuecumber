@@ -46,13 +46,15 @@ enum ScreenshotSeed {
             ("Low tide at Fanø", "Lavvande på Fanø", 177, 41),
         ]),
         Show(title: ("The Quiet Engine", "Den stille motor"), author: "M. Okafor & J. Lind", art: "art-engine",
-             topics: (["Technology", "Energy"], ["Teknologi", "Energi"]), episodes: [
+             topics: (["Technology", "Privacy"], ["Teknologi", "Privatliv"]), episodes: [
+            ("Who owns your listening history?", "Hvem ejer din lyttehistorik?", 4, 44),
             ("How batteries got cheap", "Sådan blev batterier billige", 14, 61),
             ("The repair café movement", "Reparationscaféerne", 182, 55),
         ]),
         Show(title: ("Morning Ledger", "Morgenregnskabet"), author: "Morgenregnskabet", art: "art-ledger",
              topics: (["Economy", "Money"], ["Økonomi", "Penge"]), episodes: [
             ("Rates, rent and your grocery bill", "Renter, husleje og din indkøbskurv", 3, 18),
+            ("What is your data worth?", "Hvad er dine data værd?", 8, 22),
             ("What a strong krone means for you", "Hvad en stærk krone betyder for dig", 27, 21),
             ("Should you pay off the mortgage early?", "Skal du betale lånet ud før tid?", 51, 19),
         ]),
@@ -120,7 +122,7 @@ enum ScreenshotSeed {
     ]
 
     /// Episodes already half-heard, so Up Next shows progress: show, episode, fraction.
-    static let started: [(Int, Int, Double)] = [(2, 0, 0.4), (1, 0, 0.7), (8, 0, 0.25)]
+    static let started: [(Int, Int, Double)] = [(2, 1, 0.4), (1, 0, 0.7), (8, 0, 0.25)]
 
     static func makeModel() -> AppModel {
         let library = try! Library.inMemory()
