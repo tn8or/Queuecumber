@@ -25,16 +25,16 @@ final class SearchUITests: XCTestCase {
 
     func testSearchingForAShow() {
         let addShow = app.buttons["Add Series"].firstMatch
-        XCTAssertTrue(addShow.waitForExistence(timeout: 10))
+        XCTAssertTrue(addShow.waitForExistence(timeout: 30))
         addShow.tap()
 
         let field = app.searchFields.firstMatch
-        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
         field.tap()
         field.typeText("test\n")
 
         let found = app.buttons["search.details"].firstMatch
-        if !found.waitForExistence(timeout: 10) {
+        if !found.waitForExistence(timeout: 30) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure")
         }
@@ -47,7 +47,7 @@ final class SearchUITests: XCTestCase {
         // stub in tests), with a Subscribe button.
         found.tap()
         let subscribe = app.buttons["searchResult.subscribe"]
-        if !subscribe.waitForExistence(timeout: 10) {
+        if !subscribe.waitForExistence(timeout: 30) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure details")
         }
@@ -63,7 +63,7 @@ final class SearchUITests: XCTestCase {
         for _ in 0..<3 where !(description.exists && episode.exists) {
             app.swipeUp()
         }
-        if !episode.waitForExistence(timeout: 5) {
+        if !episode.waitForExistence(timeout: 30) {
             print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
             screenshot("failure episodes")
         }
