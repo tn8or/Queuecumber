@@ -8,6 +8,7 @@ import Foundation
 import Refresh
 import Search
 import Storage
+import Topics
 
 /// A made-up library for the App Store screenshots: launched with
 /// `-ScreenshotSeed`, the app shows 16 invented series with original artwork
@@ -46,12 +47,13 @@ enum ScreenshotSeed {
             ("Low tide at Fanø", "Lavvande på Fanø", 177, 41),
         ]),
         Show(title: ("The Quiet Engine", "Den stille motor"), author: "M. Okafor & J. Lind", art: "art-engine",
-             topics: (["Technology", "Privacy"], ["Teknologi", "Privatliv"]), episodes: [
+             topics: (["Technology"], ["Teknologi"]), episodes: [
             ("Meet Queuecumber, the podcast app that keeps your listening to yourself",
              "Mød Queuecumber, podcastappen der holder din lytning for dig selv", 2, 38),
             ("Who owns your listening history?", "Hvem ejer din lyttehistorik?", 4, 44),
             ("How batteries got cheap", "Sådan blev batterier billige", 14, 61),
             ("The repair café movement", "Reparationscaféerne", 182, 55),
+            ("Cookies, explained", "Cookies, forklaret", 300, 41),
         ]),
         Show(title: ("Morning Ledger", "Morgenregnskabet"), author: "Morgenregnskabet", art: "art-ledger",
              topics: (["Economy", "Money"], ["Økonomi", "Penge"]), episodes: [
@@ -59,6 +61,7 @@ enum ScreenshotSeed {
             ("What is your data worth?", "Hvad er dine data værd?", 8, 22),
             ("What a strong krone means for you", "Hvad en stærk krone betyder for dig", 27, 21),
             ("Should you pay off the mortgage early?", "Skal du betale lånet ud før tid?", 51, 19),
+            ("Who profits from free apps?", "Hvem tjener på gratis apps?", 320, 24),
         ]),
         Show(title: ("Copper & Clay", "Kobber og ler"), author: "Studio Halvtag", art: "art-clay",
              topics: (["Crafts", "Design"], ["Håndværk", "Design"]), episodes: [
@@ -126,10 +129,31 @@ enum ScreenshotSeed {
     /// Episodes already half-heard, so Up Next shows progress: show, episode, fraction.
     static let started: [(Int, Int, Double)] = [(2, 1, 0.4), (1, 0, 0.7), (8, 0, 0.25)]
 
+    /// Topics a single episode has besides its show's, by guid.
+    static let extraTopics: [String: (en: [String], da: [String])] = [
+        "engine-0": (["Privacy"], ["Privatliv"]),
+        "engine-1": (["Privacy"], ["Privatliv"]),
+        "engine-4": (["Privacy"], ["Privatliv"]),
+        "ledger-1": (["Privacy"], ["Privatliv"]),
+        "ledger-4": (["Privacy"], ["Privatliv"]),
+        "mind-1": (["Science"], ["Videnskab"]),
+    ]
+
+    /// Older episodes heard to the end, so the Topics list has topics you
+    /// like from two series each (privacy, nature, science): show, episode.
+    static let finished: [(Int, Int)] = [(2, 4), (3, 4), (1, 1), (15, 1), (14, 1), (10, 1)]
+
+    /// An episode's feed keywords: its show's, plus any of its own.
+    static func topics(_ show: Show, guid: String) -> [String] {
+        let extra = extraTopics[guid]
+        return danish ? show.topics.da + (extra?.da ?? []) : show.topics.en + (extra?.en ?? [])
+    }
+
     static func makeModel() -> AppModel {
         let library = try! Library.inMemory()
         let now = Date()
         let audio = Bundle.main.url(forResource: "screenshot-episode", withExtension: "m4a")!
+        let tagger = TopicTagger.bestExtractor()
         for (showIndex, show) in shows.enumerated() {
             let slug = show.art.replacingOccurrences(of: "art-", with: "")
             let key = try! library.subscribe(to: "https://screenshots.queuecumber.dk/\(slug).xml", now: now)
@@ -141,7 +165,7 @@ enum ScreenshotSeed {
                     duration: episode.3 * 60,
                     enclosure: Enclosure(url: audio, length: nil, mimeType: "audio/mp4"),
                     summary: nil,
-                    keywords: danish ? show.topics.da : show.topics.en
+                    keywords: topics(show, guid: "\(slug)-\(index)")
                 )
             }
             let feed = ParsedFeed(
@@ -153,6 +177,25 @@ enum ScreenshotSeed {
             )
             try! library.apply(.updated(feed, Validators(), movedTo: nil), to: key, now: now)
             for episode in try! library.allEpisodes() where episode.podcastKey == key {
+                // Topics up front, as the tagger would find them from the
+                // keywords, so the Topics list is there the moment the app opens.
+                try! library.saveTopics(EpisodeTopics(
+                    episodeKey: episode.key, topics: topics(show, guid: episode.guid), source: .language,
+                    tagger: tagger.name, textHash: TopicText(episode: episode).hash, taggedAt: now
+                ))
+                for (finishedShow, finishedEpisode) in finished
+                where finishedShow == showIndex && episode.guid == "\(slug)-\(finishedEpisode)" {
+                    let at = (episode.publishedAt ?? now).addingTimeInterval(3 * 3600)
+                    let duration = episode.duration ?? 1800
+                    try! library.record(ListeningEvent(
+                        episodeKey: episode.key, podcastKey: key, kind: .started, at: at.addingTimeInterval(-duration)
+                    ))
+                    try! library.record(ListeningEvent(
+                        episodeKey: episode.key, podcastKey: key, kind: .finished, at: at,
+                        position: duration, duration: duration, heard: duration
+                    ))
+                    try! library.markCompleted(episode.key, at: at)
+                }
                 for (startedShow, startedEpisode, fraction) in started
                 where startedShow == showIndex && episode.guid == "\(slug)-\(startedEpisode)" {
                     if let duration = episode.duration {
