@@ -61,12 +61,21 @@ final class AVPlayerEngine: PlayerEngine {
             seekExactly(to: startAt)
         }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        // Only while this item is still the one playing. A notification
+        // already queued for the main queue is delivered even after the
+        // observer is removed: an episode that ends (a skip past its end,
+        // say) could otherwise also finish the next one, loaded meanwhile.
+        let loaded = ObjectIdentifier(item)
         endObserver = NotificationCenter.default.addObserver(
             forName: AVPlayerItem.didPlayToEndTimeNotification,
             object: item,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.onFinish?() }
+            MainActor.assumeIsolated {
+                guard let self, let current = self.player.currentItem,
+                      ObjectIdentifier(current) == loaded else { return }
+                self.onFinish?()
+            }
         }
     }
 
