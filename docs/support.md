@@ -26,7 +26,7 @@ No. Queuecumber has no account and no server. iCloud sync is optional and uses y
 Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).
 
 **Sync doesn't work.**
-Check that you're signed in to the same iCloud account on both devices, then turn **Sync with iCloud** on in Queuecumber's settings on each device. Settings shows whether iCloud is available.
+Check that you're signed in to the same iCloud account on both devices, then turn **Sync with iCloud** on under **Profile** in Queuecumber on each device. It shows whether iCloud is available.
 
 **How do I delete my data?**
-Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** in settings first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).
+Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** under **Profile** first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).

@@ -7,7 +7,7 @@ import Testing
 
 struct RootTabTests {
     @Test func tabsAppearInExpectedOrder() {
-        #expect(RootTab.allCases == [.upNext, .latest, .library])
+        #expect(RootTab.allCases == [.upNext, .latest, .library, .profile])
     }
 
     @Test func everyTabHasAnIcon() {

@@ -78,7 +78,7 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
 
 ## Sync (when enabled)
 
-- Off until the user turns it on in Settings (as the privacy policy says).
+- Off until the user turns it on on the Profile tab (as the privacy policy says).
 - `CKSyncEngine` against the user's **private** database, in a custom zone `Library`. CloudKit container: `iCloud.dk.queuecumber.app`. Schema: `cloudkit/schema.ckdb`; setup in `docs/icloud.md`.
 - Every field is stored encrypted (`encryptedValues`): paid feed addresses carry their token, and the history is private.
 - **When changes arrive:** CloudKit sends a silent push when another device saves a change (`aps-environment`, `remote-notification` background mode), and the engine fetches it. The app also checks when it comes to the front and in background refresh, as pushes can be delayed or dropped.
@@ -183,7 +183,7 @@ Each episode gets up to 5 short topics, found on the device from text the feed a
 - **Apple Intelligence** (Foundation Models, guided generation): 3–5 topics in the episode's own language and a one-sentence summary. The model is given the topics already in use, so the same subject keeps one name. Used when `SystemLanguageModel.default.isAvailable` (Apple Intelligence on, and the device language supported; Danish from iOS 26.1).
 - **Language analysis** (NaturalLanguage) everywhere else, including Apple TV, and when the model fails on an episode: names of people, places and organisations, and nouns in the title or recurring in the notes, plus the feed's keywords.
 - **When:** only while the app is in front: at launch, when it comes to the front and after a refresh, in batches of 40, at most 400 each time. Cancelled when the app goes to the background (the run stops after the episode it is on); a background refresh never tags. Queued episodes first, then recent episodes of current shows, then episodes heard in the last 180 days (what learning reads).
-- **Stored** in `episodeTopics`, never synced: each device finds its own. An episode is tagged again when its text changes (`textHash`) or another tagger ran (`tagger`, e.g. `model-1`). Settings › Topics shows which is in use and can start over.
+- **Stored** in `episodeTopics`, never synced: each device finds its own. An episode is tagged again when its text changes (`textHash`) or another tagger ran (`tagger`, e.g. `model-1`). Profile › Topics shows which is in use and can start over.
 
 ### Topics and Suggestions
 
@@ -191,6 +191,7 @@ The Up Next tab has three lists. **Shows** is the queue, unchanged: downloads, a
 
 - **Topics:** a topic's outcomes are counted like a show's (the same weights, faded the same way) over the episodes that have it, and smoothed the same way. It counts as liked when the outcomes lean good, add up to at least **1.5**, and come from at least **2 shows** (otherwise it's just a favourite show by another name). Each candidate scores by its best liked topic, plus a little for being new; at most 2 per show, 30 in all. Started episodes aren't in it (they're in Shows).
 - **Suggestions:** the newest episode of each show not started in the last 10 plays, ordered by the exploration slot's draw (seeded by the day). 20 at most. A show never heard says "A show you haven't started yet", others "Last heard …".
+- **Your Topics** (Profile tab): the topics of episodes you've started or finished, most recently heard first, with how many such episodes had each (`Library.heardTopics`, read from the listening history and `episodeTopics`, so nothing new is stored or synced; topics differing only in case are one). Tapping one lists your current shows' episodes with it as a topic or in the title (`Library.episodes(matchingTopic:)`, on the device), and offers a search for shows about it, sent to the chosen provider only on that tap. On Apple TV the same, with the TV's search.
 - **Measuring:** `QueueReplay.runLists` takes every episode picked over the queue and checks whether the Topics and Suggestions lists, rebuilt just before, held it in their first 10. `TopicsOnLibraryTests` runs it on a copy of a real library (`QUEUECUMBER_REPLAY_DB`, as above), with stored topics or, for episodes without, language analysis, and prints how much text each feed carries.
 
 ## Downloads (POD-3 decisions)
@@ -201,7 +202,7 @@ The Up Next tab has three lists. **Shows** is the queue, unchanged: downloads, a
   - Background app refresh (`BGAppRefreshTask`, asked for about hourly; iOS decides when) checks the feeds and starts new downloads while the app isn't open.
   - Files live in Application Support, excluded from backups, and a downloaded episode plays from its file.
   - **Deleting a download by hand** keeps its record as *expired* (like the "keep for X days" rule), so it isn't downloaded straight back while it's still near the top of the queue. Downloading it again by hand starts over.
-- **Settings** (playback and downloads) are stored on the device only, in `UserDefaults`, and are not synced.
+- **Settings** (playback and downloads) are stored on the device only, in `UserDefaults`, and are not synced. All of them are on the **Profile** tab, under Your Topics (there is no Settings.bundle: iCloud status and removal need the app).
 - Auto-download (on by default) keeps the top **5** queue entries downloaded. Per-show `always` / `never` override this.
 - **5 GB** cap. When full, fewer episodes are downloaded; nothing in the top 5 is deleted to make room.
 - An auto-downloaded episode is removed **24 h after it stops being wanted**:
@@ -222,11 +223,11 @@ So every download has a cleanup path.
 
 ## Search (POD-11)
 
-- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen in Settings: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
+- Add Series has a search field. A search is sent when the user submits it, not while typing, to **one** provider, chosen on the Profile tab: **Podcast Index** (default, `search/byterm`) or **Apple** (iTunes Search API, podcasts only). Never both.
 - Only the search words go out: an ephemeral session with no cookies or cache, the usual `Queuecumber/<version>` User-Agent, and for Apple no country or language. Podcast Index requests are signed with the app's key (`X-Auth-Key`, `X-Auth-Date`, `Authorization` = SHA-1 of key + secret + date), which is the same in every copy of the app.
 - Results show title and author only, no artwork, so a search contacts nobody but the provider. Subscribing (the + on a row) adds the feed as if its address had been pasted.
 - Tapping a result opens a sheet (`SearchResultView`) that fetches that feed once (`AppModel.previewFeed`, the same `FeedFetcher` rules) to show artwork, the channel description, episode count and newest episodes, with a Subscribe button. Nothing is stored until the user subscribes. This contacts the publisher (and its artwork host) only on that tap, as subscribing would; the privacy policy says so.
-- **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (Settings says so) and Apple search still works; CI and UI tests use a stub.
+- **The key is not in the repository.** `Config/Search.xcconfig` leaves it empty and includes a git-ignored `Config/Secrets.xcconfig` for local builds. TestFlight writes it into the archived app's Info.plist from the `testflight` environment's secrets. Without a key, Podcast Index search is unavailable (the Profile tab says so) and Apple search still works; CI and UI tests use a stub.
 
 ## Network calls (for the privacy policy)
 

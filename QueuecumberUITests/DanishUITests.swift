@@ -44,18 +44,19 @@ final class DanishUITests: XCTestCase {
         screenshot("91 Danish Latest")
 
         app.tab("Bibliotek").tap()
-        assertExists(app.buttons["library.settings"], "Settings button")
         screenshot("92 Danish Library")
 
-        // Settings.
-        app.buttons["library.settings"].tap()
-        assertExists(app.buttons["settings.done"], "Settings")
+        // Profile, with the settings.
+        assertExists(app.tab("Profil"), "tab Profil")
+        app.tab("Profil").tap()
+        // Section headers may be shown in capitals.
+        assertExists(app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Dine emner")).firstMatch, "Your Topics")
         assertExists(
             app.switches.matching(NSPredicate(format: "label == %@", "Afspil næste episode automatisk")).firstMatch,
             "Autoplay switch"
         )
-        screenshot("93 Danish Settings")
-        app.buttons["settings.done"].tap()
+        screenshot("93 Danish Profile")
+        app.tab("Næste").tap()
 
         // Add Series.
         app.buttons["Tilføj serier"].firstMatch.tap()

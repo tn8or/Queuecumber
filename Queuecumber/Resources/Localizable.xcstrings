@@ -297,6 +297,16 @@
         }
       }
     },
+    "All Topics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle emner"
+          }
+        }
+      }
+    },
     "Always" : {
       "localizations" : {
         "da" : {
@@ -619,6 +629,16 @@
         }
       }
     },
+    "Episodes of Your Series" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Episoder fra dine serier"
+          }
+        }
+      }
+    },
     "Episodes with topics" : {
       "localizations" : {
         "da" : {
@@ -711,6 +731,16 @@
         }
       }
     },
+    "Found on this device from what you've played, and not synced. Tap one to find episodes and series about it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder og serier om det."
+          }
+        }
+      }
+    },
     "Found with" : {
       "localizations" : {
         "da" : {
@@ -791,6 +821,76 @@
         }
       }
     },
+    "None of your series' episodes are about this." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen af dine seriers episoder handler om det."
+          }
+        }
+      }
+    },
+    "Only your search words are sent, to %@. You can change where on the Profile tab." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kun dine søgeord sendes, til %@. Du kan vælge en anden på fanen Profil."
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
+          }
+        }
+      }
+    },
+    "Search for Series About “%@”" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søg efter serier om “%@”"
+          }
+        }
+      }
+    },
+    "Searching %@ isn't available in this build. Choose another provider on the Profile tab, or paste a feed address below." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søgning i %@ findes ikke i denne version. Vælg en anden på fanen Profil, eller indsæt en feed-adresse nedenfor."
+          }
+        }
+      }
+    },
+    "Searching %@ isn't available in this build. Choose another provider on the Profile tab." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Søgning i %@ findes ikke i denne version. Vælg en anden på fanen Profil."
+          }
+        }
+      }
+    },
+    "Sends “%@” to %@, and nothing else." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sender kun “%@” til %@."
+          }
+        }
+      }
+    },
     "Suggestions" : {
       "localizations" : {
         "da" : {
@@ -821,12 +921,32 @@
         }
       }
     },
+    "Topics of the episodes you play show up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emnerne i de episoder, du afspiller, kommer frem her."
+          }
+        }
+      }
+    },
     "Topics: %@" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emner: %@"
+          }
+        }
+      }
+    },
+    "Turn on iCloud sync on the Profile tab to bring your series from your iPhone, or search for a series to add." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå iCloud-synkronisering til på fanen Profil for at hente dine serier fra din iPhone, eller søg efter en serie at tilføje."
           }
         }
       }
@@ -1293,16 +1413,6 @@
         }
       }
     },
-    "Only your search words are sent, to %@. You can change where in Settings." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kun dine søgeord sendes, til %@. Du kan vælge en anden i Indstillinger."
-          }
-        }
-      }
-    },
     "Or make it yourself" : {
       "localizations" : {
         "da" : {
@@ -1579,26 +1689,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Søgning i %@ findes ikke i denne version."
-          }
-        }
-      }
-    },
-    "Searching %@ isn't available in this build. Choose another provider in Settings, or paste a feed address below." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Søgning i %@ findes ikke i denne version. Vælg en anden i Indstillinger, eller indsæt en feed-adresse nedenfor."
-          }
-        }
-      }
-    },
-    "Searching %@ isn't available in this build. Choose another provider in Settings." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Søgning i %@ findes ikke i denne version. Vælg en anden i Indstillinger."
           }
         }
       }
@@ -1975,16 +2065,6 @@
         }
       }
     },
-    "Turn on iCloud sync in Settings to bring your series from your iPhone, or search for a series to add." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Slå iCloud-synkronisering til i Indstillinger for at hente dine serier fra din iPhone, eller søg efter en serie at tilføje."
-          }
-        }
-      }
-    },
     "Unsubscribe" : {
       "localizations" : {
         "da" : {
@@ -2181,6 +2261,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Viser mere om serien"
+          }
+        }
+      }
+    },
+    "Your Topics" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dine emner"
           }
         }
       }

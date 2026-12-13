@@ -10,10 +10,11 @@ import UniformTypeIdentifiers
 /// Adds shows by searching for them, or by feed address, including private
 /// (paid) feeds. Several addresses can be pasted at once, or imported from
 /// an OPML file exported by another podcast app, or handed over by the
-/// Apple Podcasts Shortcut (`initialImport`).
+/// Apple Podcasts Shortcut (`initialImport`). `initialSearch` starts a
+/// search for a topic.
 ///
 /// A search is sent only when the user submits it, not while typing, and
-/// only to the provider chosen in Settings. Results show no artwork, so
+/// only to the provider chosen on the Profile tab. Results show no artwork, so
 /// searching contacts nobody but that provider. Tapping a result opens
 /// `SearchResultView`, which fetches that series' own feed.
 struct AddShowView: View {
@@ -21,7 +22,11 @@ struct AddShowView: View {
     @Environment(\.dismiss) private var dismiss
     /// Addresses to subscribe to as soon as the sheet opens.
     var initialImport: [String]?
+    /// Words to search for as soon as the sheet opens (a topic from the
+    /// Profile tab: the user tapped to search for it).
+    var initialSearch: String?
     @State private var startedInitialImport = false
+    @State private var startedInitialSearch = false
     @State private var shortcutImport = ShortcutImport.shared
     @State private var showingAppleImport = false
     @State private var text = ""
@@ -100,6 +105,12 @@ struct AddShowView: View {
             }
             .overlay { if adding { ProgressView() } }
             .task {
+                guard let initialSearch, !startedInitialSearch else { return }
+                startedInitialSearch = true
+                query = initialSearch
+                runSearch()
+            }
+            .task {
                 guard let initialImport, !startedInitialImport else { return }
                 startedInitialImport = true
                 addMany(initialImport)
@@ -155,7 +166,7 @@ struct AddShowView: View {
             Text("Search Results")
         } footer: {
             VStack(alignment: .leading, spacing: 6) {
-                Text("Only your search words are sent, to \(model.searchProvider.name). You can change where in Settings.")
+                Text("Only your search words are sent, to \(model.searchProvider.name). You can change where on the Profile tab.")
                 Text("Opening a series fetches its feed and artwork from its publisher, as subscribing does.")
             }
         }
@@ -252,7 +263,7 @@ struct AddShowView: View {
     }
 
     private static func notAvailable(_ provider: SearchProvider) -> String {
-        String(localized: "Searching \(provider.name) isn't available in this build. Choose another provider in Settings, or paste a feed address below.")
+        String(localized: "Searching \(provider.name) isn't available in this build. Choose another provider on the Profile tab, or paste a feed address below.")
     }
 
     private static func describe(_ error: any Error, provider: SearchProvider) -> String {

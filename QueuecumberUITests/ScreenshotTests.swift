@@ -22,6 +22,7 @@ final class ScreenshotTests: XCTestCase {
             "Up Next": "Næste",
             "Latest": "Nyeste",
             "Library": "Bibliotek",
+            "Profile": "Profil",
             "Add Series": "Tilføj serier",
             "Topics": "Emner",
         ][english] ?? english
@@ -119,9 +120,7 @@ final class ScreenshotTests: XCTestCase {
         // finding the sheet's close button while the search field is active.
         app.terminate()
         app.launch()
-        app.tab(label("Library")).tap()
-        app.buttons["library.settings"].tap()
-        XCTAssertTrue(app.buttons["settings.done"].waitForExistence(timeout: 30))
+        app.tab(label("Profile")).tap()
         _ = app.scrolledTo(app.descendants(matching: .any)["settings.searchProvider"])
         shoot("08-settings")
     }

@@ -120,6 +120,20 @@ extension AppModel {
             : String(localized: "Language analysis")
     }
 
+    /// Topics of episodes you've played, most recently heard first, for
+    /// the Profile tab. Found on this device and never synced.
+    func heardTopics() -> [HeardTopic] {
+        _ = revision
+        return (try? library.heardTopics()) ?? []
+    }
+
+    /// Episodes of your shows about a topic (or with it in their title),
+    /// newest first. Searches only this device.
+    func episodes(matchingTopic topic: String) -> [Episode] {
+        _ = revision
+        return (try? library.episodes(matchingTopic: topic)) ?? []
+    }
+
     /// How many episodes have topics, for Settings.
     func taggedEpisodeCount() -> Int {
         _ = revision
