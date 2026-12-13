@@ -91,12 +91,13 @@ jobs:
             # A GitHub-hosted runner starts clean: only the downloaded
             # packages are cached (next step).
             BUILD="$GITHUB_WORKSPACE/.ci-build"
-            # Its simulator runs several times slower than the Mac's, and
-            # now and then a UI test stalls or misses a moment: a hung test
-            # is stopped after 5 minutes, and a failed one gets one more try
-            # (the log still names every failure).
-            echo "TEST_FLAGS=-test-timeouts-enabled YES -default-test-execution-time-allowance 300 -retry-tests-on-failure -test-iterations 2" >> "$GITHUB_ENV"
           fi
+          # GitHub's simulators run several times slower than the Mac's, and
+          # the Mac runs three UI-test simulators at once (plus Screenshots
+          # at times), so now and then a UI test stalls or misses a moment
+          # on either: a hung test is stopped after 5 minutes, and a failed
+          # one gets one more try (the log still names every failure).
+          echo "TEST_FLAGS=-test-timeouts-enabled YES -default-test-execution-time-allowance 300 -retry-tests-on-failure -test-iterations 2" >> "$GITHUB_ENV"
           mkdir -p "$BUILD"
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
 
@@ -218,9 +219,9 @@ jobs:
             BUILD="$HOME/Library/Caches/queuecumber-ci/$RUNNER_NAME"
           else
             BUILD="$GITHUB_WORKSPACE/.ci-build"
-            # As for the iPhone jobs: stop a hung test, retry a failed one once.
-            echo "TEST_FLAGS=-test-timeouts-enabled YES -default-test-execution-time-allowance 300 -retry-tests-on-failure -test-iterations 2" >> "$GITHUB_ENV"
           fi
+          # As for the iPhone jobs: stop a hung test, retry a failed one once.
+          echo "TEST_FLAGS=-test-timeouts-enabled YES -default-test-execution-time-allowance 300 -retry-tests-on-failure -test-iterations 2" >> "$GITHUB_ENV"
           mkdir -p "$BUILD"
           echo "BUILD_DIR=$BUILD" >> "$GITHUB_ENV"
 
