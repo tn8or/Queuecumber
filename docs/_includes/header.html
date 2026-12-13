@@ -1,17 +1,37 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+{%- assign lang = page.lang | default: site.lang -%}
+{%- if lang == 'da' -%}
+  {%- assign nav_refs = "guide,privacy,support" | split: "," -%}
+  {%- assign home_url = '/da/' -%}
+{%- else -%}
+  {%- assign nav_refs = "guide,privacy,support,developers" | split: "," -%}
+  {%- assign home_url = '/' -%}
+{%- endif -%}
 <header class="site-header">
   <div class="wrapper header-row">
-    <a class="brand" href="{{ '/' | relative_url }}">
+    <a class="brand" href="{{ home_url | relative_url }}">
       <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="32" height="32">
       <span>{{ site.title | escape }}</span>
     </a>
-    <nav class="site-nav" aria-label="Site">
-      {%- for path in site.header_pages -%}
-        {%- assign p = site.pages | where: "path", path | first -%}
-        {%- if p and p.title -%}
-          <a href="{{ p.url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title | remove: " policy" | escape }}</a>
+    <nav class="site-nav" aria-label="{% if lang == 'da' %}Menu{% else %}Site{% endif %}">
+      {%- for ref in nav_refs -%}
+        {%- assign p = nil -%}
+        {%- for candidate in site.pages -%}
+          {%- assign clang = candidate.lang | default: site.lang -%}
+          {%- if candidate.ref == ref and clang == lang -%}{%- assign p = candidate -%}{%- endif -%}
+        {%- endfor -%}
+        {%- if p -%}
+          <a href="{{ p.url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.nav_title | default: p.title | escape }}</a>
         {%- endif -%}
       {%- endfor -%}
+      {%- if page.ref -%}
+        {%- for candidate in site.pages -%}
+          {%- assign clang = candidate.lang | default: site.lang -%}
+          {%- if candidate.ref == page.ref and clang != lang -%}
+            <a class="lang-switch" href="{{ candidate.url | relative_url }}" hreflang="{{ clang }}" lang="{{ clang }}">{% if clang == 'da' %}Dansk{% else %}English{% endif %}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
     </nav>
   </div>
 </header>

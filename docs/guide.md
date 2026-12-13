@@ -1,5 +1,6 @@
 ---
 layout: page
+ref: guide
 title: User guide
 permalink: /guide.html
 ---
