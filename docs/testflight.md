@@ -11,6 +11,7 @@ How the official builds get to TestFlight. This is for the maintainer; forks use
 
 The **TestFlight** workflow (`.github/workflows/testflight.yml`) is started by hand from the Actions tab. It runs only from `main` and only on the project's own Mac. It:
 
+0. waits, on a GitHub-hosted Linux runner, until CI has finished for the same commit (`ci/wait-for-ci.sh`), and stops if CI did not pass. So it can be started while CI is still running;
 1. builds a Release archive with the build number `100 + run number`, so each upload is higher than the last. It archives unsigned, so no development certificate or profile is needed on the Mac;
 2. puts the app's entitlements (`Queuecumber/Queuecumber.entitlements`: CarPlay audio and iCloud) back with an ad-hoc signature, since an unsigned archive carries none;
 3. exports it locally with Xcode's cloud signing, using an App Store Connect API key, and checks (`ci/check-entitlements.sh`) that the signed app has every entitlement and its profile allows each one. A capability missing from the App ID stops the run here, before anything is uploaded;
@@ -38,7 +39,7 @@ One-time: in App Store Connect, open the app and add the **tvOS** platform (*Add
 
 ## Uploading a build
 
-*Actions › TestFlight › Run workflow* on `main`. Optionally write what to test. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
+*Actions › TestFlight › Run workflow* on `main`. Optionally write what to test. It may be started while CI on `main` is still running: it waits and then builds the commit CI tested. If CI fails or is cancelled (a newer commit reached `main`), the run stops without uploading. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
 
 Export compliance is answered in the app itself (`ITSAppUsesNonExemptEncryption = NO`: it only uses https), so builds don't stop at that question.
 
