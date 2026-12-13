@@ -3,7 +3,7 @@ layout: default
 title: Queuecumber
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-{%- assign shots = '/assets/screenshots/' | relative_url -%}
+{%- assign shots = '/assets/shots/' | relative_url -%}
 
 <section class="hero">
   <div class="wrapper hero-row">
