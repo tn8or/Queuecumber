@@ -50,9 +50,11 @@ jobs:
   screenshots:
     needs: wait-for-ci
     # Only the project's Mac, never a fork's PR. On a PR, wait-for-ci is
-    # skipped, which must not skip this job too.
+    # skipped, which must not skip this job too; any other result than
+    # success or skipped (failed, cancelled) stops it.
     if: >-
-      !cancelled() && needs.wait-for-ci.result != 'failure' &&
+      !cancelled() &&
+      (needs.wait-for-ci.result == 'success' || needs.wait-for-ci.result == 'skipped') &&
       (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, macOS]
     timeout-minutes: 30
