@@ -25,9 +25,37 @@ permissions:
   contents: read
 
 jobs:
+  # Started by hand, it may be started while CI is still running on the
+  # same commit: wait here, on a cheap Linux runner rather than the Mac,
+  # until CI has finished, and go on only if it passed. On a PR there is
+  # nothing to wait for.
+  wait-for-ci:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: ci/wait-for-ci.sh
+          sparse-checkout-cone-mode: false
+      - name: Wait for CI on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: ci/wait-for-ci.sh
+
   screenshots:
-    # Only the project's Mac, never a fork's PR.
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: wait-for-ci
+    # Only the project's Mac, never a fork's PR. On a PR, wait-for-ci is
+    # skipped, which must not skip this job too; any other result than
+    # success or skipped (failed, cancelled) stops it.
+    if: >-
+      !cancelled() &&
+      (needs.wait-for-ci.result == 'success' || needs.wait-for-ci.result == 'skipped') &&
+      (github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, macOS]
     timeout-minutes: 30
     strategy:

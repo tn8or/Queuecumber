@@ -38,7 +38,29 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # It may be started while CI is still running on main: wait here, on a
+  # cheap Linux runner rather than the Mac (and with no secrets), until CI
+  # has finished for this commit, and upload only if it passed.
+  wait-for-ci:
+    if: github.ref == 'refs/heads/main' && github.repository == 'tn8or/Queuecumber'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: ci/wait-for-ci.sh
+          sparse-checkout-cone-mode: false
+      - name: Wait for CI on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: ci/wait-for-ci.sh
+
   upload:
+    needs: wait-for-ci
     # Only from main, only on the project's own Mac: the signing key never
     # reaches a GitHub-hosted runner or a fork.
     if: github.ref == 'refs/heads/main' && github.repository == 'tn8or/Queuecumber'
