@@ -1,5 +1,6 @@
 ---
 layout: page
+ref: support
 title: Support
 permalink: /support.html
 ---

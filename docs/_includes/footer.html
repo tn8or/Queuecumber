@@ -1,0 +1,21 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+{%- assign lang = page.lang | default: site.lang -%}
+{%- assign pre = '' -%}{%- if lang == 'da' -%}{%- assign pre = '/da' -%}{%- endif -%}
+<footer class="site-footer">
+  <div class="wrapper footer-row">
+    <div>
+      <strong>{{ site.title | escape }}</strong><br>
+      {%- if lang == 'da' %}
+      Lavet af én person i Danmark. Heller ingen analyse, cookies eller sporing på dette site.
+      {%- else %}
+      Made by one person in Denmark. No analytics, cookies or trackers on this site either.
+      {%- endif %}
+    </div>
+    <nav aria-label="Footer">
+      <a href="{{ pre | append: '/privacy.html' | relative_url }}">{% if lang == 'da' %}Privatliv{% else %}Privacy{% endif %}</a>
+      <a href="{{ pre | append: '/support.html' | relative_url }}">Support</a>
+      <a href="https://github.com/tn8or/QueueCumber">GitHub</a>
+      <a href="https://mozilla.org/MPL/2.0/">MPL 2.0</a>
+    </nav>
+  </div>
+</footer>
