@@ -1,0 +1,17 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<header class="site-header">
+  <div class="wrapper header-row">
+    <a class="brand" href="{{ '/' | relative_url }}">
+      <img src="{{ '/assets/icon.svg' | relative_url }}" alt="" width="32" height="32">
+      <span>{{ site.title | escape }}</span>
+    </a>
+    <nav class="site-nav" aria-label="Site">
+      {%- for path in site.header_pages -%}
+        {%- assign p = site.pages | where: "path", path | first -%}
+        {%- if p and p.title -%}
+          <a href="{{ p.url | relative_url }}"{% if page.url == p.url %} aria-current="page"{% endif %}>{{ p.title | remove: " policy" | escape }}</a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</header>

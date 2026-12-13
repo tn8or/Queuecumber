@@ -3,41 +3,138 @@ layout: default
 title: Queuecumber
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+{%- assign shots = '/assets/screenshots/' | relative_url -%}
 
-<div class="hero">
-  <img src="{{ '/assets/icon.svg' | relative_url }}" alt="Queuecumber icon: a cucumber slice with a play button at its centre">
-  <h1>Queuecumber</h1>
-  <p class="tagline">The podcast player that builds your queue for you, without telling anyone.</p>
-  <span class="status">In development · not yet on the App Store</span>
+<section class="hero">
+  <div class="wrapper hero-row">
+    <div class="hero-copy">
+      <span class="status">In development · not yet on the App Store</span>
+      <h1>Your podcasts, lined up and kept to yourself.</h1>
+      <p class="tagline">The podcast player that builds your queue for you, without telling anyone.</p>
+      <ul class="hero-points">
+        <li>No account</li>
+        <li>No tracking</li>
+        <li>No Queuecumber server</li>
+        <li>Open source</li>
+      </ul>
+      <a class="button" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
+      <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
+    </div>
+    <div class="hero-shots" aria-hidden="true">
+      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" width="322" height="700"></span>
+      <span class="phone back"><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" width="322" height="700"></span>
+    </div>
+  </div>
+</section>
+
+<div class="wrapper">
+  <p class="lead">Queuecumber learns what you actually listen to and lines up the next episodes so they're ready when you get in the car. Everything it learns stays on your device.</p>
+
+  <section class="rules">
+    <span class="kicker">Up Next</span>
+    <h2>A queue that learns</h2>
+    <div class="rule-grid">
+      <div><span class="rule-mark up" aria-hidden="true">↑</span><h3>Finish it, see more</h3><p>Series you finish move up. Newer episodes rank higher, and the ones you've started stay near the top.</p></div>
+      <div><span class="rule-mark down" aria-hidden="true">↓</span><h3>Skip it, see less</h3><p>Series you skip early move down. Skipping near the end counts for nothing.</p></div>
+      <div><span class="rule-mark" aria-hidden="true">✦</span><h3>Something different</h3><p>One spot is kept for a series you haven't heard lately, so the queue doesn't only feed itself.</p></div>
+      <div><span class="rule-mark" aria-hidden="true">✋</span><h3>You have the last word</h3><p>Reorder anything with Play Next, Play Last or Skip. Your changes stay put, and it learns from them too.</p></div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="feature-copy">
+      <span class="kicker">Topics</span>
+      <h2>Episodes about what you like, from any series</h2>
+      <p>Each episode's topics are found on your device from its title and show notes. Finish episodes about a topic from two series, and new episodes about it show up under Topics.</p>
+      <p>No audio is used and nothing is sent anywhere to do it.</p>
+    </div>
+    <div class="feature-media">
+      <span class="phone"><img src="{{ shots }}iphone-02-topics.jpg" alt="The Topics list, showing episodes matched to topics the listener likes" width="322" height="700" loading="lazy"></span>
+    </div>
+  </section>
+
+  <section class="feature flip">
+    <div class="feature-copy">
+      <span class="kicker">Listening</span>
+      <h2>Ready in the car, your way</h2>
+      <p>Full CarPlay support, with the top of your queue downloaded and waiting. Choose per series whether its episodes follow the queue, always download or never download, and how fast it plays.</p>
+      <ul>
+        <li>Audio and video podcasts, and a sleep timer</li>
+        <li>Downloads that clean up after themselves</li>
+        <li>Bring your series from Apple Podcasts in one go, or use a standard OPML file</li>
+      </ul>
+    </div>
+    <div class="feature-media">
+      <span class="phone"><img src="{{ shots }}iphone-06-series.jpg" alt="A series page with download and speed settings and a list of episodes" width="322" height="700" loading="lazy"></span>
+    </div>
+  </section>
 </div>
 
-Queuecumber learns what you actually listen to and lines up the next episodes so they're ready when you get in the car. Everything it learns stays on your device.
+<section class="privacy-band">
+  <div class="wrapper">
+    <span class="kicker">Private by design</span>
+    <h2>What you listen to is nobody's business</h2>
+    <div class="privacy-row">
+    <div class="cards">
+      <div>
+        <span class="glyph" aria-hidden="true">◎</span>
+        <h3>No tracking</h3>
+        <p>No analytics, no tracking, no account and no Queuecumber server. Your history never leaves your devices.</p>
+      </div>
+      <div>
+        <span class="glyph" aria-hidden="true">⌂</span>
+        <h3>Learns on your device</h3>
+        <p>The queue is ranked from your own listening history, on your device. Nothing about what you hear is sent anywhere to do it.</p>
+      </div>
+      <div>
+        <span class="glyph" aria-hidden="true">☁</span>
+        <h3>Your own iCloud</h3>
+        <p>Optional sync between your devices uses your own private iCloud storage, which the developer cannot read. It's off until you turn it on.</p>
+      </div>
+      <div>
+        <span class="glyph" aria-hidden="true">{ }</span>
+        <h3>Open source</h3>
+        <p>Every line is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0, so you can check all of the above.</p>
+      </div>
+    </div>
+    <div class="feature-media">
+      <span class="phone"><img src="{{ shots }}iphone-08-settings.jpg" alt="Settings that explain what each choice sends, and to whom" width="322" height="700" loading="lazy"></span>
+    </div>
+    </div>
+  </div>
+</section>
 
-<div class="promise">
-  <div>
-    <h3>A queue that learns</h3>
-    Shows you finish move up, shows you skip move down. Reorder anything, and it learns from that too.
-  </div>
-  <div>
-    <h3>Ready in the car</h3>
-    Full CarPlay support, with the top of your queue downloaded and waiting.
-  </div>
-  <div>
-    <h3>Private by design</h3>
-    No analytics, no tracking, no account and no Queuecumber server. Your history never leaves your devices.
-  </div>
-  <div>
-    <h3>Open source</h3>
-    Every line is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0, so you can check all of the above.
-  </div>
+<div class="wrapper">
+  <section class="devices">
+    <span class="kicker">iPad and Apple TV</span>
+    <h2>The same queue on the big screen</h2>
+    <p>Queuecumber runs on iPad and Apple TV too. With iCloud sync on, each device can share one queue or keep its own.</p>
+    <div class="device-row">
+      <figure>
+        <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Up Next on iPad" width="525" height="700" loading="lazy"></div>
+        <figcaption>iPad</figcaption>
+      </figure>
+      <figure>
+        <div class="tv"><img src="{{ shots }}tv-01-up-next.jpg" alt="Up Next on Apple TV" width="700" height="393" loading="lazy"></div>
+        <figcaption>Apple TV</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="v1">
+    <div class="v1-box">
+      <div>
+        <span class="kicker">Coming with version 1</span>
+        <h2>Almost there</h2>
+        <p>Read the <a href="{{ '/guide.html' | relative_url }}">user guide</a> or the <a href="{{ '/privacy.html' | relative_url }}">privacy policy</a>, or <a href="{{ '/support.html' | relative_url }}">get in touch</a>.</p>
+      </div>
+      <ul>
+        <li>iPhone, iPad and Apple TV</li>
+        <li>Audio and video podcasts, with playback speed per series and a sleep timer</li>
+        <li>Import your series from Apple Podcasts in one go</li>
+        <li>Optional iCloud sync between your devices, with a shared or separate queue per device</li>
+        <li>Downloads that clean up after themselves, and a Wi-Fi-only switch</li>
+      </ul>
+    </div>
+  </section>
 </div>
-
-## Coming with version 1
-
-- iPhone, iPad and Apple silicon Macs
-- Audio and video podcasts, with playback speed per show and a sleep timer
-- Import your shows from Apple Podcasts in one go
-- Optional iCloud sync between your devices, with a shared or separate queue per device
-- Downloads that clean up after themselves, and a Wi-Fi-only switch
-
-Read the [user guide]({{ '/guide.html' | relative_url }}) or the [privacy policy]({{ '/privacy.html' | relative_url }}).
