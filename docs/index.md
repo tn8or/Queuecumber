@@ -9,7 +9,7 @@ title: Queuecumber
 <section class="hero">
   <div class="wrapper hero-row">
     <div class="hero-copy">
-      <span class="status">In development · not yet on the App Store</span>
+      <span class="status">Free on the App Store · iPhone, iPad and Apple TV</span>
       <h1>Your podcasts, lined up and kept to yourself.</h1>
       <p class="tagline">The podcast player that builds your queue for you, without telling anyone.</p>
       <ul class="hero-points">

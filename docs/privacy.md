@@ -7,7 +7,7 @@ permalink: /privacy.html
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 7 December 2026. Applies to Queuecumber version 1, which is not yet released.*
+*Last updated 7 December 2026. Applies to Queuecumber version 1 and later.*
 
 **In short:** Queuecumber does not collect any data about you. There is no account, no analytics, no tracking and no Queuecumber server.
 

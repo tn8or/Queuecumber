@@ -12,7 +12,7 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
 <section class="hero">
   <div class="wrapper hero-row">
     <div class="hero-copy">
-      <span class="status">Under udvikling · endnu ikke i App Store</span>
+      <span class="status">Gratis i App Store · iPhone, iPad og Apple TV</span>
       <h1>Dine podcasts, sat i kø og holdt for dig selv.</h1>
       <p class="tagline">Podcastafspilleren, der sætter din kø sammen for dig, uden at fortælle det til nogen.</p>
       <ul class="hero-points">
