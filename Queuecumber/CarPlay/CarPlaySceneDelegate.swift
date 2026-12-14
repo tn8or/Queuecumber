@@ -7,16 +7,64 @@ import Queue
 import Storage
 import UIKit
 
+/// The tabs of the car's tab bar, in order.
+enum CarPlayTab: CaseIterable {
+    case upNext, topics, latest, library
+
+    var title: String {
+        switch self {
+        case .upNext: String(localized: "Up Next")
+        case .topics: String(localized: "Topics")
+        case .latest: String(localized: "Latest")
+        case .library: String(localized: "Library")
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .upNext: "list.bullet"
+        case .topics: "tag"
+        case .latest: "clock"
+        case .library: "square.stack"
+        }
+    }
+
+    var emptyTitle: String {
+        switch self {
+        case .upNext: String(localized: "Nothing in Up Next")
+        case .topics: String(localized: "No topics yet")
+        case .latest: String(localized: "No episodes yet")
+        case .library: String(localized: "Add series on your iPhone")
+        }
+    }
+
+    /// The line under a Topics row: the series, and the liked topic that
+    /// put the episode there.
+    static func topicDetail(show: String, topic: String?) -> String {
+        guard let topic, !topic.isEmpty else { return show }
+        return "\(show) · \(topic)"
+    }
+}
+
 /// Queuecumber in the car: Up Next, Topics, Latest and the shows, as CarPlay list
 /// templates, and the system Now Playing screen. It drives the same
 /// AppModel as the phone, so the queue, positions and history are shared.
 @MainActor
 final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
     private var interfaceController: CPInterfaceController?
-    private var upNext = CPListTemplate(title: String(localized: "Up Next"), sections: [])
-    private var topics = CPListTemplate(title: String(localized: "Topics"), sections: [])
-    private var latest = CPListTemplate(title: String(localized: "Latest"), sections: [])
-    private var library = CPListTemplate(title: String(localized: "Library"), sections: [])
+    private var upNext = CPListTemplate(title: CarPlayTab.upNext.title, sections: [])
+    private var topics = CPListTemplate(title: CarPlayTab.topics.title, sections: [])
+    private var latest = CPListTemplate(title: CarPlayTab.latest.title, sections: [])
+    private var library = CPListTemplate(title: CarPlayTab.library.title, sections: [])
+
+    private func template(_ tab: CarPlayTab) -> CPListTemplate {
+        switch tab {
+        case .upNext: upNext
+        case .topics: topics
+        case .latest: latest
+        case .library: library
+        }
+    }
     private var watching = false
 
     private var model: AppModel? { AppModel.current }
@@ -26,16 +74,12 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         didConnect interfaceController: CPInterfaceController
     ) {
         self.interfaceController = interfaceController
-        upNext.tabImage = UIImage(systemName: "list.bullet")
-        topics.tabImage = UIImage(systemName: "tag")
-        latest.tabImage = UIImage(systemName: "clock")
-        library.tabImage = UIImage(systemName: "square.stack")
-        upNext.emptyViewTitleVariants = [String(localized: "Nothing in Up Next")]
-        topics.emptyViewTitleVariants = [String(localized: "No topics yet")]
-        latest.emptyViewTitleVariants = [String(localized: "No episodes yet")]
-        library.emptyViewTitleVariants = [String(localized: "Add series on your iPhone")]
+        for tab in CarPlayTab.allCases {
+            template(tab).tabImage = UIImage(systemName: tab.systemImage)
+            template(tab).emptyViewTitleVariants = [tab.emptyTitle]
+        }
 
-        let tabs = CPTabBarTemplate(templates: [upNext, topics, latest, library])
+        let tabs = CPTabBarTemplate(templates: CarPlayTab.allCases.map(template))
         interfaceController.setRootTemplate(tabs, animated: false, completion: nil)
         configureNowPlaying()
         reload()
@@ -90,7 +134,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
             let show = model.showTitle(episode.podcastKey)
             let item = CPListItem(
                 text: episode.title,
-                detailText: row.pick.topic.map { "\(show) · \($0)" } ?? show,
+                detailText: CarPlayTab.topicDetail(show: show, topic: row.pick.topic),
                 image: artwork(model.artworkURL(for: episode))
             )
             item.isPlaying = model.playback.current?.key == episode.key
