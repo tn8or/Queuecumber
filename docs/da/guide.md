@@ -17,7 +17,7 @@ Tryk på **+** (Tilføj serier), og søg på navnet. Søgningen går til Podcast
 
 Apple Podcasts kan ikke eksportere, så Queuecumber bruger en genvej:
 
-1. Tryk på **+** i Queuecumber, og vælg **Importér fra Apple Podcasts**. Tilføj den genvej, den tilbyder, eller lav den selv af tre handlinger, som skærmen viser: **Hent podcasts fra bibliotek**, **Hent oplysninger om podcasts** (Feed-URL) og til sidst Queuecumbers **Importér serier**.
+1. Tryk på **+** i Queuecumber, og vælg **Importér fra Apple Podcasts**. Tilføj den genvej, den tilbyder (også [her](https://www.icloud.com/shortcuts/f341372a37d347f0bddfe3d73813dc7d)), eller lav den selv af tre handlinger, som skærmen viser: **Hent podcasts fra bibliotek**, **Hent oplysninger om podcasts** (Feed-URL) og til sidst Queuecumbers **Importér serier**.
 2. Kør den. iOS spørger, om genvejen må dele dine podcasts med en anden app. Vælg **Tillad én gang** eller **Tillad altid**.
 3. Queuecumber åbner med listen og abonnerer på alle serierne.
 
