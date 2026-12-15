@@ -18,7 +18,8 @@ title: Queuecumber
         <li>No Queuecumber server</li>
         <li>Open source</li>
       </ul>
-      <a class="button" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
+      <a class="button" href="https://apps.apple.com/app/id6842800112">Download on the App Store</a>
+      <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
       <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
     </div>
     <div class="hero-shots" aria-hidden="true">
