@@ -55,7 +55,7 @@ jobs:
           exit 1
 
       - name: Test, lint and build
-        run: ./gradlew --stacktrace test lint assembleDebug assembleDebugAndroidTest
+        run: ./gradlew --stacktrace test lint assembleDebug assembleDebugAndroidTest bundleRelease
 
       - name: Lint report in the log
         if: always()

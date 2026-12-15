@@ -30,3 +30,9 @@ The Podcast Index API key comes from the environment or a Gradle property (`PODC
 Dependency versions are locked: `gradle.lockfile` per module, `buildscript-gradle.lockfile` (plugins) and `settings-gradle.lockfile`. After changing a dependency, run `./gradlew lockDependencies --write-locks` and commit the lock files.
 
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
+
+## Releasing (POD-42)
+
+- Icon: `design/android-icon.py` makes the adaptive icon (and the one-colour themed icon) from `design/icon.svg` as vector drawables. Change the SVG and run it again rather than editing the drawables.
+- Backup: the library and the settings go into Android's backup and phone transfers, downloads and caches never; cloud backup only where it's encrypted on the device. A restored library gets a new sync identity (`forgetSyncIdentity`), so two phones never write under one id.
+- `android-release.yml` (started by hand) tests, lints and builds the release bundle, signed with the upload key from the `play` environment, numbered 100 + run number like TestFlight builds, and keeps it as a run artifact for the Play Console. CI builds the minified release bundle on every change too, so R8 problems show up early.

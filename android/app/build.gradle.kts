@@ -16,7 +16,9 @@ android {
         applicationId = "dk.queuecumber.app"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
+        // Release builds number themselves like TestFlight builds: 100 + the
+        // workflow's run number (android-release.yml), so each upload is higher.
+        versionCode = providers.environmentVariable("QUEUECUMBER_VERSION_CODE").orNull?.toIntOrNull() ?: 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -30,8 +32,25 @@ android {
         buildConfigField("String", "PODCASTINDEX_API_SECRET", "\"${secret("PODCASTINDEX_API_SECRET")}\"")
     }
 
+    // The upload key, for Play App Signing: Google signs what users get, this
+    // key only proves an upload is ours. From the "play" environment's
+    // secrets in android-release.yml, never from the repository; without it
+    // the release build is unsigned.
+    val uploadKeystore = providers.environmentVariable("UPLOAD_KEYSTORE_FILE").orNull
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = providers.environmentVariable("UPLOAD_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("UPLOAD_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("UPLOAD_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (uploadKeystore != null) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

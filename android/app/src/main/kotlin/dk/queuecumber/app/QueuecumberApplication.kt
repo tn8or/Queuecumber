@@ -21,6 +21,7 @@ import dk.queuecumber.core.playback.PlaybackController
 import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
+import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.topics.TopicExtractor
 import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
@@ -56,11 +57,24 @@ class QueuecumberApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        forgetRestoredSyncIdentity()
         Background.schedule(this)
+    }
+
+    /**
+     * The library comes with backups and phone transfers, the no-backup
+     * folder never does. A library without this install's marker there was
+     * restored (or is new): it gets a sync identity of its own.
+     */
+    private fun forgetRestoredSyncIdentity() {
+        val marker = File(noBackupFilesDir, INSTALLATION_MARKER)
+        if (marker.exists()) return
+        runCatching { library.forgetSyncIdentity() }.onSuccess { marker.createNewFile() }
     }
 
     private companion object {
         const val DATABASE = "library.sqlite"
+        const val INSTALLATION_MARKER = "installation"
     }
 }
 
