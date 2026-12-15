@@ -1,0 +1,89 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package dk.queuecumber.core.storage
+
+import dk.queuecumber.core.feeds.Keys
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Ported from QueuecumberKit/Tests/StorageTests/HeardTopicsTests.swift. */
+class HeardTopicsTest {
+    private class Fixture(val library: Library, val show: String, val keys: List<String>)
+
+    /** A library with one show of four episodes, ep-0 newest. */
+    private fun fixture(titles: List<String> = listOf("Brine basics", "Slicing", "Fermenting kimchi", "Jars")): Fixture {
+        val library = Library.inMemory()
+        val show = library.subscribe("https://example.com/feed", now)
+        library.apply(updated(feed(titles, author = null).copy(artworkUrl = null)), show, now)
+        return Fixture(library, show, titles.indices.map { Keys.episodeKey(show, "ep-$it") })
+    }
+
+    private fun Fixture.tag(key: String, topics: List<String>) = library.saveTopics(
+        EpisodeTopics(key, topics, source = EpisodeTopics.Source.Language, tagger = "test", textHash = "h", taggedAt = now),
+    )
+
+    private fun Fixture.played(key: String, kind: ListeningEventKind, secondsAgo: Long = 0) =
+        library.record(ListeningEvent(episodeKey = key, podcastKey = show, kind = kind, at = now.minusSeconds(secondsAgo)))
+
+    @Test fun listsTopicsOfPlayedEpisodesNewestFirst() {
+        val f = fixture()
+        f.tag(f.keys[0], listOf("Brine", "Salt"))
+        f.tag(f.keys[1], listOf("Knives", "salt"))
+        f.tag(f.keys[2], listOf("Kimchi")) // Never played.
+        f.played(f.keys[1], ListeningEventKind.Started, 600)
+        f.played(f.keys[0], ListeningEventKind.Started, 300)
+        f.played(f.keys[0], ListeningEventKind.Finished)
+
+        val heard = f.library.heardTopics()
+        assertEquals(listOf("Salt", "Brine", "Knives"), heard.map { it.topic })
+        assertEquals(2, heard.first().episodeCount)
+        assertEquals(now, heard.first().lastHeard)
+        assertEquals(listOf("Salt"), f.library.heardTopics(limit = 1).map { it.topic })
+    }
+
+    @Test fun skippingOrRemovingDoesNotCountAsHeard() {
+        val f = fixture()
+        f.tag(f.keys[0], listOf("Brine"))
+        f.played(f.keys[0], ListeningEventKind.RemovedFromQueue)
+        assertTrue(f.library.heardTopics().isEmpty())
+    }
+
+    @Test fun titleMatchFoldsCaseBeyondAscii() {
+        val f = fixture(listOf("Ørsted og vinden", "Æbler", "Arbejde"))
+        assertEquals(listOf(f.keys[0]), f.library.episodes(matchingTopic = "ørsted").map { it.key })
+        assertEquals(listOf(f.keys[1]), f.library.episodes(matchingTopic = "ÆBLER").map { it.key })
+        // Å isn't A: Danish letters aren't folded into others.
+        assertTrue(f.library.episodes(matchingTopic = "årbejde").isEmpty())
+    }
+
+    @Test fun findsEpisodesByTopicOrTitle() {
+        val f = fixture()
+        f.tag(f.keys[1], listOf("Brine"))
+        f.tag(f.keys[3], listOf("brine", "Glass"))
+        // ep-0 has it in its title, ep-1 and ep-3 as a topic; newest first.
+        assertEquals(listOf(f.keys[0], f.keys[1], f.keys[3]), f.library.episodes(matchingTopic = "BRINE").map { it.key })
+        assertEquals(listOf(f.keys[2]), f.library.episodes(matchingTopic = "kimchi").map { it.key })
+        assertTrue(f.library.episodes(matchingTopic = "%").isEmpty())
+        assertTrue(f.library.episodes(matchingTopic = "_").isEmpty())
+        assertTrue(f.library.episodes(matchingTopic = "  ").isEmpty())
+    }
+
+    @Test fun topicsOfAnEpisodeThatIsGoneAreNotStored() {
+        val f = fixture()
+        f.tag("missing", listOf("Brine"))
+        f.tag(f.keys[0], listOf("Brine"))
+        assertEquals(setOf(f.keys[0]), f.library.allEpisodeTopics().keys)
+        assertEquals(listOf("Brine"), f.library.episodeTopics(listOf(f.keys[0], "missing"))[f.keys[0]]?.topics)
+        f.library.deleteAllTopics()
+        assertTrue(f.library.allEpisodeTopics().isEmpty())
+    }
+
+    @Test fun episodesToTagPutTheQueueFirst() {
+        val f = fixture()
+        f.library.setQueue(listOf(f.keys[2]))
+        assertEquals(listOf(f.keys[2], f.keys[0], f.keys[1], f.keys[3]), f.library.episodesToTag(now).map { it.key })
+    }
+}
