@@ -114,4 +114,37 @@
         <item quantity="one">Den øverste episode i Næste holdes downloadet. Afspillede episoder fjernes en dag senere. Downloads, du selv starter, bruger enhver forbindelse.</item>
         <item quantity="other">De øverste %1$d episoder i Næste holdes downloadet. Afspillede episoder fjernes en dag senere. Downloads, du selv starter, bruger enhver forbindelse.</item>
     </plurals>
+    <string name="provider_podcast_index">Podcast Index</string>
+    <string name="provider_apple">Apple Podcasts</string>
+    <string name="search_not_available">Søgning i %1$s findes ikke i denne version. Vælg en anden på fanen Profil, eller indsæt en feed-adresse nedenfor.</string>
+    <string name="search_not_available_short">Søgning i %1$s findes ikke i denne version.</string>
+    <string name="search_offline">Du er offline. Søgning kræver en forbindelse.</string>
+    <string name="search_failed">%1$s kunne ikke søge lige nu. Prøv igen senere.</string>
+    <string name="search_unreachable">Kunne ikke få forbindelse til %1$s. Prøv igen om lidt.</string>
+    <string name="added_some">Serier tilføjet: %1$d. %2$d kunne ikke tilføjes eller hentes endnu; de tilføjede prøves igen ved næste opdatering.</string>
+    <string name="import_unreadable">Filen kunne ikke læses.</string>
+    <string name="import_empty">Der er ingen feed-adresser i filen.</string>
+    <string name="search_for_series">Søg efter serier</string>
+    <string name="no_series_found">Ingen serier fundet.</string>
+    <string name="subscribed">Abonnerer</string>
+    <string name="subscribe_to">Abonner på %1$s</string>
+    <string name="search_footer">Kun dine søgeord sendes, til %1$s. Du kan vælge en anden på fanen Profil.</string>
+    <string name="feed_address_footer">Indsæt RSS-feed-adressen på en serie, eller flere på én gang. Betalte serier fra tjenester som Patreon eller Supporting Cast giver dig en privat adresse; den bliver på denne enhed.</string>
+    <string name="import_opml">Importér OPML-fil…</string>
+    <string name="import_footer">De fleste podcast-apps kan eksportere dine abonnementer som en OPML-fil.</string>
+    <string name="add_count">Tilføj %1$d</string>
+    <string name="search">Søg</string>
+    <string name="search_with">Søg med</string>
+    <string name="search_setting_footer">Når du søger efter en serie, sendes kun dine søgeord, til %1$s. Den ser din IP-adresse, som ethvert websted gør.</string>
+    <string name="your_series">Dine serier</string>
+    <string name="export_opml">Eksportér serier som OPML</string>
+    <string name="export_footer">En standardfil, som andre podcast-apps kan importere. Private feed-adresser kommer med, så del den kun med apps, du stoler på.</string>
+    <plurals name="adding_series">
+        <item quantity="one">Tilføjer %1$d serie…</item>
+        <item quantity="other">Tilføjer %1$d serier…</item>
+    </plurals>
+    <plurals name="none_added">
+        <item quantity="one">Serien kunne ikke tilføjes.</item>
+        <item quantity="other">Ingen af de %1$d serier kunne tilføjes.</item>
+    </plurals>
 </resources>

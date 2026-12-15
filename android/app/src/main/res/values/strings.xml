@@ -2,7 +2,7 @@
 <!-- This Source Code Form is subject to the terms of the Mozilla Public
    - License, v. 2.0. If a copy of the MPL was not distributed with this
    - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name" translatable="false">Queuecumber</string>
     <string name="up_next">Up Next</string>
     <string name="latest">Latest</string>
@@ -114,5 +114,39 @@
     <plurals name="downloads_footer">
         <item quantity="one">The top episode in Up Next is kept downloaded. Played episodes are removed a day later. Downloads you start yourself use any connection.</item>
         <item quantity="other">The top %1$d episodes in Up Next are kept downloaded. Played episodes are removed a day later. Downloads you start yourself use any connection.</item>
+    </plurals>
+    <string name="provider_podcast_index">Podcast Index</string>
+    <string name="provider_apple">Apple Podcasts</string>
+    <string name="search_not_available">Searching %1$s isn\'t available in this build. Choose another provider on the Profile tab, or paste a feed address below.</string>
+    <string name="search_not_available_short">Searching %1$s isn\'t available in this build.</string>
+    <string name="search_offline">You\'re offline. Search needs a connection.</string>
+    <string name="search_failed">%1$s couldn\'t search right now. Try again later.</string>
+    <string name="search_unreachable">Couldn\'t reach %1$s. Try again in a moment.</string>
+    <!-- "series" is the same in the singular and plural. -->
+    <string name="added_some" tools:ignore="PluralsCandidate">Added %1$d series. %2$d couldn\'t be added or fetched yet; added ones are tried again on the next refresh.</string>
+    <string name="import_unreadable">Couldn\'t read that file.</string>
+    <string name="import_empty">No feed addresses in that file.</string>
+    <string name="search_for_series">Search for series</string>
+    <string name="no_series_found">No series found.</string>
+    <string name="subscribed">Subscribed</string>
+    <string name="subscribe_to">Subscribe to %1$s</string>
+    <string name="search_footer">Only your search words are sent, to %1$s. You can change where on the Profile tab.</string>
+    <string name="feed_address_footer">Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on this device.</string>
+    <string name="import_opml">Import OPML File…</string>
+    <string name="import_footer">Most podcast apps can export your subscriptions as an OPML file.</string>
+    <string name="add_count">Add %1$d</string>
+    <string name="search">Search</string>
+    <string name="search_with">Search with</string>
+    <string name="search_setting_footer">When you search for a series, only your search words are sent, to %1$s. It sees your IP address, as any website does.</string>
+    <string name="your_series">Your Series</string>
+    <string name="export_opml">Export Series as OPML</string>
+    <string name="export_footer">A standard file other podcast apps can import. Private feed addresses are included, so share it only with apps you trust.</string>
+    <plurals name="adding_series">
+        <item quantity="one">Adding %1$d series…</item>
+        <item quantity="other">Adding %1$d series…</item>
+    </plurals>
+    <plurals name="none_added">
+        <item quantity="one">The series couldn\'t be added.</item>
+        <item quantity="other">None of the %1$d series could be added.</item>
     </plurals>
 </resources>

@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import dk.queuecumber.core.downloads.DownloadSettings
 import dk.queuecumber.core.playback.PlaybackSettings
+import dk.queuecumber.core.search.SearchProvider
 
 /**
  * The settings on the Profile tab, kept on this device only (as on iOS,
@@ -52,6 +53,12 @@ class Settings(context: Context) {
             putInt(KEEP_MANUAL_DAYS, value.keepManualDays ?: 0)
         }
 
+    /** Where a search goes. Podcast Index by default, as on iOS. */
+    var searchProvider: SearchProvider
+        get() = prefs.getString(SEARCH_PROVIDER, null)?.let { name -> SearchProvider.entries.firstOrNull { it.name == name } }
+            ?: SearchProvider.PodcastIndex
+        set(value) = prefs.edit { putString(SEARCH_PROVIDER, value.name) }
+
     companion object {
         /** The choices the iOS app offers (SettingsSections.swift). */
         val skipChoices = listOf(10, 15, 30, 45, 60)
@@ -67,5 +74,6 @@ class Settings(context: Context) {
         private const val WIFI_ONLY = "downloads.wifiOnly"
         private const val CAP_BYTES = "downloads.capBytes"
         private const val KEEP_MANUAL_DAYS = "downloads.keepManualDays"
+        private const val SEARCH_PROVIDER = "search.provider"
     }
 }
