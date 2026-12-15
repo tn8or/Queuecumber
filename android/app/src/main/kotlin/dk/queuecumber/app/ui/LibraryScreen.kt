@@ -97,14 +97,10 @@ fun ShowScreen(model: AppModel, podcastKey: String, onBack: () -> Unit) {
     Column {
         TopAppBar(
             title = { Text(show?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = {
-                IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.back)) }
-            },
+            navigationIcon = { BackButton(onBack) },
         )
         if (show == null) return@Column
         val (episodes, downloads, states) = page ?: Triple(emptyList(), emptyMap(), emptyMap())
-        // The show page has its own download and play states, so the rows read from a snapshot that has them.
-        val local = model.snapshot.copy(downloads = model.snapshot.downloads + downloads, playStates = model.snapshot.playStates + states)
         RefreshableList(
             model,
             isEmpty = false,
@@ -115,21 +111,7 @@ fun ShowScreen(model: AppModel, podcastKey: String, onBack: () -> Unit) {
             if (page != null && episodes.isEmpty()) {
                 item(key = "none") { Centered { Text(stringResource(R.string.no_episodes)) } }
             }
-            items(episodes, key = { it.key }) { episode ->
-                SwipeRow(start = playNextAction(model, episode), end = null) {
-                    EpisodeRow(
-                        episode = episode,
-                        showTitle = show.title,
-                        artwork = local.artwork(episode),
-                        detail = episodeDetail(episode),
-                        download = local.downloads[episode.key],
-                        playState = local.playStates[episode.key],
-                        isCurrent = model.player.current?.key == episode.key,
-                        actions = episodeActions(model, episode, ListeningSource.Show, inQueue = false),
-                        onPlay = { model.play(episode.key, ListeningSource.Show) },
-                    )
-                }
-            }
+            pageRows(model, episodes, downloads, states, ListeningSource.Show)
         }
     }
     if (confirmUnsubscribe && show != null) {

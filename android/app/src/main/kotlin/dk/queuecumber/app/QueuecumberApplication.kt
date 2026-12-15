@@ -14,6 +14,7 @@ import dk.queuecumber.app.background.Background
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
+import dk.queuecumber.app.settings.Settings
 import dk.queuecumber.app.ui.AppModel
 import dk.queuecumber.app.ui.ArtworkStore
 import dk.queuecumber.core.playback.PlaybackController
@@ -34,6 +35,9 @@ class QueuecumberApplication : Application() {
 
     /** Artwork, cached in the cache folder (Android may clear it; it's fetched again then). */
     val artwork: ArtworkStore by lazy { ArtworkStore(File(cacheDir, "Artwork"), appVersion) }
+
+    /** The Profile tab's settings, on this device only. */
+    val settings: Settings by lazy { Settings(this) }
 
     /** What the screens show and do. Main thread only, like the graph. */
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
@@ -103,6 +107,7 @@ class AppGraph(context: Context, val library: Library) {
     }
 
     init {
+        playback.settings = appContext.settings.playback
         playback.context = { ListeningContexts.current(appContext) }
         playback.onStateChange = {
             keepTicking()

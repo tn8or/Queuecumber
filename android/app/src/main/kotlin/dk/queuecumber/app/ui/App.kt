@@ -34,18 +34,29 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import dk.queuecumber.app.R
 
-/** The tabs (RootView.swift). Profile and its settings come with the next part. */
+/** The tabs (RootView.swift). */
 enum class Tab(val label: Int, val icon: Int) {
     UpNext(R.string.up_next, R.drawable.ic_queue_music),
     Latest(R.string.latest, R.drawable.ic_schedule),
     Library(R.string.library, R.drawable.ic_podcasts),
+    Profile(R.string.profile, R.drawable.ic_person),
+}
+
+/** A page opened from a tab: a show, a topic, or every topic. Kept as text so it survives a restart. */
+private object Page {
+    fun show(key: String) = "show:$key"
+    fun topic(name: String) = "topic:$name"
+    const val ALL_TOPICS = "topics"
 }
 
 @Composable
 fun QueuecumberApp(model: AppModel) {
     QueuecumberTheme {
         var tab by rememberSaveable { mutableStateOf(Tab.UpNext) }
-        var openShow by rememberSaveable { mutableStateOf<String?>(null) }
+        // The pages opened from the current tab, the top one last. Switching tabs starts over.
+        var pages by rememberSaveable { mutableStateOf(listOf<String>()) }
+        val open = { page: String -> pages = pages + page }
+        val back = { pages = pages.dropLast(1) }
         var nowPlaying by rememberSaveable { mutableStateOf(false) }
         var addingShow by rememberSaveable { mutableStateOf(false) }
         val snackbar = remember { SnackbarHostState() }
@@ -57,7 +68,7 @@ fun QueuecumberApp(model: AppModel) {
             snackbar.showSnackbar(resources.getString(problem))
             model.problemShown()
         }
-        BackHandler(enabled = openShow != null && !nowPlaying) { openShow = null }
+        BackHandler(enabled = pages.isNotEmpty() && !nowPlaying) { back() }
         BackHandler(enabled = nowPlaying) { nowPlaying = false }
 
         Box(Modifier.fillMaxSize()) {
@@ -73,7 +84,7 @@ fun QueuecumberApp(model: AppModel) {
                                 NavigationBarItem(
                                     selected = tab == entry,
                                     onClick = {
-                                        if (tab == entry) openShow = null
+                                        pages = emptyList()
                                         tab = entry
                                     },
                                     icon = { Icon(painterResource(entry.icon), null) },
@@ -86,12 +97,15 @@ fun QueuecumberApp(model: AppModel) {
                 },
             ) { padding ->
                 Box(Modifier.fillMaxSize().padding(padding)) {
-                    val show = openShow
+                    val page = pages.lastOrNull()
                     when {
-                        show != null && tab == Tab.Library -> ShowScreen(model, show) { openShow = null }
+                        page == Page.ALL_TOPICS -> AllTopicsScreen(model, onOpenTopic = { open(Page.topic(it)) }, onBack = back)
+                        page != null && page.startsWith("topic:") -> TopicScreen(model, page.removePrefix("topic:"), onBack = back)
+                        page != null && page.startsWith("show:") -> ShowScreen(model, page.removePrefix("show:"), onBack = back)
                         tab == Tab.UpNext -> UpNextScreen(model, onAddShow = { addingShow = true })
                         tab == Tab.Latest -> LatestScreen(model)
-                        else -> LibraryScreen(model, onAddShow = { addingShow = true }, onOpenShow = { openShow = it })
+                        tab == Tab.Library -> LibraryScreen(model, onAddShow = { addingShow = true }, onOpenShow = { open(Page.show(it)) })
+                        else -> ProfileScreen(model, onOpenTopic = { open(Page.topic(it)) }, onAllTopics = { open(Page.ALL_TOPICS) })
                     }
                 }
             }

@@ -78,4 +78,40 @@
         <item quantity="one">%1$d minut</item>
         <item quantity="other">%1$d minutter</item>
     </plurals>
+    <string name="profile">Profil</string>
+    <string name="your_topics">Dine emner</string>
+    <string name="all_topics">Alle emner</string>
+    <string name="no_topics_heard">Emnerne i de episoder, du afspiller, kommer frem her.</string>
+    <string name="your_topics_footer">Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder om det.</string>
+    <string name="topic_episodes">Episoder fra dine serier</string>
+    <string name="no_topic_episodes">Ingen af dine seriers episoder handler om det.</string>
+    <string name="playback">Afspilning</string>
+    <string name="autoplay">Afspil næste episode automatisk</string>
+    <string name="skip_back_setting">Spring tilbage</string>
+    <string name="skip_forward_setting">Spring frem</string>
+    <string name="buttons_skip_episodes">Næste/forrige-knapper skifter episode</string>
+    <string name="downloads">Downloads</string>
+    <string name="auto_download">Download Næste automatisk</string>
+    <string name="wifi_only">Kun på Wi-Fi</string>
+    <string name="storage_limit">Pladsgrænse</string>
+    <string name="keep_manual">Behold egne downloads</string>
+    <string name="until_played">Indtil afspillet</string>
+    <string name="topics_setting">Emner</string>
+    <string name="topics_footer">Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke.</string>
+    <string name="about">Om</string>
+    <string name="version">Version</string>
+    <string name="privacy_policy">Privatlivspolitik</string>
+    <string name="source_code">Kildekode</string>
+    <plurals name="seconds">
+        <item quantity="one">%1$d sekund</item>
+        <item quantity="other">%1$d sekunder</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%1$d dag</item>
+        <item quantity="other">%1$d dage</item>
+    </plurals>
+    <plurals name="downloads_footer">
+        <item quantity="one">Den øverste episode i Næste holdes downloadet. Afspillede episoder fjernes en dag senere. Downloads, du selv starter, bruger enhver forbindelse.</item>
+        <item quantity="other">De øverste %1$d episoder i Næste holdes downloadet. Afspillede episoder fjernes en dag senere. Downloads, du selv starter, bruger enhver forbindelse.</item>
+    </plurals>
 </resources>
