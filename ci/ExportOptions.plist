@@ -19,9 +19,5 @@
 	<!-- The build number comes from the workflow, not from App Store Connect. -->
 	<key>manageAppVersionAndBuildNumber</key>
 	<false/>
-	<!-- Early builds can only go to internal testers (the team), never to
-	     external testers or the App Store. Remove for the first public beta. -->
-	<key>testFlightInternalTestingOnly</key>
-	<true/>
 </dict>
 </plist>

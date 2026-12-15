@@ -2,8 +2,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Builds the app from main and uploads it to TestFlight (internal testers
-# only). Started by hand: Actions › TestFlight › Run workflow, choosing the
+# Builds the app from main and uploads it to App Store Connect, for
+# TestFlight and App Store review. Started by hand: Actions › TestFlight › Run workflow, choosing the
 # iPhone app, the Apple TV app or both (same bundle ID, one App Store
 # Connect app with both platforms).
 #
