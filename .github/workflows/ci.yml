@@ -17,9 +17,51 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Which parts of the project this change touches. A change only to the
+  # Android app (android.yml tests it) or to the website (docs/) skips the
+  # Apple jobs below, which then show as skipped and the run still passes,
+  # so ci/wait-for-ci.sh (Screenshots, TestFlight) sees a green run for
+  # every commit on main. Rules: ci/changes.py.
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apple: ${{ steps.diff.outputs.apple }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # History without file contents: enough to list changed paths.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: List changed files
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            # The PR's merge commit: its first parent is the base branch,
+            # so this is exactly what the PR changes.
+            BASE=HEAD^1
+          elif [ -n "$BEFORE" ] && ! [[ "$BEFORE" =~ ^0+$ ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            BASE=$BEFORE
+          else
+            BASE=""
+          fi
+          if [ -n "$BASE" ]; then
+            git diff --name-only "$BASE" HEAD | tee /tmp/changed.txt
+          else
+            echo "No commit to compare with: running everything."
+            : > /tmp/changed.txt
+          fi
+          python3 ci/changes.py < /tmp/changed.txt >> "$GITHUB_OUTPUT"
+
   # The package's own tests on macOS. It has no UI, so it runs once, in a
   # job of its own beside the simulator jobs.
   package-tests:
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 30
     steps:
@@ -60,6 +102,8 @@ jobs:
     # The repository variable CI_RUNNER sends every job to one place:
     # "self-hosted" to the project's Mac, "github" to GitHub's Macs (while
     # the Mac is away, say). PRs from forks never touch the Mac.
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: ${{ fromJSON((vars.CI_RUNNER != 'github' && (vars.CI_RUNNER == 'self-hosted' || matrix.mac) && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 60
     # The UI tests run on an ordinary iPhone, on iPhone Duo and on iPad,
@@ -205,6 +249,8 @@ jobs:
   # Needs the tvOS platform on the Mac (Xcode › Settings › Components).
   build-and-test-tvos:
     name: build-and-test (tvos)
+    needs: changes
+    if: needs.changes.outputs.apple == 'true'
     runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 60
     steps:
