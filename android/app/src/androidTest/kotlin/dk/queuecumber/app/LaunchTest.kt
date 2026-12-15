@@ -5,14 +5,15 @@
 package dk.queuecumber.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Smoke test on the emulator: the app starts and shows its first screen. */
+/** Smoke test on the emulator: the app starts on Up Next. */
 @RunWith(AndroidJUnit4::class)
 class LaunchTest {
     @get:Rule
@@ -20,7 +21,7 @@ class LaunchTest {
 
     @Test
     fun launchesToUpNext() {
-        val title = compose.activity.getString(R.string.up_next)
-        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithTag("tab:UpNext").assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithTag("tab:Library").assertIsDisplayed()
     }
 }

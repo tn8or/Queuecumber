@@ -8,6 +8,7 @@ The Android app: native Kotlin and Jetpack Compose. It follows the same rules as
 - `core/playback`: `PlaybackController`, the iOS controller ported with its tests: where you are, what you finished or skipped, speed per show, sleep timer, restoring the last episode. It drives a `PlayerEngine`.
 - `core/downloads` and `core/refresh`: the download rules (`DownloadPlanner`, `DownloadCoordinator`, `DownloadReconciler`) and the feed refresh (`FeedRefresher`, `RefreshSchedule`), ported from iOS with their tests, plus `EpisodeDownloader`, which fetches an episode over https only.
 - `app`: the Android app (package `dk.queuecumber.app`, Android 10 / API 29 and later). `app/playback` has the engine on Media3's ExoPlayer and `PlaybackService`, the media session that keeps playing in the background and takes the notification's, headphones' and Bluetooth buttons; they go through the controller, so they are recorded like a tap in the app. `app/background` runs refresh and downloads through WorkManager: an hourly refresh while there is a network, a download sync after every refresh and queue change, and one foreground worker per episode (unmetered networks only for automatic downloads while "Wi-Fi only" is on). Downloads live in the no-backup folder.
+- `app/ui`: the screens in Compose (POD-38): Up Next with its Series, Topics and Suggestions lists, Latest, Library with each show's page, the mini player and Now Playing (video plays in it). `AppModel` reads the library off the main thread and drives the controller; artwork is fetched like on iOS (https only, scaled to 1000 px, JPEG in the cache folder) by `ArtworkStore`, with no image library. Icons are Google's Material Symbols (Apache 2.0) as vector drawables.
 
 Build and test (JDK 21, Android SDK with platform 37.1):
 
@@ -22,5 +23,7 @@ Both apps check the same test data in [shared-tests/](../shared-tests/README.md)
 CI (`.github/workflows/android.yml`) runs both on GitHub's Linux runners, the instrumented tests on emulators with the oldest and newest supported Android.
 
 `core` runs on the JVM in tests, so Android lint never sees it: `:core:test` first runs Animal Sniffer against Android 10's API (minSdk 29), which fails the build on a Java call older Androids don't have.
+
+Dependency versions are locked: `gradle.lockfile` per module, `buildscript-gradle.lockfile` (plugins) and `settings-gradle.lockfile`. After changing a dependency, run `./gradlew lockDependencies --write-locks` and commit the lock files.
 
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
