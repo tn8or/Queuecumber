@@ -166,6 +166,91 @@ class DriveSyncTest {
         assertEquals(1, syncB.sync().received)
     }
 
+    @Test fun aDeviceStopsWhenTheDataWasRemovedElsewhere() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        a.savePosition(1.0, "e")
+        syncA.sync()
+        syncB.sync()
+        syncA.removeEverything()
+        assertTrue(folder.names().isEmpty())
+        try {
+            syncB.sync()
+            fail("Expected B to notice the removal")
+        } catch (_: SyncRemovedException) {
+        }
+        assertTrue("B wrote nothing back", folder.names().isEmpty())
+        // Turned on again on A it starts afresh; B, still on the old data, stops too.
+        syncA.sync()
+        try {
+            syncB.sync()
+            fail("Expected B to notice the new data")
+        } catch (_: SyncRemovedException) {
+        }
+        syncB.leave()
+        syncB.sync()
+        assertEquals(1.0, b.playState("e")!!.position, 0.0)
+    }
+
+    @Test fun theKeyIsCheckedBeforeJoining() {
+        val (_, syncA) = device()
+        assertTrue(!syncA.folderInUse())
+        syncA.sync()
+        assertTrue(syncA.folderInUse())
+        assertTrue(syncA.keyFits())
+        val other = DriveSync(Library.inMemory(), folder, SyncCrypto(SyncCrypto.newKey()))
+        assertTrue(!other.keyFits())
+    }
+
+    @Test fun twoDevicesStartingAtOnceEndUpInOneFolder() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        // Both write a marker before seeing the other's.
+        syncB.sync()
+        val elsewhere = MemoryFolder()
+        DriveSync(a, elsewhere, SyncCrypto(key)).sync()
+        val markerA = elsewhere.list().single { it.name.startsWith("k-") }
+        folder.create(markerA.name, elsewhere.read(markerA))
+        syncA.sync()
+        syncB.sync()
+        syncA.sync()
+        a.savePosition(2.0, "e")
+        syncA.sync()
+        syncB.sync()
+        assertEquals(2.0, b.playState("e")!!.position, 0.0)
+        assertEquals(1, folder.names().count { it.startsWith("k-") })
+    }
+
+    @Test fun upNextIsOnlySharedWhenWanted() {
+        var sharing = false
+        val a = Library.inMemory()
+        val b = Library.inMemory()
+        val syncA = DriveSync(a, folder, SyncCrypto(key)) { true }
+        val syncB = DriveSync(b, folder, SyncCrypto(key)) { sharing }
+        a.setQueue(listOf("one", "two"))
+        b.setQueue(listOf("mine"))
+        syncA.sync()
+        syncB.sync()
+        assertEquals(listOf("mine"), b.queue().map { it.episodeKey })
+        syncA.sync()
+        assertEquals("B's queue wasn't sent", listOf("one", "two"), a.queue().map { it.episodeKey })
+        // Turning it on joins the queue the others share.
+        sharing = true
+        assertTrue(syncB.joinSharedQueue())
+        assertEquals(listOf("one", "two"), b.queue().map { it.episodeKey })
+    }
+
+    @Test fun theFirstToShareOffersItsOwnQueue() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        a.setQueue(listOf("one"))
+        a.resetSync()
+        assertTrue(!syncA.joinSharedQueue())
+        syncA.sync()
+        syncB.sync()
+        assertEquals(listOf("one"), b.queue().map { it.episodeKey })
+    }
+
     @Test fun anotherKeyStopsTheSync() {
         val (a, syncA) = device()
         a.savePosition(1.0, "e")
@@ -226,6 +311,26 @@ class SyncCryptoTest {
         assertArrayEquals(one, two)
         assertEquals(32, one.size)
         assertTrue(!one.contentEquals(SyncCrypto.keyFromPassphrase("pickled cucumber".toCharArray(), salt, iterations = 1_000)))
+    }
+}
+
+class SyncKeyCodeTest {
+    @Test fun theCodeGivesBackTheKey() {
+        val key = SyncCrypto.newKey()
+        val code = SyncKeyCode.format(key)
+        assertTrue(code, code.matches(Regex("([0-9A-HJKMNP-TV-Z]{5}-)*[0-9A-HJKMNP-TV-Z]{1,5}")))
+        assertArrayEquals(key, SyncKeyCode.parse(code))
+        // Typed sloppily: lower case, spaces, O for 0 and l for 1.
+        val sloppy = code.lowercase().replace("-", " ").replace('0', 'o').replace('1', 'l')
+        assertArrayEquals(key, SyncKeyCode.parse(sloppy))
+    }
+
+    @Test fun aTypoIsCaught() {
+        val code = SyncKeyCode.format(SyncCrypto.newKey())
+        val wrong = code.replaceRange(0, 1, if (code[0] == 'A') "B" else "A")
+        assertNull(SyncKeyCode.parse(wrong))
+        assertNull(SyncKeyCode.parse(code.dropLast(3)))
+        assertNull(SyncKeyCode.parse("not a code!"))
     }
 }
 

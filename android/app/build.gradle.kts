@@ -92,6 +92,11 @@ dependencies {
     // logging to Google is switched off in AndroidManifest.xml (no upload
     // backend) and checked by NoUsageLoggingTest.
     implementation(libs.mlkit.genai.prompt)
+    // Drive sync (POD-41): access to the app's hidden Drive folder, and
+    // Block Store for the sync key. Neither has Google's usage logging
+    // (datatransport) among its dependencies.
+    implementation(libs.play.services.auth)
+    implementation(libs.play.services.blockstore)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
