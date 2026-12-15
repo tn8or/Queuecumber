@@ -97,7 +97,7 @@ class CarLibraryTest {
     @Test fun upNextIsTheQueueInOrder() {
         val items = children("upNext")
         assertEquals(keys.map { "episode:$it" }, items.map { it.mediaId })
-        assertEquals("Car episode 1", items.first().mediaMetadata.title.toString())
+        assertEquals("Car episode 0", items.first().mediaMetadata.title.toString())
         assertTrue(items.all { it.mediaMetadata.isPlayable == true })
     }
 
