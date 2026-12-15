@@ -16,7 +16,7 @@ Tap **+** (Add Series) and search by name. The search goes to Podcast Index, or 
 
 Apple Podcasts has no export button, so Queuecumber uses a Shortcut:
 
-1. In Queuecumber, tap **+** and choose **Import from Apple Podcasts**. Add the Shortcut it offers, or make it yourself from three actions, as the screen shows: **Get Podcasts from Library**, **Get Details of Podcasts** (Feed URL), then Queuecumber's **Import Series**.
+1. In Queuecumber, tap **+** and choose **Import from Apple Podcasts**. Add the Shortcut it offers (also [here](https://www.icloud.com/shortcuts/f341372a37d347f0bddfe3d73813dc7d)), or make it yourself from three actions, as the screen shows: **Get Podcasts from Library**, **Get Details of Podcasts** (Feed URL), then Queuecumber's **Import Series**.
 2. Run it. iOS asks whether the Shortcut may share your podcasts with another app. Choose **Allow once** or **Always allow**.
 3. Queuecumber opens with the list and subscribes to every series.
 

@@ -57,5 +57,5 @@ final class ShortcutImport {
 /// screen also shows how to build it, for anyone who'd rather not add a
 /// shared Shortcut.
 enum AppleImportShortcut {
-    static let link: URL? = URL(string: "https://www.icloud.com/shortcuts/eec0cbef10894a8da0d76cff1376a808")
+    static let link: URL? = URL(string: "https://www.icloud.com/shortcuts/f341372a37d347f0bddfe3d73813dc7d")
 }
