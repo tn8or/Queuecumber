@@ -1,0 +1,38 @@
+{
+  "text": [
+    {
+      "text": "https://a.example.com/feed, http://b.example.com/rss; feed://a.example.com/feed",
+      "addresses": [
+        "https://a.example.com/feed",
+        "http://b.example.com/rss"
+      ]
+    },
+    {
+      "text": "Mine:\n\"https://a.example.com/one\"\n<https://a.example.com/two>\n'ftp://a.example.com/x' https://A.EXAMPLE.com/one",
+      "addresses": [
+        "https://a.example.com/one",
+        "https://a.example.com/two"
+      ]
+    },
+    {
+      "text": "no addresses here",
+      "addresses": []
+    },
+    {
+      "text": "<opml><body><outline xmlUrl=\"https://c.example.com/feed\"/></body></opml>",
+      "addresses": [
+        "https://c.example.com/feed"
+      ]
+    }
+  ],
+  "files": [
+    {
+      "file": "subscriptions.opml",
+      "addresses": [
+        "https://feeds.example.dk/forste.xml",
+        "http://feeds.example.dk/upper",
+        "https://user:secret@members.example.dk/feed?token=abc"
+      ]
+    }
+  ]
+}

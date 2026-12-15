@@ -13,6 +13,8 @@ cd android
 ./gradlew connectedDebugAndroidTest     # instrumented tests on a running emulator or device
 ```
 
+Both apps check the same test data in [shared-tests/](../shared-tests/README.md), so they follow the same rules (keys, feed parsing, import, search).
+
 CI (`.github/workflows/android.yml`) runs both on GitHub's Linux runners, the instrumented tests on emulators with the oldest and newest supported Android.
 
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.

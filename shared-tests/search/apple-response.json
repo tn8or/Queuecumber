@@ -1,0 +1,20 @@
+{
+  "resultCount": 3,
+  "results": [
+    {
+      "collectionName": "Hygge Talk",
+      "artistName": "Studio",
+      "feedUrl": "https://feeds.example.com/hygge",
+      "artworkUrl600": "https://is1.example.com/600.jpg"
+    },
+    {
+      "collectionName": "Apple only",
+      "artistName": "X"
+    },
+    {
+      "collectionName": "Hygge Talk again",
+      "artistName": "Studio",
+      "feedUrl": "https://feeds.example.com/HYGGE"
+    }
+  ]
+}

@@ -11,5 +11,13 @@ kotlin {
 }
 
 dependencies {
+    // JSON for search responses. JetBrains' own Kotlin library; parsing only.
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(libs.junit)
+}
+
+tasks.test {
+    // The test data both apps check against (see shared-tests/README.md).
+    systemProperty("sharedTests", rootProject.file("../shared-tests").absolutePath)
+    inputs.dir(rootProject.file("../shared-tests"))
 }
