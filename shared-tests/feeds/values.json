@@ -1,0 +1,148 @@
+{
+  "durations": [
+    [
+      "3600",
+      3600
+    ],
+    [
+      "3600.5",
+      3600.5
+    ],
+    [
+      "01:02:03",
+      3723
+    ],
+    [
+      "62:03",
+      3723
+    ],
+    [
+      "1:2:3",
+      3723
+    ],
+    [
+      "0:45",
+      45
+    ],
+    [
+      "",
+      null
+    ],
+    [
+      "abc",
+      null
+    ],
+    [
+      "1:2:3:4",
+      null
+    ],
+    [
+      "-5",
+      null
+    ],
+    [
+      "0",
+      null
+    ],
+    [
+      "inf",
+      null
+    ],
+    [
+      "nan",
+      null
+    ],
+    [
+      "1e3",
+      null
+    ],
+    [
+      "0x10",
+      null
+    ],
+    [
+      "1.",
+      null
+    ],
+    [
+      ".5",
+      null
+    ],
+    [
+      "1:-30",
+      null
+    ]
+  ],
+  "dates": [
+    [
+      "Wed, 02 Dec 2026 06:00:00 GMT",
+      1796191200
+    ],
+    [
+      "Tue, 1 Dec 2026 07:30:00 +0100",
+      1796106600
+    ],
+    [
+      "02 Dec 2026 06:00:00 GMT",
+      1796191200
+    ],
+    [
+      "Wed, 02 Dec 2026 01:00 -0500",
+      1796191200
+    ],
+    [
+      "Tue, 01 Dec 2026 01:00:00 EST",
+      1796104800
+    ],
+    [
+      "Wed, 02 Dec 2026 06:00:00 +0000",
+      1796191200
+    ],
+    [
+      "2026-12-02T06:00:00Z",
+      null
+    ],
+    [
+      "yesterday",
+      null
+    ],
+    [
+      "",
+      null
+    ]
+  ],
+  "plainText": [
+    [
+      "<p>One &amp; <b>two</b></p><p>Three&nbsp;&#228;&#xE5;</p>\n\n\n",
+      "One & two\nThree äå"
+    ],
+    [
+      "Line<br/>next",
+      "Line\nnext"
+    ],
+    [
+      "&amp;lt;kept&amp;gt;",
+      "&lt;kept&gt;"
+    ],
+    [
+      "<div>  Lots   of\tspace  </div>\r\n\r\n\r\n<h2>Head</h2>tail",
+      "Lots of space\n\nHead\ntail"
+    ],
+    [
+      "&aelig;&oslash;&aring; &AElig;&Oslash;&Aring; &hellip; &ldquo;q&rdquo;",
+      "æøå ÆØÅ … “q”"
+    ],
+    [
+      "<ul><li>a</li><li>b</li></ul>",
+      "a\nb"
+    ],
+    [
+      "no html at all",
+      "no html at all"
+    ],
+    [
+      "&#99999999; &bogus;",
+      "&#99999999; &bogus;"
+    ]
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "show": [
+    {
+      "website": "https://example.com/show?utm_source=rss&id=3&fbclid=x",
+      "feed": "https://feeds.example.com/show.xml",
+      "link": "https://example.com/show?id=3",
+      "feedToMention": "https://feeds.example.com/show.xml"
+    },
+    {
+      "website": "https://user:pw@example.com/show?utm_medium=a",
+      "feed": "https://www.patreon.com/rss/show?auth=xyz",
+      "link": "https://example.com/show",
+      "feedToMention": null
+    },
+    {
+      "website": null,
+      "feed": "https://feeds.example.com/show.xml",
+      "link": "https://feeds.example.com/show.xml",
+      "feedToMention": null
+    },
+    {
+      "website": null,
+      "feed": "https://www.patreon.com/rss/show?auth=xyz",
+      "link": null,
+      "feedToMention": null
+    }
+  ],
+  "episode": [
+    {
+      "page": "https://example.com/ep1?utm_campaign=x",
+      "enclosure": "https://cdn.example.com/ep1.mp3",
+      "feed": "https://feeds.example.com/show.xml",
+      "link": "https://example.com/ep1"
+    },
+    {
+      "page": null,
+      "enclosure": "https://cdn.example.com/ep1.mp3?utm_medium=podcast",
+      "feed": "https://feeds.example.com/show.xml",
+      "link": null
+    },
+    {
+      "page": null,
+      "enclosure": "https://cdn.example.com/ep1.mp3?token=abc",
+      "feed": "https://feeds.example.com/show.xml",
+      "link": null
+    },
+    {
+      "page": null,
+      "enclosure": "https://cdn.example.com/ep1.mp3",
+      "feed": "https://feeds.example.com/members/show.xml",
+      "link": null
+    },
+    {
+      "page": null,
+      "enclosure": "https://cdn.example.com/ep1.mp3",
+      "feed": "https://feeds.example.com/show.xml",
+      "link": "https://cdn.example.com/ep1.mp3"
+    }
+  ],
+  "isPrivate": [
+    [
+      "https://feeds.example.com/show.xml",
+      false
+    ],
+    [
+      "https://user:pw@feeds.example.com/show.xml",
+      true
+    ],
+    [
+      "https://www.patreon.com/rss/abc",
+      true
+    ],
+    [
+      "https://feeds.supercast.com/episodes/abc",
+      true
+    ],
+    [
+      "https://example.com/feed?format=xml",
+      false
+    ],
+    [
+      "https://example.com/feed?token=1",
+      true
+    ],
+    [
+      "https://example.com/members/feed",
+      true
+    ],
+    [
+      "https://example.com/Premium/feed.xml",
+      true
+    ],
+    [
+      "https://example.com/feed/a1b2c3d4e5f6a7b8c9d0e1f2g3.xml",
+      true
+    ],
+    [
+      "https://example.com/feed/123456789012345678901234567",
+      false
+    ],
+    [
+      "https://feeds.acast.com/public/shows/5f7c1a2b3c4d5e6f7a8b9c0d1e",
+      false
+    ],
+    [
+      "https://example.com/feed/short1a",
+      false
+    ]
+  ]
+}

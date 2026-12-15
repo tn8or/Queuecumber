@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<opml version="1.0">
+  <head><title>Eksport</title></head>
+  <body>
+    <outline text="Podcasts">
+      <outline type="rss" text="Første" xmlUrl="https://feeds.example.dk/forste.xml"/>
+      <OUTLINE type="rss" text="Upper case" XMLURL="http://feeds.example.dk/upper"/>
+    </outline>
+    <outline type="rss" text="Again, as feed://" xmlUrl="feed://feeds.example.dk/forste.xml"/>
+    <outline type="rss" text="Not a feed" xmlUrl="ftp://feeds.example.dk/no"/>
+    <outline type="rss" text="Private" xmlUrl=" https://user:secret@members.example.dk/feed?token=abc "/>
+  </body>
+</opml>

@@ -11,9 +11,9 @@ name: Android
 on:
   push:
     branches: [main, android]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
 
 permissions:
   contents: read
@@ -41,8 +41,21 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
+      # Downloads from Maven repositories and Google's SDK servers sometimes
+      # fail on GitHub's runners for a moment (a whole repository answering
+      # "not found", a truncated zip). Fetch everything first, with retries,
+      # so the steps that test something only fail for real reasons.
+      - name: Fetch dependencies
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace --no-configuration-cache :app:dependencies :core:dependencies > /dev/null && exit 0
+            echo "::warning::Fetching dependencies failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
       - name: Test, lint and build
-        run: ./gradlew test lint assembleDebug assembleDebugAndroidTest
+        run: ./gradlew --stacktrace test lint assembleDebug assembleDebugAndroidTest
 
       - name: Lint report in the log
         if: always()
@@ -76,8 +89,32 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # Downloads from Maven repositories and Google's SDK servers sometimes
+      # fail on GitHub's runners for a moment (a whole repository answering
+      # "not found", a truncated zip). Fetch everything first, with retries,
+      # so the steps that test something only fail for real reasons.
+      - name: Fetch dependencies
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace --no-configuration-cache :app:dependencies :core:dependencies > /dev/null && exit 0
+            echo "::warning::Fetching dependencies failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Emulator and system image
+        working-directory: .
+        run: |
+          image="system-images;android-${{ matrix.api-level }};google_apis;x86_64"
+          for attempt in 1 2 3; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$image" > /dev/null && exit 0
+            echo "::warning::Installing the emulator failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
       - name: Build the app and its tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest
+        run: ./gradlew --stacktrace assembleDebug assembleDebugAndroidTest
 
       - name: Instrumented tests
         uses: reactivecircus/android-emulator-runner@v2

@@ -4,8 +4,20 @@
 
 pluginManagement {
     repositories {
-        google()
+        google {
+            // Only Google's own artifacts come from Google's repository, so
+            // resolving anything else never depends on it answering.
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
+        // Google's mirror of Maven Central. Central sometimes answers
+        // GitHub's runners as if an artifact didn't exist (several CI runs
+        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
     }
 }
@@ -13,8 +25,20 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
-        google()
+        google {
+            // Only Google's own artifacts come from Google's repository, so
+            // resolving anything else never depends on it answering.
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
         mavenCentral()
+        // Google's mirror of Maven Central. Central sometimes answers
+        // GitHub's runners as if an artifact didn't exist (several CI runs
+        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
     }
 }
 
