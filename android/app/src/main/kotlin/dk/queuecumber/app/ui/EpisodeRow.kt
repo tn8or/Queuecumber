@@ -35,7 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +58,6 @@ import dk.queuecumber.core.storage.ListeningSource
 import dk.queuecumber.core.storage.PlayState
 import dk.queuecumber.core.storage.Podcast
 import dk.queuecumber.core.storage.QueuePlacement
-import kotlinx.coroutines.launch
 
 /** One entry of a row's menu. */
 data class RowAction(val label: String, @param:DrawableRes val icon: Int, val destructive: Boolean = false, val run: () -> Unit)
@@ -163,19 +162,19 @@ private fun DownloadMark(download: DownloadRecord?) {
 @Composable
 fun SwipeRow(start: RowAction?, end: RowAction?, content: @Composable () -> Unit) {
     val state = rememberSwipeToDismissBoxState()
-    val scope = rememberCoroutineScope()
+    // Once the swipe has gone through: run its action and spring back.
+    LaunchedEffect(state.currentValue) {
+        when (state.currentValue) {
+            SwipeToDismissBoxValue.StartToEnd -> start?.run?.invoke()
+            SwipeToDismissBoxValue.EndToStart -> end?.run?.invoke()
+            SwipeToDismissBoxValue.Settled -> return@LaunchedEffect
+        }
+        state.snapTo(SwipeToDismissBoxValue.Settled)
+    }
     SwipeToDismissBox(
         state = state,
         enableDismissFromStartToEnd = start != null,
         enableDismissFromEndToStart = end != null,
-        onDismiss = { value ->
-            when (value) {
-                SwipeToDismissBoxValue.StartToEnd -> start?.run?.invoke()
-                SwipeToDismissBoxValue.EndToStart -> end?.run?.invoke()
-                SwipeToDismissBoxValue.Settled -> Unit
-            }
-            scope.launch { state.snapTo(SwipeToDismissBoxValue.Settled) }
-        },
         backgroundContent = {
             val action = when (state.dismissDirection) {
                 SwipeToDismissBoxValue.StartToEnd -> start
