@@ -4,6 +4,7 @@
 
 package dk.queuecumber.app
 
+import android.content.ComponentName
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -22,12 +23,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import dk.queuecumber.app.playback.PlaybackService
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent { QueuecumberApp() }
+    }
+
+    private var session: ListenableFuture<MediaController>? = null
+
+    /** Connects to the playback service while visible, so it is running when playback starts. */
+    override fun onStart() {
+        super.onStart()
+        session = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
+    }
+
+    override fun onStop() {
+        session?.let(MediaController::releaseFuture)
+        session = null
+        super.onStop()
     }
 }
 

@@ -5,7 +5,8 @@ The Android app: native Kotlin and Jetpack Compose. It follows the same rules as
 - `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed.
 - `core/storage`: the database, with the same tables, columns, migrations and sync triggers as the iOS app's `Storage` (GRDB there; Google's `androidx.sqlite` driver with SQLite built in here, so every Android version runs the same SQLite). Dates are stored as GRDB stores them, UTC text with milliseconds.
 - `core/queue`: Up Next: the ranking, the Topics and Suggestions lists, the replay that measures a ranking against history, and `QueueMaintainer`, which rebuilds the stored queue. The same rules and numbers as `QueuecumberKit`'s `Queue`, held together by `shared-tests/queue`.
-- `app`: the Android app (package `dk.queuecumber.app`, Android 10 / API 29 and later).
+- `core/playback`: `PlaybackController`, the iOS controller ported with its tests: where you are, what you finished or skipped, speed per show, sleep timer, restoring the last episode. It drives a `PlayerEngine`.
+- `app`: the Android app (package `dk.queuecumber.app`, Android 10 / API 29 and later). `app/playback` has the engine on Media3's ExoPlayer and `PlaybackService`, the media session that keeps playing in the background and takes the notification's, headphones' and Bluetooth buttons; they go through the controller, so they are recorded like a tap in the app.
 
 Build and test (JDK 21, Android SDK with platform 37.1):
 
