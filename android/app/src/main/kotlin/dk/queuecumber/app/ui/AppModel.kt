@@ -30,6 +30,7 @@ import dk.queuecumber.core.queue.ListPick
 import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.refresh.FeedRefresher
 import dk.queuecumber.core.refresh.asSource
+import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
 import dk.queuecumber.core.storage.Episode
@@ -40,6 +41,8 @@ import dk.queuecumber.core.storage.PlayState
 import dk.queuecumber.core.storage.Podcast
 import dk.queuecumber.core.storage.QueuePlacement
 import dk.queuecumber.core.storage.addToQueue
+import dk.queuecumber.core.storage.allEpisodeTopics
+import dk.queuecumber.core.storage.deleteAllTopics
 import dk.queuecumber.core.storage.deleteDownload
 import dk.queuecumber.core.storage.downloadStates
 import dk.queuecumber.core.storage.episodes
@@ -50,9 +53,11 @@ import dk.queuecumber.core.storage.playStates
 import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.removeFromQueue
 import dk.queuecumber.core.storage.requestDownload
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.merge
@@ -76,6 +81,8 @@ data class LibrarySnapshot(
     val playStates: Map<String, PlayState> = emptyMap(),
     /** The topics of what you've played, most recent first (Profile). */
     val heardTopics: List<HeardTopic> = emptyList(),
+    /** How many episodes have their topics found (Profile). */
+    val taggedEpisodes: Int = 0,
     /** Shown before the first read finishes, so empty lists don't flash "nothing here". */
     val loaded: Boolean = false,
 ) {
@@ -120,6 +127,15 @@ class AppModel(private val app: QueuecumberApplication) {
 
     private var reloading = false
     private var reloadAgain = false
+
+    /** Finds episode topics on this device; the model where the phone has one. */
+    private val tagger by lazy { TopicTagger(library, app.topicExtractor()) }
+    private var tagging: Job? = null
+    private var retagRequested = false
+    private var inFront = false
+
+    /** True when topics come from the on-device model, for Profile. */
+    val topicsFromModel: Boolean get() = tagger.usesModel
 
     /** Starts following the player and the background work. Call once, on the main thread. */
     @OptIn(FlowPreview::class)
@@ -183,6 +199,7 @@ class AppModel(private val app: QueuecumberApplication) {
             downloads = library.downloadStates(keys),
             playStates = library.playStates(keys),
             heardTopics = library.heardTopics(),
+            taggedEpisodes = library.allEpisodeTopics().size,
             loaded = true,
         )
     }
@@ -407,6 +424,72 @@ class AppModel(private val app: QueuecumberApplication) {
             if (!ok) problem = R.string.problem_refresh
             isRefreshing = false
             afterWrite()
+            tagTopics()
+        }
+    }
+
+    /** The app came to the front: find topics while it's there. */
+    fun cameToFront() {
+        inFront = true
+        tagTopics()
+    }
+
+    /** The app left the front: stop finding topics after the episode it's on. */
+    fun wentToBackground() {
+        inFront = false
+        tagging?.cancel()
+    }
+
+    /**
+     * Finds topics for episodes that have none yet (or whose show notes
+     * changed), in batches, while the app is in front, as on iOS. Never in
+     * the background: no churning through text while the phone is in a pocket.
+     */
+    fun tagTopics() {
+        if (tagging != null || !inFront) return
+        tagging = scope.launch {
+            var cancelled = false
+            try {
+                for (batch in 0 until TAGGING_BATCHES) {
+                    val tagged = withContext(Dispatchers.IO) {
+                        val job = coroutineContext[Job]
+                        runCatching { tagger.run(TAGGING_BATCH, cancelled = { job?.isActive == false }) }.getOrDefault(0)
+                    }
+                    if (tagged > 0) reload()
+                    if (tagged < TAGGING_BATCH) break
+                }
+            } catch (stopped: CancellationException) {
+                cancelled = true
+                throw stopped
+            } finally {
+                tagging = null
+                if (retagRequested) {
+                    retagRequested = false
+                    forgetTopics()
+                } else if (cancelled && inFront) {
+                    // Cancelled for a retag or a quick trip to the background: start again.
+                    tagTopics()
+                }
+            }
+        }
+    }
+
+    /** Forgets every episode's topics and finds them again, once a run in progress has stopped. */
+    fun retagTopics() {
+        val running = tagging
+        if (running != null) {
+            retagRequested = true
+            running.cancel()
+        } else {
+            forgetTopics()
+        }
+    }
+
+    private fun forgetTopics() {
+        scope.launch {
+            withContext(Dispatchers.IO) { runCatching { library.deleteAllTopics() } }
+            reload()
+            tagTopics()
         }
     }
 
@@ -424,6 +507,11 @@ class AppModel(private val app: QueuecumberApplication) {
     }
 
     private companion object {
+        /** Episodes tagged per run of the tagger, between list updates. */
+        const val TAGGING_BATCH = 40
+        /** At most this many batches each time the app comes to the front. */
+        const val TAGGING_BATCHES = 10
+
         @StringRes
         fun describe(error: FeedFetchError): Int = when (error) {
             FeedFetchError.InsecureOnly -> R.string.problem_insecure_feed

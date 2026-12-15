@@ -21,6 +21,8 @@ import dk.queuecumber.core.playback.PlaybackController
 import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
+import dk.queuecumber.core.topics.TopicExtractor
+import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
 
 class QueuecumberApplication : Application() {
@@ -40,6 +42,12 @@ class QueuecumberApplication : Application() {
     val settings: Settings by lazy { Settings(this) }
 
     /** What the screens show and do. Main thread only, like the graph. */
+    /**
+     * How episode topics are found: words from the text on every phone.
+     * Gemini Nano, where the phone has it, comes in POD-40 part 2.
+     */
+    fun topicExtractor(): TopicExtractor = WordTopicExtractor()
+
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
 
     val appVersion: String by lazy {

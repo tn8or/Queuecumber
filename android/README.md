@@ -2,7 +2,7 @@
 
 The Android app: native Kotlin and Jetpack Compose. It follows the same rules as the iOS app; read [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) first.
 
-- `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed.
+- `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed. `core/topics` finds episode topics like iOS's Topics module (POD-40): `TopicText` cleans the show notes the same way, and `TopicTagger` tags while the app is in front, never in the background. Android has no word-class tagger like NaturalLanguage, so `WordTopicExtractor` (names, title words, recurring words, feed keywords) stands in for `LanguageTopicExtractor`; Gemini Nano comes as the model extractor where the phone has it.
 - `core/storage`: the database, with the same tables, columns, migrations and sync triggers as the iOS app's `Storage` (GRDB there; Google's `androidx.sqlite` driver with SQLite built in here, so every Android version runs the same SQLite). Dates are stored as GRDB stores them, UTC text with milliseconds.
 - `core/queue`: Up Next: the ranking, the Topics and Suggestions lists, the replay that measures a ranking against history, and `QueueMaintainer`, which rebuilds the stored queue. The same rules and numbers as `QueuecumberKit`'s `Queue`, held together by `shared-tests/queue`.
 - `core/playback`: `PlaybackController`, the iOS controller ported with its tests: where you are, what you finished or skipped, speed per show, sleep timer, restoring the last episode. It drives a `PlayerEngine`.

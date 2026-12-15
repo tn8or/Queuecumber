@@ -46,10 +46,12 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         // Back in front: show what the background refresh and downloads did.
         (application as QueuecumberApplication).model.reload()
+        (application as QueuecumberApplication).model.cameToFront()
         session = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
     }
 
     override fun onStop() {
+        (application as QueuecumberApplication).model.wentToBackground()
         session?.let(MediaController::releaseFuture)
         session = null
         super.onStop()
