@@ -17,7 +17,7 @@ The **TestFlight** workflow (`.github/workflows/testflight.yml`) is started by h
 3. exports it locally with Xcode's cloud signing, using an App Store Connect API key, and checks (`ci/check-entitlements.sh`) that the signed app has every entitlement and its profile allows each one. A capability missing from the App ID stops the run here, before anything is uploaded;
 4. signs it again and uploads it to App Store Connect (`ci/ExportOptions.plist`).
 
-Builds are marked **internal testing only**: they can go to the team's own testers, never to external testers or the App Store. Remove `testFlightInternalTestingOnly` from the export options for the first public beta.
+Builds can go to internal and external testers, and the same build can be submitted for App Store review. (Builds before version 1 were marked internal testing only, so none of those can be submitted.)
 
 ## One-time setup
 
