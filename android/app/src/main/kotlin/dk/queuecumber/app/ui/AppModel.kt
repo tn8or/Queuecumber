@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.work.WorkManager
+import dk.queuecumber.app.BuildConfig
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.background.Background
@@ -16,6 +17,11 @@ import dk.queuecumber.app.background.DownloadWorker
 import dk.queuecumber.core.feeds.FeedFetchError
 import dk.queuecumber.core.feeds.FeedFetcher
 import dk.queuecumber.core.feeds.FeedUrlError
+import dk.queuecumber.core.feeds.OpmlExport
+import dk.queuecumber.core.search.PodcastIndexCredentials
+import dk.queuecumber.core.search.PodcastSearch
+import dk.queuecumber.core.search.SearchProvider
+import dk.queuecumber.core.search.SearchResult
 import dk.queuecumber.core.net.UrlConnectionTransport
 import dk.queuecumber.core.downloads.DownloadSettings
 import dk.queuecumber.core.playback.PlaybackSettings
@@ -193,6 +199,60 @@ class AppModel(private val app: QueuecumberApplication) {
         val episodes = library.episodes(matchingTopic = topic)
         val keys = episodes.map { it.key }
         return Triple(episodes, library.downloadStates(keys), library.playStates(keys))
+    }
+
+    // Search and import
+
+    private val searcher by lazy {
+        PodcastSearch(
+            app.appVersion,
+            PodcastIndexCredentials.of(BuildConfig.PODCASTINDEX_API_KEY, BuildConfig.PODCASTINDEX_API_SECRET),
+            UrlConnectionTransport(),
+        )
+    }
+
+    var searchProvider by mutableStateOf(app.settings.searchProvider)
+        private set
+
+    fun chooseSearchProvider(provider: SearchProvider) {
+        searchProvider = provider
+        app.settings.searchProvider = provider
+    }
+
+    fun searchAvailable(provider: SearchProvider = searchProvider): Boolean = searcher.supports(provider)
+
+    /** Sends [term], and nothing else, to the chosen provider. */
+    suspend fun search(term: String): Result<List<SearchResult>> =
+        withContext(Dispatchers.IO) { runCatching { searcher.search(term, searchProvider) } }
+
+    /**
+     * Subscribes to many shows at once (an OPML file or a pasted list) and
+     * fetches just those. `added` counts the shows now in the library,
+     * `failed` the addresses that couldn't be added plus the shows that
+     * couldn't be fetched yet (they're tried again on the next refresh).
+     */
+    suspend fun subscribeAll(addresses: List<String>): Pair<Int, Int> {
+        val outcome = withContext(Dispatchers.IO) {
+            val keys = mutableSetOf<String>()
+            var failed = 0
+            for (address in addresses) {
+                runCatching { library.subscribe(address) }.onSuccess { keys += it }.onFailure { failed++ }
+            }
+            if (keys.isNotEmpty()) {
+                runCatching {
+                    failed += refresher.refreshAll(library, only = keys).failed.size
+                    maintainer.rebuild(library)
+                }
+            }
+            keys.size to failed
+        }
+        afterWrite()
+        return outcome
+    }
+
+    /** The subscriptions as an OPML file, by title, for other podcast apps. */
+    suspend fun exportOpml(): ByteArray = withContext(Dispatchers.IO) {
+        OpmlExport.document(library.subscriptions().map { OpmlExport.Show(it.title, it.feedUrl) })
     }
 
     // Settings

@@ -5,6 +5,11 @@
 package dk.queuecumber.app.ui
 
 import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.rememberCoroutineScope
+import dk.queuecumber.core.search.SearchProvider
+import kotlinx.coroutines.launch
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -202,6 +207,41 @@ private fun LazyListScope.settingsSections(model: AppModel) {
             { days -> if (days == null) stringResource(R.string.until_played) else pluralStringResource(R.plurals.days, days, days) },
         ) { days -> model.updateDownloads { it.copy(keepManualDays = days) } }
         Footnote(pluralStringResource(R.plurals.downloads_footer, settings.queueDepth, settings.queueDepth))
+    }
+
+    header(R.string.search)
+    item {
+        val provider = model.searchProvider
+        val name = @Composable { p: SearchProvider -> stringResource(p.label()) }
+        ChoiceRow(stringResource(R.string.search_with), SearchProvider.entries, provider, name, model::chooseSearchProvider)
+        Footnote(
+            if (model.searchAvailable(provider)) {
+                stringResource(R.string.search_setting_footer, name(provider))
+            } else {
+                stringResource(R.string.search_not_available_short, name(provider))
+            },
+        )
+    }
+
+    header(R.string.your_series)
+    item {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/x-opml")) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val data = model.exportOpml()
+                withContext(Dispatchers.IO) {
+                    runCatching { context.contentResolver.openOutputStream(uri)?.use { it.write(data) } }
+                }
+            }
+        }
+        ListItem(
+            modifier = Modifier.testTag("exportOpml").clickableRow { exporter.launch("Queuecumber.opml") },
+            leadingContent = { Icon(painterResource(R.drawable.ic_share), null) },
+            headlineContent = { Text(stringResource(R.string.export_opml)) },
+        )
+        Footnote(stringResource(R.string.export_footer))
     }
 
     header(R.string.topics_setting)

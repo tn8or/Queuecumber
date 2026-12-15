@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -70,10 +73,10 @@ fun QueuecumberApp(model: AppModel) {
         }
         BackHandler(enabled = pages.isNotEmpty() && !nowPlaying) { back() }
         BackHandler(enabled = nowPlaying) { nowPlaying = false }
+        BackHandler(enabled = addingShow) { addingShow = false }
 
         Box(Modifier.fillMaxSize()) {
             Scaffold(
-                snackbarHost = { SnackbarHost(snackbar) },
                 contentWindowInsets = WindowInsets(0),
                 bottomBar = {
                     Column {
@@ -116,7 +119,9 @@ fun QueuecumberApp(model: AppModel) {
             ) {
                 NowPlayingScreen(model) { nowPlaying = false }
             }
+            if (addingShow) AddShowScreen(model) { addingShow = false }
+            // Above every screen, so a problem shows wherever you are.
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp))
         }
-        if (addingShow) AddShowDialog(model) { addingShow = false }
     }
 }

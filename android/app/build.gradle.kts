@@ -19,6 +19,15 @@ android {
         versionCode = 1
         versionName = "0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // The Podcast Index API key, for official builds only: from the
+        // environment (CI secrets) or a local gradle property, never from
+        // the repository. Without it the app searches Apple Podcasts.
+        fun secret(name: String): String =
+            providers.environmentVariable(name).orElse(providers.gradleProperty(name)).getOrElse("")
+                .replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "PODCASTINDEX_API_KEY", "\"${secret("PODCASTINDEX_API_KEY")}\"")
+        buildConfigField("String", "PODCASTINDEX_API_SECRET", "\"${secret("PODCASTINDEX_API_SECRET")}\"")
     }
 
     buildTypes {
@@ -36,6 +45,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     lint {
