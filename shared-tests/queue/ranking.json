@@ -1,0 +1,4853 @@
+{
+ "now": 1796191200,
+ "about": "Up Next ranking cases. Times are hours before now; laterHours moves now forward. The expected results were produced by the Android port and are checked by both apps' tests.",
+ "cases": [
+  {
+   "name": "freshness, started and left-out episodes",
+   "ranker": "current",
+   "candidates": [
+    {
+     "key": "old",
+     "show": "a",
+     "publishedHoursAgo": 240,
+     "firstSeenHoursAgo": 240
+    },
+    {
+     "key": "new",
+     "show": "b",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "halfway",
+     "show": "c",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480,
+     "position": 600
+    },
+    {
+     "key": "undated",
+     "show": "d",
+     "publishedHoursAgo": null,
+     "firstSeenHoursAgo": 2
+    },
+    {
+     "key": "done",
+     "show": "a",
+     "publishedHoursAgo": 1,
+     "firstSeenHoursAgo": 1,
+     "completed": true
+    },
+    {
+     "key": "skipped",
+     "show": "b",
+     "publishedHoursAgo": 3,
+     "firstSeenHoursAgo": 3
+    },
+    {
+     "key": "removed",
+     "show": "b",
+     "publishedHoursAgo": 4,
+     "firstSeenHoursAgo": 4
+    }
+   ],
+   "history": [
+    {
+     "kind": "skipped",
+     "key": "skipped",
+     "show": "b",
+     "hoursAgo": 10
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "removed",
+     "show": "b",
+     "hoursAgo": 10
+    }
+   ],
+   "expected": [
+    "halfway inProgress",
+    "undated new",
+    "old new",
+    "new new"
+   ]
+  },
+  {
+   "name": "show affinity from history",
+   "ranker": "current",
+   "candidates": [
+    {
+     "key": "liked-1",
+     "show": "liked",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "skipped-1",
+     "show": "skipped",
+     "publishedHoursAgo": 2,
+     "firstSeenHoursAgo": 2
+    },
+    {
+     "key": "swiped-1",
+     "show": "swiped",
+     "publishedHoursAgo": 5,
+     "firstSeenHoursAgo": 5
+    },
+    {
+     "key": "outro-1",
+     "show": "outro",
+     "publishedHoursAgo": 8,
+     "firstSeenHoursAgo": 8
+    },
+    {
+     "key": "plain-1",
+     "show": "plain",
+     "publishedHoursAgo": 30,
+     "firstSeenHoursAgo": 30
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "l0",
+     "show": "liked",
+     "hoursAgo": 30,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l0",
+     "show": "liked",
+     "hoursAgo": 29
+    },
+    {
+     "kind": "started",
+     "key": "s0",
+     "show": "skipped",
+     "hoursAgo": 40,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s0",
+     "show": "skipped",
+     "hoursAgo": 39.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d0",
+     "show": "swiped",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "skipped",
+     "key": "o0",
+     "show": "outro",
+     "hoursAgo": 60,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l1",
+     "show": "liked",
+     "hoursAgo": 54,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l1",
+     "show": "liked",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "s1",
+     "show": "skipped",
+     "hoursAgo": 64,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s1",
+     "show": "skipped",
+     "hoursAgo": 63.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d1",
+     "show": "swiped",
+     "hoursAgo": 74
+    },
+    {
+     "kind": "skipped",
+     "key": "o1",
+     "show": "outro",
+     "hoursAgo": 84,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l2",
+     "show": "liked",
+     "hoursAgo": 78,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l2",
+     "show": "liked",
+     "hoursAgo": 77
+    },
+    {
+     "kind": "started",
+     "key": "s2",
+     "show": "skipped",
+     "hoursAgo": 88,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s2",
+     "show": "skipped",
+     "hoursAgo": 87.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d2",
+     "show": "swiped",
+     "hoursAgo": 98
+    },
+    {
+     "kind": "skipped",
+     "key": "o2",
+     "show": "outro",
+     "hoursAgo": 108,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l3",
+     "show": "liked",
+     "hoursAgo": 102,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l3",
+     "show": "liked",
+     "hoursAgo": 101
+    },
+    {
+     "kind": "started",
+     "key": "s3",
+     "show": "skipped",
+     "hoursAgo": 112,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s3",
+     "show": "skipped",
+     "hoursAgo": 111.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d3",
+     "show": "swiped",
+     "hoursAgo": 122
+    },
+    {
+     "kind": "skipped",
+     "key": "o3",
+     "show": "outro",
+     "hoursAgo": 132,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l4",
+     "show": "liked",
+     "hoursAgo": 126,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l4",
+     "show": "liked",
+     "hoursAgo": 125
+    },
+    {
+     "kind": "started",
+     "key": "s4",
+     "show": "skipped",
+     "hoursAgo": 136,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s4",
+     "show": "skipped",
+     "hoursAgo": 135.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d4",
+     "show": "swiped",
+     "hoursAgo": 146
+    },
+    {
+     "kind": "skipped",
+     "key": "o4",
+     "show": "outro",
+     "hoursAgo": 156,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l5",
+     "show": "liked",
+     "hoursAgo": 150,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l5",
+     "show": "liked",
+     "hoursAgo": 149
+    },
+    {
+     "kind": "started",
+     "key": "s5",
+     "show": "skipped",
+     "hoursAgo": 160,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s5",
+     "show": "skipped",
+     "hoursAgo": 159.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d5",
+     "show": "swiped",
+     "hoursAgo": 170
+    },
+    {
+     "kind": "skipped",
+     "key": "o5",
+     "show": "outro",
+     "hoursAgo": 180,
+     "heard": 0.9
+    }
+   ],
+   "expected": [
+    "liked-1 favouriteShow",
+    "outro-1 new",
+    "plain-1 new",
+    "swiped-1 new",
+    "skipped-1 new"
+   ]
+  },
+  {
+   "name": "show affinity from history, v1",
+   "ranker": "v1",
+   "candidates": [
+    {
+     "key": "liked-1",
+     "show": "liked",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "skipped-1",
+     "show": "skipped",
+     "publishedHoursAgo": 2,
+     "firstSeenHoursAgo": 2
+    },
+    {
+     "key": "swiped-1",
+     "show": "swiped",
+     "publishedHoursAgo": 5,
+     "firstSeenHoursAgo": 5
+    },
+    {
+     "key": "outro-1",
+     "show": "outro",
+     "publishedHoursAgo": 8,
+     "firstSeenHoursAgo": 8
+    },
+    {
+     "key": "plain-1",
+     "show": "plain",
+     "publishedHoursAgo": 30,
+     "firstSeenHoursAgo": 30
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "l0",
+     "show": "liked",
+     "hoursAgo": 30,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l0",
+     "show": "liked",
+     "hoursAgo": 29
+    },
+    {
+     "kind": "started",
+     "key": "s0",
+     "show": "skipped",
+     "hoursAgo": 40,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s0",
+     "show": "skipped",
+     "hoursAgo": 39.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d0",
+     "show": "swiped",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "skipped",
+     "key": "o0",
+     "show": "outro",
+     "hoursAgo": 60,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l1",
+     "show": "liked",
+     "hoursAgo": 54,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l1",
+     "show": "liked",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "s1",
+     "show": "skipped",
+     "hoursAgo": 64,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s1",
+     "show": "skipped",
+     "hoursAgo": 63.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d1",
+     "show": "swiped",
+     "hoursAgo": 74
+    },
+    {
+     "kind": "skipped",
+     "key": "o1",
+     "show": "outro",
+     "hoursAgo": 84,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l2",
+     "show": "liked",
+     "hoursAgo": 78,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l2",
+     "show": "liked",
+     "hoursAgo": 77
+    },
+    {
+     "kind": "started",
+     "key": "s2",
+     "show": "skipped",
+     "hoursAgo": 88,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s2",
+     "show": "skipped",
+     "hoursAgo": 87.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d2",
+     "show": "swiped",
+     "hoursAgo": 98
+    },
+    {
+     "kind": "skipped",
+     "key": "o2",
+     "show": "outro",
+     "hoursAgo": 108,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l3",
+     "show": "liked",
+     "hoursAgo": 102,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l3",
+     "show": "liked",
+     "hoursAgo": 101
+    },
+    {
+     "kind": "started",
+     "key": "s3",
+     "show": "skipped",
+     "hoursAgo": 112,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s3",
+     "show": "skipped",
+     "hoursAgo": 111.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d3",
+     "show": "swiped",
+     "hoursAgo": 122
+    },
+    {
+     "kind": "skipped",
+     "key": "o3",
+     "show": "outro",
+     "hoursAgo": 132,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l4",
+     "show": "liked",
+     "hoursAgo": 126,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l4",
+     "show": "liked",
+     "hoursAgo": 125
+    },
+    {
+     "kind": "started",
+     "key": "s4",
+     "show": "skipped",
+     "hoursAgo": 136,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s4",
+     "show": "skipped",
+     "hoursAgo": 135.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d4",
+     "show": "swiped",
+     "hoursAgo": 146
+    },
+    {
+     "kind": "skipped",
+     "key": "o4",
+     "show": "outro",
+     "hoursAgo": 156,
+     "heard": 0.9
+    },
+    {
+     "kind": "started",
+     "key": "l5",
+     "show": "liked",
+     "hoursAgo": 150,
+     "origin": "chosen"
+    },
+    {
+     "kind": "finished",
+     "key": "l5",
+     "show": "liked",
+     "hoursAgo": 149
+    },
+    {
+     "kind": "started",
+     "key": "s5",
+     "show": "skipped",
+     "hoursAgo": 160,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "skipped",
+     "key": "s5",
+     "show": "skipped",
+     "hoursAgo": 159.5,
+     "heard": 0.1
+    },
+    {
+     "kind": "dismissed",
+     "key": "d5",
+     "show": "swiped",
+     "hoursAgo": 170
+    },
+    {
+     "kind": "skipped",
+     "key": "o5",
+     "show": "outro",
+     "hoursAgo": 180,
+     "heard": 0.9
+    }
+   ],
+   "expected": [
+    "liked-1 favouriteShow",
+    "outro-1 new",
+    "plain-1 new",
+    "swiped-1 new",
+    "skipped-1 new"
+   ]
+  },
+  {
+   "name": "sampled exploration, day +0",
+   "ranker": "current",
+   "laterHours": 0,
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 new",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "d-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "c-1 new",
+    "b-1 new",
+    "other-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "sampled exploration, day +1",
+   "ranker": "current",
+   "laterHours": 24,
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 favouriteShow",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "other-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "c-1 new",
+    "b-1 new",
+    "d-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "sampled exploration, day +2",
+   "ranker": "current",
+   "laterHours": 48,
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 favouriteShow",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "d-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "c-1 new",
+    "b-1 new",
+    "other-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "sampled exploration, day +5",
+   "ranker": "current",
+   "laterHours": 120,
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 favouriteShow",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "other-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "c-1 new",
+    "b-1 new",
+    "d-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "sampled exploration, day +11",
+   "ranker": "current",
+   "laterHours": 264,
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 favouriteShow",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "c-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "b-1 new",
+    "other-1 new",
+    "d-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "longest-unheard exploration (v1)",
+   "ranker": "v1",
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "expected": [
+    "fav0 new",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "c-1 explore",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "b-1 new",
+    "other-1 new",
+    "d-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "exploration after pinned shows",
+   "ranker": "current",
+   "candidates": [
+    {
+     "key": "fav0",
+     "show": "fav",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "fav1",
+     "show": "fav",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "fav2",
+     "show": "fav",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "fav3",
+     "show": "fav",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "fav4",
+     "show": "fav",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "fav5",
+     "show": "fav",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "other-1",
+     "show": "other",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "b-1",
+     "show": "b",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "c-1",
+     "show": "c",
+     "publishedHoursAgo": 200,
+     "firstSeenHoursAgo": 200
+    },
+    {
+     "key": "d-1",
+     "show": "d",
+     "publishedHoursAgo": 230,
+     "firstSeenHoursAgo": 230
+    },
+    {
+     "key": "skipped-long-ago-1",
+     "show": "skipped-long-ago",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    },
+    {
+     "key": "p0",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    },
+    {
+     "key": "p1",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    },
+    {
+     "key": "p2",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    },
+    {
+     "key": "p3",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    },
+    {
+     "key": "p4",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    },
+    {
+     "key": "p5",
+     "show": "pin",
+     "publishedHoursAgo": 480,
+     "firstSeenHoursAgo": 480
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "finished",
+     "key": "f0",
+     "show": "fav",
+     "hoursAgo": 47
+    },
+    {
+     "kind": "started",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "finished",
+     "key": "f1",
+     "show": "fav",
+     "hoursAgo": 48
+    },
+    {
+     "kind": "started",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "finished",
+     "key": "f2",
+     "show": "fav",
+     "hoursAgo": 49
+    },
+    {
+     "kind": "started",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "finished",
+     "key": "f3",
+     "show": "fav",
+     "hoursAgo": 50
+    },
+    {
+     "kind": "started",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "finished",
+     "key": "f4",
+     "show": "fav",
+     "hoursAgo": 51
+    },
+    {
+     "kind": "started",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "finished",
+     "key": "f5",
+     "show": "fav",
+     "hoursAgo": 52
+    },
+    {
+     "kind": "started",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "finished",
+     "key": "f6",
+     "show": "fav",
+     "hoursAgo": 53
+    },
+    {
+     "kind": "started",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "finished",
+     "key": "f7",
+     "show": "fav",
+     "hoursAgo": 54
+    },
+    {
+     "kind": "started",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "finished",
+     "key": "f8",
+     "show": "fav",
+     "hoursAgo": 55
+    },
+    {
+     "kind": "started",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 57
+    },
+    {
+     "kind": "finished",
+     "key": "f9",
+     "show": "fav",
+     "hoursAgo": 56
+    },
+    {
+     "kind": "started",
+     "key": "b0",
+     "show": "b",
+     "hoursAgo": 720
+    },
+    {
+     "kind": "finished",
+     "key": "x0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll0",
+     "show": "liked-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "skipped",
+     "key": "sl0",
+     "show": "skipped-long-ago",
+     "hoursAgo": 960
+    },
+    {
+     "kind": "finished",
+     "key": "ll1",
+     "show": "liked-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "skipped",
+     "key": "sl1",
+     "show": "skipped-long-ago",
+     "hoursAgo": 961
+    },
+    {
+     "kind": "finished",
+     "key": "ll2",
+     "show": "liked-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "skipped",
+     "key": "sl2",
+     "show": "skipped-long-ago",
+     "hoursAgo": 962
+    },
+    {
+     "kind": "finished",
+     "key": "ll3",
+     "show": "liked-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "skipped",
+     "key": "sl3",
+     "show": "skipped-long-ago",
+     "hoursAgo": 963
+    },
+    {
+     "kind": "finished",
+     "key": "ll4",
+     "show": "liked-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "skipped",
+     "key": "sl4",
+     "show": "skipped-long-ago",
+     "hoursAgo": 964
+    },
+    {
+     "kind": "finished",
+     "key": "ll5",
+     "show": "liked-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "skipped",
+     "key": "sl5",
+     "show": "skipped-long-ago",
+     "hoursAgo": 965
+    },
+    {
+     "kind": "finished",
+     "key": "ll6",
+     "show": "liked-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "skipped",
+     "key": "sl6",
+     "show": "skipped-long-ago",
+     "hoursAgo": 966
+    },
+    {
+     "kind": "finished",
+     "key": "ll7",
+     "show": "liked-long-ago",
+     "hoursAgo": 967
+    },
+    {
+     "kind": "skipped",
+     "key": "sl7",
+     "show": "skipped-long-ago",
+     "hoursAgo": 967
+    }
+   ],
+   "pinned": [
+    "pin"
+   ],
+   "expected": [
+    "p0 pinnedShow",
+    "p1 pinnedShow",
+    "p2 pinnedShow",
+    "p3 pinnedShow",
+    "p4 pinnedShow",
+    "p5 pinnedShow",
+    "d-1 explore",
+    "fav0 new",
+    "fav1 favouriteShow",
+    "fav2 favouriteShow",
+    "fav3 favouriteShow",
+    "fav4 favouriteShow",
+    "fav5 favouriteShow",
+    "c-1 new",
+    "b-1 new",
+    "other-1 new",
+    "skipped-long-ago-1 new"
+   ]
+  },
+  {
+   "name": "listen lag and daily shows",
+   "ranker": "current",
+   "candidates": [
+    {
+     "key": "news0",
+     "show": "news",
+     "publishedHoursAgo": 20,
+     "firstSeenHoursAgo": 20
+    },
+    {
+     "key": "news1",
+     "show": "news",
+     "publishedHoursAgo": 44,
+     "firstSeenHoursAgo": 44
+    },
+    {
+     "key": "news2",
+     "show": "news",
+     "publishedHoursAgo": 68,
+     "firstSeenHoursAgo": 68
+    },
+    {
+     "key": "news3",
+     "show": "news",
+     "publishedHoursAgo": 92,
+     "firstSeenHoursAgo": 92
+    },
+    {
+     "key": "archive0",
+     "show": "archive",
+     "publishedHoursAgo": 20,
+     "firstSeenHoursAgo": 20
+    },
+    {
+     "key": "archive1",
+     "show": "archive",
+     "publishedHoursAgo": 44,
+     "firstSeenHoursAgo": 44
+    },
+    {
+     "key": "archive2",
+     "show": "archive",
+     "publishedHoursAgo": 68,
+     "firstSeenHoursAgo": 68
+    },
+    {
+     "key": "archive3",
+     "show": "archive",
+     "publishedHoursAgo": 92,
+     "firstSeenHoursAgo": 92
+    },
+    {
+     "key": "daily0",
+     "show": "daily",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "daily1",
+     "show": "daily",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "daily2",
+     "show": "daily",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "daily3",
+     "show": "daily",
+     "publishedHoursAgo": 144,
+     "firstSeenHoursAgo": 144
+    },
+    {
+     "key": "daily4",
+     "show": "daily",
+     "publishedHoursAgo": 168,
+     "firstSeenHoursAgo": 168
+    },
+    {
+     "key": "weekly",
+     "show": "weekly",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    }
+   ],
+   "history": [
+    {
+     "kind": "started",
+     "key": "n0",
+     "show": "news",
+     "hoursAgo": 235,
+     "publishedHoursAgo": 240
+    },
+    {
+     "kind": "started",
+     "key": "a0",
+     "show": "archive",
+     "hoursAgo": 480,
+     "publishedHoursAgo": 1440
+    },
+    {
+     "kind": "started",
+     "key": "n1",
+     "show": "news",
+     "hoursAgo": 259,
+     "publishedHoursAgo": 264
+    },
+    {
+     "kind": "started",
+     "key": "a1",
+     "show": "archive",
+     "hoursAgo": 504,
+     "publishedHoursAgo": 1464
+    },
+    {
+     "kind": "started",
+     "key": "n2",
+     "show": "news",
+     "hoursAgo": 283,
+     "publishedHoursAgo": 288
+    },
+    {
+     "kind": "started",
+     "key": "a2",
+     "show": "archive",
+     "hoursAgo": 528,
+     "publishedHoursAgo": 1488
+    },
+    {
+     "kind": "started",
+     "key": "n3",
+     "show": "news",
+     "hoursAgo": 307,
+     "publishedHoursAgo": 312
+    },
+    {
+     "kind": "started",
+     "key": "a3",
+     "show": "archive",
+     "hoursAgo": 552,
+     "publishedHoursAgo": 1512
+    }
+   ],
+   "expected": [
+    "archive0 new",
+    "archive1 new",
+    "archive2 new",
+    "archive3 new",
+    "weekly new",
+    "news0 new",
+    "news1 new",
+    "news2 new",
+    "daily0 new",
+    "news3 new",
+    "daily1 new",
+    "daily2 new",
+    "daily3 new",
+    "daily4 new"
+   ]
+  },
+  {
+   "name": "manual placements and the cap",
+   "ranker": "current",
+   "maxLength": 3,
+   "candidates": [
+    {
+     "key": "e0",
+     "show": "a",
+     "publishedHoursAgo": 0,
+     "firstSeenHoursAgo": 0
+    },
+    {
+     "key": "e1",
+     "show": "a",
+     "publishedHoursAgo": 24,
+     "firstSeenHoursAgo": 24
+    },
+    {
+     "key": "e2",
+     "show": "a",
+     "publishedHoursAgo": 48,
+     "firstSeenHoursAgo": 48
+    },
+    {
+     "key": "e3",
+     "show": "a",
+     "publishedHoursAgo": 72,
+     "firstSeenHoursAgo": 72
+    },
+    {
+     "key": "e4",
+     "show": "a",
+     "publishedHoursAgo": 96,
+     "firstSeenHoursAgo": 96
+    },
+    {
+     "key": "e5",
+     "show": "a",
+     "publishedHoursAgo": 120,
+     "firstSeenHoursAgo": 120
+    },
+    {
+     "key": "e6",
+     "show": "a",
+     "publishedHoursAgo": 144,
+     "firstSeenHoursAgo": 144
+    },
+    {
+     "key": "e7",
+     "show": "a",
+     "publishedHoursAgo": 168,
+     "firstSeenHoursAgo": 168
+    },
+    {
+     "key": "e8",
+     "show": "a",
+     "publishedHoursAgo": 192,
+     "firstSeenHoursAgo": 192
+    },
+    {
+     "key": "e9",
+     "show": "a",
+     "publishedHoursAgo": 216,
+     "firstSeenHoursAgo": 216
+    }
+   ],
+   "history": [],
+   "manual": [
+    {
+     "key": "mine",
+     "position": 5
+    },
+    {
+     "key": "also",
+     "position": 2
+    }
+   ],
+   "expected": [
+    "e0 new",
+    "e1 new",
+    "also manual",
+    "e2 new",
+    "e3 new",
+    "mine manual"
+   ]
+  },
+  {
+   "name": "busy library",
+   "ranker": "current",
+   "candidates": [
+    {
+     "key": "show0-0",
+     "show": "show0",
+     "publishedHoursAgo": 309,
+     "firstSeenHoursAgo": 309,
+     "position": 120
+    },
+    {
+     "key": "show0-1",
+     "show": "show0",
+     "publishedHoursAgo": 1334,
+     "firstSeenHoursAgo": 1334
+    },
+    {
+     "key": "show0-2",
+     "show": "show0",
+     "publishedHoursAgo": 149,
+     "firstSeenHoursAgo": 149
+    },
+    {
+     "key": "show0-3",
+     "show": "show0",
+     "publishedHoursAgo": 749,
+     "firstSeenHoursAgo": 749
+    },
+    {
+     "key": "show1-0",
+     "show": "show1",
+     "publishedHoursAgo": 77,
+     "firstSeenHoursAgo": 77
+    },
+    {
+     "key": "show1-1",
+     "show": "show1",
+     "publishedHoursAgo": 889,
+     "firstSeenHoursAgo": 889,
+     "position": 120
+    },
+    {
+     "key": "show1-2",
+     "show": "show1",
+     "publishedHoursAgo": 144,
+     "firstSeenHoursAgo": 144
+    },
+    {
+     "key": "show2-0",
+     "show": "show2",
+     "publishedHoursAgo": 1129,
+     "firstSeenHoursAgo": 1129,
+     "position": 120
+    },
+    {
+     "key": "show2-1",
+     "show": "show2",
+     "publishedHoursAgo": 122,
+     "firstSeenHoursAgo": 122
+    },
+    {
+     "key": "show3-0",
+     "show": "show3",
+     "publishedHoursAgo": 1292,
+     "firstSeenHoursAgo": 1292
+    },
+    {
+     "key": "show3-1",
+     "show": "show3",
+     "publishedHoursAgo": 1182,
+     "firstSeenHoursAgo": 1182,
+     "position": 120
+    },
+    {
+     "key": "show3-2",
+     "show": "show3",
+     "publishedHoursAgo": 102,
+     "firstSeenHoursAgo": 102
+    },
+    {
+     "key": "show4-0",
+     "show": "show4",
+     "publishedHoursAgo": 1141,
+     "firstSeenHoursAgo": 1141
+    },
+    {
+     "key": "show4-1",
+     "show": "show4",
+     "publishedHoursAgo": 594,
+     "firstSeenHoursAgo": 594,
+     "position": 120
+    },
+    {
+     "key": "show5-0",
+     "show": "show5",
+     "publishedHoursAgo": 1108,
+     "firstSeenHoursAgo": 1108
+    },
+    {
+     "key": "show5-1",
+     "show": "show5",
+     "publishedHoursAgo": 1170,
+     "firstSeenHoursAgo": 1170
+    },
+    {
+     "key": "show5-2",
+     "show": "show5",
+     "publishedHoursAgo": 1148,
+     "firstSeenHoursAgo": 1148
+    },
+    {
+     "key": "show6-0",
+     "show": "show6",
+     "publishedHoursAgo": 1192,
+     "firstSeenHoursAgo": 1192
+    },
+    {
+     "key": "show6-1",
+     "show": "show6",
+     "publishedHoursAgo": 763,
+     "firstSeenHoursAgo": 763
+    },
+    {
+     "key": "show7-0",
+     "show": "show7",
+     "publishedHoursAgo": 1156,
+     "firstSeenHoursAgo": 1156
+    },
+    {
+     "key": "show7-1",
+     "show": "show7",
+     "publishedHoursAgo": 1268,
+     "firstSeenHoursAgo": 1268
+    },
+    {
+     "key": "show8-0",
+     "show": "show8",
+     "publishedHoursAgo": 1394,
+     "firstSeenHoursAgo": 1394,
+     "position": 120
+    },
+    {
+     "key": "show8-1",
+     "show": "show8",
+     "publishedHoursAgo": 644,
+     "firstSeenHoursAgo": 644,
+     "position": 120
+    },
+    {
+     "key": "show8-2",
+     "show": "show8",
+     "publishedHoursAgo": 1200,
+     "firstSeenHoursAgo": 1200,
+     "position": 120
+    },
+    {
+     "key": "show8-3",
+     "show": "show8",
+     "publishedHoursAgo": 741,
+     "firstSeenHoursAgo": 741
+    },
+    {
+     "key": "show8-4",
+     "show": "show8",
+     "publishedHoursAgo": 509,
+     "firstSeenHoursAgo": 509
+    }
+   ],
+   "history": [
+    {
+     "kind": "finished",
+     "key": "show3-h0",
+     "show": "show3",
+     "hoursAgo": 2353,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3746
+    },
+    {
+     "kind": "finished",
+     "key": "show4-h1",
+     "show": "show4",
+     "hoursAgo": 484,
+     "heard": 1.0,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3155
+    },
+    {
+     "kind": "started",
+     "key": "show6-h2",
+     "show": "show6",
+     "hoursAgo": 2738,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3348
+    },
+    {
+     "kind": "dismissed",
+     "key": "show7-h3",
+     "show": "show7",
+     "hoursAgo": 282,
+     "origin": "chosen"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show0-h4",
+     "show": "show0",
+     "hoursAgo": 2651,
+     "heard": 1.0,
+     "origin": "chosen",
+     "publishedHoursAgo": 3291
+    },
+    {
+     "kind": "started",
+     "key": "show5-h5",
+     "show": "show5",
+     "hoursAgo": 1892,
+     "heard": 0.4
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show3-h6",
+     "show": "show3",
+     "hoursAgo": 530,
+     "heard": 0.1,
+     "origin": "chosen"
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h7",
+     "show": "show7",
+     "hoursAgo": 2251,
+     "heard": 0.4,
+     "origin": "chosen",
+     "publishedHoursAgo": 3884
+    },
+    {
+     "kind": "movedUp",
+     "key": "show6-h8",
+     "show": "show6",
+     "hoursAgo": 2797,
+     "heard": 0.7,
+     "origin": "automatic"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show2-h9",
+     "show": "show2",
+     "hoursAgo": 2698,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "automatic",
+     "publishedHoursAgo": 3269
+    },
+    {
+     "kind": "skipped",
+     "key": "show0-h10",
+     "show": "show0",
+     "hoursAgo": 1717,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show8-h11",
+     "show": "show8",
+     "hoursAgo": 1871,
+     "heard": 1.0,
+     "origin": "chosen"
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h12",
+     "show": "show7",
+     "hoursAgo": 255,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "automatic"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show1-h13",
+     "show": "show1",
+     "hoursAgo": 2461,
+     "explored": true,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show5-h14",
+     "show": "show5",
+     "hoursAgo": 289,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3649
+    },
+    {
+     "kind": "movedUp",
+     "key": "show5-h15",
+     "show": "show5",
+     "hoursAgo": 1943,
+     "explored": true,
+     "origin": "chosen",
+     "publishedHoursAgo": 3477
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h16",
+     "show": "show7",
+     "hoursAgo": 352,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3758
+    },
+    {
+     "kind": "skipped",
+     "key": "show7-h17",
+     "show": "show7",
+     "hoursAgo": 2115,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show8-h18",
+     "show": "show8",
+     "hoursAgo": 2634,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3530
+    },
+    {
+     "kind": "movedUp",
+     "key": "show2-h19",
+     "show": "show2",
+     "hoursAgo": 913,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h20",
+     "show": "show3",
+     "hoursAgo": 1642,
+     "heard": 0.1,
+     "origin": "chosen"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show0-h21",
+     "show": "show0",
+     "hoursAgo": 1935,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3457
+    },
+    {
+     "kind": "finished",
+     "key": "show5-h22",
+     "show": "show5",
+     "hoursAgo": 904,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show7-h23",
+     "show": "show7",
+     "hoursAgo": 1964,
+     "heard": 0.4
+    },
+    {
+     "kind": "abandoned",
+     "key": "show6-h24",
+     "show": "show6",
+     "hoursAgo": 1959,
+     "heard": 0.1,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3088
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h25",
+     "show": "show7",
+     "hoursAgo": 348,
+     "heard": 0.1,
+     "origin": "automatic"
+    },
+    {
+     "kind": "skipped",
+     "key": "show7-h26",
+     "show": "show7",
+     "hoursAgo": 2506,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show0-h27",
+     "show": "show0",
+     "hoursAgo": 2976,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show3-h28",
+     "show": "show3",
+     "hoursAgo": 1032,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3782
+    },
+    {
+     "kind": "switched",
+     "key": "show4-h29",
+     "show": "show4",
+     "hoursAgo": 1717,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3919
+    },
+    {
+     "kind": "movedDown",
+     "key": "show8-h30",
+     "show": "show8",
+     "hoursAgo": 2055,
+     "heard": 0.1,
+     "publishedHoursAgo": 3893
+    },
+    {
+     "kind": "started",
+     "key": "show2-h31",
+     "show": "show2",
+     "hoursAgo": 614,
+     "heard": 0.1,
+     "explored": true
+    },
+    {
+     "kind": "switched",
+     "key": "show5-h32",
+     "show": "show5",
+     "hoursAgo": 2174,
+     "heard": 1.0
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h33",
+     "show": "show3",
+     "hoursAgo": 1135,
+     "origin": "chosen"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show1-h34",
+     "show": "show1",
+     "hoursAgo": 1334,
+     "heard": 1.0,
+     "origin": "automatic",
+     "publishedHoursAgo": 3709
+    },
+    {
+     "kind": "switched",
+     "key": "show7-h35",
+     "show": "show7",
+     "hoursAgo": 2185,
+     "heard": 0.7,
+     "origin": "automatic",
+     "publishedHoursAgo": 3715
+    },
+    {
+     "kind": "abandoned",
+     "key": "show8-h36",
+     "show": "show8",
+     "hoursAgo": 1834,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3452
+    },
+    {
+     "kind": "abandoned",
+     "key": "show1-h37",
+     "show": "show1",
+     "hoursAgo": 1755,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show2-h38",
+     "show": "show2",
+     "hoursAgo": 586,
+     "heard": 0.4,
+     "origin": "chosen"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show6-h39",
+     "show": "show6",
+     "hoursAgo": 667,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3527
+    },
+    {
+     "kind": "movedDown",
+     "key": "show5-h40",
+     "show": "show5",
+     "hoursAgo": 802,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3019
+    },
+    {
+     "kind": "dismissed",
+     "key": "show8-h41",
+     "show": "show8",
+     "hoursAgo": 1805,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show1-h42",
+     "show": "show1",
+     "hoursAgo": 430
+    },
+    {
+     "kind": "skipped",
+     "key": "show4-h43",
+     "show": "show4",
+     "hoursAgo": 1730,
+     "heard": 0.4,
+     "origin": "chosen",
+     "publishedHoursAgo": 3717
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show1-h44",
+     "show": "show1",
+     "hoursAgo": 236,
+     "heard": 0.1
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show1-h45",
+     "show": "show1",
+     "hoursAgo": 344,
+     "heard": 1.0
+    },
+    {
+     "kind": "started",
+     "key": "show7-h46",
+     "show": "show7",
+     "hoursAgo": 1390,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show0-h47",
+     "show": "show0",
+     "hoursAgo": 2907,
+     "heard": 0.1,
+     "origin": "automatic"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show2-h48",
+     "show": "show2",
+     "hoursAgo": 1278,
+     "heard": 0.4,
+     "origin": "automatic",
+     "publishedHoursAgo": 3296
+    },
+    {
+     "kind": "skipped",
+     "key": "show8-h49",
+     "show": "show8",
+     "hoursAgo": 1109,
+     "heard": 0.4,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show0-h50",
+     "show": "show0",
+     "hoursAgo": 2258,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3957
+    },
+    {
+     "kind": "movedDown",
+     "key": "show1-h51",
+     "show": "show1",
+     "hoursAgo": 2690,
+     "heard": 0.7,
+     "origin": "chosen",
+     "publishedHoursAgo": 3993
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h52",
+     "show": "show3",
+     "hoursAgo": 1404,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3414
+    },
+    {
+     "kind": "skipped",
+     "key": "show0-h53",
+     "show": "show0",
+     "hoursAgo": 59,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "finished",
+     "key": "show0-h54",
+     "show": "show0",
+     "hoursAgo": 2725,
+     "heard": 0.7,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show4-h55",
+     "show": "show4",
+     "hoursAgo": 1882,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3003
+    },
+    {
+     "kind": "movedUp",
+     "key": "show5-h56",
+     "show": "show5",
+     "hoursAgo": 2241,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3223
+    },
+    {
+     "kind": "started",
+     "key": "show2-h57",
+     "show": "show2",
+     "hoursAgo": 1374,
+     "heard": 0.7,
+     "explored": true,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show3-h58",
+     "show": "show3",
+     "hoursAgo": 21,
+     "publishedHoursAgo": 3147
+    },
+    {
+     "kind": "movedDown",
+     "key": "show0-h59",
+     "show": "show0",
+     "hoursAgo": 93,
+     "heard": 0.4,
+     "origin": "automatic"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show6-h60",
+     "show": "show6",
+     "hoursAgo": 2952,
+     "heard": 0.7,
+     "explored": true,
+     "origin": "automatic",
+     "publishedHoursAgo": 3044
+    },
+    {
+     "kind": "skipped",
+     "key": "show8-h61",
+     "show": "show8",
+     "hoursAgo": 2146,
+     "heard": 1.0
+    },
+    {
+     "kind": "started",
+     "key": "show1-h62",
+     "show": "show1",
+     "hoursAgo": 172,
+     "heard": 0.1,
+     "publishedHoursAgo": 3385
+    },
+    {
+     "kind": "started",
+     "key": "show8-h63",
+     "show": "show8",
+     "hoursAgo": 2572,
+     "origin": "automatic",
+     "publishedHoursAgo": 3501
+    },
+    {
+     "kind": "dismissed",
+     "key": "show0-h64",
+     "show": "show0",
+     "hoursAgo": 288,
+     "heard": 1.0
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h65",
+     "show": "show7",
+     "hoursAgo": 305,
+     "heard": 0.4,
+     "origin": "automatic",
+     "publishedHoursAgo": 3236
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h66",
+     "show": "show7",
+     "hoursAgo": 315,
+     "heard": 0.7,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "finished",
+     "key": "show3-h67",
+     "show": "show3",
+     "hoursAgo": 2457,
+     "heard": 0.1,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show0-h68",
+     "show": "show0",
+     "hoursAgo": 249,
+     "heard": 0.7
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h69",
+     "show": "show7",
+     "hoursAgo": 2904,
+     "heard": 1.0,
+     "origin": "chosen"
+    }
+   ],
+   "manual": [
+    {
+     "key": "show3-1",
+     "position": 2
+    }
+   ],
+   "pinned": [
+    "show7"
+   ],
+   "expected": [
+    "show7-0 pinnedShow",
+    "show7-1 pinnedShow",
+    "show3-1 manual",
+    "show4-1 inProgress",
+    "show2-0 inProgress",
+    "show0-0 inProgress",
+    "show8-1 inProgress",
+    "show8-2 inProgress",
+    "show8-0 inProgress",
+    "show1-1 inProgress",
+    "show2-1 new",
+    "show3-2 new",
+    "show5-0 favouriteShow",
+    "show5-2 favouriteShow",
+    "show5-1 favouriteShow",
+    "show4-0 favouriteShow",
+    "show1-0 new",
+    "show0-2 new",
+    "show1-2 new",
+    "show6-1 new",
+    "show6-0 new",
+    "show8-4 new",
+    "show8-3 new",
+    "show3-0 new",
+    "show0-3 new",
+    "show0-1 new"
+   ]
+  },
+  {
+   "name": "busy library, v1",
+   "ranker": "v1",
+   "candidates": [
+    {
+     "key": "show0-0",
+     "show": "show0",
+     "publishedHoursAgo": 309,
+     "firstSeenHoursAgo": 309,
+     "position": 120
+    },
+    {
+     "key": "show0-1",
+     "show": "show0",
+     "publishedHoursAgo": 1334,
+     "firstSeenHoursAgo": 1334
+    },
+    {
+     "key": "show0-2",
+     "show": "show0",
+     "publishedHoursAgo": 149,
+     "firstSeenHoursAgo": 149
+    },
+    {
+     "key": "show0-3",
+     "show": "show0",
+     "publishedHoursAgo": 749,
+     "firstSeenHoursAgo": 749
+    },
+    {
+     "key": "show1-0",
+     "show": "show1",
+     "publishedHoursAgo": 77,
+     "firstSeenHoursAgo": 77
+    },
+    {
+     "key": "show1-1",
+     "show": "show1",
+     "publishedHoursAgo": 889,
+     "firstSeenHoursAgo": 889,
+     "position": 120
+    },
+    {
+     "key": "show1-2",
+     "show": "show1",
+     "publishedHoursAgo": 144,
+     "firstSeenHoursAgo": 144
+    },
+    {
+     "key": "show2-0",
+     "show": "show2",
+     "publishedHoursAgo": 1129,
+     "firstSeenHoursAgo": 1129,
+     "position": 120
+    },
+    {
+     "key": "show2-1",
+     "show": "show2",
+     "publishedHoursAgo": 122,
+     "firstSeenHoursAgo": 122
+    },
+    {
+     "key": "show3-0",
+     "show": "show3",
+     "publishedHoursAgo": 1292,
+     "firstSeenHoursAgo": 1292
+    },
+    {
+     "key": "show3-1",
+     "show": "show3",
+     "publishedHoursAgo": 1182,
+     "firstSeenHoursAgo": 1182,
+     "position": 120
+    },
+    {
+     "key": "show3-2",
+     "show": "show3",
+     "publishedHoursAgo": 102,
+     "firstSeenHoursAgo": 102
+    },
+    {
+     "key": "show4-0",
+     "show": "show4",
+     "publishedHoursAgo": 1141,
+     "firstSeenHoursAgo": 1141
+    },
+    {
+     "key": "show4-1",
+     "show": "show4",
+     "publishedHoursAgo": 594,
+     "firstSeenHoursAgo": 594,
+     "position": 120
+    },
+    {
+     "key": "show5-0",
+     "show": "show5",
+     "publishedHoursAgo": 1108,
+     "firstSeenHoursAgo": 1108
+    },
+    {
+     "key": "show5-1",
+     "show": "show5",
+     "publishedHoursAgo": 1170,
+     "firstSeenHoursAgo": 1170
+    },
+    {
+     "key": "show5-2",
+     "show": "show5",
+     "publishedHoursAgo": 1148,
+     "firstSeenHoursAgo": 1148
+    },
+    {
+     "key": "show6-0",
+     "show": "show6",
+     "publishedHoursAgo": 1192,
+     "firstSeenHoursAgo": 1192
+    },
+    {
+     "key": "show6-1",
+     "show": "show6",
+     "publishedHoursAgo": 763,
+     "firstSeenHoursAgo": 763
+    },
+    {
+     "key": "show7-0",
+     "show": "show7",
+     "publishedHoursAgo": 1156,
+     "firstSeenHoursAgo": 1156
+    },
+    {
+     "key": "show7-1",
+     "show": "show7",
+     "publishedHoursAgo": 1268,
+     "firstSeenHoursAgo": 1268
+    },
+    {
+     "key": "show8-0",
+     "show": "show8",
+     "publishedHoursAgo": 1394,
+     "firstSeenHoursAgo": 1394,
+     "position": 120
+    },
+    {
+     "key": "show8-1",
+     "show": "show8",
+     "publishedHoursAgo": 644,
+     "firstSeenHoursAgo": 644,
+     "position": 120
+    },
+    {
+     "key": "show8-2",
+     "show": "show8",
+     "publishedHoursAgo": 1200,
+     "firstSeenHoursAgo": 1200,
+     "position": 120
+    },
+    {
+     "key": "show8-3",
+     "show": "show8",
+     "publishedHoursAgo": 741,
+     "firstSeenHoursAgo": 741
+    },
+    {
+     "key": "show8-4",
+     "show": "show8",
+     "publishedHoursAgo": 509,
+     "firstSeenHoursAgo": 509
+    }
+   ],
+   "history": [
+    {
+     "kind": "finished",
+     "key": "show3-h0",
+     "show": "show3",
+     "hoursAgo": 2353,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3746
+    },
+    {
+     "kind": "finished",
+     "key": "show4-h1",
+     "show": "show4",
+     "hoursAgo": 484,
+     "heard": 1.0,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3155
+    },
+    {
+     "kind": "started",
+     "key": "show6-h2",
+     "show": "show6",
+     "hoursAgo": 2738,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3348
+    },
+    {
+     "kind": "dismissed",
+     "key": "show7-h3",
+     "show": "show7",
+     "hoursAgo": 282,
+     "origin": "chosen"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show0-h4",
+     "show": "show0",
+     "hoursAgo": 2651,
+     "heard": 1.0,
+     "origin": "chosen",
+     "publishedHoursAgo": 3291
+    },
+    {
+     "kind": "started",
+     "key": "show5-h5",
+     "show": "show5",
+     "hoursAgo": 1892,
+     "heard": 0.4
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show3-h6",
+     "show": "show3",
+     "hoursAgo": 530,
+     "heard": 0.1,
+     "origin": "chosen"
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h7",
+     "show": "show7",
+     "hoursAgo": 2251,
+     "heard": 0.4,
+     "origin": "chosen",
+     "publishedHoursAgo": 3884
+    },
+    {
+     "kind": "movedUp",
+     "key": "show6-h8",
+     "show": "show6",
+     "hoursAgo": 2797,
+     "heard": 0.7,
+     "origin": "automatic"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show2-h9",
+     "show": "show2",
+     "hoursAgo": 2698,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "automatic",
+     "publishedHoursAgo": 3269
+    },
+    {
+     "kind": "skipped",
+     "key": "show0-h10",
+     "show": "show0",
+     "hoursAgo": 1717,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show8-h11",
+     "show": "show8",
+     "hoursAgo": 1871,
+     "heard": 1.0,
+     "origin": "chosen"
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h12",
+     "show": "show7",
+     "hoursAgo": 255,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "automatic"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show1-h13",
+     "show": "show1",
+     "hoursAgo": 2461,
+     "explored": true,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show5-h14",
+     "show": "show5",
+     "hoursAgo": 289,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3649
+    },
+    {
+     "kind": "movedUp",
+     "key": "show5-h15",
+     "show": "show5",
+     "hoursAgo": 1943,
+     "explored": true,
+     "origin": "chosen",
+     "publishedHoursAgo": 3477
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h16",
+     "show": "show7",
+     "hoursAgo": 352,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3758
+    },
+    {
+     "kind": "skipped",
+     "key": "show7-h17",
+     "show": "show7",
+     "hoursAgo": 2115,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show8-h18",
+     "show": "show8",
+     "hoursAgo": 2634,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3530
+    },
+    {
+     "kind": "movedUp",
+     "key": "show2-h19",
+     "show": "show2",
+     "hoursAgo": 913,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h20",
+     "show": "show3",
+     "hoursAgo": 1642,
+     "heard": 0.1,
+     "origin": "chosen"
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show0-h21",
+     "show": "show0",
+     "hoursAgo": 1935,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3457
+    },
+    {
+     "kind": "finished",
+     "key": "show5-h22",
+     "show": "show5",
+     "hoursAgo": 904,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show7-h23",
+     "show": "show7",
+     "hoursAgo": 1964,
+     "heard": 0.4
+    },
+    {
+     "kind": "abandoned",
+     "key": "show6-h24",
+     "show": "show6",
+     "hoursAgo": 1959,
+     "heard": 0.1,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3088
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h25",
+     "show": "show7",
+     "hoursAgo": 348,
+     "heard": 0.1,
+     "origin": "automatic"
+    },
+    {
+     "kind": "skipped",
+     "key": "show7-h26",
+     "show": "show7",
+     "hoursAgo": 2506,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show0-h27",
+     "show": "show0",
+     "hoursAgo": 2976,
+     "origin": "automatic"
+    },
+    {
+     "kind": "started",
+     "key": "show3-h28",
+     "show": "show3",
+     "hoursAgo": 1032,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3782
+    },
+    {
+     "kind": "switched",
+     "key": "show4-h29",
+     "show": "show4",
+     "hoursAgo": 1717,
+     "heard": 0.1,
+     "explored": true,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3919
+    },
+    {
+     "kind": "movedDown",
+     "key": "show8-h30",
+     "show": "show8",
+     "hoursAgo": 2055,
+     "heard": 0.1,
+     "publishedHoursAgo": 3893
+    },
+    {
+     "kind": "started",
+     "key": "show2-h31",
+     "show": "show2",
+     "hoursAgo": 614,
+     "heard": 0.1,
+     "explored": true
+    },
+    {
+     "kind": "switched",
+     "key": "show5-h32",
+     "show": "show5",
+     "hoursAgo": 2174,
+     "heard": 1.0
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h33",
+     "show": "show3",
+     "hoursAgo": 1135,
+     "origin": "chosen"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show1-h34",
+     "show": "show1",
+     "hoursAgo": 1334,
+     "heard": 1.0,
+     "origin": "automatic",
+     "publishedHoursAgo": 3709
+    },
+    {
+     "kind": "switched",
+     "key": "show7-h35",
+     "show": "show7",
+     "hoursAgo": 2185,
+     "heard": 0.7,
+     "origin": "automatic",
+     "publishedHoursAgo": 3715
+    },
+    {
+     "kind": "abandoned",
+     "key": "show8-h36",
+     "show": "show8",
+     "hoursAgo": 1834,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3452
+    },
+    {
+     "kind": "abandoned",
+     "key": "show1-h37",
+     "show": "show1",
+     "hoursAgo": 1755,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show2-h38",
+     "show": "show2",
+     "hoursAgo": 586,
+     "heard": 0.4,
+     "origin": "chosen"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show6-h39",
+     "show": "show6",
+     "hoursAgo": 667,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3527
+    },
+    {
+     "kind": "movedDown",
+     "key": "show5-h40",
+     "show": "show5",
+     "hoursAgo": 802,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3019
+    },
+    {
+     "kind": "dismissed",
+     "key": "show8-h41",
+     "show": "show8",
+     "hoursAgo": 1805,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show1-h42",
+     "show": "show1",
+     "hoursAgo": 430
+    },
+    {
+     "kind": "skipped",
+     "key": "show4-h43",
+     "show": "show4",
+     "hoursAgo": 1730,
+     "heard": 0.4,
+     "origin": "chosen",
+     "publishedHoursAgo": 3717
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show1-h44",
+     "show": "show1",
+     "hoursAgo": 236,
+     "heard": 0.1
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show1-h45",
+     "show": "show1",
+     "hoursAgo": 344,
+     "heard": 1.0
+    },
+    {
+     "kind": "started",
+     "key": "show7-h46",
+     "show": "show7",
+     "hoursAgo": 1390,
+     "heard": 1.0,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show0-h47",
+     "show": "show0",
+     "hoursAgo": 2907,
+     "heard": 0.1,
+     "origin": "automatic"
+    },
+    {
+     "kind": "abandoned",
+     "key": "show2-h48",
+     "show": "show2",
+     "hoursAgo": 1278,
+     "heard": 0.4,
+     "origin": "automatic",
+     "publishedHoursAgo": 3296
+    },
+    {
+     "kind": "skipped",
+     "key": "show8-h49",
+     "show": "show8",
+     "hoursAgo": 1109,
+     "heard": 0.4,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show0-h50",
+     "show": "show0",
+     "hoursAgo": 2258,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3957
+    },
+    {
+     "kind": "movedDown",
+     "key": "show1-h51",
+     "show": "show1",
+     "hoursAgo": 2690,
+     "heard": 0.7,
+     "origin": "chosen",
+     "publishedHoursAgo": 3993
+    },
+    {
+     "kind": "abandoned",
+     "key": "show3-h52",
+     "show": "show3",
+     "hoursAgo": 1404,
+     "heard": 0.1,
+     "origin": "automatic",
+     "publishedHoursAgo": 3414
+    },
+    {
+     "kind": "skipped",
+     "key": "show0-h53",
+     "show": "show0",
+     "hoursAgo": 59,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "finished",
+     "key": "show0-h54",
+     "show": "show0",
+     "hoursAgo": 2725,
+     "heard": 0.7,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "started",
+     "key": "show4-h55",
+     "show": "show4",
+     "hoursAgo": 1882,
+     "heard": 0.1,
+     "origin": "chosen",
+     "publishedHoursAgo": 3003
+    },
+    {
+     "kind": "movedUp",
+     "key": "show5-h56",
+     "show": "show5",
+     "hoursAgo": 2241,
+     "heard": 0.4,
+     "origin": "queueTop",
+     "publishedHoursAgo": 3223
+    },
+    {
+     "kind": "started",
+     "key": "show2-h57",
+     "show": "show2",
+     "hoursAgo": 1374,
+     "heard": 0.7,
+     "explored": true,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "switched",
+     "key": "show3-h58",
+     "show": "show3",
+     "hoursAgo": 21,
+     "publishedHoursAgo": 3147
+    },
+    {
+     "kind": "movedDown",
+     "key": "show0-h59",
+     "show": "show0",
+     "hoursAgo": 93,
+     "heard": 0.4,
+     "origin": "automatic"
+    },
+    {
+     "kind": "movedUp",
+     "key": "show6-h60",
+     "show": "show6",
+     "hoursAgo": 2952,
+     "heard": 0.7,
+     "explored": true,
+     "origin": "automatic",
+     "publishedHoursAgo": 3044
+    },
+    {
+     "kind": "skipped",
+     "key": "show8-h61",
+     "show": "show8",
+     "hoursAgo": 2146,
+     "heard": 1.0
+    },
+    {
+     "kind": "started",
+     "key": "show1-h62",
+     "show": "show1",
+     "hoursAgo": 172,
+     "heard": 0.1,
+     "publishedHoursAgo": 3385
+    },
+    {
+     "kind": "started",
+     "key": "show8-h63",
+     "show": "show8",
+     "hoursAgo": 2572,
+     "origin": "automatic",
+     "publishedHoursAgo": 3501
+    },
+    {
+     "kind": "dismissed",
+     "key": "show0-h64",
+     "show": "show0",
+     "hoursAgo": 288,
+     "heard": 1.0
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h65",
+     "show": "show7",
+     "hoursAgo": 305,
+     "heard": 0.4,
+     "origin": "automatic",
+     "publishedHoursAgo": 3236
+    },
+    {
+     "kind": "movedDown",
+     "key": "show7-h66",
+     "show": "show7",
+     "hoursAgo": 315,
+     "heard": 0.7,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "finished",
+     "key": "show3-h67",
+     "show": "show3",
+     "hoursAgo": 2457,
+     "heard": 0.1,
+     "origin": "queueTop"
+    },
+    {
+     "kind": "dismissed",
+     "key": "show0-h68",
+     "show": "show0",
+     "hoursAgo": 249,
+     "heard": 0.7
+    },
+    {
+     "kind": "removedFromQueue",
+     "key": "show7-h69",
+     "show": "show7",
+     "hoursAgo": 2904,
+     "heard": 1.0,
+     "origin": "chosen"
+    }
+   ],
+   "manual": [
+    {
+     "key": "show3-1",
+     "position": 2
+    }
+   ],
+   "pinned": [
+    "show7"
+   ],
+   "expected": [
+    "show7-0 pinnedShow",
+    "show7-1 pinnedShow",
+    "show3-1 manual",
+    "show4-1 inProgress",
+    "show2-0 inProgress",
+    "show0-0 inProgress",
+    "show8-1 inProgress",
+    "show8-2 inProgress",
+    "show8-0 inProgress",
+    "show1-1 inProgress",
+    "show2-1 new",
+    "show5-0 favouriteShow",
+    "show5-2 favouriteShow",
+    "show5-1 favouriteShow",
+    "show3-2 new",
+    "show4-0 favouriteShow",
+    "show0-2 new",
+    "show1-0 new",
+    "show6-1 new",
+    "show6-0 new",
+    "show1-2 new",
+    "show8-4 new",
+    "show8-3 new",
+    "show0-3 new",
+    "show3-0 new",
+    "show0-1 new"
+   ]
+  }
+ ],
+ "lists": [
+  {
+   "name": "topics and suggestions",
+   "candidates": [
+    {
+     "key": "x1",
+     "show": "x",
+     "publishedHoursAgo": 10,
+     "firstSeenHoursAgo": 10
+    },
+    {
+     "key": "x2",
+     "show": "x",
+     "publishedHoursAgo": 30,
+     "firstSeenHoursAgo": 30
+    },
+    {
+     "key": "x3",
+     "show": "x",
+     "publishedHoursAgo": 50,
+     "firstSeenHoursAgo": 50
+    },
+    {
+     "key": "y1",
+     "show": "y",
+     "publishedHoursAgo": 10,
+     "firstSeenHoursAgo": 10
+    },
+    {
+     "key": "z1",
+     "show": "z",
+     "publishedHoursAgo": 70,
+     "firstSeenHoursAgo": 70
+    },
+    {
+     "key": "e2",
+     "show": "e",
+     "publishedHoursAgo": 5,
+     "firstSeenHoursAgo": 5
+    },
+    {
+     "key": "w1",
+     "show": "w",
+     "publishedHoursAgo": 400,
+     "firstSeenHoursAgo": 400
+    },
+    {
+     "key": "w2",
+     "show": "w",
+     "publishedHoursAgo": 20,
+     "firstSeenHoursAgo": 20
+    }
+   ],
+   "history": [
+    {
+     "kind": "finished",
+     "key": "a1",
+     "show": "a",
+     "hoursAgo": 24
+    },
+    {
+     "kind": "finished",
+     "key": "b1",
+     "show": "b",
+     "hoursAgo": 24
+    },
+    {
+     "kind": "skipped",
+     "key": "c1",
+     "show": "c",
+     "hoursAgo": 24
+    },
+    {
+     "kind": "skipped",
+     "key": "d1",
+     "show": "d",
+     "hoursAgo": 24
+    },
+    {
+     "kind": "started",
+     "key": "e1",
+     "show": "e",
+     "hoursAgo": 30
+    },
+    {
+     "kind": "finished",
+     "key": "x-old",
+     "show": "x",
+     "hoursAgo": 2000
+    }
+   ],
+   "topics": {
+    "a1": [
+     "Space"
+    ],
+    "b1": [
+     "space",
+     "Mars"
+    ],
+    "c1": [
+     "Football"
+    ],
+    "d1": [
+     "Football"
+    ],
+    "x1": [
+     "Space"
+    ],
+    "x2": [
+     "Space"
+    ],
+    "x3": [
+     "Space"
+    ],
+    "y1": [
+     "Football"
+    ],
+    "z1": [
+     "Cooking",
+     " SPACE "
+    ],
+    "e2": [
+     "Mars"
+    ]
+   },
+   "expectedTopics": [
+    "x1 Space",
+    "x2 Space",
+    "z1 Space"
+   ],
+   "expectedSuggestions": [
+    "w2 newShow",
+    "x1 notHeardLately",
+    "z1 newShow",
+    "y1 newShow"
+   ]
+  }
+ ]
+}

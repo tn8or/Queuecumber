@@ -34,4 +34,7 @@ tasks.test {
     // The test data both apps check against (see shared-tests/README.md).
     systemProperty("sharedTests", rootProject.file("../shared-tests").absolutePath)
     inputs.dir(rootProject.file("../shared-tests"))
+    // SHARED_TESTS_WRITE=queue fills in the expected results of new shared
+    // queue cases (see SharedQueueTests).
+    providers.environmentVariable("SHARED_TESTS_WRITE").orNull?.let { environment("SHARED_TESTS_WRITE", it) }
 }
