@@ -7,6 +7,7 @@ package dk.queuecumber.app.playback
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -57,11 +58,32 @@ class PlaybackService : MediaLibraryService() {
 
     @androidx.annotation.OptIn(UnstableApi::class)
     private inner class Browsing(private val browser: CarLibrary) : MediaLibrarySession.Callback {
+        private fun mayBrowse(controller: MediaSession.ControllerInfo) =
+            BrowserAccess.mayBrowse(controller.packageName, controller.isTrusted, packageName)
+
+        /**
+         * Every controller gets play, pause and skip (the notification,
+         * headphones); only [BrowserAccess] callers may browse the library
+         * or pick what plays.
+         */
+        override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
+            if (mayBrowse(controller)) return super.onConnect(session, controller)
+            val player = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
+                .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
+                .build()
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS)
+                .setAvailablePlayerCommands(player)
+                .build()
+        }
+
         override fun onGetLibraryRoot(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?,
-        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(LibraryResult.ofItem(this.browser.root(), params))
+        ): ListenableFuture<LibraryResult<MediaItem>> = Futures.immediateFuture(
+            if (mayBrowse(browser)) LibraryResult.ofItem(this.browser.root(), params) else LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED),
+        )
 
         override fun onGetChildren(
             session: MediaLibrarySession,
@@ -71,6 +93,7 @@ class PlaybackService : MediaLibraryService() {
             pageSize: Int,
             params: LibraryParams?,
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = reads.submit<LibraryResult<ImmutableList<MediaItem>>> {
+            if (!mayBrowse(browser)) return@submit LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED)
             val children = runCatching { this.browser.children(parentId) }.getOrNull()
                 ?: return@submit LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
             val from = (page.coerceAtLeast(0).toLong() * pageSize.coerceAtLeast(1)).coerceAtMost(children.size.toLong()).toInt()
@@ -83,6 +106,7 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             mediaId: String,
         ): ListenableFuture<LibraryResult<MediaItem>> = reads.submit<LibraryResult<MediaItem>> {
+            if (!mayBrowse(browser)) return@submit LibraryResult.ofError(SessionError.ERROR_PERMISSION_DENIED)
             runCatching { this.browser.item(mediaId) }.getOrNull()?.let { LibraryResult.ofItem(it, null) }
                 ?: LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         }
@@ -92,7 +116,8 @@ class PlaybackService : MediaLibraryService() {
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
-        ): ListenableFuture<MutableList<MediaItem>> = Futures.immediateFuture(mediaItems)
+        ): ListenableFuture<MutableList<MediaItem>> =
+            if (mayBrowse(controller)) Futures.immediateFuture(mediaItems) else Futures.immediateFailedFuture(SecurityException("not allowed to pick episodes"))
     }
 
     /** Swiped away while paused: nothing to keep running for. Playing on is the point of a podcast app. */
