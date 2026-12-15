@@ -136,8 +136,9 @@ class ArtworkStore(private val folder: File, appVersion: String) {
 @Composable
 fun Artwork(url: String?, size: Dp, modifier: Modifier = Modifier) {
     val store = (LocalContext.current.applicationContext as QueuecumberApplication).artwork
+    // The state outlives a change of url, so each run sets it for the new one (or clears it).
     val image by produceState(url?.let(store::cached), url) {
-        if (url != null && value == null) value = withContext(Dispatchers.IO) { store.load(url) }
+        value = url?.let { store.cached(it) ?: withContext(Dispatchers.IO) { store.load(it) } }
     }
     val shape = RoundedCornerShape(size / 8)
     Box(

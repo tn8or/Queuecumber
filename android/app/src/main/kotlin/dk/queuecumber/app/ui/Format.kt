@@ -21,9 +21,10 @@ object Format {
 
     /** "1 h 5 min" or "45 min", for a list row. */
     fun length(seconds: Double, hours: String, minutes: String): String {
-        val total = max(0.0, seconds).toLong()
-        val h = total / 3600
-        val m = ((total % 3600) + 30) / 60
+        // Round to the minute first, so 1:59:40 reads "2 h", not "1 h 60 min".
+        val minutesTotal = (max(0.0, seconds).toLong() + 30) / 60
+        val h = minutesTotal / 60
+        val m = minutesTotal % 60
         return when {
             h > 0 && m > 0 -> "$h $hours $m $minutes"
             h > 0 -> "$h $hours"
