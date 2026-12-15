@@ -1,0 +1,18 @@
+# Queuecumber for Android
+
+The Android app: native Kotlin and Jetpack Compose. It follows the same rules as the iOS app; read [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) first.
+
+- `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed.
+- `app`: the Android app (package `dk.queuecumber.app`, Android 10 / API 29 and later).
+
+Build and test (JDK 21, Android SDK with platform 37.1):
+
+```sh
+cd android
+./gradlew test lint assembleDebug       # JVM tests, lint, debug APK
+./gradlew connectedDebugAndroidTest     # instrumented tests on a running emulator or device
+```
+
+CI (`.github/workflows/android.yml`) runs both on GitHub's Linux runners, the instrumented tests on emulators with the oldest and newest supported Android.
+
+Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
