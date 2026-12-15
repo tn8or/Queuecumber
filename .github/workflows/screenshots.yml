@@ -39,6 +39,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: ci/wait-for-ci.sh
           sparse-checkout-cone-mode: false
       - name: Wait for CI on this commit
@@ -70,6 +71,8 @@ jobs:
         language: [en, da]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Select newest stable Xcode
         uses: ./.github/actions/select-xcode
