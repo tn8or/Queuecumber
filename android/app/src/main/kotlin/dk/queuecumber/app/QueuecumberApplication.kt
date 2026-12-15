@@ -12,6 +12,7 @@ import android.os.Looper
 import androidx.media3.common.MediaMetadata
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
+import dk.queuecumber.app.playback.SessionPlayer
 import dk.queuecumber.core.playback.PlaybackController
 import dk.queuecumber.core.storage.Library
 
@@ -33,6 +34,13 @@ class AppGraph(context: Context, databaseName: String = "library.sqlite") {
     val engine: ExoPlayerEngine = ExoPlayerEngine(ExoPlayerEngine.buildPlayer(appContext)) { describeCurrent() }
 
     val playback: PlaybackController = PlaybackController(library, engine)
+
+    /**
+     * What the media session shows. One for the app's lifetime: it listens
+     * to the player, so a new one per service start would leave the old
+     * ones attached.
+     */
+    val sessionPlayer: SessionPlayer by lazy { SessionPlayer(engine.player, { playback }) }
 
     private val main = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {

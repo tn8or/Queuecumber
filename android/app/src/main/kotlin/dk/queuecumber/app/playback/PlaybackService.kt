@@ -29,7 +29,7 @@ class PlaybackService : MediaSessionService() {
             Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        session = MediaSession.Builder(this, SessionPlayer(graph.engine.player, { graph.playback }))
+        session = MediaSession.Builder(this, graph.sessionPlayer)
             .setSessionActivity(openApp)
             .build()
     }
@@ -43,7 +43,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
-        // The player belongs to the application; only the session goes.
+        // The player (and the SessionPlayer around it) belong to the application; only the session goes.
         session?.release()
         session = null
         super.onDestroy()
