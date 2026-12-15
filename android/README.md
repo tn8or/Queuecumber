@@ -18,4 +18,6 @@ Both apps check the same test data in [shared-tests/](../shared-tests/README.md)
 
 CI (`.github/workflows/android.yml`) runs both on GitHub's Linux runners, the instrumented tests on emulators with the oldest and newest supported Android.
 
+`core` runs on the JVM in tests, so Android lint never sees it: `:core:test` first runs Animal Sniffer against Android 10's API (minSdk 29), which fails the build on a Java call older Androids don't have.
+
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.

@@ -4,6 +4,7 @@
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.animalsniffer)
 }
 
 kotlin {
@@ -19,9 +20,17 @@ dependencies {
     api(libs.androidx.sqlite)
     implementation(libs.androidx.sqlite.bundled)
     testImplementation(libs.junit)
+    // core is plain Kotlin, so Android lint never sees it: this checks that
+    // it only calls Java APIs that Android 10 (API 29, minSdk) has.
+    signature(libs.android.minsdk.signature) { artifact { type = "signature" } }
+}
+
+animalsniffer {
+    sourceSets = listOf(project.sourceSets.main.get())
 }
 
 tasks.test {
+    dependsOn(tasks.named("animalsnifferMain"))
     // The test data both apps check against (see shared-tests/README.md).
     systemProperty("sharedTests", rootProject.file("../shared-tests").absolutePath)
     inputs.dir(rootProject.file("../shared-tests"))
