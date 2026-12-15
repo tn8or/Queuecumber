@@ -13,7 +13,9 @@ Reads `xcrun simctl list devices available -j` on stdin and prints
           of its own, such as iOS-27-2-iPhone19-4).
   ipad:   an iPad Pro or iPad Air on a general runtime, the newest there is.
   tv:     an Apple TV 4K on the newest tvOS runtime.
-  iphone-max: the newest "Pro Max" iPhone, for 6.9" App Store screenshots.
+  iphone-63:  a 6.3" iPhone (1206 x 2622) for the App Store's required
+              "iPhone with Dynamic Island (medium display)" screenshots:
+              iPhone 17 where there is one, else iPhone 17 Pro or 16 Pro.
   ipad-13:    the newest 13-inch iPad Pro, for 13" App Store screenshots.
 """
 
@@ -58,8 +60,10 @@ def ipad(runtime, device_type):
     )
 
 
-def iphone_max(runtime, device_type):
-    return ordinary(runtime, device_type) and device_type.endswith("-Pro-Max")
+def iphone_63(runtime, device_type):
+    return ordinary(runtime, device_type) and device_type.endswith(
+        ("SimDeviceType.iPhone-17", "SimDeviceType.iPhone-17-Pro", "SimDeviceType.iPhone-16-Pro")
+    )
 
 
 def ipad_13(runtime, device_type):
@@ -82,7 +86,7 @@ else:
         "iphone": ordinary,
         "duo": duo,
         "ipad": ipad,
-        "iphone-max": iphone_max,
+        "iphone-63": iphone_63,
         "ipad-13": ipad_13,
     }[kind]
     matches = [p for p in phones if wanted(*p)]
@@ -96,5 +100,10 @@ if kind == "iphone":
     newest = matches[-1][0] if matches else None
     same = [p for p in matches if p[0] == newest and p[1].endswith("SimDeviceType.iPhone-17")]
     matches = same or matches
+if kind == "iphone-63":
+    # iPhone 17 first, on the newest runtime that has one of the three.
+    newest = matches[-1][0] if matches else None
+    on_newest = [p for p in matches if p[0] == newest]
+    matches = [p for p in on_newest if p[1].endswith("SimDeviceType.iPhone-17")] or on_newest
 if matches:
     print(*matches[-1])
