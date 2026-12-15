@@ -41,6 +41,8 @@ enum Shared {
 func sharedText(_ value: Any?) -> String? { value as? String }
 func sharedNumber(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
 func orNull(_ value: Any?) -> Any { value ?? NSNull() }
+/// A URL from the test data. One #require can't hold another, so this does the unwrapping inside.
+func sharedURL(_ value: Any?) -> URL? { sharedText(value).flatMap { URL(string: $0) } }
 
 struct SharedFeedTests {
     @Test func normalisesFeedAddresses() throws {
@@ -75,7 +77,7 @@ struct SharedFeedTests {
 
     @Test func handlesLoginsInAddresses() throws {
         for item in try Shared.cases("feeds/urls.json", "credentials") {
-            let url = try #require(URL(string: try #require(sharedText(item["url"]))))
+            let url = try #require(sharedURL(item["url"]))
             let credentials = FeedURL.credentials(of: url)
             #expect(credentials?.user == sharedText(item["user"]), "\(url)")
             #expect(credentials?.password == sharedText(item["password"]), "\(url)")
@@ -158,18 +160,18 @@ struct SharedFeedTests {
     @Test func choosesShareLinks() throws {
         for item in try Shared.cases("feeds/share-links.json", "show") {
             let website = sharedText(item["website"]).flatMap { URL(string: $0) }
-            let feed = try #require(URL(string: try #require(sharedText(item["feed"]))))
+            let feed = try #require(sharedURL(item["feed"]))
             #expect(ShareLinks.show(website: website, feed: feed)?.absoluteString == sharedText(item["link"]), "\(item)")
             #expect(ShareLinks.feedToMention(website: website, feed: feed)?.absoluteString == sharedText(item["feedToMention"]), "\(item)")
         }
         for item in try Shared.cases("feeds/share-links.json", "episode") {
             let page = sharedText(item["page"]).flatMap { URL(string: $0) }
-            let enclosure = try #require(URL(string: try #require(sharedText(item["enclosure"]))))
-            let feed = try #require(URL(string: try #require(sharedText(item["feed"]))))
+            let enclosure = try #require(sharedURL(item["enclosure"]))
+            let feed = try #require(sharedURL(item["feed"]))
             #expect(ShareLinks.episode(page: page, enclosure: enclosure, feed: feed)?.absoluteString == sharedText(item["link"]), "\(item)")
         }
         for pair in try Shared.pairs("feeds/share-links.json", "isPrivate") {
-            let url = try #require(URL(string: try #require(sharedText(pair[0]))))
+            let url = try #require(sharedURL(pair[0]))
             #expect(ShareLinks.isPrivate(url) == (pair[1] as? Bool), "\(url)")
         }
     }
