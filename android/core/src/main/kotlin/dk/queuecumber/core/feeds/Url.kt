@@ -145,7 +145,7 @@ internal data class UrlParts(
 
         internal fun percentDecode(s: String): String =
             if (!s.contains('%')) s else try {
-                URLDecoder.decode(s.replace("+", "%2B"), Charsets.UTF_8)
+                URLDecoder.decode(s.replace("+", "%2B"), "UTF-8")
             } catch (_: IllegalArgumentException) {
                 s
             }
