@@ -18,7 +18,7 @@ title: Queuecumber
         <li>No Queuecumber server</li>
         <li>Open source</li>
       </ul>
-      <a class="button" href="https://apps.apple.com/app/id6842800112">Download on the App Store</a>
+      <a class="store-badge" href="https://apps.apple.com/app/id6842800112"><img src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store" width="144" height="48"></a>
       <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
       <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
     </div>

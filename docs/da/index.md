@@ -21,7 +21,7 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
         <li>Ingen Queuecumber-server</li>
         <li>Open source</li>
       </ul>
-      <a class="button" href="https://apps.apple.com/dk/app/id6842800112">Hent i App Store</a>
+      <a class="store-badge" href="https://apps.apple.com/dk/app/id6842800112"><img src="{{ '/assets/badges/app-store-da.svg' | relative_url }}" alt="Hent i App Store" width="144" height="48"></a>
       <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
       <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
     </div>
