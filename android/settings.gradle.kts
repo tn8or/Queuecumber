@@ -14,6 +14,10 @@ pluginManagement {
             }
         }
         mavenCentral()
+        // Google's mirror of Maven Central. Central sometimes answers
+        // GitHub's runners as if an artifact didn't exist (several CI runs
+        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         gradlePluginPortal()
     }
 }
@@ -31,6 +35,10 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // Google's mirror of Maven Central. Central sometimes answers
+        // GitHub's runners as if an artifact didn't exist (several CI runs
+        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
     }
 }
 
