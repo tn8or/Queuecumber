@@ -61,9 +61,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 6.9" iPhone and 13" iPad: App Store Connect scales these down for
-        # the smaller sizes. Apple TV 4K: 3840 x 2160.
-        device: [iphone-max, ipad-13, tv]
+        # The sizes App Store Connect requires: 6.3" iPhone ("iPhone with
+        # Dynamic Island (medium display)", 1206 x 2622) and 13" iPad
+        # (2064 x 2752); it scales these for the other sizes. Apple TV 4K:
+        # 3840 x 2160. iPhone Duo has a slot of its own, not required yet.
+        device: [iphone-63, ipad-13, tv]
         # English for every store page but Denmark's, Danish for that one.
         language: [en, da]
     steps:
@@ -154,9 +156,22 @@ jobs:
                       label = name[len("AppStore-"):].split("_")[0]
                       shutil.copy(f"raw/{a['exportedFileName']}", f"app-store/{device}-{label}.png")
           PY
+          # The sizes App Store Connect takes for each device, portrait and
+          # landscape: anything else it refuses as "File dimensions are invalid".
+          case "${DEVICE%-*}" in
+            iphone-63) SIZES="1206x2622 2622x1206 1179x2556 2556x1179" ;;
+            ipad-13) SIZES="2064x2752 2752x2064 2048x2732 2732x2048" ;;
+            tv) SIZES="3840x2160 1920x1080" ;;
+          esac
+          BAD=0
           for f in app-store/*.png; do
             [ -f "$f" ] || continue
-            echo "$f: $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+            SIZE=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixelWidth/ {w=$2} /pixelHeight/ {h=$2} END {print w "x" h}')
+            echo "$f: $SIZE"
+            case " $SIZES " in
+              *" $SIZE "*) ;;
+              *) echo "::error file=$f::$SIZE is not a size App Store Connect takes for ${DEVICE%-*} ($SIZES)"; BAD=1 ;;
+            esac
             # A small JPEG copy in the log too, for reading where artifact
             # storage isn't reachable.
             sips -s format jpeg -s formatOptions 45 -Z 700 "$f" --out "/tmp/$(basename "${f%.png}").jpg" >/dev/null
@@ -164,6 +179,7 @@ jobs:
             base64 -i "/tmp/$(basename "${f%.png}").jpg" | fold -w 1000
             echo "SCREENSHOT-END"
           done
+          exit $BAD
 
       - name: Upload the screenshots
         if: always()

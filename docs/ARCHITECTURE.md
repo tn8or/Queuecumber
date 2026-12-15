@@ -119,7 +119,7 @@ Services like Supporting Cast, Patreon and Supercast give each subscriber a priv
 
 ## CarPlay
 
-The app has the CarPlay audio entitlement. A `CPTemplateApplicationScene` (declared in the scene manifest; the phone's window stays SwiftUI's) shows a tab bar with **Up Next**, **Latest** and **Library** (shows, then their episodes) as list templates, and the system **Now Playing** template with a playback-rate button and an Up Next button. It drives the same `AppModel` as the phone, so the queue, positions and history are shared, and the lists follow changes on the phone. Artwork in the lists is what's already on the device; the car never triggers a download. Test it with the Simulator's *I/O › External Displays › CarPlay*.
+The app has the CarPlay audio entitlement. A `CPTemplateApplicationScene` (declared in the scene manifest; the phone's window stays SwiftUI's) shows a tab bar with **Up Next**, **Topics** (the phone's Topics list, each row naming its liked topic), **Latest** and **Library** (shows, then their episodes) as list templates, and the system **Now Playing** template with a playback-rate button and an Up Next button. It drives the same `AppModel` as the phone, so the queue, positions and history are shared, and the lists follow changes on the phone. Artwork in the lists is what's already on the device; the car never triggers a download. Test it with the Simulator's *I/O › External Displays › CarPlay*.
 
 ## Queue ranking
 
