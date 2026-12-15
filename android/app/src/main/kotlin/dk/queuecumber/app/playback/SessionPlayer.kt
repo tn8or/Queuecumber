@@ -6,6 +6,7 @@ package dk.queuecumber.app.playback
 
 import androidx.annotation.OptIn
 import androidx.media3.common.ForwardingSimpleBasePlayer
+import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -66,6 +67,20 @@ class SessionPlayer(
         return Futures.immediateVoidFuture()
     }
 
+    /**
+     * A media browser (Android Auto, an assistant) picked something: an
+     * episode by its media id, or nothing in particular ("play
+     * Queuecumber"), which plays Up Next. Through the controller, so it is
+     * recorded as played from the car's screen, like CarPlay on iOS.
+     */
+    override fun handleSetMediaItems(mediaItems: MutableList<MediaItem>, startIndex: Int, startPositionMs: Long): ListenableFuture<*> {
+        val playback = controller()
+        val picked = mediaItems.getOrNull(startIndex.coerceAtLeast(0)) ?: mediaItems.firstOrNull()
+        val key = picked?.mediaId?.let(CarLibrary::episodeKey)
+        if (key != null) playback.play(key, ListeningSource.Car) else playback.playQueue(ListeningSource.Car)
+        return Futures.immediateVoidFuture()
+    }
+
     override fun handleSetPlaybackParameters(playbackParameters: PlaybackParameters): ListenableFuture<*> {
         controller().setSpeed(playbackParameters.speed.toDouble())
         return Futures.immediateVoidFuture()
@@ -79,6 +94,8 @@ class SessionPlayer(
             Player.COMMAND_SEEK_FORWARD,
             Player.COMMAND_SEEK_BACK,
             Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
+            Player.COMMAND_SET_MEDIA_ITEM,
+            Player.COMMAND_CHANGE_MEDIA_ITEMS,
         )
     }
 }

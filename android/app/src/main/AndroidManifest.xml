@@ -34,9 +34,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- "Play … on Queuecumber" from the assistant: plays Up Next. -->
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
-        <!-- Exported so Bluetooth devices, the system media controls and (later) Android Auto
+        <!-- Exported so Bluetooth devices, the system media controls and Android Auto
            - can reach the media session; Media3 decides per controller what it may do. -->
         <service
             android:name=".playback.PlaybackService"
@@ -44,9 +49,15 @@
             tools:ignore="ExportedService"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
-                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!-- Android Auto shows the app as a media app. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
 
         <!-- WorkManager's foreground service, for DownloadWorker. -->
         <service

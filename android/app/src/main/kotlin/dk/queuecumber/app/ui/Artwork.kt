@@ -61,6 +61,17 @@ class ArtworkStore(private val folder: File, appVersion: String) {
 
     fun cached(url: String): ImageBitmap? = memory.get(url)
 
+    /**
+     * A small JPEG of the image, only if it is already in the cache folder:
+     * for the car and the notification, which never trigger a download.
+     * Blocking.
+     */
+    fun cachedThumbnail(url: String, pixels: Int = THUMBNAIL_PIXELS): ByteArray? {
+        val file = File(folder, fileName(url)).takeIf { it.exists() } ?: return null
+        val bitmap = runCatching { decodeScaled(file.readBytes(), pixels) }.getOrNull() ?: return null
+        return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
+    }
+
     /** The image, from memory, the cache folder or the network. Blocking: call it off the main thread. */
     fun load(url: String): ImageBitmap? {
         memory.get(url)?.let { return it }
@@ -107,6 +118,7 @@ class ArtworkStore(private val folder: File, appVersion: String) {
 
     companion object {
         const val MAX_PIXELS = 1000
+        const val THUMBNAIL_PIXELS = 320
         private const val MAX_BYTES = 10 * 1024 * 1024
         private const val MAX_REDIRECTS = 5
         private val MEMORY_BYTES = (Runtime.getRuntime().maxMemory() / 16).toInt()
@@ -114,19 +126,19 @@ class ArtworkStore(private val folder: File, appVersion: String) {
         fun fileName(url: String): String =
             MessageDigest.getInstance("SHA-256").digest(url.toByteArray()).joinToString("") { "%02x".format(it) } + ".jpg"
 
-        /** Decodes at most [MAX_PIXELS] on the longer side, sampling down first so a huge image never fills memory. */
-        fun decodeScaled(data: ByteArray): Bitmap? {
+        /** Decodes at most [maxPixels] on the longer side, sampling down first so a huge image never fills memory. */
+        fun decodeScaled(data: ByteArray, maxPixels: Int = MAX_PIXELS): Bitmap? {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
             val longest = maxOf(bounds.outWidth, bounds.outHeight)
             if (longest <= 0) return null
             var sample = 1
-            while (longest / (sample * 2) >= MAX_PIXELS) sample *= 2
+            while (longest / (sample * 2) >= maxPixels) sample *= 2
             val decoded = BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = sample })
                 ?: return null
             val side = maxOf(decoded.width, decoded.height)
-            if (side <= MAX_PIXELS) return decoded
-            val scale = MAX_PIXELS.toFloat() / side
+            if (side <= maxPixels) return decoded
+            val scale = maxPixels.toFloat() / side
             return decoded.scale((decoded.width * scale).toInt(), (decoded.height * scale).toInt())
         }
     }

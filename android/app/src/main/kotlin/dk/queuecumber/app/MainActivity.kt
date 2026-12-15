@@ -5,6 +5,8 @@
 package dk.queuecumber.app
 
 import android.content.ComponentName
+import android.content.Intent
+import android.provider.MediaStore
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,6 +16,7 @@ import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import dk.queuecumber.app.playback.PlaybackService
 import dk.queuecumber.app.ui.QueuecumberApp
+import dk.queuecumber.core.storage.ListeningSource
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,6 +24,19 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val model = (application as QueuecumberApplication).model
         setContent { QueuecumberApp(model) }
+        if (savedInstanceState == null) handle(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    /** A voice request to play: Up Next, from the top. */
+    private fun handle(intent: Intent?) {
+        if (intent?.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
+            (application as QueuecumberApplication).graph.playback.playQueue(ListeningSource.Remote)
+        }
     }
 
     private var session: ListenableFuture<MediaController>? = null
