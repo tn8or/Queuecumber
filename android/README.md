@@ -3,6 +3,7 @@
 The Android app: native Kotlin and Jetpack Compose. It follows the same rules as the iOS app; read [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md) first.
 
 - `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed.
+- `core/storage`: the database, with the same tables, columns, migrations and sync triggers as the iOS app's `Storage` (GRDB there; Google's `androidx.sqlite` driver with SQLite built in here, so every Android version runs the same SQLite). Dates are stored as GRDB stores them, UTC text with milliseconds.
 - `app`: the Android app (package `dk.queuecumber.app`, Android 10 / API 29 and later).
 
 Build and test (JDK 21, Android SDK with platform 37.1):

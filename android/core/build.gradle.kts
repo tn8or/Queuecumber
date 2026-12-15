@@ -13,6 +13,11 @@ kotlin {
 dependencies {
     // JSON for search responses. JetBrains' own Kotlin library; parsing only.
     implementation(libs.kotlinx.serialization.json)
+    // The database. Google's SQLite driver with SQLite built in, so every
+    // Android version runs the same SQLite (UPSERT, strftime) as the
+    // JVM tests do. No network access, no telemetry.
+    api(libs.androidx.sqlite)
+    implementation(libs.androidx.sqlite.bundled)
     testImplementation(libs.junit)
 }
 
