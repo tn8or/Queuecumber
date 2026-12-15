@@ -142,7 +142,12 @@ class AppGraph(context: Context, val library: Library) {
             .setTitle(episode.title)
             .setArtist(show?.title)
             .setAlbumTitle(show?.title)
-            .setArtworkUri(artwork?.let(Uri::parse))
+            // Only artwork already on the device, handed over as an image: the
+            // notification and the car never fetch anything themselves.
+            .apply {
+                artwork?.let { appContext.artwork.cachedThumbnail(it, NOW_PLAYING_PIXELS) }
+                    ?.let { setArtworkData(it, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
+            }
             .setMediaType(if (episode.isVideo) MediaMetadata.MEDIA_TYPE_VIDEO else MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
             .setIsPlayable(true)
             .setIsBrowsable(false)
@@ -151,5 +156,6 @@ class AppGraph(context: Context, val library: Library) {
 
     private companion object {
         const val TICK_MILLIS = 5_000L
+        const val NOW_PLAYING_PIXELS = 512
     }
 }
