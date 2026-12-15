@@ -245,7 +245,19 @@ private fun LazyListScope.settingsSections(model: AppModel) {
     }
 
     header(R.string.topics_setting)
-    item { Footnote(stringResource(R.string.topics_footer)) }
+    item {
+        val method = if (model.topicsFromModel) R.string.topics_model else R.string.topics_words
+        ListItem(headlineContent = { Text(stringResource(R.string.found_with)) }, trailingContent = { Text(stringResource(method)) })
+        ListItem(
+            headlineContent = { Text(stringResource(R.string.episodes_with_topics)) },
+            trailingContent = { Text(model.snapshot.taggedEpisodes.toString(), modifier = Modifier.testTag("taggedEpisodes")) },
+        )
+        ListItem(
+            modifier = Modifier.testTag("findTopicsAgain").clickableRow { model.retagTopics() },
+            headlineContent = { Text(stringResource(R.string.find_topics_again), color = MaterialTheme.colorScheme.primary) },
+        )
+        Footnote(stringResource(R.string.topics_footer))
+    }
 
     header(R.string.about)
     item {

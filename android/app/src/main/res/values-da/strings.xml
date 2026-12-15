@@ -97,7 +97,11 @@
     <string name="keep_manual">Behold egne downloads</string>
     <string name="until_played">Indtil afspillet</string>
     <string name="topics_setting">Emner</string>
-    <string name="topics_footer">Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke.</string>
+    <string name="found_with">Fundet med</string>
+    <string name="topics_words">Ordanalyse</string>
+    <string name="episodes_with_topics">Episoder med emner</string>
+    <string name="find_topics_again">Find emner igen</string>
+    <string name="topics_footer">Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed, mens appen er åben. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke.</string>
     <string name="about">Om</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privatlivspolitik</string>

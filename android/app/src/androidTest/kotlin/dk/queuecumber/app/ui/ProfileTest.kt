@@ -36,6 +36,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import dk.queuecumber.core.storage.episodeTopics
+import dk.queuecumber.core.topics.TopicText
 import java.time.Instant
 import java.util.UUID
 
@@ -50,6 +52,7 @@ class ProfileTest {
     private val app = context.applicationContext as QueuecumberApplication
     private val run = UUID.randomUUID().toString().take(8)
     private val topic = "topic$run"
+    private lateinit var sourdough: String
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var saved: Pair<dk.queuecumber.core.playback.PlaybackSettings, dk.queuecumber.core.downloads.DownloadSettings>
 
@@ -61,12 +64,21 @@ class ProfileTest {
             title = "Profile Show $run", author = null, artworkUrl = null, podcastGuid = null,
             episodes = listOf(
                 ParsedEpisode("profile-$run", "Topic episode $run", System.currentTimeMillis() / 1000, 60.0, Enclosure("https://example.com/p.mp3", null, "audio/mpeg"), null),
+                ParsedEpisode(
+                    "words-$run", "Sourdough $run", System.currentTimeMillis() / 1000 - 60, 60.0,
+                    Enclosure("https://example.com/w.mp3", null, "audio/mpeg"),
+                    "We bake with a starter. The starter needs flour, and the starter needs time.",
+                ),
             ),
         )
         library.apply(FetchResult.Updated(feed, Validators(), null), show)
-        val episode = library.episodes(show).single()
+        val episodes = library.episodes(show)
+        val episode = episodes.single { it.guid == "profile-$run" }
+        sourdough = episodes.single { it.guid == "words-$run" }.key
         val now = Instant.now()
-        library.saveTopics(EpisodeTopics(episode.key, listOf(topic), null, EpisodeTopics.Source.Language, "test", "hash", now))
+        // Stored as the tagger would, so it isn't tagged again while the test runs.
+        val tagger = app.topicExtractor().name
+        library.saveTopics(EpisodeTopics(episode.key, listOf(topic), null, EpisodeTopics.Source.Language, tagger, TopicText.of(episode).hash, now))
         library.record(ListeningEvent(episodeKey = episode.key, podcastKey = show, kind = ListeningEventKind.Finished, at = now))
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
@@ -106,5 +118,18 @@ class ProfileTest {
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("topic:$topic"))
         compose.onNodeWithTag("topic:$topic").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Topic episode $run"), 10_000)
+    }
+
+    @Test fun topicsAreFoundWhileTheAppIsOpenAndAgainOnRequest() {
+        waitUntil(timeoutMillis = 20_000, message = "topics found") {
+            app.library.episodeTopics(listOf(sourdough))[sourdough]?.topics?.any { it.equals("starter", ignoreCase = true) } == true
+        }
+        val first = app.library.episodeTopics(listOf(sourdough)).getValue(sourdough).taggedAt
+        compose.onNodeWithTag("tab:Profile").performClick()
+        compose.onNodeWithTag("list").performScrollToNode(hasTestTag("findTopicsAgain"))
+        compose.onNodeWithTag("findTopicsAgain").performClick()
+        waitUntil(timeoutMillis = 20_000, message = "topics found again") {
+            app.library.episodeTopics(listOf(sourdough))[sourdough]?.taggedAt?.isAfter(first) == true
+        }
     }
 }

@@ -98,7 +98,12 @@
     <string name="keep_manual">Keep manual downloads</string>
     <string name="until_played">Until played</string>
     <string name="topics_setting">Topics</string>
-    <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device. Nothing is sent anywhere, no audio is used, and topics aren\'t synced.</string>
+    <string name="found_with">Found with</string>
+    <string name="topics_words">Word analysis</string>
+    <string name="topics_model" translatable="false">Gemini Nano</string>
+    <string name="episodes_with_topics">Episodes with topics</string>
+    <string name="find_topics_again">Find Topics Again</string>
+    <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren\'t synced.</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privacy policy</string>
