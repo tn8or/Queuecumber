@@ -72,10 +72,24 @@ jobs:
           PODCASTINDEX_API_SECRET: ${{ secrets.PODCASTINDEX_API_SECRET }}
         run: ./gradlew --stacktrace --no-configuration-cache test lintRelease bundleRelease
 
-      - name: Check the bundle is signed
+      - name: Check the bundle is signed with the upload key
+        env:
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
           bundle=app/build/outputs/bundle/release/app-release.aab
-          jarsigner -verify "$bundle" | tee /dev/stderr | grep -q "jar verified"
+          # Output captured first: grep -q closing the pipe early would fail the step under pipefail.
+          out=$(jarsigner -verify "$bundle")
+          echo "$out"
+          grep -q "jar verified" <<<"$out"
+          fingerprint() { grep -m1 -o 'SHA256: [0-9A-F:]*' | cut -d' ' -f2; }
+          signed=$(keytool -printcert -jarfile "$bundle" | fingerprint)
+          expected=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$UPLOAD_KEYSTORE_PASSWORD" -alias "$UPLOAD_KEY_ALIAS" | fingerprint)
+          echo "Signed by $signed"
+          if [ -z "$signed" ] || [ "$signed" != "$expected" ]; then
+            echo "::error::The bundle isn't signed with the upload key"
+            exit 1
+          fi
 
       - name: Remove the key
         if: always()
