@@ -4,4 +4,6 @@
    - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <resources>
     <string name="up_next">Næste</string>
+    <string name="downloads_channel">Downloads</string>
+    <string name="downloading">Henter</string>
 </resources>

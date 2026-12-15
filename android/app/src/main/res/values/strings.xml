@@ -5,4 +5,6 @@
 <resources>
     <string name="app_name" translatable="false">Queuecumber</string>
     <string name="up_next">Up Next</string>
+    <string name="downloads_channel">Downloads</string>
+    <string name="downloading">Downloading</string>
 </resources>

@@ -10,14 +10,37 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaMetadata
+import dk.queuecumber.app.background.Background
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.core.playback.PlaybackController
+import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
+import dk.queuecumber.core.storage.downloadedFile
+import java.io.File
 
 class QueuecumberApplication : Application() {
-    /** Built on first use, on the main thread. */
-    val graph: AppGraph by lazy { AppGraph(this) }
+    /** The library, for every part of the app; opened once, on first use, from any thread. */
+    val library: Library by lazy { Library.open(getDatabasePath(DATABASE).apply { parentFile?.mkdirs() }.path) }
+
+    /** Playback: built on first use, on the main thread. */
+    val graph: AppGraph by lazy { AppGraph(this, library) }
+
+    /** The downloaded episode files, outside backups (no-backup folder). */
+    val downloadsFolder: File by lazy { File(noBackupFilesDir, "Downloads").apply { mkdirs() } }
+
+    val appVersion: String by lazy {
+        runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0"
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        Background.schedule(this)
+    }
+
+    private companion object {
+        const val DATABASE = "library.sqlite"
+    }
 }
 
 /**
@@ -25,14 +48,20 @@ class QueuecumberApplication : Application() {
  * (later) the car share: the library, the player and the controller. The
  * counterpart of the iOS AppModel's wiring. Main thread only.
  */
-class AppGraph(context: Context, databaseName: String = "library.sqlite") {
-    private val appContext = context.applicationContext
-
-    val library: Library = Library.open(appContext.getDatabasePath(databaseName).apply { parentFile?.mkdirs() }.path)
+class AppGraph(context: Context, val library: Library) {
+    private val appContext = context.applicationContext as QueuecumberApplication
 
     val engine: ExoPlayerEngine = ExoPlayerEngine(ExoPlayerEngine.buildPlayer(appContext)) { describeCurrent() }
 
-    val playback: PlaybackController = PlaybackController(library, engine)
+    /** A downloaded episode plays from its file; otherwise it streams, over https only. */
+    val playback: PlaybackController = PlaybackController(library, engine, mediaUrl = { episode ->
+        library.downloadedFile(episode.key)
+            ?.let { File(appContext.downloadsFolder, it) }
+            ?.takeIf { it.exists() }
+            ?.let { Uri.fromFile(it).toString() }
+            ?: DownloadRules.secureUrl(episode.enclosureUrl)
+            ?: episode.enclosureUrl
+    })
 
     private val main = Handler(Looper.getMainLooper())
     private val ticker = object : Runnable {
@@ -47,6 +76,8 @@ class AppGraph(context: Context, databaseName: String = "library.sqlite") {
     init {
         playback.context = { ListeningContexts.current(appContext) }
         playback.onStateChange = { keepTicking() }
+        // Played, skipped or moved on: the downloads follow the queue.
+        playback.onQueueChange = { Background.syncDownloads(appContext) }
         engine.onStoppedByItself = { playback.pause() }
         // The episode played last, paused where it was left.
         runCatching { playback.restoreLastPlayed() }
