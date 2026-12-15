@@ -4,7 +4,9 @@
 
 package dk.queuecumber.core.net
 
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.NoRouteToHostException
@@ -84,14 +86,29 @@ class UrlConnectionTransport(
                 .mapKeys { it.key.lowercase() }
                 .mapValues { it.value.lastOrNull() ?: "" }
             val stream = if (status >= 400) connection.errorStream else connection.inputStream
-            val body = stream?.use { input ->
-                val bytes = input.readNBytes(maxBytes + 1)
-                if (bytes.size > maxBytes) throw IOException("response too large")
-                bytes
-            } ?: ByteArray(0)
+            val body = stream?.use { readAtMost(it, maxBytes) } ?: ByteArray(0)
             return HttpResponse(status, headers, body)
         } finally {
             connection.disconnect()
+        }
+    }
+
+    internal companion object {
+        /**
+         * The whole stream, or IOException past [maxBytes]. A plain read
+         * loop: `InputStream.readNBytes` only exists from Android 13, and
+         * this module also runs on Android 10 to 12.
+         */
+        fun readAtMost(input: InputStream, maxBytes: Int): ByteArray {
+            val out = ByteArrayOutputStream()
+            val buffer = ByteArray(8192)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (out.size() + count > maxBytes) throw IOException("response too large")
+                out.write(buffer, 0, count)
+            }
+            return out.toByteArray()
         }
     }
 }
