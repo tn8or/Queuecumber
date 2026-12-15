@@ -20,6 +20,7 @@ import dk.queuecumber.core.storage.playState
 import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.queueEverythingForSync
 import dk.queuecumber.core.storage.record
+import dk.queuecumber.core.storage.resetSync
 import dk.queuecumber.core.storage.savePosition
 import dk.queuecumber.core.storage.setQueue
 import org.junit.Assert.assertArrayEquals
@@ -149,6 +150,18 @@ class DriveSyncTest {
         syncA.sync()
         assertEquals(setOf("https://example.com/a.xml", "https://example.com/b.xml"), a.subscriptions().map { it.feedUrl }.toSet())
         assertEquals(a.subscriptions().map { it.feedUrl }.toSet(), b.subscriptions().map { it.feedUrl }.toSet())
+    }
+
+    @Test fun aResetKeepsTheDeviceIdAndReadsEverythingAgain() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        a.savePosition(1.0, "e")
+        syncA.sync()
+        syncB.sync()
+        val id = syncB.deviceId
+        b.resetSync()
+        assertEquals(id, syncB.deviceId)
+        assertEquals(1, syncB.sync().received)
     }
 
     @Test fun anotherKeyStopsTheSync() {

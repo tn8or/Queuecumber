@@ -258,7 +258,9 @@ fun Library.setSyncValue(value: ByteArray?, key: String) = database.write { db -
 fun Library.resetSync() {
     database.write { db ->
         db.execute("DELETE FROM syncRecord")
-        db.execute("DELETE FROM syncState")
+        // This device keeps its id and file numbers in the folder, so its own
+        // files go on being compacted rather than left behind under an old id.
+        db.execute("DELETE FROM syncState WHERE key NOT IN ('drive.device', 'drive.seq')")
     }
     queueEverythingForSync()
 }
