@@ -1,0 +1,67 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package dk.queuecumber.app.topics
+
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.Generation
+import com.google.mlkit.genai.prompt.GenerativeModel
+import com.google.mlkit.genai.prompt.TextPart
+import com.google.mlkit.genai.prompt.generateContentRequest
+import dk.queuecumber.core.topics.ExtractedTopics
+import dk.queuecumber.core.topics.ModelTopicPrompt
+import dk.queuecumber.core.topics.TopicExtractor
+import dk.queuecumber.core.topics.TopicText
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+
+/**
+ * Topics with Gemini Nano, through ML Kit's Prompt API, on phones that
+ * have it (Pixel 9 and newer, some others). Runs entirely on the phone;
+ * the episode's text never leaves it, and ML Kit's usage logging has no
+ * way out (see AndroidManifest.xml). Blocking, like every extractor.
+ */
+class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClient()) : TopicExtractor {
+    override val name = ModelTopicPrompt.NAME
+
+    override fun topics(text: TopicText, known: List<String>): ExtractedTopics = runBlocking {
+        val request = generateContentRequest(TextPart(ModelTopicPrompt.prompt(text, known))) {
+            temperature = 0.2f
+            maxOutputTokens = 256
+        }
+        val answer = model.generateContent(request).candidates.firstOrNull()?.text
+            ?: throw IllegalStateException("No answer")
+        ModelTopicPrompt.read(answer, known)
+    }
+
+    companion object {
+        private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        @Volatile private var downloading = false
+
+        /**
+         * Whether Nano is ready on this phone. When it can be fetched, starts
+         * that in the background (the system's AICore downloads it) and says
+         * no for now. Never throws or hangs: a phone without AICore simply
+         * has no model.
+         */
+        suspend fun isReady(model: GenerativeModel = Generation.getClient()): Boolean {
+            val status = withTimeoutOrNull(10_000) { runCatching { model.checkStatus() }.getOrNull() }
+            if (status == FeatureStatus.DOWNLOADABLE && !downloading) {
+                downloading = true
+                downloads.launch {
+                    try {
+                        runCatching { model.download().collect {} }
+                    } finally {
+                        downloading = false
+                    }
+                }
+            }
+            return status == FeatureStatus.AVAILABLE
+        }
+    }
+}

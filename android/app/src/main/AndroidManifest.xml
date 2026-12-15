@@ -29,6 +29,19 @@
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
 
+        <!-- ML Kit (Gemini Nano) logs its use through Google's data transport
+           - library and uploads it with that library's "cct" backend. Without the
+           - backend registered here nothing is ever uploaded: events stay on the
+           - phone until the library drops them. NoUsageLoggingTest checks this. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+                tools:node="remove" />
+        </service>
+
         <activity
             android:name=".MainActivity"
             android:exported="true">

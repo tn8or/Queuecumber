@@ -15,6 +15,7 @@ import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
 import dk.queuecumber.app.settings.Settings
+import dk.queuecumber.app.topics.NanoTopicExtractor
 import dk.queuecumber.app.ui.AppModel
 import dk.queuecumber.app.ui.ArtworkStore
 import dk.queuecumber.core.playback.PlaybackController
@@ -43,11 +44,18 @@ class QueuecumberApplication : Application() {
     val settings: Settings by lazy { Settings(this) }
 
     /** What the screens show and do. Main thread only, like the graph. */
-    /**
-     * How episode topics are found: words from the text on every phone.
-     * Gemini Nano, where the phone has it, comes in POD-40 part 2.
-     */
-    fun topicExtractor(): TopicExtractor = WordTopicExtractor()
+    /** Whether Gemini Nano was ready the last time [checkTopicModel] looked. */
+    @Volatile
+    var topicModelReady = false
+        private set
+
+    /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched). */
+    suspend fun checkTopicModel() {
+        topicModelReady = NanoTopicExtractor.isReady()
+    }
+
+    /** How episode topics are found: Gemini Nano where the phone has it, words from the text otherwise. */
+    fun topicExtractor(): TopicExtractor = if (topicModelReady) NanoTopicExtractor() else WordTopicExtractor()
 
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
 

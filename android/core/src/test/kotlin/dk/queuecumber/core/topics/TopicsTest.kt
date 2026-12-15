@@ -204,3 +204,31 @@ class TopicTaggerTest {
         assertEquals(listOf("Salt", "Brine", "Dill"), TopicTagger.commonTopics(records))
     }
 }
+
+class ModelTopicPromptTest {
+    @Test fun thePromptHasTheKnownTopicsTitleAndNotes() {
+        val prompt = ModelTopicPrompt.prompt(TopicText("Brine", "x".repeat(3_000), listOf("dill")), known = listOf("Salt"))
+        assertTrue("Known topics: Salt" in prompt)
+        assertTrue("Title: Brine" in prompt)
+        assertTrue("Feed keywords: dill" in prompt)
+        assertTrue(prompt.endsWith("x".repeat(ModelTopicPrompt.MAX_BODY_LENGTH) + "\n"))
+    }
+
+    @Test fun readsTheJsonEvenWithTextAround() {
+        val answer = "Sure! ```json\n{\"topics\": [\"#Mars \", \"nasa\", \"Rockets\"], \"summary\": \" About Mars. \"}\n```"
+        val found = ModelTopicPrompt.read(answer, known = listOf("NASA"))
+        assertEquals(listOf("Mars", "NASA", "Rockets"), found.topics)
+        assertEquals("About Mars.", found.summary)
+        assertEquals(EpisodeTopics.Source.Model, found.source)
+    }
+
+    @Test fun anAnswerWithoutTopicsIsAFailure() {
+        for (answer in listOf("I can't help with that.", "{\"topics\": []}", "{\"summary\": \"x\"}", "{broken")) {
+            try {
+                ModelTopicPrompt.read(answer, emptyList())
+                org.junit.Assert.fail("Expected $answer to fail")
+            } catch (_: Exception) {
+            }
+        }
+    }
+}
