@@ -314,6 +314,7 @@ private fun DriveSection(model: AppModel) {
         DriveProblem.Key -> stringResource(R.string.drive_problem_key)
         DriveProblem.Removed -> stringResource(R.string.drive_problem_removed)
         DriveProblem.Offline -> stringResource(R.string.drive_problem_offline)
+        DriveProblem.Failed -> stringResource(R.string.drive_problem_failed)
         null -> if (!state.enabled) null else state.lastSync?.let { stringResource(R.string.drive_last_sync, Format.ago(it)) }
             ?: stringResource(R.string.drive_not_synced)
     }

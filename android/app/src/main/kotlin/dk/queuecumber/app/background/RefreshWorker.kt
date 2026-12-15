@@ -22,7 +22,7 @@ class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context
         val force = inputData.getBoolean(FORCE, false)
         val only = inputData.getStringArray(ONLY)?.toSet()
         // The hourly refresh syncs too, as on iOS, so the other phones' changes arrive meanwhile.
-        if (only == null) app.driveSyncer.sync()
+        if (only == null) runCatching { app.driveSyncer.sync() }
         refresher.refreshAll(app.library, force = force, only = only)
         QueueMaintainer().rebuild(app.library)
         Background.syncDownloads(applicationContext)

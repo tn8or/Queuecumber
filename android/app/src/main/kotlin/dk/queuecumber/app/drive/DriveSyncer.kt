@@ -28,6 +28,9 @@ enum class DriveProblem {
 
     /** No connection, or Drive didn't answer. Tried again later by itself. */
     Offline,
+
+    /** Something else went wrong, such as a damaged file in Drive. Tried again later by itself. */
+    Failed,
 }
 
 /** How turning sync on went. */
@@ -69,6 +72,9 @@ class DriveSyncer(private val app: QueuecumberApplication) {
             problem(DriveProblem.SignIn)
         } catch (_: IOException) {
             problem(DriveProblem.Offline)
+        } catch (_: Exception) {
+            // Never let Drive take the refresh or the app down with it.
+            problem(DriveProblem.Failed)
         }
     }
 

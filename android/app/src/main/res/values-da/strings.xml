@@ -160,6 +160,7 @@
     <string name="drive_problem_key">Telefonen har ikke nøglen til dataene i Drive. Indtast koden fra en anden telefon.</string>
     <string name="drive_problem_removed">Drive-synkronisering blev slået fra, fordi dataene blev fjernet fra Drive. Dit bibliotek på telefonen er uændret.</string>
     <string name="drive_problem_offline">Kunne ikke nå Drive. Den prøver igen af sig selv.</string>
+    <string name="drive_problem_failed">Drive-synkronisering løb ind i et problem. Den prøver igen af sig selv.</string>
     <string name="drive_show_code">Vis nøglekode</string>
     <string name="drive_enter_code">Indtast nøglekode</string>
     <string name="drive_enter_code_text">Drive har allerede data fra en anden telefon, krypteret med dens nøgle. Åbn Profil på den telefon, tryk på Vis nøglekode, og skriv koden her.</string>

@@ -164,6 +164,7 @@
     <string name="drive_problem_key">This phone hasn\'t got the key to the data in Drive. Enter the code from another phone.</string>
     <string name="drive_problem_removed">Drive sync was turned off because its data was removed from Drive. Your library on this phone is unchanged.</string>
     <string name="drive_problem_offline">Couldn\'t reach Drive. It tries again by itself.</string>
+    <string name="drive_problem_failed">Drive sync ran into a problem. It tries again by itself.</string>
     <string name="drive_show_code">Show Key Code</string>
     <string name="drive_enter_code">Enter Key Code</string>
     <string name="drive_enter_code_text">Drive already has data from another phone, encrypted with its key. On that phone, open Profile and tap Show Key Code, then type the code here.</string>
