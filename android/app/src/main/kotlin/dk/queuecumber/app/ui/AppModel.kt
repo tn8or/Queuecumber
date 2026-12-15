@@ -139,11 +139,15 @@ class AppModel(private val app: QueuecumberApplication) {
         }
         reloading = true
         scope.launch {
-            do {
-                reloadAgain = false
-                snapshot = withContext(Dispatchers.IO) { read() }
-            } while (reloadAgain)
-            reloading = false
+            try {
+                do {
+                    reloadAgain = false
+                    // A failed read keeps the lists as they were rather than ending the app.
+                    runCatching { withContext(Dispatchers.IO) { read() } }.onSuccess { snapshot = it }
+                } while (reloadAgain)
+            } finally {
+                reloading = false
+            }
         }
     }
 

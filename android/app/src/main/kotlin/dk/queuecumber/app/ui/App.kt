@@ -53,8 +53,9 @@ fun QueuecumberApp(model: AppModel) {
 
         LaunchedEffect(model.problem) {
             val problem = model.problem ?: return@LaunchedEffect
-            model.problemShown()
+            // Cleared once shown: clearing it first would change this effect's key and cancel the snackbar.
             snackbar.showSnackbar(resources.getString(problem))
+            model.problemShown()
         }
         BackHandler(enabled = openShow != null && !nowPlaying) { openShow = null }
         BackHandler(enabled = nowPlaying) { nowPlaying = false }
