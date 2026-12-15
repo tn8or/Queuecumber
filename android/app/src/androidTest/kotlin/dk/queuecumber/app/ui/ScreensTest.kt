@@ -8,7 +8,6 @@ import android.net.Uri
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -103,7 +102,7 @@ class ScreensTest {
         compose.onNodeWithTag("playPause").performClick()
         waitUntil(message = "paused") { !app.graph.playback.isPlaying }
         val play = context.getString(R.string.play)
-        compose.waitUntilAtLeastOneExists(hasTestTag("playPause") and hasAnyDescendant(hasContentDescription(play)), 5_000)
+        compose.waitUntilAtLeastOneExists(hasTestTag("playPause") and hasContentDescription(play), 5_000)
         compose.onNodeWithContentDescription(context.getString(R.string.close)).performClick()
         compose.waitUntilDoesNotExist(hasTestTag("nowPlaying"), 5_000)
     }
@@ -123,7 +122,8 @@ class ScreensTest {
 
     @Test fun swipeRightPlaysNext() {
         compose.onNodeWithTag("tab:Latest").performClick()
-        waitFor(title(2))
+        // Other tests' shows may be newer, so the row can be below the screen, where a lazy list hasn't made it yet.
+        waitUntil(message = "in Latest") { app.model.snapshot.latest.any { it.key == keys[2] } }
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("episode:" + keys[2]))
         compose.onNodeWithTag("episode:" + keys[2]).performTouchInput { swipeRight() }
         // Play Next puts it right after the top of the queue.
@@ -132,7 +132,7 @@ class ScreensTest {
 
     @Test fun libraryOpensTheShowPage() {
         compose.onNodeWithTag("tab:Library").performClick()
-        waitFor(showTitle)
+        waitUntil(message = "in Library") { app.model.snapshot.subscriptions.any { it.title == showTitle } }
         compose.onNodeWithTag("list").performScrollToNode(hasText(showTitle))
         compose.onNodeWithText(showTitle).performClick()
         waitFor(title(0))
