@@ -1,0 +1,245 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package dk.queuecumber.app.ui
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.media3.ui.compose.PlayerSurface
+import dk.queuecumber.app.R
+import dk.queuecumber.core.playback.SleepTimer
+import kotlinx.coroutines.delay
+
+/** Where the current episode is, read twice a second while shown. */
+@Composable
+private fun rememberProgress(model: AppModel): Pair<Double, Double?> {
+    var progress by remember { mutableStateOf(model.progress()) }
+    LaunchedEffect(model.player) {
+        while (true) {
+            progress = model.progress()
+            delay(500)
+        }
+    }
+    return progress
+}
+
+/** The bar above the tabs while an episode is loaded: tap it for Now Playing. */
+@Composable
+fun MiniPlayer(model: AppModel, onOpen: () -> Unit) {
+    val state = model.player
+    val episode = state.current ?: return
+    val (position, duration) = rememberProgress(model)
+    Surface(tonalElevation = 3.dp, modifier = Modifier.fillMaxWidth().testTag("miniPlayer")) {
+        Column(Modifier.clickable(onClick = onOpen)) {
+            LinearProgressIndicator(
+                progress = { duration?.takeIf { it > 0 }?.let { (position / it).toFloat().coerceIn(0f, 1f) } ?: 0f },
+                modifier = Modifier.fillMaxWidth().height(2.dp),
+                drawStopIndicator = {},
+                gapSize = 0.dp,
+            )
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Artwork(model.snapshot.artwork(episode), 44.dp)
+                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                    Text(episode.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        model.snapshot.showTitle(episode.podcastKey), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                PlayPauseButton(model, big = false)
+                SkipButton(R.drawable.ic_replay, model.skipForwardSeconds, pluralStringResource(R.plurals.skip_forward, model.skipForwardSeconds, model.skipForwardSeconds), mirrored = true) {
+                    model.skipForward()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayPauseButton(model: AppModel, big: Boolean) {
+    val playing = model.player.isPlaying
+    val label = stringResource(if (playing) R.string.pause else R.string.play)
+    val icon = painterResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play_arrow)
+    if (big) {
+        FilledIconButton(onClick = model::togglePlayPause, modifier = Modifier.size(80.dp).testTag("playPause")) {
+            Icon(icon, label, modifier = Modifier.size(48.dp))
+        }
+    } else {
+        IconButton(onClick = model::togglePlayPause, modifier = Modifier.testTag("miniPlayPause")) { Icon(icon, label) }
+    }
+}
+
+/** A circular arrow with the seconds in it, like the iOS "gobackward.15". */
+@Composable
+private fun SkipButton(@DrawableRes icon: Int, seconds: Int, label: String, mirrored: Boolean, big: Boolean = false, onClick: () -> Unit) {
+    val size = if (big) 56.dp else 40.dp
+    IconButton(onClick = onClick, modifier = Modifier.size(size + 8.dp)) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(icon), label, modifier = Modifier.size(size).scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f))
+            Text(
+                seconds.toString(),
+                fontSize = if (big) 13.sp else 9.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = if (big) 4.dp else 3.dp),
+            )
+        }
+    }
+}
+
+/** The full player: artwork or the video, where you are, the buttons, speed and sleep timer. */
+@OptIn(UnstableApi::class) // PlayerSurface
+@Composable
+fun NowPlayingScreen(model: AppModel, onClose: () -> Unit) {
+    val state = model.player
+    val episode = state.current
+    LaunchedEffect(episode == null) { if (episode == null) onClose() }
+    if (episode == null) return
+    val (position, duration) = rememberProgress(model)
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth()) {
+                IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_keyboard_arrow_down), stringResource(R.string.close)) }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (episode.isVideo) {
+                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+                    PlayerSurface(player = model.videoPlayer, modifier = Modifier.fillMaxSize())
+                }
+            } else {
+                Artwork(model.snapshot.artwork(episode), 300.dp, Modifier.widthIn(max = 300.dp))
+            }
+            Spacer(Modifier.height(24.dp))
+            Text(
+                episode.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(16.dp))
+            val total = duration?.takeIf { it > 0 }
+            val shown = dragging?.toDouble() ?: position
+            Slider(
+                value = total?.let { (shown / it).toFloat().coerceIn(0f, 1f) } ?: 0f,
+                onValueChange = { dragging = it * (total ?: 0.0).toFloat() },
+                onValueChangeFinished = {
+                    dragging?.let { model.seek(it.toDouble()) }
+                    dragging = null
+                },
+                enabled = total != null,
+                modifier = Modifier.testTag("scrubber"),
+            )
+            Row(Modifier.fillMaxWidth()) {
+                Text(Format.clock(shown), style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.weight(1f))
+                Text(total?.let { "-" + Format.clock(it - shown) } ?: "", style = MaterialTheme.typography.labelMedium)
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                SkipButton(R.drawable.ic_replay, model.skipBackSeconds, pluralStringResource(R.plurals.skip_back, model.skipBackSeconds, model.skipBackSeconds), mirrored = false, big = true) {
+                    model.skipBack()
+                }
+                PlayPauseButton(model, big = true)
+                SkipButton(R.drawable.ic_replay, model.skipForwardSeconds, pluralStringResource(R.plurals.skip_forward, model.skipForwardSeconds, model.skipForwardSeconds), mirrored = true, big = true) {
+                    model.skipForward()
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                SpeedMenu(state.speed, model::setSpeed)
+                SleepMenu(state.sleepTimer, model::setSleepTimer)
+                IconButton(
+                    onClick = model::skipToNextEpisode,
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                ) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.next_episode)) }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun SleepMenu(timer: SleepTimer?, onPick: (SleepTimer?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FilledTonalButton(onClick = { open = true }) {
+            Icon(painterResource(R.drawable.ic_bedtime), null)
+            Text(
+                when (timer) {
+                    null -> stringResource(R.string.sleep_timer)
+                    SleepTimer.EndOfEpisode -> stringResource(R.string.sleep_end_of_episode)
+                    is SleepTimer.After -> (timer.seconds / 60).toInt().let { pluralStringResource(R.plurals.sleep_minutes, it, it) }
+                },
+                modifier = Modifier.padding(start = 6.dp),
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val pick = { choice: SleepTimer? ->
+                open = false
+                onPick(choice)
+            }
+            for (minutes in listOf(15, 30, 45, 60)) {
+                DropdownMenuItem(text = { Text(pluralStringResource(R.plurals.sleep_minutes, minutes, minutes)) }, onClick = { pick(SleepTimer.After(minutes * 60.0)) })
+            }
+            DropdownMenuItem(text = { Text(stringResource(R.string.sleep_end_of_episode)) }, onClick = { pick(SleepTimer.EndOfEpisode) })
+            if (timer != null) {
+                DropdownMenuItem(text = { Text(stringResource(R.string.sleep_off)) }, onClick = { pick(null) })
+            }
+        }
+    }
+}

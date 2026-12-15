@@ -13,6 +13,16 @@ fun Library.playState(episodeKey: String): PlayState? = database.read { db ->
     db.queryOne("SELECT * FROM playState WHERE episodeKey = ?", episodeKey, read = PlayState::read)
 }
 
+/** The play states of these episodes, by episode key; episodes never played have none. */
+fun Library.playStates(episodeKeys: Collection<String>): Map<String, PlayState> =
+    if (episodeKeys.isEmpty()) {
+        emptyMap()
+    } else {
+        database.read { db ->
+            fetchByKeys(db, "playState", "episodeKey", episodeKeys, PlayState::read).associateBy { it.episodeKey }
+        }
+    }
+
 /**
  * Saves where playback is. Doesn't change whether the episode counts as
  * played: listening to a finished episode again leaves it finished.

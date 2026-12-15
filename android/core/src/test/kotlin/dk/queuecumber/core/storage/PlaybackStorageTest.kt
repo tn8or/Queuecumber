@@ -18,6 +18,17 @@ class PlaybackStorageTest {
         assertEquals(0.0, library.playState("e1")!!.position, 0.0)
     }
 
+    @Test fun readsPlayStatesInBulk() {
+        val library = Library.inMemory()
+        library.savePosition(30.0, "e1", now)
+        library.markCompleted("e2", now)
+        val states = library.playStates(listOf("e1", "e2", "e3"))
+        assertEquals(setOf("e1", "e2"), states.keys)
+        assertEquals(30.0, states.getValue("e1").position, 0.0)
+        assertEquals(now, states.getValue("e2").completedAt)
+        assertEquals(emptyMap<String, PlayState>(), library.playStates(emptyList()))
+    }
+
     @Test fun savingPositionKeepsAFinishedEpisodeFinished() {
         val library = Library.inMemory()
         library.markCompleted("e1", now)

@@ -14,6 +14,8 @@ import dk.queuecumber.app.background.Background
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
+import dk.queuecumber.app.ui.AppModel
+import dk.queuecumber.app.ui.ArtworkStore
 import dk.queuecumber.core.playback.PlaybackController
 import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
@@ -29,6 +31,12 @@ class QueuecumberApplication : Application() {
 
     /** The downloaded episode files, outside backups (no-backup folder). */
     val downloadsFolder: File by lazy { File(noBackupFilesDir, "Downloads").apply { mkdirs() } }
+
+    /** Artwork, cached in the cache folder (Android may clear it; it's fetched again then). */
+    val artwork: ArtworkStore by lazy { ArtworkStore(File(cacheDir, "Artwork"), appVersion) }
+
+    /** What the screens show and do. Main thread only, like the graph. */
+    val model: AppModel by lazy { AppModel(this).also { it.start() } }
 
     val appVersion: String by lazy {
         runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "0"
@@ -81,11 +89,30 @@ class AppGraph(context: Context, val library: Library) {
     }
     private var ticking = false
 
+    private val stateListeners = mutableListOf<() -> Unit>()
+    private val queueListeners = mutableListOf<() -> Unit>()
+
+    /** Called after every change to what plays, whether it plays, speed or sleep timer. */
+    fun onPlaybackStateChange(listener: () -> Unit) {
+        stateListeners += listener
+    }
+
+    /** Called after playback changed the queue (an episode finished or was skipped). */
+    fun onQueueChange(listener: () -> Unit) {
+        queueListeners += listener
+    }
+
     init {
         playback.context = { ListeningContexts.current(appContext) }
-        playback.onStateChange = { keepTicking() }
+        playback.onStateChange = {
+            keepTicking()
+            stateListeners.forEach { it() }
+        }
         // Played, skipped or moved on: the downloads follow the queue.
-        playback.onQueueChange = { Background.syncDownloads(appContext) }
+        playback.onQueueChange = {
+            Background.syncDownloads(appContext)
+            queueListeners.forEach { it() }
+        }
         engine.onStoppedByItself = { playback.pause() }
         // The episode played last, paused where it was left.
         runCatching { playback.restoreLastPlayed() }
