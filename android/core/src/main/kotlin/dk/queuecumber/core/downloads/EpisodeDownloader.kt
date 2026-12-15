@@ -49,7 +49,8 @@ object DownloadRules {
 /**
  * Fetches one episode file into [folder]: https only, redirects followed
  * only to https, no cookies or cache, the app's plain User-Agent. Writes
- * to a temporary file first, so a half-finished download is never played.
+ * to a temporary file of its own first, so a half-finished download is
+ * never played.
  * Blocking; [isCancelled] is checked as it goes.
  */
 class EpisodeDownloader(
@@ -67,7 +68,9 @@ class EpisodeDownloader(
     fun download(url: String, fileName: String, isCancelled: () -> Boolean = { false }, onProgress: (Long, Long?) -> Unit = { _, _ -> }): Long {
         var target = secure(url) ?: throw Failed("not an http(s) address")
         folder.mkdirs()
-        val partial = File(folder, "$fileName.part")
+        // Each attempt writes its own temporary file: a cancelled attempt
+        // still winding down must not delete the one replacing it.
+        val partial = File.createTempFile("$fileName.", ".part", folder)
         try {
             repeat(MAX_REDIRECTS + 1) {
                 val connection = URI(target).toURL().openConnection() as HttpURLConnection

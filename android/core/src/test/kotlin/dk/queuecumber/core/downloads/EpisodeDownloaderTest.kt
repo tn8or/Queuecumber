@@ -70,11 +70,61 @@ class EpisodeDownloaderTest {
             assertEquals(body.size.toLong(), downloader.download(url, "a.mp3", onProgress = { done, _ -> lastProgress = done }))
             assertArrayEquals(body, File(folder, "a.mp3").readBytes())
             assertEquals(body.size.toLong(), lastProgress)
-            assertFalse(File(folder, "a.mp3.part").exists())
+            assertTrue(folder.listFiles()!!.none { it.name.endsWith(".part") })
 
             assertThrows(CancellationException::class.java) { downloader.download(url, "b.mp3", isCancelled = { true }) }
             assertFalse(File(folder, "b.mp3").exists())
-            assertFalse(File(folder, "b.mp3.part").exists())
+            assertTrue(folder.listFiles()!!.none { it.name.endsWith(".part") })
+        } finally {
+            server.stop(0)
+            folder.deleteRecursively()
+        }
+    }
+
+    @Test fun aCancelledAttemptDoesNotSpoilTheOneReplacingIt() {
+        // Served slowly, so the two attempts overlap.
+        val chunk = ByteArray(30_000) { 7 }
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/slow.mp3") { exchange ->
+            exchange.sendResponseHeaders(200, chunk.size * 10L)
+            exchange.responseBody.use { out ->
+                repeat(10) {
+                    out.write(chunk)
+                    out.flush()
+                    Thread.sleep(50)
+                }
+            }
+        }
+        server.executor = java.util.concurrent.Executors.newFixedThreadPool(2)
+        server.start()
+        val folder = Files.createTempDirectory("dl").toFile()
+        try {
+            val url = "http://127.0.0.1:${server.address.port}/slow.mp3"
+            val downloader = EpisodeDownloader("1.0", folder, allowPlainHttpForTests = true)
+            val firstStarted = java.util.concurrent.CountDownLatch(1)
+            val secondStarted = java.util.concurrent.CountDownLatch(1)
+            val cancelFirst = java.util.concurrent.atomic.AtomicBoolean(false)
+            val first = Thread {
+                runCatching {
+                    downloader.download(url, "e.mp3", isCancelled = { cancelFirst.get() }, onProgress = { _, _ -> firstStarted.countDown() })
+                }
+            }
+            first.start()
+            firstStarted.await()
+            var secondResult: Result<Long>? = null
+            val second = Thread {
+                secondResult = runCatching {
+                    downloader.download(url, "e.mp3", onProgress = { _, _ -> secondStarted.countDown() })
+                }
+            }
+            second.start()
+            secondStarted.await()
+            cancelFirst.set(true)
+            first.join()
+            second.join()
+            assertEquals(chunk.size * 10L, secondResult!!.getOrThrow())
+            assertEquals(chunk.size * 10L, File(folder, "e.mp3").length())
+            assertTrue(folder.listFiles()!!.none { it.name.endsWith(".part") })
         } finally {
             server.stop(0)
             folder.deleteRecursively()
