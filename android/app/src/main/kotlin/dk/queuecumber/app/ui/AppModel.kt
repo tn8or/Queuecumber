@@ -17,6 +17,8 @@ import dk.queuecumber.core.feeds.FeedFetchError
 import dk.queuecumber.core.feeds.FeedFetcher
 import dk.queuecumber.core.feeds.FeedUrlError
 import dk.queuecumber.core.net.UrlConnectionTransport
+import dk.queuecumber.core.downloads.DownloadSettings
+import dk.queuecumber.core.playback.PlaybackSettings
 import dk.queuecumber.core.playback.SleepTimer
 import dk.queuecumber.core.queue.ListPick
 import dk.queuecumber.core.queue.QueueMaintainer
@@ -25,6 +27,7 @@ import dk.queuecumber.core.refresh.asSource
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
 import dk.queuecumber.core.storage.Episode
+import dk.queuecumber.core.storage.HeardTopic
 import dk.queuecumber.core.storage.ListeningEventKind
 import dk.queuecumber.core.storage.ListeningSource
 import dk.queuecumber.core.storage.PlayState
@@ -33,6 +36,8 @@ import dk.queuecumber.core.storage.QueuePlacement
 import dk.queuecumber.core.storage.addToQueue
 import dk.queuecumber.core.storage.deleteDownload
 import dk.queuecumber.core.storage.downloadStates
+import dk.queuecumber.core.storage.episodes
+import dk.queuecumber.core.storage.heardTopics
 import dk.queuecumber.core.storage.markCompleted
 import dk.queuecumber.core.storage.markUnplayed
 import dk.queuecumber.core.storage.playStates
@@ -63,6 +68,8 @@ data class LibrarySnapshot(
     val listEpisodes: Map<String, Episode> = emptyMap(),
     val downloads: Map<String, DownloadRecord> = emptyMap(),
     val playStates: Map<String, PlayState> = emptyMap(),
+    /** The topics of what you've played, most recent first (Profile). */
+    val heardTopics: List<HeardTopic> = emptyList(),
     /** Shown before the first read finishes, so empty lists don't flash "nothing here". */
     val loaded: Boolean = false,
 ) {
@@ -165,6 +172,7 @@ class AppModel(private val app: QueuecumberApplication) {
             listEpisodes = listEpisodes,
             downloads = library.downloadStates(keys),
             playStates = library.playStates(keys),
+            heardTopics = library.heardTopics(),
             loaded = true,
         )
     }
@@ -174,6 +182,36 @@ class AppModel(private val app: QueuecumberApplication) {
         val episodes = library.episodes(podcastKey)
         val keys = episodes.map { it.key }
         return Triple(episodes, library.downloadStates(keys), library.playStates(keys))
+    }
+
+    /** Episodes of your shows about [topic], newest first, with their states. Blocking: call it off the main thread. */
+    fun topicPage(topic: String): Triple<List<Episode>, Map<String, DownloadRecord>, Map<String, PlayState>> {
+        val episodes = library.episodes(matchingTopic = topic)
+        val keys = episodes.map { it.key }
+        return Triple(episodes, library.downloadStates(keys), library.playStates(keys))
+    }
+
+    // Settings
+
+    var playbackSettings by mutableStateOf(app.settings.playback)
+        private set
+    var downloadSettings by mutableStateOf(app.settings.downloads)
+        private set
+
+    fun updatePlayback(change: (PlaybackSettings) -> PlaybackSettings) {
+        val updated = change(playbackSettings)
+        playbackSettings = updated
+        app.settings.playback = updated
+        playback.settings = updated
+        app.graph.sessionPlayer.settingsChanged()
+    }
+
+    fun updateDownloads(change: (DownloadSettings) -> DownloadSettings) {
+        val updated = change(downloadSettings)
+        downloadSettings = updated
+        app.settings.downloads = updated
+        // The rules changed (Wi-Fi only, how much, how long): the downloads follow.
+        Background.syncDownloads(app)
     }
 
     private fun updatePlayer() {
@@ -205,8 +243,8 @@ class AppModel(private val app: QueuecumberApplication) {
     /** The ExoPlayer itself, for a video's picture. */
     val videoPlayer: androidx.media3.common.Player get() = app.graph.engine.player
 
-    val skipBackSeconds: Int get() = playback.settings.skipBack.toInt()
-    val skipForwardSeconds: Int get() = playback.settings.skipForward.toInt()
+    val skipBackSeconds: Int get() = playbackSettings.skipBack.toInt()
+    val skipForwardSeconds: Int get() = playbackSettings.skipForward.toInt()
 
     private fun afterPlayback(action: () -> Unit) {
         runCatching(action).onFailure { problem = R.string.problem_play }

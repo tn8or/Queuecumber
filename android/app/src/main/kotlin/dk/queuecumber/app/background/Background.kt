@@ -53,11 +53,8 @@ object Background {
         WorkManager.getInstance(context).enqueueUniqueWork(SYNC_DOWNLOADS, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
-    /**
-     * The download settings. Defaults until the settings screen arrives
-     * (POD-38); kept here so the workers and that screen read one place.
-     */
-    fun downloadSettings(@Suppress("UNUSED_PARAMETER") context: Context): DownloadSettings = DownloadSettings()
+    /** The download settings from the Profile tab. */
+    fun downloadSettings(context: Context): DownloadSettings = context.app.settings.downloads
 
     internal val Context.app: QueuecumberApplication
         get() = applicationContext as QueuecumberApplication

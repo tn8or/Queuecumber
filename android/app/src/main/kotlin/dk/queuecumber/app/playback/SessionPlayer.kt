@@ -41,6 +41,9 @@ class SessionPlayer(
             .build()
     }
 
+    /** The skip settings changed: the session and notification pick up the new increments. */
+    fun settingsChanged() = invalidateState()
+
     override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
         val playback = controller()
         when {
