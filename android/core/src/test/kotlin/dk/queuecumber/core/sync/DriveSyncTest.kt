@@ -251,6 +251,28 @@ class DriveSyncTest {
         assertEquals(listOf("one"), b.queue().map { it.episodeKey })
     }
 
+    @Test fun aCompactionThatFailedHalfWayLosesNothing() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        a.savePosition(1.0, "e1")
+        syncA.sync()
+        syncB.sync()
+        for (round in 2..6) {
+            a.savePosition(round.toDouble(), "e$round")
+            syncA.sync()
+        }
+        // A writes its copy, but Drive refuses the deletes...
+        val refusing = object : RemoteFolder by folder {
+            override fun delete(file: RemoteFile) = throw java.io.IOException("refused")
+        }
+        DriveSync(a, refusing, SyncCrypto(key), compactAfter = 0).sync()
+        assertTrue(folder.names().any { it.startsWith("s-") })
+        // ...except one in the middle, which went through.
+        folder.delete(folder.list().filter { it.name.startsWith("c-") }.sortedBy { it.name }[2])
+        syncB.sync()
+        for (round in 1..6) assertEquals("e$round", round.toDouble(), b.playState("e$round")!!.position, 0.0)
+    }
+
     @Test fun anotherKeyStopsTheSync() {
         val (a, syncA) = device()
         a.savePosition(1.0, "e")

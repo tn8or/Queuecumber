@@ -175,8 +175,11 @@ class DriveSync(
         val changes = files.filter { it.first.kind == Kind.Changes }.sortedBy { it.first.seq }
         val snapshot = files.filter { it.first.kind == Kind.Snapshot }.maxByOrNull { it.first.seq }
         var received = 0
-        // The next change file is gone: it's in the copy.
-        if (snapshot != null && snapshot.first.seq > readUpTo && changes.none { it.first.seq == readUpTo + 1 }) {
+        // Some change file up to the copy is gone (compacted, or a delete
+        // that half-failed): read the copy. Reading it when nothing was
+        // missing does no harm, since older versions never win.
+        val present = changes.map { it.first.seq }.toSet()
+        if (snapshot != null && snapshot.first.seq > readUpTo && (readUpTo + 1..snapshot.first.seq).any { it !in present }) {
             received += apply(snapshot.second, now)
             readUpTo = snapshot.first.seq
             library.setSyncValue(readUpTo.toString().toByteArray(Charsets.UTF_8), READ + device)
@@ -254,9 +257,12 @@ class DriveSync(
             // Deletions, so a device reading the copy deletes them too.
             versions.filterKeys { it !in present }.map { (key, at) -> SyncRecord(key.first, key.second, at, null) }
         folder.create(Name(Kind.Snapshot, me, seq).toString(), crypto.seal(SyncCodec.encode(records)))
-        for ((name, file) in all) {
-            val covered = (name.kind == Kind.Changes && name.seq <= seq) || (name.kind == Kind.Snapshot && name.seq < seq)
-            if (covered) runCatching { folder.delete(file) }
+        // Oldest first, stopping at a failure, so what's left is always a run up to the copy.
+        val covered = all.filter { (name, _) ->
+            (name.kind == Kind.Changes && name.seq <= seq) || (name.kind == Kind.Snapshot && name.seq < seq)
+        }.sortedWith(compareBy({ it.first.seq }, { it.first.kind }))
+        for ((_, file) in covered) {
+            if (runCatching { folder.delete(file) }.isFailure) break
         }
     }
 
