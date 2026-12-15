@@ -42,6 +42,11 @@ dependencyResolutionManagement {
     }
 }
 
+// The plugins are pinned too (settings-gradle.lockfile).
+buildscript {
+    configurations.classpath { resolutionStrategy.activateDependencyLocking() }
+}
+
 rootProject.name = "Queuecumber"
 
 // core: everything that isn't UI, in plain Kotlin, so it is tested on the JVM

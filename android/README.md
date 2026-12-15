@@ -24,4 +24,6 @@ CI (`.github/workflows/android.yml`) runs both on GitHub's Linux runners, the in
 
 `core` runs on the JVM in tests, so Android lint never sees it: `:core:test` first runs Animal Sniffer against Android 10's API (minSdk 29), which fails the build on a Java call older Androids don't have.
 
+Dependency versions are locked: `gradle.lockfile` per module, `buildscript-gradle.lockfile` (plugins) and `settings-gradle.lockfile`. After changing a dependency, run `./gradlew lockDependencies --write-locks` and commit the lock files.
+
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
