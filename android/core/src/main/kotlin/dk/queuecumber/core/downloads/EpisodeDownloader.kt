@@ -68,6 +68,7 @@ class EpisodeDownloader(
     fun download(url: String, fileName: String, isCancelled: () -> Boolean = { false }, onProgress: (Long, Long?) -> Unit = { _, _ -> }): Long {
         var target = secure(url) ?: throw Failed("not an http(s) address")
         folder.mkdirs()
+        sweepStalePartials()
         // Each attempt writes its own temporary file: a cancelled attempt
         // still winding down must not delete the one replacing it.
         val partial = File.createTempFile("$fileName.", ".part", folder)
@@ -118,10 +119,22 @@ class EpisodeDownloader(
         }
     }
 
+    /**
+     * Deletes temporary files left by attempts that died with the process
+     * (force-stop, reboot), where `finally` never ran. One still being
+     * written changes with every chunk, and a stalled read gives up after
+     * [timeoutMillis], so an hour without a change means nobody owns it.
+     */
+    fun sweepStalePartials(now: Long = System.currentTimeMillis()) {
+        folder.listFiles { file -> file.name.endsWith(".part") && now - file.lastModified() > STALE_MILLIS }
+            ?.forEach { it.delete() }
+    }
+
     private fun secure(url: String): String? =
         if (allowPlainHttpForTests && url.startsWith("http://127.0.0.1")) url else DownloadRules.secureUrl(url)
 
     private companion object {
         const val MAX_REDIRECTS = 10
+        const val STALE_MILLIS = 60 * 60 * 1000L
     }
 }

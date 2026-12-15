@@ -130,4 +130,19 @@ class EpisodeDownloaderTest {
             folder.deleteRecursively()
         }
     }
+
+    @Test fun leftoversFromAKilledAttemptAreSweptAway() {
+        val folder = Files.createTempDirectory("dl").toFile()
+        try {
+            val old = File(folder, "e.mp3.123.part").apply { writeText("x"); setLastModified(System.currentTimeMillis() - 2 * 3_600_000) }
+            val live = File(folder, "e.mp3.456.part").apply { writeText("y") }
+            val episode = File(folder, "e.mp3").apply { writeText("done"); setLastModified(System.currentTimeMillis() - 2 * 3_600_000) }
+            EpisodeDownloader("1.0", folder).sweepStalePartials()
+            assertFalse(old.exists())
+            assertTrue(live.exists())
+            assertTrue(episode.exists())
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
 }
