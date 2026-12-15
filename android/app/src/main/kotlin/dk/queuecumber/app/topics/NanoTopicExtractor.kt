@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -34,12 +35,15 @@ class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClie
             temperature = 0.2f
             maxOutputTokens = 256
         }
-        val answer = model.generateContent(request).candidates.firstOrNull()?.text
+        // Bounded, so a busy or restarting AICore can't hold up tagging.
+        val response = withTimeout(ANSWER_TIMEOUT_MILLIS) { model.generateContent(request) }
+        val answer = response.candidates.firstOrNull()?.text
             ?: throw IllegalStateException("No answer")
         ModelTopicPrompt.read(answer, known)
     }
 
     companion object {
+        private const val ANSWER_TIMEOUT_MILLIS = 30_000L
         private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         @Volatile private var downloading = false
 
