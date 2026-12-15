@@ -1,0 +1,64 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+package dk.queuecumber.app.background
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import dk.queuecumber.app.QueuecumberApplication
+import dk.queuecumber.core.downloads.DownloadSettings
+import java.util.concurrent.TimeUnit
+
+/**
+ * The work the app does in the background, through WorkManager (the
+ * counterpart of iOS's background refresh and background URLSession):
+ * refreshing feeds about once an hour while there is a network, keeping
+ * the queue ranked, and downloading what the rules say.
+ */
+object Background {
+    internal const val REFRESH = "refresh"
+    internal const val REFRESH_NOW = "refresh-now"
+    internal const val SYNC_DOWNLOADS = "sync-downloads"
+
+    /** At app start: the hourly refresh, kept if it is already scheduled, and a download sync. */
+    fun schedule(context: Context) {
+        val work = WorkManager.getInstance(context)
+        val hourly = PeriodicWorkRequestBuilder<RefreshWorker>(1, TimeUnit.HOURS)
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        work.enqueueUniquePeriodicWork(REFRESH, ExistingPeriodicWorkPolicy.KEEP, hourly)
+        syncDownloads(context)
+    }
+
+    /** Refreshes now: pull to refresh ([force]), or the shows an import just added ([only]). */
+    fun refreshNow(context: Context, force: Boolean = true, only: Set<String>? = null) {
+        val request = OneTimeWorkRequestBuilder<RefreshWorker>()
+            .setInputData(workDataOf(RefreshWorker.FORCE to force, RefreshWorker.ONLY to only?.toTypedArray()))
+            .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+            .build()
+        WorkManager.getInstance(context).enqueueUniqueWork(REFRESH_NOW, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    /** Applies the download rules to the current queue. Runs one at a time, in order. */
+    fun syncDownloads(context: Context) {
+        val request = OneTimeWorkRequestBuilder<DownloadSyncWorker>().build()
+        WorkManager.getInstance(context).enqueueUniqueWork(SYNC_DOWNLOADS, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    }
+
+    /**
+     * The download settings. Defaults until the settings screen arrives
+     * (POD-38); kept here so the workers and that screen read one place.
+     */
+    fun downloadSettings(@Suppress("UNUSED_PARAMETER") context: Context): DownloadSettings = DownloadSettings()
+
+    internal val Context.app: QueuecumberApplication
+        get() = applicationContext as QueuecumberApplication
+}
