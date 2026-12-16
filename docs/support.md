@@ -20,6 +20,9 @@ Queuecumber is made by one person in Denmark, so answers can take a few days.
 **How do I move my series from Apple Podcasts?**
 Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-series-from-apple-podcasts) walks through it.
 
+**If it's free, am I the product?**
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and nothing about what you listen to leaves your devices, so there's nothing to sell.
+
 **Do I need an account?**
 No. Queuecumber has no account and no server. iCloud sync is optional and uses your own iCloud.
 

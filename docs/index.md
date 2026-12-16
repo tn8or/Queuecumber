@@ -122,6 +122,13 @@ title: Queuecumber
     </div>
   </section>
 
+  <section class="free">
+    <span class="kicker">Free</span>
+    <h2>If it's free, am I the product?</h2>
+    <p>No. It's just good old-fashioned open source.</p>
+    <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and since nothing about what you listen to leaves your devices, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
+  </section>
+
   <section class="v1">
     <div class="v1-box">
       <div>
