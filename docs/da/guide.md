@@ -7,8 +7,6 @@ permalink: /da/guide.html
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Queuecumber er stadig under udvikling. Guiden beskriver, hvordan version 1 kommer til at virke.*
-
 ## Find serier {#find-serier}
 
 Tryk på **+** (Tilføj serier), og søg på navnet. Søgningen går til Podcast Index, eller til Apple, hvis du vælger det under **Profil › Søg**. Det er kun dine søgeord, der bliver sendt. Tryk på et resultat for at se beskrivelsen og de nyeste episoder og abonnere derfra, eller tryk på **+** ved siden af for at abonnere med det samme. Du kan også indsætte en series feed-adresse eller importere en OPML-fil fra en anden podcast-app.

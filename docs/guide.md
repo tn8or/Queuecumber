@@ -6,8 +6,6 @@ permalink: /guide.html
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Queuecumber is still being built. This guide describes how version 1 will work.*
-
 ## Finding series
 
 Tap **+** (Add Series) and search by name. The search goes to Podcast Index, or to Apple if you choose that in **Profile › Search**; only your search words are sent. Tap a result to see its description and newest episodes, and subscribe from there, or tap **+** next to it to subscribe straight away. You can also paste a series' feed address, or import an OPML file from another podcast app.
