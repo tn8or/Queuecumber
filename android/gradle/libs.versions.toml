@@ -16,6 +16,8 @@ androidx-test-runner = "1.7.0"
 androidx-sqlite = "2.7.1"
 media3 = "1.11.1"
 mlkit-genai-prompt = "1.0.0"
+play-services-auth = "22.0.0"
+play-services-blockstore = "16.4.0"
 work = "2.11.2"
 
 animalsniffer = "2.0.1"
@@ -48,6 +50,8 @@ media3-ui-compose = { module = "androidx.media3:media3-ui-compose", version.ref 
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 
+play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
+play-services-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "play-services-blockstore" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 
 [plugins]

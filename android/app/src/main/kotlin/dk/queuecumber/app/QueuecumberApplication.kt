@@ -11,6 +11,9 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaMetadata
 import dk.queuecumber.app.background.Background
+import dk.queuecumber.app.drive.DriveConnection
+import dk.queuecumber.app.drive.DriveSyncer
+import dk.queuecumber.app.drive.GoogleDriveConnection
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
@@ -45,7 +48,18 @@ class QueuecumberApplication : Application() {
     /** The Profile tab's settings, on this device only. */
     val settings: Settings by lazy { Settings(this) }
 
-    /** What the screens show and do. Main thread only, like the graph. */
+    /** Google's side of Drive sync; tests put a stand-in here before using it. */
+    var drive: DriveConnection
+        get() = driveStandIn ?: googleDrive
+        set(value) {
+            driveStandIn = value
+        }
+    @Volatile private var driveStandIn: DriveConnection? = null
+    private val googleDrive: DriveConnection by lazy { GoogleDriveConnection(this) }
+
+    /** Drive sync on this phone. */
+    val driveSyncer: DriveSyncer by lazy { DriveSyncer(this) }
+
     /** Whether Gemini Nano was ready the last time [checkTopicModel] looked. */
     @Volatile
     var topicModelReady = false
@@ -59,6 +73,7 @@ class QueuecumberApplication : Application() {
     /** How episode topics are found: Gemini Nano where the phone has it, words from the text otherwise. */
     fun topicExtractor(): TopicExtractor = if (topicModelReady) NanoTopicExtractor() else WordTopicExtractor()
 
+    /** What the screens show and do. Main thread only, like the graph. */
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
 
     val appVersion: String by lazy {

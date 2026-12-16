@@ -4,7 +4,7 @@ The Android app: native Kotlin and Jetpack Compose. It follows the same rules as
 
 - `core`: everything that isn't UI, in plain Kotlin (the counterpart of `QueuecumberKit`). Tested on the JVM, no emulator needed. `core/topics` finds episode topics like iOS's Topics module (POD-40): `TopicText` cleans the show notes the same way, and `TopicTagger` tags while the app is in front, never in the background. Android has no word-class tagger like NaturalLanguage, so `WordTopicExtractor` (names, title words, recurring words, feed keywords) stands in for `LanguageTopicExtractor`; Where the phone has Gemini Nano, `app/topics/NanoTopicExtractor` asks it through ML Kit's Prompt API (`ModelTopicPrompt`: iOS's instructions, a JSON answer), with word analysis as the fallback. ML Kit logs its use through Google's data transport library; the manifest removes that library's upload backend, so nothing is sent, and `NoUsageLoggingTest` fails if a dependency brings one back.
 - `core/storage`: the database, with the same tables, columns, migrations and sync triggers as the iOS app's `Storage` (GRDB there; Google's `androidx.sqlite` driver with SQLite built in here, so every Android version runs the same SQLite). Dates are stored as GRDB stores them, UTC text with milliseconds.
-- `core/sync`: optional sync through the user's own Google Drive app folder (POD-41), on the iCloud sync's model: shows, play states, the history and the shared queue, the later change wins per record. Drive has no sync engine, so `DriveSync` appends change files per device, reads the others' in order, and replaces its own old files with one full copy now and then. Each record keeps its version (`syncRecord`), so files read out of order never undo a later change. Everything is encrypted on the device with AES-256-GCM (`SyncCrypto`) before it goes to Drive.
+- `core/sync`: optional sync through the user's own Google Drive app folder (POD-41), on the iCloud sync's model: shows, play states, the history and the shared queue, the later change wins per record. Drive has no sync engine, so `DriveSync` appends change files per device, reads the others' in order, and replaces its own old files with one full copy now and then. Each record keeps its version (`syncRecord`), so files read out of order never undo a later change. Everything is encrypted on the device with AES-256-GCM (`SyncCrypto`) before it goes to Drive. A marker file (`k-<id>.qcsync`, sealed with the key) names the folder's data: a phone joining checks its key against it, and a phone whose marker is gone stops, because the data was removed. `DriveAppFolder` talks to Drive's REST API with plain HTTPS (no Google client library), asking only for the `drive.appdata` scope. Up Next is shared only when that setting is on, as on iOS. `SyncKeyCode` writes the key as a code to type on another phone.
 - `core/queue`: Up Next: the ranking, the Topics and Suggestions lists, the replay that measures a ranking against history, and `QueueMaintainer`, which rebuilds the stored queue. The same rules and numbers as `QueuecumberKit`'s `Queue`, held together by `shared-tests/queue`.
 - `core/playback`: `PlaybackController`, the iOS controller ported with its tests: where you are, what you finished or skipped, speed per show, sleep timer, restoring the last episode. It drives a `PlayerEngine`.
 - `core/downloads` and `core/refresh`: the download rules (`DownloadPlanner`, `DownloadCoordinator`, `DownloadReconciler`) and the feed refresh (`FeedRefresher`, `RefreshSchedule`), ported from iOS with their tests, plus `EpisodeDownloader`, which fetches an episode over https only.
@@ -30,6 +30,18 @@ The Podcast Index API key comes from the environment or a Gradle property (`PODC
 Dependency versions are locked: `gradle.lockfile` per module, `buildscript-gradle.lockfile` (plugins) and `settings-gradle.lockfile`. After changing a dependency, run `./gradlew lockDependencies --write-locks` and commit the lock files.
 
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
+
+## Google Drive sync (POD-41)
+
+`app/drive` gets a `drive.appdata` access token from Google's Identity authorization client and keeps the sync key in Block Store, which backs it up end-to-end encrypted and brings it to a new phone restored from the old one; a phone set up without that gets the key by typing the code from Profile on the other phone. `DriveSyncWorker` syncs when the app comes to the front or leaves it, shortly after changes and pauses, and with the hourly refresh.
+
+The app holds no OAuth client id: Google matches the app by its package name and signing certificate. So, once, in a Google Cloud project of your own:
+
+1. Enable the Google Drive API.
+2. Set up the OAuth consent screen (external, app name Queuecumber, the privacy page) with the scope `.../auth/drive.appdata`. It is a non-sensitive scope, so Google needs no verification.
+3. Create OAuth client ids of type Android for `dk.queuecumber.app` with the SHA-1 of each certificate the app is signed with: the debug key, the upload key and Play's app signing key (Play Console, App integrity).
+
+Until then, turning sync on fails with "Couldn't turn on Drive sync"; the tests stand in for Google (`FakeDriveConnection`).
 
 ## Releasing (POD-42)
 

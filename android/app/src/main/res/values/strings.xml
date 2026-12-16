@@ -154,4 +154,31 @@
         <item quantity="one">The series couldn\'t be added.</item>
         <item quantity="other">None of the %1$d series could be added.</item>
     </plurals>
+    <string name="google_drive" translatable="false">Google Drive</string>
+    <string name="drive_sync">Sync with Google Drive</string>
+    <string name="drive_share_queue">Share Up Next between phones</string>
+    <string name="drive_connecting">Connecting…</string>
+    <string name="drive_last_sync">Synced %1$s</string>
+    <string name="drive_not_synced">Not synced yet</string>
+    <string name="drive_problem_sign_in">Google no longer gives Queuecumber access to Drive. Turn sync off and on again.</string>
+    <string name="drive_problem_key">This phone hasn\'t got the key to the data in Drive. Enter the code from another phone.</string>
+    <string name="drive_problem_removed">Drive sync was turned off because its data was removed from Drive. Your library on this phone is unchanged.</string>
+    <string name="drive_problem_offline">Couldn\'t reach Drive. It tries again by itself.</string>
+    <string name="drive_problem_failed">Drive sync ran into a problem. It tries again by itself.</string>
+    <string name="drive_show_code">Show Key Code</string>
+    <string name="drive_enter_code">Enter Key Code</string>
+    <string name="drive_enter_code_text">Drive already has data from another phone, encrypted with its key. On that phone, open Profile and tap Show Key Code, then type the code here.</string>
+    <string name="drive_code_field">Code</string>
+    <string name="drive_use_code">Use Code</string>
+    <string name="drive_code_bad">That isn\'t a whole code. Check for typos.</string>
+    <string name="drive_code_wrong">That code is for other data than what\'s in Drive.</string>
+    <string name="drive_code_title">Key Code</string>
+    <string name="drive_code_text">Type this on another phone if it didn\'t get the key with its backup. With the code and your Google account, the synced data can be read, so keep it to yourself.</string>
+    <string name="drive_code_not_backed_up">This phone can\'t back the key up end-to-end encrypted (that needs a screen lock), so a new phone won\'t get it by itself: use the code.</string>
+    <string name="drive_remove">Remove Drive Data</string>
+    <string name="drive_remove_title">Remove Queuecumber\'s data from Google Drive?</string>
+    <string name="drive_remove_text">Sync turns off on all your phones. What\'s on each phone stays.</string>
+    <string name="drive_footer">Your series, what you\'ve played and your listening history sync through a hidden app folder in your own Google Drive, encrypted on the phone first, so Google can\'t read them. Downloads stay on each phone. The key follows Google\'s backup to a new phone. With Up Next shared, every phone that shares it plays from the same list.</string>
+    <string name="drive_setup_failed">Couldn\'t turn on Drive sync. Check the connection and try again.</string>
+    <string name="drive_remove_failed">Couldn\'t remove the Drive data. Check the connection and try again.</string>
 </resources>

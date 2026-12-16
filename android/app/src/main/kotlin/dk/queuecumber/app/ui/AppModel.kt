@@ -4,6 +4,8 @@
 
 package dk.queuecumber.app.ui
 
+import android.content.Intent
+import android.content.IntentSender
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +16,9 @@ import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.background.Background
 import dk.queuecumber.app.background.DownloadWorker
+import dk.queuecumber.app.drive.Authorization
+import dk.queuecumber.app.drive.DriveProblem
+import dk.queuecumber.app.drive.DriveSetup
 import dk.queuecumber.core.feeds.FeedFetchError
 import dk.queuecumber.core.feeds.FeedFetcher
 import dk.queuecumber.core.feeds.FeedUrlError
@@ -59,11 +64,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.Instant
 
 /** Everything a list shows, read from the library in one go off the main thread. */
 data class LibrarySnapshot(
@@ -99,6 +106,25 @@ data class PlayerState(
     val speed: Double = 1.0,
     val sleepTimer: SleepTimer? = null,
 )
+
+/** Drive sync as Profile shows it. */
+data class DriveState(
+    val enabled: Boolean = false,
+    val shareQueue: Boolean = false,
+    val lastSync: Instant? = null,
+    val problem: DriveProblem? = null,
+)
+
+/** A step of turning Drive sync on that needs the screen. */
+sealed interface DriveStep {
+    data object Working : DriveStep
+
+    /** Google's screen for giving the app access to its Drive folder. */
+    data class Consent(val screen: IntentSender) : DriveStep
+
+    /** The code from another phone; [error] when the last one didn't fit. */
+    data class Code(val error: DriveSetup?) : DriveStep
+}
 
 /**
  * What the screens show and what they do: the Android counterpart of the
@@ -144,6 +170,7 @@ class AppModel(private val app: QueuecumberApplication) {
         graph.onQueueChange { reload() }
         updatePlayer()
         reload()
+        readDrive()
         // A refresh or a download finished in the background: show it.
         val work = WorkManager.getInstance(app)
         scope.launch {
@@ -151,7 +178,11 @@ class AppModel(private val app: QueuecumberApplication) {
                 work.getWorkInfosByTagFlow(DownloadWorker.TAG),
                 work.getWorkInfosForUniqueWorkFlow(Background.REFRESH),
                 work.getWorkInfosForUniqueWorkFlow(Background.REFRESH_NOW),
-            ).debounce(500).collect { reload() }
+                work.getWorkInfosForUniqueWorkFlow(Background.SYNC_DRIVE),
+            ).debounce(500).collect {
+                reload()
+                readDrive()
+            }
         }
     }
 
@@ -296,7 +327,10 @@ class AppModel(private val app: QueuecumberApplication) {
 
     private fun updatePlayer() {
         val playback = playback
+        val wasPlaying = player.isPlaying
         player = PlayerState(playback.current, playback.isPlaying, playback.speed, playback.sleepTimer)
+        // Paused: where it stopped reaches the other phones, to go on from there.
+        if (wasPlaying && !playback.isPlaying) syncDriveSoon()
     }
 
     // Player
@@ -427,16 +461,133 @@ class AppModel(private val app: QueuecumberApplication) {
         }
     }
 
-    /** The app came to the front: find topics while it's there. */
+    /** The app came to the front: find topics while it's there, and fetch what the other phones did. */
     fun cameToFront() {
         inFront = true
         tagTopics()
+        Background.syncDrive(app)
     }
 
-    /** The app left the front: stop finding topics after the episode it's on. */
+    /** The app left the front: stop finding topics after the episode it's on, and send what changed. */
     fun wentToBackground() {
         inFront = false
         tagging?.cancel()
+        Background.syncDrive(app)
+    }
+
+    // Google Drive sync
+
+    var drive by mutableStateOf(DriveState())
+        private set
+
+    /** The step of turning Drive sync on that the screen must show, if any. */
+    var driveStep by mutableStateOf<DriveStep?>(null)
+        private set
+
+    private var driveSoon: Job? = null
+
+    private fun readDrive() {
+        val settings = app.settings
+        drive = DriveState(settings.driveEnabled, settings.driveShareQueue, settings.driveLastSync, settings.driveProblem)
+    }
+
+    /** Syncs shortly, once for a burst of changes. */
+    private fun syncDriveSoon() {
+        if (!drive.enabled) return
+        driveSoon?.cancel()
+        driveSoon = scope.launch {
+            delay(DRIVE_DELAY_MILLIS)
+            Background.syncDrive(app)
+        }
+    }
+
+    /** Turns Drive sync on: Google's access screen if needed, then the key. */
+    fun turnOnDrive() {
+        if (driveStep != null) return
+        driveStep = DriveStep.Working
+        scope.launch {
+            val access = runCatching { app.drive.authorize() }.getOrNull()
+            when (access) {
+                null -> driveFailed()
+                Authorization.Granted -> connectDrive()
+                is Authorization.NeedsConsent -> driveStep = DriveStep.Consent(access.screen)
+            }
+        }
+    }
+
+    /** Google's access screen closed; [data] says whether the user agreed. */
+    fun driveConsentDone(data: Intent?) {
+        driveStep = DriveStep.Working
+        scope.launch {
+            if (app.drive.authorized(data)) connectDrive() else driveStep = null
+        }
+    }
+
+    /** The code shown on another phone, for when the key didn't come along. */
+    fun enterDriveCode(code: String) {
+        driveStep = DriveStep.Working
+        scope.launch { afterDriveSetup(withContext(Dispatchers.IO) { app.driveSyncer.useCode(code) }) }
+    }
+
+    /** Sync is on but this phone lacks the key: ask for the code. */
+    fun askForDriveCode() {
+        if (driveStep == null) driveStep = DriveStep.Code(null)
+    }
+
+    fun cancelDriveSetup() {
+        driveStep = null
+    }
+
+    private suspend fun connectDrive() = afterDriveSetup(withContext(Dispatchers.IO) { app.driveSyncer.connect() })
+
+    private fun afterDriveSetup(setup: DriveSetup) {
+        when (setup) {
+            DriveSetup.Ready -> {
+                driveStep = null
+                readDrive()
+                reload()
+                // Series from the other phones need their episodes.
+                Background.refreshNow(app, force = false)
+            }
+            DriveSetup.NeedsCode -> driveStep = DriveStep.Code(null)
+            DriveSetup.BadCode, DriveSetup.WrongCode -> driveStep = DriveStep.Code(setup)
+            DriveSetup.Failed -> driveFailed()
+        }
+    }
+
+    private fun driveFailed() {
+        driveStep = null
+        problem = R.string.drive_setup_failed
+        readDrive()
+    }
+
+    fun turnOffDrive() {
+        app.driveSyncer.turnOff()
+        readDrive()
+    }
+
+    fun shareQueueOnDrive(on: Boolean) {
+        scope.launch {
+            withContext(Dispatchers.IO) { app.driveSyncer.shareQueue(on) }
+            readDrive()
+            reload()
+            Background.syncDrive(app)
+        }
+    }
+
+    /** The key as a code to type on another phone. */
+    suspend fun driveKeyCode(): String? = withContext(Dispatchers.IO) { app.driveSyncer.keyCode() }
+
+    /** Whether the key follows Google's backup to a new phone. */
+    suspend fun driveKeyFollows(): Boolean = withContext(Dispatchers.IO) { runCatching { app.drive.keyFollowsToNewPhone() }.getOrDefault(false) }
+
+    /** Deletes the app's data in Drive, for every phone, and the app's access to Drive. */
+    fun removeDriveData() {
+        scope.launch {
+            val removed = withContext(Dispatchers.IO) { app.driveSyncer.removeEverything() }
+            if (removed) runCatching { app.drive.revoke() } else problem = R.string.drive_remove_failed
+            readDrive()
+        }
     }
 
     /**
@@ -507,9 +658,13 @@ class AppModel(private val app: QueuecumberApplication) {
     private fun afterWrite() {
         reload()
         Background.syncDownloads(app)
+        syncDriveSoon()
     }
 
     private companion object {
+        /** How long to wait for more changes before a sync. */
+        const val DRIVE_DELAY_MILLIS = 3_000L
+
         /** Episodes tagged per run of the tagger, between list updates. */
         const val TAGGING_BATCH = 40
         /** At most this many batches each time the app comes to the front. */

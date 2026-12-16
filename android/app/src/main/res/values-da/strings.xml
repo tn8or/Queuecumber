@@ -151,4 +151,30 @@
         <item quantity="one">Serien kunne ikke tilføjes.</item>
         <item quantity="other">Ingen af de %1$d serier kunne tilføjes.</item>
     </plurals>
+    <string name="drive_sync">Synkroniser med Google Drive</string>
+    <string name="drive_share_queue">Del Up Next mellem telefoner</string>
+    <string name="drive_connecting">Forbinder…</string>
+    <string name="drive_last_sync">Synkroniseret %1$s</string>
+    <string name="drive_not_synced">Ikke synkroniseret endnu</string>
+    <string name="drive_problem_sign_in">Google giver ikke længere Queuecumber adgang til Drive. Slå synkronisering fra og til igen.</string>
+    <string name="drive_problem_key">Telefonen har ikke nøglen til dataene i Drive. Indtast koden fra en anden telefon.</string>
+    <string name="drive_problem_removed">Drive-synkronisering blev slået fra, fordi dataene blev fjernet fra Drive. Dit bibliotek på telefonen er uændret.</string>
+    <string name="drive_problem_offline">Kunne ikke nå Drive. Den prøver igen af sig selv.</string>
+    <string name="drive_problem_failed">Drive-synkronisering løb ind i et problem. Den prøver igen af sig selv.</string>
+    <string name="drive_show_code">Vis nøglekode</string>
+    <string name="drive_enter_code">Indtast nøglekode</string>
+    <string name="drive_enter_code_text">Drive har allerede data fra en anden telefon, krypteret med dens nøgle. Åbn Profil på den telefon, tryk på Vis nøglekode, og skriv koden her.</string>
+    <string name="drive_code_field">Kode</string>
+    <string name="drive_use_code">Brug kode</string>
+    <string name="drive_code_bad">Det er ikke en hel kode. Tjek for slåfejl.</string>
+    <string name="drive_code_wrong">Koden hører til andre data end dem i Drive.</string>
+    <string name="drive_code_title">Nøglekode</string>
+    <string name="drive_code_text">Skriv den på en anden telefon, hvis den ikke fik nøglen med sin backup. Med koden og din Google-konto kan de synkroniserede data læses, så hold den for dig selv.</string>
+    <string name="drive_code_not_backed_up">Telefonen kan ikke tage backup af nøglen med end-to-end-kryptering (det kræver skærmlås), så en ny telefon får den ikke af sig selv: brug koden.</string>
+    <string name="drive_remove">Fjern Drive-data</string>
+    <string name="drive_remove_title">Fjern Queuecumbers data fra Google Drive?</string>
+    <string name="drive_remove_text">Synkronisering slås fra på alle dine telefoner. Det, der er på hver telefon, bliver.</string>
+    <string name="drive_footer">Dine serier, hvad du har hørt, og din lyttehistorik synkroniseres gennem en skjult app-mappe i dit eget Google Drive, krypteret på telefonen først, så Google ikke kan læse dem. Downloads bliver på hver telefon. Nøglen følger Googles backup til en ny telefon. Med delt Up Next afspiller alle telefoner, der deler den, fra samme liste.</string>
+    <string name="drive_setup_failed">Kunne ikke slå Drive-synkronisering til. Tjek forbindelsen, og prøv igen.</string>
+    <string name="drive_remove_failed">Kunne ikke fjerne Drive-dataene. Tjek forbindelsen, og prøv igen.</string>
 </resources>
