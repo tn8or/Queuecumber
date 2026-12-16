@@ -128,14 +128,13 @@ class AppModel(private val app: QueuecumberApplication) {
     private var reloading = false
     private var reloadAgain = false
 
-    /** Finds episode topics on this device; the model where the phone has one. */
-    private val tagger by lazy { TopicTagger(library, app.topicExtractor()) }
     private var tagging: Job? = null
     private var retagRequested = false
     private var inFront = false
 
-    /** True when topics come from the on-device model, for Profile. */
-    val topicsFromModel: Boolean get() = tagger.usesModel
+    /** True when topics come from the on-device model (Gemini Nano), for Profile. */
+    var topicsFromModel by mutableStateOf(false)
+        private set
 
     /** Starts following the player and the background work. Call once, on the main thread. */
     @OptIn(FlowPreview::class)
@@ -450,6 +449,10 @@ class AppModel(private val app: QueuecumberApplication) {
         tagging = scope.launch {
             var cancelled = false
             try {
+                // Gemini Nano where the phone has it (looked up each time: it may have just downloaded).
+                withContext(Dispatchers.IO) { app.checkTopicModel() }
+                val tagger = TopicTagger(library, app.topicExtractor())
+                topicsFromModel = tagger.usesModel
                 for (batch in 0 until TAGGING_BATCHES) {
                     val tagged = withContext(Dispatchers.IO) {
                         val job = coroutineContext[Job]

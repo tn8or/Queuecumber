@@ -88,6 +88,10 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.ui.compose)
     implementation(libs.work.runtime)
+    // Gemini Nano on the phone, for episode topics (POD-40). Its usage
+    // logging to Google is switched off in AndroidManifest.xml (no upload
+    // backend) and checked by NoUsageLoggingTest.
+    implementation(libs.mlkit.genai.prompt)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
