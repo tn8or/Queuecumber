@@ -265,6 +265,16 @@ fun Library.resetSync() {
     queueEverythingForSync()
 }
 
+/**
+ * Forgets this device's identity in the sync folder (its id, file numbers
+ * and read positions), for a library restored from a backup onto another
+ * phone: two phones must never write under one id. The records' versions
+ * stay; what's waiting to be sent stays waiting.
+ */
+fun Library.forgetSyncIdentity() = database.write { db ->
+    db.execute("DELETE FROM syncState WHERE key LIKE 'drive.%'")
+}
+
 // Helpers
 
 private fun readChange(row: Row) = SyncChange(enumOf(row.text("recordType")), row.text("recordID"), row.long("seq"), row.instant("changedAt"))

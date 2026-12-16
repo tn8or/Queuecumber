@@ -21,13 +21,16 @@ import dk.queuecumber.core.playback.PlaybackController
 import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
+import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.topics.TopicExtractor
 import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
 
 class QueuecumberApplication : Application() {
     /** The library, for every part of the app; opened once, on first use, from any thread. */
-    val library: Library by lazy { Library.open(getDatabasePath(DATABASE).apply { parentFile?.mkdirs() }.path) }
+    val library: Library by lazy {
+        Library.open(getDatabasePath(DATABASE).apply { parentFile?.mkdirs() }.path).also(::forgetRestoredSyncIdentity)
+    }
 
     /** Playback: built on first use, on the main thread. */
     val graph: AppGraph by lazy { AppGraph(this, library) }
@@ -59,8 +62,23 @@ class QueuecumberApplication : Application() {
         Background.schedule(this)
     }
 
+    /**
+     * The library comes with backups and phone transfers, the no-backup
+     * folder never does. A library without this install's marker there was
+     * restored (or is new): it gets a sync identity of its own.
+     */
+    private fun forgetRestoredSyncIdentity(library: Library) {
+        val marker = File(noBackupFilesDir, INSTALLATION_MARKER)
+        if (marker.exists()) return
+        runCatching {
+            library.forgetSyncIdentity()
+            marker.createNewFile()
+        }
+    }
+
     private companion object {
         const val DATABASE = "library.sqlite"
+        const val INSTALLATION_MARKER = "installation"
     }
 }
 

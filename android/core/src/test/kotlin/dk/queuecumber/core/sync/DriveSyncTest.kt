@@ -21,6 +21,8 @@ import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.queueEverythingForSync
 import dk.queuecumber.core.storage.record
 import dk.queuecumber.core.storage.resetSync
+import dk.queuecumber.core.storage.forgetSyncIdentity
+import dk.queuecumber.core.storage.knownVersions
 import dk.queuecumber.core.storage.savePosition
 import dk.queuecumber.core.storage.setQueue
 import org.junit.Assert.assertArrayEquals
@@ -224,5 +226,19 @@ class SyncCryptoTest {
         assertArrayEquals(one, two)
         assertEquals(32, one.size)
         assertTrue(!one.contentEquals(SyncCrypto.keyFromPassphrase("pickled cucumber".toCharArray(), salt, iterations = 1_000)))
+    }
+}
+
+class SyncIdentityTest {
+    @Test fun aRestoredLibraryGetsANewIdButKeepsItsVersions() {
+        val folder = MemoryFolder()
+        val library = Library.inMemory()
+        val sync = DriveSync(library, folder, SyncCrypto(SyncCrypto.newKey()))
+        library.savePosition(1.0, "e")
+        sync.sync()
+        val id = sync.deviceId
+        library.forgetSyncIdentity()
+        assertTrue(sync.deviceId != id)
+        assertTrue(library.knownVersions().isNotEmpty())
     }
 }
