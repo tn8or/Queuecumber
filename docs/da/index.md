@@ -126,6 +126,13 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
     </div>
   </section>
 
+  <section class="free">
+    <span class="kicker">Gratis</span>
+    <h2>Hvis den er gratis, er jeg så produktet?</h2>
+    <p>Nej. Det er bare god, gammeldags open source.</p>
+    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement - og da intet om det, du lytter til, forlader dine enheder, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
+  </section>
+
   <section class="v1">
     <div class="v1-box">
       <div>

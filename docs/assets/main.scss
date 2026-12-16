@@ -373,6 +373,14 @@ h1, h2, h3 {
   > p { color: var(--muted); max-width: 52ch; margin: 0 auto 40px; }
 }
 
+.free {
+  padding: 56px 0 8px;
+  text-align: center;
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 8px 0 12px; }
+  p { color: var(--muted); max-width: 56ch; margin: 0 auto 12px; }
+  p:first-of-type { color: var(--text); font-weight: 600; }
+}
+
 .device-row {
   display: grid;
   grid-template-columns: 0.75fr 1.25fr;

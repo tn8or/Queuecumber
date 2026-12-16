@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Build with GitHub Pages' Jekyll
         uses: actions/jekyll-build-pages@v1
         with:
