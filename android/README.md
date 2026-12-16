@@ -43,7 +43,8 @@ The app holds no OAuth client id: Google matches the app by its package name and
 
 1. Enable the Google Drive API.
 2. Set up the OAuth consent screen (external, app name Queuecumber, the privacy page) with the scope `.../auth/drive.appdata`. It is a non-sensitive scope, so Google needs no verification.
-3. Create OAuth client ids of type Android for `dk.queuecumber.app` with the SHA-1 of each certificate the app is signed with: the debug key (`app/debug.keystore`, SHA-1 `2F:59:E9:33:8F:C0:30:93:45:21:0E:C8:25:C6:CC:F8:A7:3B:0E:58`), the upload key and Play's app signing key (Play Console, App integrity).
+3. Create OAuth client ids of type Android for `dk.queuecumber.app` with the SHA-1 of the upload key and of Play's app signing key (Play Console, App integrity).
+4. For debug builds, repeat 1-3 in a second, separate Google Cloud project, with one Android client for the debug key (`app/debug.keystore`, SHA-1 `2F:59:E9:33:8F:C0:30:93:45:21:0E:C8:25:C6:CC:F8:A7:3B:0E:58`). That key is public, so anyone can sign an app with it. It must never sit in the project with the release keys: Drive's app folder belongs to the project, so an app signed with it could delete or change the real sync folder (it still can't read it without the sync key). The debug project's folder is a separate one, used only for testing.
 
 Until then, turning sync on fails with "Couldn't turn on Drive sync"; the tests stand in for Google (`FakeDriveConnection`).
 
