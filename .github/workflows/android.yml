@@ -57,6 +57,15 @@ jobs:
       - name: Test, lint and build
         run: ./gradlew --stacktrace test lint assembleDebug assembleDebugAndroidTest bundleRelease
 
+      # The debug app, to try in Android Studio's emulator or on a phone
+      # (Actions run > Artifacts). Without the Podcast Index key, since
+      # anyone can download a public repository's artifacts: search uses Apple.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: queuecumber-android-debug-${{ github.sha }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
       - name: Lint report in the log
         if: always()
         run: |

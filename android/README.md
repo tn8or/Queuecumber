@@ -31,6 +31,10 @@ Dependency versions are locked: `gradle.lockfile` per module, `buildscript-gradl
 
 Dependencies: AndroidX/Jetpack only (Google's own libraries), and only ones that send nothing anywhere. No analytics, crash reporting or other SDKs.
 
+## Trying the app
+
+Every CI run of the Android workflow keeps the debug app as an artifact (Actions, the run, Artifacts: `queuecumber-android-debug-<commit>`, a zip with `app-debug.apk`), for 14 days. Drag the APK onto a running emulator in Android Studio, or `adb install -r app-debug.apk`. Use an emulator image with Google Play for Gemini Nano, Drive sync and Block Store. It is signed with `app/debug.keystore`, the same key everywhere, so a newer one installs over an older one. It has no Podcast Index key (artifacts of a public repository can be downloaded by anyone), so search uses Apple Podcasts.
+
 ## Google Drive sync (POD-41)
 
 `app/drive` gets a `drive.appdata` access token from Google's Identity authorization client and keeps the sync key in Block Store, which backs it up end-to-end encrypted and brings it to a new phone restored from the old one; a phone set up without that gets the key by typing the code from Profile on the other phone. `DriveSyncWorker` syncs when the app comes to the front or leaves it, shortly after changes and pauses, and with the hourly refresh.
@@ -39,7 +43,7 @@ The app holds no OAuth client id: Google matches the app by its package name and
 
 1. Enable the Google Drive API.
 2. Set up the OAuth consent screen (external, app name Queuecumber, the privacy page) with the scope `.../auth/drive.appdata`. It is a non-sensitive scope, so Google needs no verification.
-3. Create OAuth client ids of type Android for `dk.queuecumber.app` with the SHA-1 of each certificate the app is signed with: the debug key, the upload key and Play's app signing key (Play Console, App integrity).
+3. Create OAuth client ids of type Android for `dk.queuecumber.app` with the SHA-1 of each certificate the app is signed with: the debug key (`app/debug.keystore`, SHA-1 `2F:59:E9:33:8F:C0:30:93:45:21:0E:C8:25:C6:CC:F8:A7:3B:0E:58`), the upload key and Play's app signing key (Play Console, App integrity).
 
 Until then, turning sync on fails with "Couldn't turn on Drive sync"; the tests stand in for Google (`FakeDriveConnection`).
 
