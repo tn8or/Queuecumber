@@ -38,6 +38,16 @@ android {
     // the release build is unsigned.
     val uploadKeystore = providers.environmentVariable("UPLOAD_KEYSTORE_FILE").orNull
     signingConfigs {
+        // One debug key for every machine and CI run, so a debug build from
+        // CI installs over the last one, and Google sign-in for Drive sync
+        // can be set up for its SHA-1 (android/README.md). A debug key
+        // proves nothing and signs nothing for Play: it's fine in the repository.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (uploadKeystore != null) {
             create("upload") {
                 storeFile = file(uploadKeystore)
