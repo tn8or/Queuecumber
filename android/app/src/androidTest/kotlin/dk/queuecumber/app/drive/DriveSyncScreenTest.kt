@@ -18,9 +18,12 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.WorkManager
+import dk.queuecumber.app.background.Background
 import dk.queuecumber.app.MainActivity
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
+import dk.queuecumber.app.playback.onMain
 import dk.queuecumber.app.playback.waitUntil
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.playState
@@ -91,10 +94,22 @@ class DriveSyncScreenTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @Before fun start() {
+        // Syncs and refreshes the last test left queued would run against this test's Drive.
+        WorkManager.getInstance(context).run {
+            cancelUniqueWork(Background.SYNC_DRIVE).result.get()
+            cancelUniqueWork(Background.REFRESH_NOW).result.get()
+        }
         app.drive = drive
-        app.settings.driveEnabled = false
-        app.settings.driveProblem = null
+        // Through the model, so what Profile shows is off too, not left over from the last test.
+        onMain { app.model.turnOffDrive() }
     }
+
+    /**
+     * Until turning it on has finished: the setting alone isn't enough, since
+     * it's saved before the first sync has sent anything.
+     */
+    private fun waitForSyncOn() =
+        waitUntil(timeoutMillis = 30_000, message = "sync on") { app.model.driveStep == null && app.model.drive.enabled }
 
     private fun openDriveSection() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
@@ -104,15 +119,14 @@ class DriveSyncScreenTest {
 
     @After fun stop() {
         scenario.close()
-        app.settings.driveEnabled = false
-        app.settings.driveProblem = null
+        onMain { app.model.turnOffDrive() }
     }
 
     @Test fun theFirstPhoneMakesAKeyAndSends() {
         app.library.savePosition(30.0, episode)
         openDriveSection()
         compose.onNodeWithTag("setting:drive").performClick()
-        waitUntil(message = "sync on") { app.model.drive.enabled }
+        waitForSyncOn()
         val key = drive.key!!
         assertTrue(drive.names().toString(), drive.names().any { it.startsWith("k-") } && drive.names().any { it.startsWith("c-") })
 
@@ -144,7 +158,7 @@ class DriveSyncScreenTest {
 
         compose.onNodeWithTag("driveCode").performTextReplacement(SyncKeyCode.format(key).lowercase())
         compose.onNodeWithTag("driveCodeOk").performClick()
-        waitUntil(message = "sync on") { app.model.drive.enabled }
+        waitForSyncOn()
         assertEquals(75.0, app.library.playState(episode)!!.position, 0.0)
         assertTrue(drive.key!!.contentEquals(key))
     }
@@ -152,12 +166,12 @@ class DriveSyncScreenTest {
     @Test fun removingTheDataEmptiesTheFolderAndTurnsSyncOff() {
         openDriveSection()
         compose.onNodeWithTag("setting:drive").performClick()
-        waitUntil(message = "sync on") { app.model.drive.enabled }
+        waitForSyncOn()
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("driveRemove"))
         compose.onNodeWithTag("driveRemove").performClick()
         compose.onNodeWithText(context.getString(R.string.drive_remove_title)).assertExists()
         compose.onNodeWithTag("driveRemoveConfirm").performClick()
-        waitUntil(message = "sync off") { !app.model.drive.enabled && drive.revoked }
+        waitUntil(timeoutMillis = 30_000, message = "sync off") { !app.model.drive.enabled && drive.revoked }
         assertTrue(drive.names().toString(), drive.names().isEmpty())
         assertNull(drive.key)
     }
