@@ -3,6 +3,7 @@ layout: page
 ref: guide
 title: User guide
 permalink: /guide.html
+description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and iCloud sync."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

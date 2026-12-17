@@ -4,6 +4,7 @@ ref: guide
 lang: da
 title: Brugerguide
 permalink: /da/guide.html
+description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og iCloud-synkronisering."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

@@ -4,6 +4,7 @@ ref: support
 lang: da
 title: Support
 permalink: /da/support.html
+description: "Få hjælp til podcastappen Queuecumber, meld en fejl eller kom med en idé, og find svar på almindelige spørgsmål."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

@@ -4,7 +4,7 @@ ref: home
 lang: da
 title: Queuecumber
 permalink: /da/
-description: En podcastafspiller, der sætter din kø sammen for dig, uden at fortælle det til nogen.
+seo_title: "Queuecumber: privat podcastafspiller til iPhone, iPad og Apple TV"
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 {%- assign shots = '/assets/shots/da-' | relative_url -%}

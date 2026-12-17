@@ -3,6 +3,7 @@ layout: page
 ref: support
 title: Support
 permalink: /support.html
+description: "Get help with the Queuecumber podcast app, report a bug or suggest an idea, plus answers to common questions."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
