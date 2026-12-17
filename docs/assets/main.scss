@@ -196,6 +196,14 @@ h1, h2, h3 {
   }
 }
 
+.store-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  margin-bottom: 10px;
+  img { display: block; height: 48px; width: auto; }
+}
+
 .hero-shots {
   position: relative;
   height: 100%;

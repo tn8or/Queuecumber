@@ -8,7 +8,7 @@ permalink: /da/privacy.html
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Senest opdateret 7. december 2026. Gælder Queuecumber version 1, som endnu ikke er udgivet. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
+*Senest opdateret 7. december 2026. Gælder Queuecumber version 1 og senere. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
 
 **Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server.
 

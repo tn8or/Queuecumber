@@ -9,7 +9,7 @@ title: Queuecumber
 <section class="hero">
   <div class="wrapper hero-row">
     <div class="hero-copy">
-      <span class="status">In development · not yet on the App Store</span>
+      <span class="status">Free on the App Store · iPhone, iPad and Apple TV</span>
       <h1>Your podcasts, lined up and kept to yourself.</h1>
       <p class="tagline">The podcast player that builds your queue for you, without telling anyone.</p>
       <ul class="hero-points">
@@ -18,7 +18,8 @@ title: Queuecumber
         <li>No Queuecumber server</li>
         <li>Open source</li>
       </ul>
-      <a class="button" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
+      <a class="store-badge" href="https://apps.apple.com/app/id6842800112"><img src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store" width="144" height="48"></a>
+      <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
       <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
     </div>
     <div class="hero-shots" aria-hidden="true">

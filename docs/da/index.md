@@ -12,7 +12,7 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
 <section class="hero">
   <div class="wrapper hero-row">
     <div class="hero-copy">
-      <span class="status">Under udvikling · endnu ikke i App Store</span>
+      <span class="status">Gratis i App Store · iPhone, iPad og Apple TV</span>
       <h1>Dine podcasts, sat i kø og holdt for dig selv.</h1>
       <p class="tagline">Podcastafspilleren, der sætter din kø sammen for dig, uden at fortælle det til nogen.</p>
       <ul class="hero-points">
@@ -21,7 +21,8 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
         <li>Ingen Queuecumber-server</li>
         <li>Open source</li>
       </ul>
-      <a class="button" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
+      <a class="store-badge" href="https://apps.apple.com/dk/app/id6842800112"><img src="{{ '/assets/badges/app-store-da.svg' | relative_url }}" alt="Hent i App Store" width="144" height="48"></a>
+      <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
       <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
     </div>
     <div class="hero-shots" aria-hidden="true">
