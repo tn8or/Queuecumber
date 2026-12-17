@@ -21,9 +21,11 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
         <li>Ingen Queuecumber-server</li>
         <li>Open source</li>
       </ul>
-      <a class="store-badge" href="https://apps.apple.com/dk/app/id6842800112"><img src="{{ '/assets/badges/app-store-da.svg' | relative_url }}" alt="Hent i App Store" width="144" height="48"></a>
-      <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
-      <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
+      <div class="hero-actions">
+        <a class="store-badge" href="https://apps.apple.com/dk/app/id6842800112"><img src="{{ '/assets/badges/app-store-da.svg' | relative_url }}" alt="Hent i App Store" width="144" height="48"></a>
+        <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
+        <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
+      </div>
     </div>
     <div class="hero-shots" aria-hidden="true">
       <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" width="322" height="700"></span>
@@ -136,8 +138,9 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
   <section class="v1">
     <div class="v1-box">
       <div>
-        <span class="kicker">Kommer med version 1</span>
-        <h2>Næsten klar</h2>
+        <span class="kicker">Version 1</span>
+        <h2>Ude nu</h2>
+        <p>Hent den gratis <a href="https://apps.apple.com/dk/app/id6842800112">i App Store</a>.</p>
         <p>Læs <a href="{{ '/da/guide.html' | relative_url }}">brugerguiden</a> eller <a href="{{ '/da/privacy.html' | relative_url }}">privatlivspolitikken</a>, eller <a href="{{ '/da/support.html' | relative_url }}">skriv til mig</a>.</p>
       </div>
       <ul>

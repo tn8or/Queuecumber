@@ -18,9 +18,11 @@ title: Queuecumber
         <li>No Queuecumber server</li>
         <li>Open source</li>
       </ul>
-      <a class="store-badge" href="https://apps.apple.com/app/id6842800112"><img src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store" width="144" height="48"></a>
-      <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
-      <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
+      <div class="hero-actions">
+        <a class="store-badge" href="https://apps.apple.com/app/id6842800112"><img src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store" width="144" height="48"></a>
+        <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
+        <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
+      </div>
     </div>
     <div class="hero-shots" aria-hidden="true">
       <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" width="322" height="700"></span>
@@ -133,8 +135,9 @@ title: Queuecumber
   <section class="v1">
     <div class="v1-box">
       <div>
-        <span class="kicker">Coming with version 1</span>
-        <h2>Almost there</h2>
+        <span class="kicker">Version 1</span>
+        <h2>Out now</h2>
+        <p>Get it <a href="https://apps.apple.com/app/id6842800112">on the App Store</a>, free.</p>
         <p>Read the <a href="{{ '/guide.html' | relative_url }}">user guide</a> or the <a href="{{ '/privacy.html' | relative_url }}">privacy policy</a>, or <a href="{{ '/support.html' | relative_url }}">get in touch</a>.</p>
       </div>
       <ul>

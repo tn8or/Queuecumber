@@ -135,12 +135,13 @@ h1, h2, h3 {
 .hero-row {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
+  align-items: start;
   gap: 48px;
   padding-top: 72px;
 }
 
 .hero-copy {
+  min-width: 0;
   padding-bottom: 72px;
   .status {
     display: inline-block;
@@ -156,12 +157,14 @@ h1, h2, h3 {
     font-size: clamp(2.4rem, 5.5vw, 4rem);
     margin: 18px 0 16px;
     color: #fff;
+    text-wrap: balance;
   }
   .tagline {
     font-size: 1.25rem;
     color: rgba(238, 247, 240, 0.85);
-    max-width: 30ch;
-    margin: 0 0 28px;
+    max-width: 34ch;
+    margin: 0 0 24px;
+    text-wrap: pretty;
   }
 }
 
@@ -169,12 +172,30 @@ h1, h2, h3 {
   list-style: none;
   padding: 0;
   margin: 0 0 32px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 32px;
   color: var(--mint);
   font-size: 0.95rem;
-  li::before { content: "✓ "; font-weight: 700; }
+  li { white-space: nowrap; }
+  li::before { content: "✓"; display: inline-block; width: 1.25em; font-weight: 700; }
+}
+
+// Badge and buttons share one height and one gap, so their tops and
+// bottoms line up.
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  .button, .store-badge { margin: 0; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 22px;
+  }
 }
 
 .button {
@@ -206,11 +227,15 @@ h1, h2, h3 {
 
 .hero-shots {
   position: relative;
+  // Tall enough for the tilted back phone, so it is never cut off and the
+  // hero is the same height in every language.
   height: 100%;
-  min-height: 520px;
+  min-height: 660px;
   .phone { position: absolute; width: 270px; }
-  .phone.front { right: 90px; top: 0; z-index: 2; }
-  .phone.back { right: -40px; top: 60px; opacity: 0.9; transform: rotate(4deg); }
+  // Kept inside the content column: the back phone's edge lines up with
+  // the right edge of the cards below.
+  .phone.front { right: 120px; top: 0; z-index: 2; }
+  .phone.back { right: 0; top: 44px; opacity: 0.9; transform: rotate(4deg); transform-origin: top right; }
 }
 
 // Device frames (pure CSS)
@@ -492,6 +517,15 @@ h1, h2, h3 {
 @media (max-width: 860px) {
   .hero-row { grid-template-columns: 1fr; padding-top: 48px; gap: 8px; }
   .hero-copy { padding-bottom: 8px; }
+  .hero-points { gap: 8px 16px; font-size: 0.875rem; }
+  .hero-actions {
+    .store-badge { flex-basis: 100%; }
+    .store-badge img { width: auto; }
+    .button { flex: 1 1 0; padding: 0 12px; }
+  }
+  .site-nav { flex-wrap: nowrap; }
+  .site-nav a { padding: 6px 8px; font-size: 0.9rem; }
+  .site-nav a.lang-switch { margin-left: 2px; }
   .hero-shots {
     min-height: 0;
     display: flex;
