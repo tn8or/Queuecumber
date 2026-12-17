@@ -2,7 +2,7 @@
 
 # Queuecumber
 
-A privacy-first podcast player for iPhone that learns what you like and builds your queue for you, without telling anyone.
+A privacy-first podcast player for iPhone, iPad and Apple TV that learns what you like and builds your queue for you, without telling anyone.
 
 ## What it does
 
@@ -27,7 +27,9 @@ No. It's just good old-fashioned open source. I built the podcast app I wanted f
 
 ## Status
 
-Early development. Nothing to install yet.
+Version 1 is out: get it free [on the App Store](https://apps.apple.com/app/id6842800112) for iPhone, iPad and Apple TV, with CarPlay. More at [queuecumber.dk](https://queuecumber.dk).
+
+An Android version is in development on the [`android`](https://github.com/tn8or/QueueCumber/tree/android) branch. It isn't released yet.
 
 ## Building
 
