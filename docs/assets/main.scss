@@ -523,8 +523,8 @@ h1, h2, h3 {
     .store-badge img { width: auto; }
     .button { flex: 1 1 0; padding: 0 12px; }
   }
-  .site-nav { flex-wrap: nowrap; }
-  .site-nav a { padding: 6px 8px; font-size: 0.9rem; }
+  .site-nav a { padding: 6px 8px; font-size: 0.9rem; white-space: nowrap; }
+  .hero-copy .status { font-size: 0.8rem; }
   .site-nav a.lang-switch { margin-left: 2px; }
   .hero-shots {
     min-height: 0;
@@ -542,4 +542,11 @@ h1, h2, h3 {
   .device-row { grid-template-columns: 1fr; }
   .privacy-row { grid-template-columns: 1fr; .cards { grid-template-columns: 1fr; } .phone { width: 250px; } }
   .v1 .v1-box { grid-template-columns: 1fr; padding: 24px; }
+}
+
+// Very narrow phones (iPhone SE and smaller)
+
+@media (max-width: 380px) {
+  .hero-points { grid-template-columns: max-content; }
+  .hero-actions .button { flex-basis: 100%; }
 }
