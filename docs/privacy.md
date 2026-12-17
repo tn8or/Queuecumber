@@ -4,6 +4,7 @@ ref: privacy
 title: Privacy policy
 nav_title: Privacy
 permalink: /privacy.html
+description: "Queuecumber collects no data about you: no account, no analytics, no tracking and no Queuecumber server. What stays on your device and what is sent where."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

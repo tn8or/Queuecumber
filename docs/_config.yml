@@ -17,3 +17,26 @@ header_pages:
   - privacy.md
   - support.md
   - developers.md
+
+# The App Store id, from apps.apple.com/app/id6842800112. Used by Safari's
+# Smart App Banner and the structured data on the home page.
+app_store_id: "6842800112"
+
+# Per-language defaults for the search and sharing tags (_includes/seo.html).
+i18n:
+  en:
+    locale: en_US
+    description: Free podcast player for iPhone, iPad and Apple TV that learns what you listen to and lines up your next episodes on your device. No account, no tracking.
+    og_image_alt: Queuecumber, the podcast player that builds your queue for you, shown on an iPhone
+    app_store_url: https://apps.apple.com/app/id6842800112
+    currency: USD
+  da:
+    locale: da_DK
+    description: Gratis podcastafspiller til iPhone, iPad og Apple TV, der lærer, hvad du lytter til, og sætter dine næste episoder i kø på din enhed. Ingen konto, ingen sporing.
+    og_image_alt: Queuecumber, podcastafspilleren der sætter din kø sammen for dig, vist på en iPhone
+    app_store_url: https://apps.apple.com/dk/app/id6842800112
+    currency: DKK
+
+plugins:
+  - jekyll-sitemap
+

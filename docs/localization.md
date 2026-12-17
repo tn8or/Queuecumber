@@ -2,6 +2,7 @@
 layout: page
 title: Translating Queuecumber
 permalink: /localization.html
+description: "How to add or change texts in Queuecumber and translate the app, which is in English and Danish."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

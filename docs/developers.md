@@ -3,6 +3,7 @@ layout: page
 ref: developers
 title: Developers
 permalink: /developers.html
+description: "Queuecumber is open source under the MPL 2.0: how to build it, the architecture, translations and how the official builds are made."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

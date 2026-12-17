@@ -5,6 +5,7 @@ lang: da
 title: Privatlivspolitik
 nav_title: Privatliv
 permalink: /da/privacy.html
+description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server. Hvad bliver på din enhed, og hvad sendes hvorhen."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 

@@ -2,6 +2,7 @@
 layout: page
 title: TestFlight builds
 permalink: /testflight.html
+description: "How official Queuecumber builds are archived, signed and uploaded to TestFlight and the App Store from GitHub Actions."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
