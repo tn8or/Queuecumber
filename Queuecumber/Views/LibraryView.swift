@@ -146,6 +146,7 @@ struct ShowView: View {
                             artwork: model.artworkURL(for: episode),
                             isCurrent: model.playback.current?.key == episode.key,
                             download: downloads[episode.key]?.state,
+                            waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                             played: played
                         )
                     }
@@ -210,7 +211,8 @@ struct DownloadsView: View {
                         episode: item.episode,
                         show: model.showTitle(item.episode.podcastKey),
                         artwork: model.artworkURL(for: item.episode),
-                        download: item.record.state
+                        download: item.record.state,
+                        waitingForWiFi: model.waitsForWiFi(item.record)
                     )
                     .swipeActions {
                         Button("Remove", systemImage: "trash", role: .destructive) {

@@ -146,6 +146,7 @@ targets:
       - Queuecumber/App/ScreenshotSeed.swift
       - Queuecumber/Resources/Screenshots
       - Queuecumber/Downloads/DownloadExecutor.swift
+      - Queuecumber/Downloads/NetworkWatch.swift
       - Queuecumber/Playback
       - Queuecumber/Resources/PrivacyInfo.xcprivacy
       - Queuecumber/Resources/Localizable.xcstrings

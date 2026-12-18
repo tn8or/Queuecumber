@@ -56,7 +56,7 @@ Fanen **Profil** har alle indstillingerne og **Dine emner**: emnerne fra de epis
 - **Download Næste automatisk** (slået til fra start) holder top 5 i din kø downloadet.
 - For hver serie kan du vælge **Følg køen**, **Altid** (med et maksimalt antal episoder, 3 fra start) eller **Aldrig**.
 - En **Pladsgrænse** (5 GB fra start) begrænser det samlede forbrug. Når den er nået, downloades færre episoder. Intet i din top 5 bliver slettet for at gøre plads.
-- **Kun på Wi-Fi** holder downloads væk fra mobildata.
+- **Kun på Wi-Fi** holder downloads væk fra mobildata. Mens du er på mobildata, viser et afsnit, der venter på Wi-Fi, et Wi-Fi-symbol i stedet for en spinner. Afsnit kan stadig streames.
 
 Downloads rydder op efter sig selv:
 

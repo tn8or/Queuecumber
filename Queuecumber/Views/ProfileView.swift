@@ -126,6 +126,7 @@ struct TopicView: View {
                             artwork: model.artworkURL(for: episode),
                             isCurrent: model.playback.current?.key == episode.key,
                             download: download,
+                            waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                             played: played,
                             topics: topics[episode.key] ?? []
                         )

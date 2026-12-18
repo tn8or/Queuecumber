@@ -93,6 +93,10 @@ final class AppModel {
     @ObservationIgnored private var interruptionObserver: (any NSObjectProtocol)?
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var downloadRun: Task<Void, Never>?
+    @ObservationIgnored private var networkWatch: NetworkWatch?
+    /// On Wi-Fi (no mobile data, no Low Data Mode), so "Wi-Fi only"
+    /// downloads can run. Off, they wait, and their rows say so.
+    private(set) var onWiFi = true
     /// Running while episode topics are being found (AppModel+Topics.swift).
     @ObservationIgnored var topicTagging: Task<Void, Never>?
     /// A pending rebuild of the Topics and Suggestions lists.
@@ -158,6 +162,11 @@ final class AppModel {
         }
         downloads?.onChange = { [weak self] in
             Task { @MainActor in self?.revision += 1 }
+        }
+        if downloads != nil {
+            networkWatch = NetworkWatch { [weak self] free in
+                if self?.onWiFi != free { self?.onWiFi = free }
+            }
         }
         Self.current = self
         reloadQueue()

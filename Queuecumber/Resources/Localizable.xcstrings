@@ -2115,6 +2115,16 @@
         }
       }
     },
+    "Waiting for Wi-Fi" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på Wi-Fi"
+          }
+        }
+      }
+    },
     "When you search for a series, only your search words are sent, to %@. It sees your IP address, as any website does." : {
       "localizations" : {
         "da" : {

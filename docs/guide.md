@@ -55,7 +55,7 @@ The **Profile** tab has every setting, and **Your Topics**: the topics of the ep
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.
 - Per series you can choose **Follow the queue**, **Always download** (with a maximum number of episodes, 3 by default) or **Never download**.
 - A **storage cap** (5 GB by default) limits the total. When it's full, fewer episodes are downloaded; nothing in your top 5 is deleted to make room.
-- **Only on Wi-Fi** keeps downloads off mobile data.
+- **Only on Wi-Fi** keeps downloads off mobile data. While you are on mobile data, an episode waiting for Wi-Fi shows a Wi-Fi symbol instead of a spinner. Episodes still stream.
 
 Downloads clean up after themselves:
 
