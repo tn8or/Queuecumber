@@ -12,6 +12,10 @@ final class PlaybackUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // Upright to start with, whatever the last test left: a landscape
+        // test that fails halfway leaves the simulator sideways, and then
+        // its retry (and every test after it) opens the player full screen.
+        XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
         // A fixed language and region, so labels like "1.5×" don't depend
         // on the Mac running the tests (a Danish one shows "1,5×").
