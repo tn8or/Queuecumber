@@ -265,7 +265,8 @@ jobs:
           ci/signing-keychain.sh restore
 
   # After every upload passed: tag the commit and publish a GitHub release,
-  # with notes from the pull requests merged since the last version.
+  # with the pull requests merged since the last version
+  # (ci/publish-release.sh).
   release:
     needs: [version, upload]
     if: needs.version.outputs.release == 'true'
@@ -273,55 +274,22 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.version.outputs.version }}
-      TAG: ${{ needs.version.outputs.tag }}
-      PREVIOUS_TAG: ${{ needs.version.outputs.previous_tag }}
-      NOTES: ${{ inputs.notes }}
-      PLATFORM: ${{ inputs.platform }}
-      # The commit App Store version 1.0 (build 120) was built from, before
-      # versions were tagged. Tagged v1.0 on the first release, so its
-      # notes start there.
-      V1_SHA: 76fe2f969c6513c71507cc6491a940ec67c9820f
     steps:
-      - name: Tag 1.0
-        if: needs.version.outputs.first == 'true'
-        run: |
-          # A re-run of this job finds the tag from the first attempt: fine,
-          # if it points at 1.0's commit.
-          # (gh prints the error body on stdout on a 404, so keep it only
-          # when the call worked.)
-          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$PREVIOUS_TAG" --jq .object.sha 2>/dev/null) || EXISTING=""
-          if [ "$EXISTING" = "$V1_SHA" ]; then
-            echo "$PREVIOUS_TAG already points at ${V1_SHA::7}."
-          elif [ -n "$EXISTING" ]; then
-            echo "::error::$PREVIOUS_TAG exists but points at ${EXISTING::7}, not ${V1_SHA::7}." >&2
-            exit 1
-          else
-            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$PREVIOUS_TAG" -f sha="$V1_SHA" > /dev/null
-            echo "Tagged $PREVIOUS_TAG at ${V1_SHA::7}."
-          fi
-
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/publish-release.sh
+          sparse-checkout-cone-mode: false
       - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ github.sha }}
+          # Version 1.0 (build 120, commit 76fe2f9) predates the tags, so
+          # the first release counts its changes from that commit.
+          BASE: ${{ needs.version.outputs.first == 'true' && '76fe2f969c6513c71507cc6491a940ec67c9820f' || needs.version.outputs.previous_tag }}
+          NOTES: ${{ inputs.notes }}
+          PLATFORM: ${{ inputs.platform }}
         run: |
           # Same build number as the upload job: 100 + run number.
-          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
-          CHANGES=$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
-            -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" \
-            -f previous_tag_name="$PREVIOUS_TAG" --jq .body)
-          case "$PLATFORM" in
-            both) APPS="iPhone, iPad and Apple TV" ;;
-            "Apple TV") APPS="Apple TV" ;;
-            *) APPS="iPhone and iPad" ;;
-          esac
-          BODY=$(
-            if [ -n "$NOTES" ]; then printf '%s\n\n' "$NOTES"; fi
-            printf 'Build %s for %s, uploaded to TestFlight. On the App Store once Apple has approved it.\n\n' "$BUILD_NUMBER" "$APPS"
-            printf '%s\n' "$CHANGES"
-          )
-          gh api "repos/$GITHUB_REPOSITORY/releases" \
-            -f tag_name="$TAG" -f target_commitish="$GITHUB_SHA" \
-            -f name="Queuecumber $VERSION" -f body="$BODY" --jq .html_url > "$RUNNER_TEMP/url"
-          URL=$(cat "$RUNNER_TEMP/url")
-          echo "### Released [$TAG]($URL)" >> "$GITHUB_STEP_SUMMARY"
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER)) ci/publish-release.sh
