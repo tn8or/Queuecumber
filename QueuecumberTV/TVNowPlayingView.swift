@@ -54,6 +54,9 @@ struct TVNowPlayingView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // The player is always black, so its text must be light even when
+        // the Apple TV uses the light appearance (the default).
+        .environment(\.colorScheme, .dark)
         .focusable()
         .onTapGesture { press { model.togglePlayPause() } }
         .onPlayPauseCommand { press { model.togglePlayPause() } }
