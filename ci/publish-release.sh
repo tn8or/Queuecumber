@@ -33,19 +33,20 @@ if URL=$(gh api "$REPO/releases/tags/$TAG" --jq .html_url 2>/dev/null); then
 fi
 
 # The pull requests merged since $BASE, oldest first, from the merge commits.
-PRS=$(
-  page=1
-  while :; do
-    out=$(gh api "$REPO/compare/$BASE...$SHA?per_page=100&page=$page" \
-      --jq '.commits[].commit.message | select(startswith("Merge pull request #"))
-            | split("\n")[0] | capture("^Merge pull request #(?<n>[0-9]+) from (?<b>\\S+)")
-            | select(.b | test("/renovate/") | not) | .n')
-    [ -z "$out" ] && break
-    echo "$out"
-    page=$((page + 1))
-    [ "$page" -gt 10 ] && break
-  done
-)
+# A failed call stops the script (inherit_errexit), rather than publishing
+# a release with no changes listed.
+shopt -s inherit_errexit
+PRS=""
+page=1
+while :; do
+  json=$(gh api "$REPO/compare/$BASE...$SHA?per_page=100&page=$page")
+  [ "$(jq '.commits | length' <<<"$json")" -eq 0 ] && break
+  PRS+=$(jq -r '.commits[].commit.message | select(startswith("Merge pull request #"))
+                | split("\n")[0] | capture("^Merge pull request #(?<n>[0-9]+) from (?<b>\\S+)")
+                | select(.b | test("/renovate/") | not) | .n' <<<"$json")$'\n'
+  page=$((page + 1))
+  [ "$page" -gt 10 ] && break
+done
 CHANGES=""
 for n in $PRS; do
   title=$(gh api "$REPO/pulls/$n" --jq .title)
