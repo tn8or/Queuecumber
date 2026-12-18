@@ -50,11 +50,13 @@ The same workflow makes a release in one go. Under **New version**, choose `patc
 
 1. works out the version from the `v*` tags (`ci/release-version.py`) and stops straight away if a typed version isn't higher than the current one;
 2. builds and uploads it as above, with that version (`CFBundleShortVersionString`) and the usual build number;
-3. once every upload has passed, tags the commit `v1.0.1` and publishes a GitHub release, *Queuecumber 1.0.1*: your notes, the build number, and the pull requests merged since the last version (`.github/release.yml` leaves out Renovate's dependency updates).
+3. once every upload has passed, tags the commit `v1.0.1` and publishes a GitHub release, *Queuecumber 1.0.1*: your notes, the build number, and the pull requests merged since the last version, Renovate's dependency updates left out (`ci/publish-release.sh`). If that step fails, *Re-run failed jobs* runs it again without uploading again; a release that's already there is left as it is.
 
 With `none` (the default) it uploads a test build of the current version, with no tag or release; for example a second build to fix something Apple rejected.
 
-The version lives in the tags, not in the code: `MARKETING_VERSION` in `project.yml` is only for local builds, so nothing has to be committed to `main` for a new version. Version 1.0 (build 120) predates the tags: the first release tags its commit `v1.0`, so its notes start there.
+The version lives in the tags, not in the code: `MARKETING_VERSION` in `project.yml` is only for local builds, so nothing has to be committed to `main` for a new version. Version 1.0 (build 120, commit `76fe2f9`) predates the tags, so the first release counts its changes from that commit.
+
+The workflow's token can only tag a commit whose workflow files are the same as `main`'s: tagging an older one would need the *workflows* permission, which a workflow token never has. So if a workflow file changed on `main` during the run, the release step fails with *Resource not accessible by integration*. Then make the release by hand: *Releases › Draft a new release*, tag `v1.0.2` on the built commit (in the run's summary).
 
 Left to do by hand in App Store Connect: create the new version (iOS and tvOS), write its *What's New* text (the release notes are a start), choose the build and submit it for review.
 

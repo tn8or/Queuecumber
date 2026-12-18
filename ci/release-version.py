@@ -19,7 +19,8 @@ Prints, in the format of $GITHUB_OUTPUT:
   previous_tag=v1.0    the last released version's tag
   release=true|false   false for BUMP=none: a test build of the current
                        version, with no tag or GitHub release
-  first=true|false     no version tags yet: previous_tag must be created
+  first=true|false     no version tags yet: count changes from 1.0's
+                       commit, as there is no previous_tag
 
 Fails, with the reason on stderr, on a malformed version, or one that is
 not higher than the current version.
