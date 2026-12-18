@@ -290,7 +290,9 @@ jobs:
         run: |
           # A re-run of this job finds the tag from the first attempt: fine,
           # if it points at 1.0's commit.
-          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$PREVIOUS_TAG" --jq .object.sha 2>/dev/null || true)
+          # (gh prints the error body on stdout on a 404, so keep it only
+          # when the call worked.)
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$PREVIOUS_TAG" --jq .object.sha 2>/dev/null) || EXISTING=""
           if [ "$EXISTING" = "$V1_SHA" ]; then
             echo "$PREVIOUS_TAG already points at ${V1_SHA::7}."
           elif [ -n "$EXISTING" ]; then
