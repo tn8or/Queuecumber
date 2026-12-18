@@ -288,8 +288,18 @@ jobs:
       - name: Tag 1.0
         if: needs.version.outputs.first == 'true'
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$PREVIOUS_TAG" -f sha="$V1_SHA" > /dev/null
-          echo "Tagged $PREVIOUS_TAG at ${V1_SHA::7}."
+          # A re-run of this job finds the tag from the first attempt: fine,
+          # if it points at 1.0's commit.
+          EXISTING=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$PREVIOUS_TAG" --jq .object.sha 2>/dev/null || true)
+          if [ "$EXISTING" = "$V1_SHA" ]; then
+            echo "$PREVIOUS_TAG already points at ${V1_SHA::7}."
+          elif [ -n "$EXISTING" ]; then
+            echo "::error::$PREVIOUS_TAG exists but points at ${EXISTING::7}, not ${V1_SHA::7}." >&2
+            exit 1
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$PREVIOUS_TAG" -f sha="$V1_SHA" > /dev/null
+            echo "Tagged $PREVIOUS_TAG at ${V1_SHA::7}."
+          fi
 
       - name: Publish the release
         run: |
