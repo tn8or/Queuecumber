@@ -40,9 +40,23 @@ One-time: in App Store Connect, open the app and add the **tvOS** platform (*Add
 
 ## Uploading a build
 
-*Actions › TestFlight › Run workflow* on `main`. Optionally write what to test. It may be started while CI on `main` is still running: it waits and then builds the commit CI tested. If CI fails or is cancelled (a newer commit reached `main`), the run stops without uploading. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
+*Actions › TestFlight › Run workflow* on `main`. Choose the platform, and optionally write what's new or what to test. It may be started while CI on `main` is still running: it waits and then builds the commit CI tested. If CI fails or is cancelled (a newer commit reached `main`), the run stops without uploading. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
 
 Export compliance is answered in the app itself (`ITSAppUsesNonExemptEncryption = NO`: it only uses https), so builds don't stop at that question.
+
+## Making a release
+
+The same workflow makes a release in one go. Under **New version**, choose `patch` (1.0 → 1.0.1), `minor` (→ 1.1.0) or `major` (→ 2.0.0), or type an exact version. The run then:
+
+1. works out the version from the `v*` tags (`ci/release-version.py`) and stops straight away if a typed version isn't higher than the current one;
+2. builds and uploads it as above, with that version (`CFBundleShortVersionString`) and the usual build number;
+3. once every upload has passed, tags the commit `v1.0.1` and publishes a GitHub release, *Queuecumber 1.0.1*: your notes, the build number, and the pull requests merged since the last version (`.github/release.yml` leaves out Renovate's dependency updates).
+
+With `none` (the default) it uploads a test build of the current version, with no tag or release; for example a second build to fix something Apple rejected.
+
+The version lives in the tags, not in the code: `MARKETING_VERSION` in `project.yml` is only for local builds, so nothing has to be committed to `main` for a new version. Version 1.0 (build 120) predates the tags: the first release tags its commit `v1.0`, so its notes start there.
+
+Left to do by hand in App Store Connect: create the new version (iOS and tvOS), write its *What's New* text (the release notes are a start), choose the build and submit it for review.
 
 ## Signing on the Mac
 
