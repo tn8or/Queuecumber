@@ -31,4 +31,40 @@ struct CarPlayTabTests {
         #expect(CarPlayTab.topicDetail(show: "Genstart", topic: nil) == "Genstart")
         #expect(CarPlayTab.topicDetail(show: "Genstart", topic: "") == "Genstart")
     }
+
+    private var english: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = Locale(identifier: "en_US")
+        calendar.timeZone = TimeZone(identifier: "Europe/Copenhagen")!
+        return calendar
+    }
+
+    /// Latest rows: series first, then the age, short.
+    @Test func latestRowsNameTheSeriesThenTheAge() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let hours = CarPlayTab.ageDetail(show: "Genstart", publishedAt: now.addingTimeInterval(-3 * 3_600 - 120), now: now, calendar: english)
+        #expect(hours == "Genstart · 3h")
+        let days = CarPlayTab.ageDetail(show: "Genstart", publishedAt: now.addingTimeInterval(-2 * 86_400 - 60), now: now, calendar: english)
+        #expect(days == "Genstart · 2d")
+    }
+
+    @Test func aFreshEpisodeReadsAsAMinute() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let detail = CarPlayTab.ageDetail(show: "Genstart", publishedAt: now.addingTimeInterval(-10), now: now, calendar: english)
+        #expect(detail.hasPrefix("Genstart · 1"))
+    }
+
+    @Test func anUnknownOrFutureDateShowsOnlyTheSeries() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(CarPlayTab.ageDetail(show: "Genstart", publishedAt: nil, now: now, calendar: english) == "Genstart")
+        #expect(CarPlayTab.ageDetail(show: "Genstart", publishedAt: now.addingTimeInterval(3_600), now: now, calendar: english) == "Genstart")
+    }
+
+    @Test func everyPlayerButtonHasAnIcon() {
+        for button in CarPlayPlayerButton.allCases {
+            #expect(UIImage(systemName: button.systemImage) != nil)
+        }
+        // Speed plus ours must fit the Now Playing screen's five buttons.
+        #expect(CarPlayPlayerButton.allCases.count + 1 <= 5)
+    }
 }
