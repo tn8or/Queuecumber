@@ -448,24 +448,24 @@ final class AppModel {
 
     /// "Skip This Episode": out of Up Next, counting only a little against
     /// the show. It stays unplayed, in Latest and on the show's page.
-    func skipEpisode(_ episodeKey: String) {
-        leaveQueue(episodeKey, holdAgainstShow: false)
+    func skipEpisode(_ episodeKey: String, from source: ListeningSource = .upNext) {
+        leaveQueue(episodeKey, holdAgainstShow: false, source: source)
     }
 
     /// "Less From This Series": out of Up Next, and the show ranks lower.
     func removeFromQueue(_ episodeKey: String) {
-        leaveQueue(episodeKey, holdAgainstShow: true)
+        leaveQueue(episodeKey, holdAgainstShow: true, source: .upNext)
     }
 
-    private func leaveQueue(_ episodeKey: String, holdAgainstShow: Bool) {
+    private func leaveQueue(_ episodeKey: String, holdAgainstShow: Bool, source: ListeningSource) {
         // The episode playing moves on to the next one.
         if playback.current?.key == episodeKey {
-            try? playback.skipToNextEpisode(holdAgainstShow: holdAgainstShow, source: .upNext)
+            try? playback.skipToNextEpisode(holdAgainstShow: holdAgainstShow, source: source)
             afterPlaybackChange()
             return
         }
         if let episode = queue.first(where: { $0.key == episodeKey }) {
-            try? playback.record(holdAgainstShow ? .removedFromQueue : .dismissed, for: episode, source: .upNext)
+            try? playback.record(holdAgainstShow ? .removedFromQueue : .dismissed, for: episode, source: source)
         }
         try? library.removeFromQueue(episodeKey)
         reloadQueue()
