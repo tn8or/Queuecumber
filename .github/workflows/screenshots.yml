@@ -5,7 +5,8 @@
 # App Store screenshots, made on the project's Mac from the made-up library
 # (-ScreenshotSeed, never a real subscription list). Run it by hand from the
 # Actions tab; the full-size PNGs come out as one artifact per device, named
-# for App Store Connect.
+# for App Store Connect, and the same set framed for the store (a coloured
+# background and a caption, ci/frame-screenshots.py) as one more artifact.
 
 name: Screenshots
 
@@ -20,6 +21,7 @@ on:
       - QueuecumberUITests/ScreenshotTests.swift
       - QueuecumberTVUITests/TVScreenshotTests.swift
       - .github/workflows/screenshots.yml
+      - ci/frame-screenshots.py
 
 permissions:
   contents: read
@@ -198,3 +200,59 @@ jobs:
         run: |
           xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
           xcrun simctl delete "$SIM_UDID" || true
+
+  # The set for the store: each screenshot in a device outline on a
+  # coloured background, with a caption (ci/frame-screenshots.py), on a
+  # cheap Linux runner. Runs on whatever the Mac jobs made, so one failed
+  # device doesn't hold the others back; the script fails on a screen
+  # that has no caption yet.
+  frame:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/frame-screenshots.py
+          sparse-checkout-cone-mode: false
+
+      - name: Install Pillow and the Inter font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-pil fonts-inter
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: app-store-screenshots-*
+          path: raw
+          merge-multiple: true
+
+      - name: Frame the screenshots
+        run: |
+          python3 ci/frame-screenshots.py raw framed
+          # Small JPEG copies in the log too, for reading where artifact
+          # storage isn't reachable.
+          python3 - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for name in sorted(os.listdir("framed")):
+              im = Image.open(f"framed/{name}").convert("RGB")
+              im.thumbnail((700, 700))
+              buf = io.BytesIO()
+              im.save(buf, "JPEG", quality=60)
+              data = base64.b64encode(buf.getvalue()).decode()
+              print(f"SCREENSHOT-BEGIN framed-{name[:-4]}")
+              for i in range(0, len(data), 1000):
+                  print(data[i:i + 1000])
+              print("SCREENSHOT-END")
+          PY
+
+      - name: Upload the framed screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-store-screenshots-framed
+          path: framed
+          if-no-files-found: error
+          retention-days: 30
