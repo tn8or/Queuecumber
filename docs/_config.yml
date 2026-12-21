@@ -4,7 +4,7 @@
 
 # Jekyll site for queuecumber.dk, built by GitHub Pages from main /docs.
 title: Queuecumber
-description: A privacy-first podcast player that builds your queue for you, without telling anyone.
+description: The podcast app that guesses what you want to hear next, on your device, without selling you as the product.
 url: https://queuecumber.dk
 baseurl: ""
 lang: en
@@ -27,13 +27,13 @@ i18n:
   en:
     locale: en_US
     description: Free podcast player for iPhone, iPad and Apple TV that learns what you listen to and lines up your next episodes on your device. No account, no tracking.
-    og_image_alt: Queuecumber, the podcast player that builds your queue for you, shown on an iPhone
+    og_image_alt: Queuecumber, the podcast app that guesses what you want to hear next, shown on an iPhone
     app_store_url: https://apps.apple.com/app/id6842800112
     currency: USD
   da:
     locale: da_DK
     description: Gratis podcastafspiller til iPhone, iPad og Apple TV, der lærer, hvad du lytter til, og sætter dine næste episoder i kø på din enhed. Ingen konto, ingen sporing.
-    og_image_alt: Queuecumber, podcastafspilleren der sætter din kø sammen for dig, vist på en iPhone
+    og_image_alt: Queuecumber, podcast-app'en der gætter, hvad du vil høre næste gang, vist på en iPhone
     app_store_url: https://apps.apple.com/dk/app/id6842800112
     currency: DKK
 
