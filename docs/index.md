@@ -2,7 +2,7 @@
 layout: default
 ref: home
 title: Queuecumber
-seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
+seo_title: "Queuecumber: the podcast app that guesses what you want to hear next"
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 {%- assign shots = '/assets/shots/' | relative_url -%}
@@ -11,13 +11,13 @@ seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
   <div class="wrapper hero-row">
     <div class="hero-copy">
       <span class="status">Free on the App Store · iPhone, iPad and Apple TV</span>
-      <h1>Your podcasts, lined up and kept to yourself.</h1>
-      <p class="tagline">The podcast player that builds your queue for you, without telling anyone.</p>
+      <h1>The podcast app that guesses what you want to hear next.</h1>
+      <p class="tagline">It learns from what you finish and skip, and lines up the next episodes for you. Without selling you as the product.</p>
       <ul class="hero-points">
-        <li>No account</li>
-        <li>No tracking</li>
-        <li>No Queuecumber server</li>
-        <li>Open source</li>
+        <li>Learns as you listen</li>
+        <li>Topics across series</li>
+        <li>Ready in CarPlay</li>
+        <li>Stays on your device</li>
       </ul>
       <div class="hero-actions">
         <a class="store-badge" href="https://apps.apple.com/app/id6842800112"><img src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store" width="144" height="48"></a>
@@ -33,7 +33,7 @@ seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
 </section>
 
 <div class="wrapper">
-  <p class="lead">Queuecumber learns what you actually listen to and lines up the next episodes so they're ready when you get in the car. Everything it learns stays on your device.</p>
+  <p class="lead">You don't have to build a queue. Queuecumber notices what you finish and what you skip, works out what each episode is about, and has the next ones downloaded before you get in the car. All of it happens on your device.</p>
 
   <section class="rules">
     <span class="kicker">Up Next</span>
@@ -61,8 +61,8 @@ seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
   <section class="feature flip">
     <div class="feature-copy">
       <span class="kicker">Listening</span>
-      <h2>Ready in the car, your way</h2>
-      <p>Full CarPlay support, with the top of your queue downloaded and waiting. Choose per series whether its episodes follow the queue, always download or never download, and how fast it plays.</p>
+      <h2>Ready before you get in the car</h2>
+      <p>The top of your queue downloads by itself, so CarPlay has it waiting, signal or not. Choose per series whether its episodes follow the queue, always download or never download, and how fast it plays.</p>
       <ul>
         <li>Audio and video podcasts, and a sleep timer</li>
         <li>Downloads that clean up after themselves</li>
@@ -78,7 +78,7 @@ seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
 <section class="privacy-band">
   <div class="wrapper">
     <span class="kicker">Private by design</span>
-    <h2>What you listen to is nobody's business</h2>
+    <h2>Smart, without selling you as the product</h2>
     <div class="privacy-row">
     <div class="cards">
       <div>
@@ -112,8 +112,8 @@ seo_title: "Queuecumber: private podcast player for iPhone, iPad and Apple TV"
 <div class="wrapper">
   <section class="devices">
     <span class="kicker">iPad and Apple TV</span>
-    <h2>The same queue on the big screen</h2>
-    <p>Queuecumber runs on iPad and Apple TV too. With iCloud sync on, each device can share one queue or keep its own.</p>
+    <h2>Pick up where you left off</h2>
+    <p>Queuecumber runs on iPad and Apple TV too. With iCloud sync on, pause on your phone and carry on on the TV, from the same spot. Each device can share one queue or keep its own.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Up Next on iPad" width="525" height="700" loading="lazy"></div>
