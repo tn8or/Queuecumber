@@ -237,6 +237,10 @@ So every download has a cleanup path.
 
 Nothing else.
 
+## Asking for a rating
+
+iPhone and iPad ask for an App Store rating with Apple's own prompt (StoreKit's `requestReview`); tvOS has none. `ReviewPrompt` decides on the device, from the listening history: at least **5** different episodes finished on at least **3** different days within the last **30 days**, and at least **120 days** since it last asked (kept in `UserDefaults`, not synced). `ReviewRequest.swift` picks the moment: a few seconds after the app comes to the front, only when nothing is playing, no sheet is open, no error is showing and no car is connected. The App Store has the last word: it shows the prompt at most three times a year, never to someone who turned such prompts off, and never in TestFlight builds. The app isn't told whether it was shown or what was answered.
+
 ## Decided in review
 
 1. **Cleartext:** `http://` feeds are tried over https, otherwise reported as broken. No ATS exception.
