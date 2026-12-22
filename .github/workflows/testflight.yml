@@ -11,8 +11,9 @@
 # version. The run works out the version from the v* tags
 # (ci/release-version.py), builds and uploads it, and then tags the commit
 # and makes a GitHub release with notes from the pull requests merged since
-# the last version. Bump "none" uploads a test build of the current version,
-# with no tag or release.
+# the last version. Bump "none" uploads a test build of the next patch
+# version, with no tag or release: once Apple has approved a version, it
+# refuses more builds of it.
 #
 # Needs, in the "testflight" environment (Settings › Environments):
 #   ASC_KEY_ID        App Store Connect API key ID
@@ -26,7 +27,7 @@
 name: TestFlight
 
 run-name: >-
-  ${{ inputs.version != '' && format('Release {0}', inputs.version)
+  ${{ inputs.version != '' && format('Version {0}', inputs.version)
   || inputs.bump != 'none' && format('Release ({0} bump)', inputs.bump)
   || 'TestFlight build' }} for ${{ inputs.platform }}
 
@@ -34,12 +35,12 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "New version: patch (1.0 → 1.0.1), minor (→ 1.1.0), major (→ 2.0.0), or none for a test build of the current version"
+        description: "New version: patch (1.0 → 1.0.1), minor (→ 1.1.0), major (→ 2.0.0), or none for a test build of the next patch version"
         type: choice
         options: [none, patch, minor, major]
         default: none
       version:
-        description: Or an exact new version, like 1.2.0 (wins over the bump)
+        description: Or an exact version, like 1.2.0 (wins over the bump); the current one makes another test build of it
         required: false
       notes:
         description: What's new or what to test (top of the release notes and the run summary)
@@ -81,8 +82,7 @@ jobs:
         run: ci/wait-for-ci.sh
 
   # Which version to build, from the v* tags. Fails before anything is
-  # built if the typed version isn't higher than the current one, or its
-  # tag already exists.
+  # built if the typed version is lower than the current one.
   version:
     if: github.ref == 'refs/heads/main' && github.repository == 'tn8or/Queuecumber'
     runs-on: ubuntu-latest
