@@ -151,6 +151,7 @@ struct ShowView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("showEpisode-\(episode.guid)")
                     .episodeActions(episode, download: downloads[episode.key]?.state, played: played, source: .show)
                 }
             }

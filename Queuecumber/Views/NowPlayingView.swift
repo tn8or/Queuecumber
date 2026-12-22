@@ -14,6 +14,8 @@ struct NowPlayingView: View {
     /// Wider than tall. Not the size class: on iPhone Duo unfolded both
     /// size classes stay regular when it turns sideways.
     @State private var isLandscape = false
+    /// The playing episode's series, opened on top of the player.
+    @State private var showingSeries = false
 
     static let speeds = PlaybackSpeeds.all
 
@@ -87,6 +89,10 @@ struct NowPlayingView: View {
                         ShareEpisodeButton(episode: episode)
                             .labelStyle(.iconOnly)
                         Spacer()
+                        Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
+                            .labelStyle(.iconOnly)
+                            .accessibilityIdentifier("nowPlaying.series")
+                        Spacer()
                         Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
                             .labelStyle(.iconOnly)
                     }
@@ -103,6 +109,14 @@ struct NowPlayingView: View {
                         .accessibilityIdentifier("nowPlaying.close")
                 }
             }
+            .navigationDestination(isPresented: $showingSeries) {
+                if let show = model.playback.current?.podcastKey {
+                    ShowView(podcastKey: show)
+                }
+            }
+            // Picking another episode on the series' page brings the
+            // player back, now playing that one.
+            .onChange(of: model.playback.current?.key) { showingSeries = false }
         }
     }
 
