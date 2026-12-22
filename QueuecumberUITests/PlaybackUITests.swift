@@ -210,6 +210,28 @@ final class PlaybackUITests: XCTestCase {
         screenshot("17 Show with Share")
     }
 
+    /// The player opens the playing episode's series; picking another
+    /// episode there plays it and brings the player back.
+    func testPlayerGoesToTheSeries() {
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
+        episodeRow(0).tap()
+        let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
+        waitFor("label CONTAINS 'First Episode'", miniInfo)
+        miniInfo.tap()
+        let title = app.staticTexts["nowPlaying.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 30))
+
+        app.buttons["nowPlaying.series"].tap()
+        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 30))
+        screenshot("18 Series from the player")
+
+        let other = app.buttons["showEpisode-uitest-1"]
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        other.tap()
+        waitFor("label == 'Second Episode'", title)
+        screenshot("19 Back in the player")
+    }
+
     func testUpNextLongPressOpensAMenuAndSkips() {
         XCTAssertTrue(episodeRow(2).waitForExistence(timeout: 30))
 
