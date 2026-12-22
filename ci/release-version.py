@@ -11,19 +11,22 @@ predates the tags).
 
 Environment:
   BUMP     none, patch, minor or major
-  VERSION  an exact version instead (e.g. 1.1.0); wins over BUMP
+  VERSION  an exact version instead (e.g. 1.1.0); wins over BUMP. The
+           current version itself makes another test build of it, which
+           Apple takes only until that version is approved
 
 Prints, in the format of $GITHUB_OUTPUT:
   version=1.0.1        what to build (CFBundleShortVersionString)
   tag=v1.0.1           the tag to create
   previous_tag=v1.0    the last released version's tag
-  release=true|false   false for BUMP=none: a test build of the current
-                       version, with no tag or GitHub release
+  release=true|false   false for a test build, with no tag or GitHub
+                       release. BUMP=none builds the next patch version:
+                       Apple refuses builds of an approved version
   first=true|false     no version tags yet: count changes from 1.0's
                        commit, as there is no previous_tag
 
 Fails, with the reason on stderr, on a malformed version, or one that is
-not higher than the current version.
+lower than the current version.
 """
 
 import os
@@ -68,11 +71,11 @@ def main() -> None:
     if wanted:
         if not VERSION.match(wanted):
             fail(f"Version {wanted!r} is not like 1.2 or 1.2.3.")
-        if key(wanted) <= key(current):
-            fail(f"Version {wanted} is not higher than the current version, {current}.")
-        version, release = wanted, True
+        if key(wanted) < key(current):
+            fail(f"Version {wanted} is lower than the current version, {current}.")
+        version, release = wanted, key(wanted) > key(current)
     elif bump == "none":
-        version, release = current, False
+        version, release = bumped(current, "patch"), False
     else:
         version, release = bumped(current, bump), True
 

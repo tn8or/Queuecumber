@@ -48,11 +48,13 @@ Export compliance is answered in the app itself (`ITSAppUsesNonExemptEncryption 
 
 The same workflow makes a release in one go. Under **New version**, choose `patch` (1.0 → 1.0.1), `minor` (→ 1.1.0) or `major` (→ 2.0.0), or type an exact version. The run then:
 
-1. works out the version from the `v*` tags (`ci/release-version.py`) and stops straight away if a typed version isn't higher than the current one;
+1. works out the version from the `v*` tags (`ci/release-version.py`) and stops straight away if a typed version is lower than the current one;
 2. builds and uploads it as above, with that version (`CFBundleShortVersionString`) and the usual build number;
 3. once every upload has passed, tags the commit `v1.0.1` and publishes a GitHub release, *Queuecumber 1.0.1*: your notes, the build number, and the pull requests merged since the last version, Renovate's dependency updates left out (`ci/publish-release.sh`). If that step fails, *Re-run failed jobs* runs it again without uploading again; a release that's already there is left as it is.
 
-With `none` (the default) it uploads a test build of the current version, with no tag or release; for example a second build to fix something Apple rejected.
+With `none` (the default) it uploads a test build of the next patch version (1.0.2 after 1.0.1), with no tag or release. It can't use the current version, because Apple refuses more builds of a version once it's approved. A later `patch` release gets the same version with a higher build number.
+
+For another build of the current version, for example to fix something Apple rejected, type that version. That makes a test build too, and works until Apple approves the version.
 
 The version lives in the tags, not in the code: `MARKETING_VERSION` in `project.yml` is only for local builds, so nothing has to be committed to `main` for a new version. Version 1.0 (build 120, commit `76fe2f9`) predates the tags, so the first release counts its changes from that commit.
 
@@ -73,6 +75,7 @@ Xcode stores the certificates it creates in the default keychain. So while xcode
 
 - **"No signing certificate" / "requires an Admin key"**: the key isn't Admin, or the secret is cut short. Re-create it as above.
 - **"Cloud signing permission error"**: in *Users and Access*, check the key's role is Admin and that it's a Team key, not an individual key.
+- **"Invalid Pre-Release Train" / "must contain a higher version"**: Apple has already approved the version being uploaded. Run again with `none`, a bump or a higher version.
 - **Build number already used**: re-run the workflow; each run has a new number.
 
 ## Texts for TestFlight
