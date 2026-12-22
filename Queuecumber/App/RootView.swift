@@ -72,6 +72,7 @@ struct RootView: View {
         )) { pending in
             AddShowView(initialImport: pending.addresses)
         }
+        .asksForReview()
     }
 }
 
