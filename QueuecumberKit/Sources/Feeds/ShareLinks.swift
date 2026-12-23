@@ -49,7 +49,9 @@ public enum ShareLinks {
         if let episodeTitle = shared.episodeTitle {
             items.append(URLQueryItem(name: "e", value: episodeTitle))
         }
-        if let link = shared.episodeLink, !isPrivate(link) {
+        // Already checked by `episode(page:enclosure:feed:)`: a page as the
+        // feed gives it, or a media file without a token.
+        if let link = shared.episodeLink {
             items.append(URLQueryItem(name: "l", value: cleaned(link).absoluteString))
         }
         fragment.queryItems = items
