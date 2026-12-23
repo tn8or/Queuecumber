@@ -1,10 +1,10 @@
----
-# This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. If a copy of the MPL was not distributed with this
-# file, You can obtain one at https://mozilla.org/MPL/2.0/.
----
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Own stylesheet: no theme CSS, no web fonts, no external requests.
+// _layouts/default.html compiles it into a <style> in every page: it is
+// small, and the first paint then needs no second request.
 // Colours come from the app icon and the app's "Cucumber" accent.
 
 :root {
@@ -16,7 +16,7 @@
   --line: #dbe5d5;
   --accent: #2d6a4f;
   --accent-strong: #1b4332;
-  --accent-bright: #2fa84f;
+  --accent-bright: #1f7a3a;
   --mint: #d8f3dc;
   --hero-a: #1b4332;
   --hero-b: #2d6a4f;

@@ -12,7 +12,8 @@
     <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
     <link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
-    <link rel="stylesheet" href="{{ '/assets/main.css' | relative_url }}">
+    {%- capture css %}{% include main.scss %}{% endcapture %}
+    <style>{{ css | scssify }}</style>
   </head>
   <body class="{% if page.ref == 'home' %}home{% else %}inner{% endif %}">
     {%- include header.html -%}
