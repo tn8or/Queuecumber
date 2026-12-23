@@ -37,6 +37,10 @@ i18n:
     app_store_url: https://apps.apple.com/dk/app/id6842800112
     currency: DKK
 
+# The stylesheet is inlined in every page (_layouts/default.html).
+sass:
+  style: compressed
+
 plugins:
   - jekyll-sitemap
 

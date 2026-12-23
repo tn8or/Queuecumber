@@ -25,9 +25,10 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
         <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
       </div>
     </div>
+    <!-- The back phone is hidden on small screens, so they get an empty image instead of the download. -->
     <div class="hero-shots" aria-hidden="true">
-      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" width="322" height="700"></span>
-      <span class="phone back"><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" width="322" height="700"></span>
+      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" fetchpriority="high" width="322" height="700"></span>
+      <span class="phone back"><picture><source media="(max-width: 860px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" fetchpriority="high" width="322" height="700"></picture></span>
     </div>
   </div>
 </section>
