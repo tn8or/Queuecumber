@@ -2,98 +2,51 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Feeds
 import Storage
 import SwiftUI
-import UIKit
 
-/// Shares a series: its Apple Podcasts page, or its website, or a public
-/// feed. Hidden when there's nothing safe to share (a private feed without
-/// a website). See `AppModel+Share`.
+/// Shares a series: a link to the share page on queuecumber.dk, which
+/// offers it to the recipient's podcast app. A private feed shares its
+/// website instead, and nothing when it has none. See `ShareLinks`.
 struct ShareShowButton: View {
-    @Environment(AppModel.self) private var model
     let show: Podcast
 
     var body: some View {
-        if model.canShare(show) {
-            ShareButton(title: "Share Series", identifier: "share.show") {
-                await model.shareLink(for: show)
+        if let link = ShareLinks.link(for: show) {
+            ShareLink(item: link, subject: Text(verbatim: show.title), message: Text(verbatim: show.title)) {
+                Label("Share Series", systemImage: "square.and.arrow.up")
             }
+            .accessibilityIdentifier("share.show")
         }
     }
 }
 
-/// Shares an episode: its Apple Podcasts page, or its web page, or for a
-/// public feed the media file. Hidden when there's nothing safe to share.
+/// Shares an episode the same way: the share page, with the episode named
+/// and linked; or, for a private feed, the episode's own web page.
 struct ShareEpisodeButton: View {
     @Environment(AppModel.self) private var model
     let episode: Episode
 
     var body: some View {
-        if model.canShare(episode) {
-            ShareButton(title: "Share Episode", identifier: "share.episode") {
-                await model.shareLink(for: episode)
+        if let show = model.podcast(episode.podcastKey), let link = ShareLinks.link(for: episode, of: show) {
+            let text = "\(show.title): \(episode.title)"
+            ShareLink(item: link, subject: Text(verbatim: text), message: Text(verbatim: text)) {
+                Label("Share Episode", systemImage: "square.and.arrow.up")
             }
+            .accessibilityIdentifier("share.episode")
         }
     }
 }
 
-/// A button that finds the link (which may take a lookup), then opens the
-/// share sheet with it.
-private struct ShareButton: View {
-    let title: LocalizedStringKey
-    let identifier: String
-    let link: () async -> URL?
-    @State private var finding = false
-
-    var body: some View {
-        Button {
-            guard !finding else { return }
-            finding = true
-            Task {
-                if let url = await link() { await SharePresenter.present(url) }
-                finding = false
-            }
-        } label: {
-            Label(title, systemImage: "square.and.arrow.up")
-        }
-        .disabled(finding)
-        .accessibilityIdentifier(identifier)
-    }
-}
-
-/// Opens the system share sheet over whatever is on screen: a list, Now
-/// Playing, or a menu that's still closing.
-@MainActor
-enum SharePresenter {
-    static func present(_ url: URL) async {
-        // A long-press menu is still closing when its button's action runs:
-        // wait for it, so the sheet has somewhere to go.
-        for _ in 0..<10 {
-            if let top = topController(), !top.isBeingDismissed, !top.isBeingPresented {
-                let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
-                if let popover = sheet.popoverPresentationController {
-                    // iPad: a popover in the middle of the window.
-                    popover.sourceView = top.view
-                    popover.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 0, height: 0)
-                    popover.permittedArrowDirections = []
-                }
-                top.present(sheet, animated: true)
-                return
-            }
-            try? await Task.sleep(for: .milliseconds(100))
-        }
+extension ShareLinks {
+    static func link(for show: Podcast) -> URL? {
+        page(Shared(feed: show.feedURL, title: show.title))
+            ?? self.show(website: show.websiteURL, feed: show.feedURL)
     }
 
-    private static func topController() -> UIViewController? {
-        let window = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .filter { $0.activationState == .foregroundActive }
-            .flatMap(\.windows)
-            .first { $0.isKeyWindow }
-        var top = window?.rootViewController
-        while let presented = top?.presentedViewController, !presented.isBeingDismissed {
-            top = presented
-        }
-        return top
+    static func link(for episode: Episode, of show: Podcast) -> URL? {
+        let own = self.episode(page: episode.link, enclosure: episode.enclosureURL, feed: show.feedURL)
+        return page(Shared(feed: show.feedURL, title: show.title, episodeTitle: episode.title, episodeLink: own)) ?? own
     }
 }

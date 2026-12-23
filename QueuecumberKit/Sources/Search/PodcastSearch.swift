@@ -109,20 +109,6 @@ public final class PodcastSearch: PodcastSearching {
         return Self.unique(results)
     }
 
-    /// The body of a successful answer, or nil on any failure. For lookups
-    /// that only improve something (the share button's link), so a short
-    /// timeout.
-    func fetch(_ request: URLRequest) async -> Data? {
-        var request = request
-        request.timeoutInterval = 5
-        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        guard let (data, response) = try? await session.data(for: request),
-              let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode)
-        else { return nil }
-        return data
-    }
-
     /// Drops repeats of the same feed, keeping the first (best ranked).
     static func unique(_ results: [SearchResult]) -> [SearchResult] {
         var seen = Set<String>()

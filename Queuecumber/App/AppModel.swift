@@ -87,10 +87,6 @@ final class AppModel {
 
     @ObservationIgnored private var showTitles: [String: String] = [:]
     @ObservationIgnored private var showArtwork: [String: URL?] = [:]
-    /// Apple Podcasts pages found for the share button this session, by
-    /// series key and episode key.
-    @ObservationIgnored var appleShows: [String: ApplePodcastsShow] = [:]
-    @ObservationIgnored var appleEpisodes: [String: URL] = [:]
     @ObservationIgnored private let refresher: FeedRefresher
     @ObservationIgnored private let maintainer = QueueMaintainer()
     @ObservationIgnored private var nowPlaying: NowPlayingCenter?

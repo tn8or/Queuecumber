@@ -76,3 +76,49 @@ struct ShareLinksTests {
         #expect(ShareLinks.cleaned(url("https://example.com/?utm_medium=x")) == url("https://example.com/"))
     }
 }
+
+struct SharePageTests {
+    private func url(_ string: String) -> URL { URL(string: string)! }
+
+    @Test func seriesRoundTripsThroughTheFragment() throws {
+        let shared = ShareLinks.Shared(feed: url("https://feeds.example.com/show?format=rss"), title: "Adfærd & co + #1")
+        let link = try #require(ShareLinks.page(shared))
+        #expect(link.absoluteString.hasPrefix("https://queuecumber.dk/share/#f="))
+        #expect(link.query() == nil, "nothing for the server to see")
+        #expect(ShareLinks.shared(from: link) == shared)
+    }
+
+    @Test func episodeRoundTrips() throws {
+        let shared = ShareLinks.Shared(
+            feed: url("https://feeds.example.com/show.rss"), title: "Pickled",
+            episodeTitle: "Brine: part 2", episodeLink: url("https://example.com/ep?id=7")
+        )
+        let link = try #require(ShareLinks.page(shared))
+        #expect(ShareLinks.shared(from: link) == shared)
+    }
+
+    @Test func privateFeedHasNoSharePage() {
+        #expect(ShareLinks.page(ShareLinks.Shared(feed: url("https://me:pw@example.com/feed"), title: "Paid")) == nil)
+        #expect(ShareLinks.page(ShareLinks.Shared(feed: url("https://www.patreon.com/rss/x"), title: "Paid")) == nil)
+    }
+
+    @Test func trackingIsTakenOffTheEpisodeLink() throws {
+        let shared = ShareLinks.Shared(
+            feed: url("https://feeds.example.com/show.rss"), title: "Pickled",
+            episodeTitle: "Brine", episodeLink: url("https://example.com/ep?utm_source=rss")
+        )
+        let parsed = try #require(ShareLinks.page(shared).flatMap(ShareLinks.shared(from:)))
+        #expect(parsed.episodeLink == url("https://example.com/ep"))
+    }
+
+    @Test(arguments: [
+        "https://queuecumber.dk/share/",
+        "https://queuecumber.dk/share/#t=No%20feed",
+        "https://queuecumber.dk/share/#f=javascript:alert(1)&t=x",
+        "https://example.com/share/#f=https://feeds.example.com/a&t=x",
+        "https://queuecumber.dk/guide.html#f=https://feeds.example.com/a&t=x",
+    ])
+    func ignoresOtherLinks(address: String) {
+        #expect(ShareLinks.shared(from: url(address)) == nil)
+    }
+}

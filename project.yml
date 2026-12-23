@@ -110,6 +110,9 @@ targets:
       path: Queuecumber/Queuecumber.entitlements
       properties:
         com.apple.developer.carplay-audio: true
+        # Share page links (queuecumber.dk/share/) open in the app.
+        com.apple.developer.associated-domains:
+          - applinks:queuecumber.dk
         com.apple.developer.icloud-container-identifiers:
           - iCloud.dk.queuecumber.app
         com.apple.developer.icloud-services:

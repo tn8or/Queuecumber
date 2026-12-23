@@ -1,0 +1,139 @@
+---
+layout: default
+ref: share
+title: A podcast for you
+seo_title: A podcast shared with Queuecumber
+description: Someone shared a podcast with you. Open it in your podcast app.
+permalink: /share/
+sitemap: false
+noindex: true
+---
+<!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!--
+  The share page. The app's share button links here with the series in the
+  fragment: #f=<feed address>&t=<title>[&e=<episode title>&l=<episode link>].
+  Browsers never send the fragment to the server, so GitHub Pages only sees
+  that someone opened /share/. Everything below is filled in on the
+  recipient's device, as text only (never as HTML). With Queuecumber
+  installed, iOS opens the link in the app instead (universal link,
+  /.well-known/apple-app-site-association).
+-->
+<article class="doc wrapper share">
+  <header class="doc-header">
+    <p class="kicker" data-t="kicker">Shared with you</p>
+    <h1 id="share-title">A podcast for you</h1>
+    <p id="share-episode" class="share-episode" hidden></p>
+  </header>
+  <div class="doc-body">
+    <div id="share-missing" hidden>
+      <p data-t="missing">This link doesn't say which podcast was shared. Ask the person who sent it to share it again.</p>
+    </div>
+
+    <div id="share-found" hidden>
+      <p data-t="pick">Open it in your podcast app:</p>
+      <div class="share-apps">
+        <a class="button" id="app-apple" href="#">Apple Podcasts</a>
+        <a class="button" id="app-overcast" href="#">Overcast</a>
+        <a class="button" id="app-pocketcasts" href="#">Pocket Casts</a>
+        <a class="button" id="app-castro" href="#">Castro</a>
+      </div>
+
+      <h2 data-t="rss-heading">Another app</h2>
+      <p data-t="rss-help">Copy the RSS feed address and add it in your app, usually under "Add by URL".</p>
+      <div class="share-rss">
+        <input id="share-feed" type="text" readonly aria-label="RSS feed address">
+        <button type="button" class="button" id="share-copy" data-t="copy">Copy</button>
+      </div>
+
+      <p id="share-episode-link" hidden><a id="share-episode-a" href="#" rel="noopener noreferrer" data-t="episode-page">Open the episode in your browser</a></p>
+
+      <h2 data-t="qc-heading">Or try Queuecumber</h2>
+      <p data-t="qc-help">A free podcast app for iPhone, iPad and Apple TV that lines up your next episodes on your device. With Queuecumber installed, links like this one open straight in the app.</p>
+      <p>
+        <a class="store-badge" id="store-link" href="{{ site.i18n.en.app_store_url }}">
+          <img id="store-badge" src="{{ '/assets/badges/app-store-en.svg' | relative_url }}" alt="Download on the App Store">
+        </a>
+      </p>
+    </div>
+  </div>
+</article>
+<script>
+(function () {
+  "use strict";
+  var da = /^da\b/i.test(navigator.language || "");
+  var text = {
+    "kicker": "Delt med dig",
+    "missing": "Linket siger ikke, hvilken podcast der blev delt. Bed den, der sendte det, om at dele det igen.",
+    "pick": "Åbn den i din podcast-app:",
+    "rss-heading": "En anden app",
+    "rss-help": "Kopiér adressen på RSS-feedet, og tilføj den i din app, typisk under \"Tilføj via URL\".",
+    "copy": "Kopiér",
+    "copied": "Kopieret",
+    "episode-page": "Åbn episoden i din browser",
+    "qc-heading": "Eller prøv Queuecumber",
+    "qc-help": "En gratis podcast-app til iPhone, iPad og Apple TV, der sætter dine næste episoder i kø på din enhed. Med Queuecumber installeret åbner links som dette direkte i appen."
+  };
+  if (da) {
+    document.documentElement.lang = "da";
+    document.querySelectorAll("[data-t]").forEach(function (el) {
+      var key = el.getAttribute("data-t");
+      if (text[key]) { el.textContent = text[key]; }
+    });
+    document.getElementById("store-link").href = {{ site.i18n.da.app_store_url | jsonify }};
+    var badge = document.getElementById("store-badge");
+    badge.src = {{ '/assets/badges/app-store-da.svg' | relative_url | jsonify }};
+    badge.alt = "Hent i App Store";
+  }
+
+  var params = new URLSearchParams(location.hash.replace(/^#/, ""));
+  function web(value) {
+    try {
+      var url = new URL(value);
+      return (url.protocol === "https:" || url.protocol === "http:") ? url : null;
+    } catch (e) { return null; }
+  }
+  var feed = web(params.get("f") || "");
+  if (!feed) {
+    document.getElementById("share-missing").hidden = false;
+    return;
+  }
+  var title = (params.get("t") || feed.hostname).trim();
+  var episode = (params.get("e") || "").trim();
+  var episodeLink = web(params.get("l") || "");
+
+  document.getElementById("share-title").textContent = title;
+  document.title = title + " · Queuecumber";
+  if (episode) {
+    var ep = document.getElementById("share-episode");
+    ep.textContent = episode;
+    ep.hidden = false;
+  }
+  if (episodeLink) {
+    document.getElementById("share-episode-a").href = episodeLink.href;
+    document.getElementById("share-episode-link").hidden = false;
+  }
+
+  var address = feed.href;
+  var bare = address.replace(/^https?:\/\//i, "");
+  document.getElementById("app-apple").href = "podcast://" + bare;
+  document.getElementById("app-overcast").href = "overcast://x-callback-url/add?url=" + encodeURIComponent(address);
+  document.getElementById("app-pocketcasts").href = "pktc://subscribe/" + bare;
+  document.getElementById("app-castro").href = "castro://subscribe/" + bare;
+
+  var field = document.getElementById("share-feed");
+  field.value = address;
+  field.addEventListener("focus", function () { field.select(); });
+  var copy = document.getElementById("share-copy");
+  copy.addEventListener("click", function () {
+    function done() { copy.textContent = da ? text.copied : "Copied"; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(address).then(done, function () { field.select(); });
+    } else {
+      field.select();
+      document.execCommand("copy");
+      done();
+    }
+  });
+  document.getElementById("share-found").hidden = false;
+})();
+</script>
