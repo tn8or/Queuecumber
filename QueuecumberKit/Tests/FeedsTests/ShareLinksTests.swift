@@ -9,17 +9,15 @@ import Testing
 struct ShareLinksTests {
     private func url(_ string: String) -> URL { URL(string: string)! }
 
-    @Test func showSharesItsWebsiteAndMentionsAPublicFeed() {
+    @Test func showSharesItsWebsite() {
         let website = url("https://example.com/pickled")
         let feed = url("https://feeds.example.com/pickled.rss")
         #expect(ShareLinks.show(website: website, feed: feed) == website)
-        #expect(ShareLinks.feedToMention(website: website, feed: feed) == feed)
     }
 
     @Test func showWithoutWebsiteSharesAPublicFeed() {
         let feed = url("https://feeds.example.com/pickled.rss")
         #expect(ShareLinks.show(website: nil, feed: feed) == feed)
-        #expect(ShareLinks.feedToMention(website: nil, feed: feed) == nil)
     }
 
     @Test(arguments: [
@@ -34,7 +32,6 @@ struct ShareLinksTests {
         let feed = url(address)
         #expect(ShareLinks.isPrivate(feed))
         #expect(ShareLinks.show(website: nil, feed: feed) == nil)
-        #expect(ShareLinks.feedToMention(website: url("https://example.com"), feed: feed) == nil)
         #expect(ShareLinks.episode(page: nil, enclosure: url("https://cdn.example.com/ep.mp3"), feed: feed) == nil)
     }
 

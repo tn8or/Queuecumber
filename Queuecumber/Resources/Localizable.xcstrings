@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@\nRSS feed: %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@\nRSS-feed: %@"
-          }
-        }
-      }
-    },
     "%@ couldn't search right now. Try again later." : {
       "localizations" : {
         "da" : {

@@ -68,7 +68,7 @@ Downloads clean up after themselves:
 
 ## Sharing series and episodes
 
-Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. A series is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the series' feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
+Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. If the series is in Apple Podcasts, its Apple Podcasts page is shared: on an iPhone, iPad or Mac it opens the Podcasts app with a button to follow the series, and anywhere else Apple's web page for it. Otherwise a series is shared as its website, and an episode as its web page or its audio file. To find the Apple Podcasts page, Queuecumber asks Apple when you tap the button (see the privacy policy). Private feeds (paid or members-only) are never looked up or shared, so your login or access token stays yours.
 
 ## "Not available securely"
 

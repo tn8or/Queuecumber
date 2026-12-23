@@ -21,14 +21,6 @@ public enum ShareLinks {
         return isPrivate(feed) ? nil : FeedURL.withoutCredentials(feed)
     }
 
-    /// The feed address to mention next to a show's website, so the
-    /// recipient can follow it in any podcast app. Nil for a private feed,
-    /// and when the feed is already the shared link.
-    public static func feedToMention(website: URL?, feed: URL) -> URL? {
-        guard website != nil, !isPrivate(feed) else { return nil }
-        return FeedURL.withoutCredentials(feed)
-    }
-
     /// The link to share for an episode: its web page, or for a public feed
     /// without one the media file. Nil when there's nothing safe to share.
     public static func episode(page: URL?, enclosure: URL, feed: URL) -> URL? {
