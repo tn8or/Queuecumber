@@ -9,8 +9,8 @@ import GRDB
 /// this device from the feed's text, never synced.
 extension Library {
     /// Episodes worth tagging, most useful first: what's in Up Next, then
-    /// recent episodes of current shows (the queue's candidates), then
-    /// episodes heard lately (what learning reads).
+    /// episodes heard lately (what learning and Your Topics read), then
+    /// recent episodes of current shows (the queue's candidates).
     public func episodesToTag(
         now: Date = Date(),
         window: TimeInterval = 90 * 86_400,
@@ -46,7 +46,7 @@ extension Library {
                 arguments: [now.addingTimeInterval(-historyWindow)]
             )
             var seen = Set<String>()
-            return (queued + recent + heard).filter { seen.insert($0.key).inserted }
+            return (queued + heard + recent).filter { seen.insert($0.key).inserted }
         }
     }
 
@@ -172,6 +172,12 @@ public struct HeardTopic: Equatable, Hashable, Sendable {
     public var lastHeard: Date
     /// How many episodes you've played with it.
     public var episodeCount: Int
+    /// True when it counts as confirmed: a subject you come back to
+    /// rather than something one episode mentioned. The only place this is
+    /// decided.
+    public var isConfirmed: Bool { episodeCount >= Self.confirmingEpisodes }
+    /// How many episodes you play with a topic before it is confirmed.
+    public static let confirmingEpisodes = 2
 
     public init(topic: String, lastHeard: Date, episodeCount: Int) {
         self.topic = topic
