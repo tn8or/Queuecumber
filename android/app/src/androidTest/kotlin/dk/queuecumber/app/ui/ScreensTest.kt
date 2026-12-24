@@ -76,12 +76,20 @@ class ScreensTest {
         library.apply(FetchResult.Updated(feed, Validators(), null), show)
         keys = library.episodes(show).sortedBy { it.title }.map { it.key }
         library.setQueue(keys)
-        onMain { app.graph.playback.pause() }
+        onMain {
+            app.graph.playback.pause()
+            // Earlier tests' feeds that can't load leave a problem, whose snackbar would sit over the mini player.
+            app.model.problemShown()
+        }
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
     @After fun tearDown() {
-        onMain { app.graph.playback.pause() }
+        onMain {
+            app.graph.playback.pause()
+            // A problem left from a test (a feed that can't load) would show again in the next one.
+            app.model.problemShown()
+        }
         scenario.close()
     }
 
