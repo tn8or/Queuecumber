@@ -12,7 +12,7 @@ package dk.queuecumber.core.storage
  * another device are applied with `syncControl.applyingRemote` set, which
  * the triggers skip, so they aren't sent straight back. `syncRecord` and
  * `syncState` are the sync service's own bookkeeping (CloudKit on iOS;
- * Google Drive here, see POD-41).
+ * GroupSync here).
  */
 internal object SyncSchema {
 

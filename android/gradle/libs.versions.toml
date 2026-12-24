@@ -16,8 +16,8 @@ androidx-test-runner = "1.7.0"
 androidx-sqlite = "2.7.1"
 media3 = "1.11.1"
 mlkit-genai-prompt = "1.0.0"
-play-services-auth = "22.0.0"
-play-services-blockstore = "16.4.0"
+camera = "1.7.0"
+zxing = "3.5.4"
 play-review = "2.0.2"
 work = "2.11.2"
 
@@ -51,9 +51,10 @@ media3-ui-compose = { module = "androidx.media3:media3-ui-compose", version.ref 
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 
-play-services-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "play-services-auth" }
+camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
-play-services-blockstore = { module = "com.google.android.gms:play-services-auth-blockstore", version.ref = "play-services-blockstore" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 
 [plugins]
