@@ -41,12 +41,17 @@ public actor GroupSyncer {
 
     private let library: Library
     private let secrets: any SecretStore
+    private let pairings: any PairingServer
     private let folder: @Sendable (SyncSecret) -> any RemoteFolder
     private var last: Task<Void, Never>?
 
-    public init(library: Library, secrets: any SecretStore, folder: @escaping @Sendable (SyncSecret) -> any RemoteFolder) {
+    public init(
+        library: Library, secrets: any SecretStore, pairings: any PairingServer = SyncServerPairings(),
+        folder: @escaping @Sendable (SyncSecret) -> any RemoteFolder
+    ) {
         self.library = library
         self.secrets = secrets
+        self.pairings = pairings
         self.folder = folder
     }
 
@@ -89,6 +94,18 @@ public actor GroupSyncer {
         } catch {
             throw error as? JoinProblem ?? .failed
         }
+    }
+
+    /// Lets a device that shows a code (Apple TV) into this device's group.
+    public func invite(_ device: DeviceInvitation) async throws {
+        guard let secret = try secrets.load() else { throw GroupSyncError.removed }
+        try await pairings.leave(device.seal(secret), for: device.id)
+    }
+
+    /// The group a phone has let `device`, this one, into; nil until then.
+    /// `join` takes its code.
+    public func invitation(for device: WaitingDevice) async throws -> SyncSecret? {
+        try await pairings.message(for: device.id).flatMap(device.open)
     }
 
     /// One sync with the group.

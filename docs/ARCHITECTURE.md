@@ -104,8 +104,8 @@ For people with both iPhone and Android devices: the devices form a group and sy
 - **Files, not records.** `GroupSync` appends change files (`SyncCodec`, JSON sealed with AES-256-GCM, the file's name bound to it) and reads the other devices' files in order. When its own pile up it writes one full copy and deletes them. `RemoteFolder` is what it needs from a server; `ServerFolder` is ours.
 - **Conflicts** follow the rules above. As the server can't compare records, each device remembers the version (change time) it has of every record, in `syncRecord`, and ignores older ones (`Library.applyIfNewer`).
 - **When:** no push. It syncs when the app comes to the front or leaves it, 3 seconds after changes (2 minutes while playing; pausing sends the position at once), and with the background refresh (`AppModel+GroupSync.swift`).
-- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file and a change file that both apps' tests read. Changing the format means changing both apps.
-- Apple TV has iCloud only.
+- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file, pairings with a TV and a change file that both apps' tests read. Changing the format means changing both apps.
+- **Apple TV** has no camera, so it shows the code and the phone scans it (`WaitingDevice`, `DeviceInvitation`). The code is a one-time public key, and the phone leaves the group's secret on the server sealed to it, so the secret is never on the TV's screen. A TV can only join a group, not start one.
 
 ## Feed refresh
 

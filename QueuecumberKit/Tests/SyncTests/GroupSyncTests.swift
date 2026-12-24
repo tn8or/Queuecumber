@@ -306,7 +306,7 @@ struct GroupSyncTests {
 
 /// The shared data (shared-tests/sync), which the Android tests check too.
 struct SharedSyncTests {
-    private static let directory = URL(fileURLWithPath: #filePath)
+    static let directory = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent("shared-tests/sync")
 

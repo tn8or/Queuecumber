@@ -45,6 +45,7 @@ final class GroupSyncUITests: XCTestCase {
         let shown = app.staticTexts["groupSync.code"]
         expect(shown, "No code to connect with")
         XCTAssertTrue(app.images["QR code for connecting another device"].exists)
+        XCTAssertTrue(app.scrolledTo(app.buttons["groupSync.scanTV"]).exists, "No way to let an Apple TV in")
         let code = shown.label
         screenshot("31 Connect another device")
         app.buttons["Done"].firstMatch.tap()

@@ -58,6 +58,25 @@ extension AppModel {
         return nil
     }
 
+    /// Lets the Apple TV whose code was scanned into this device's group.
+    /// Returns whether that worked.
+    func letIn(_ code: String) async -> Bool {
+        guard let device = DeviceInvitation(code: code) else { return false }
+        return (try? await groupSyncer.invite(device)) != nil
+    }
+
+    /// Waits for a phone to scan the code this device shows; nil when nobody
+    /// did in the time the server keeps an answer, or the wait was cancelled.
+    func invitation(for device: WaitingDevice) async -> SyncSecret? {
+        let end = ContinuousClock.now + .seconds(600)
+        while ContinuousClock.now < end {
+            // Without a connection it just asks again.
+            if let secret = try? await groupSyncer.invitation(for: device) { return secret }
+            guard (try? await Task.sleep(for: .seconds(3))) != nil else { return nil }
+        }
+        return nil
+    }
+
     /// Takes this device out of the group. The others go on, and what's here stays.
     func leaveGroup() async {
         groupSyncEnded(nil)

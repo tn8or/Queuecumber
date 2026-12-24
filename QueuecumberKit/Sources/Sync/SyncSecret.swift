@@ -12,10 +12,7 @@ import Foundation
 /// learning the key.
 public struct SyncSecret: Equatable, Sendable, CustomStringConvertible {
     static let byteCount = 32
-    private static let checkBytes = 2
     private static let qrPrefix = "QCSYNC1:"
-    /// Crockford's base32: no I, L, O or U to mix up.
-    private static let alphabet = Array("0123456789ABCDEFGHJKMNPQRSTVWXYZ")
 
     public let bytes: Data
 
@@ -33,9 +30,7 @@ public struct SyncSecret: Equatable, Sendable, CustomStringConvertible {
     public init?(code: String) {
         var text = code.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix(Self.qrPrefix) { text.removeFirst(Self.qrPrefix.count) }
-        guard let decoded = Self.decode(text), decoded.count == Self.byteCount + Self.checkBytes else { return nil }
-        let secret = Data(decoded.prefix(Self.byteCount))
-        guard Self.check(secret) == Data(decoded.suffix(Self.checkBytes)) else { return nil }
+        guard let secret = CheckedCode.decode(text, byteCount: Self.byteCount) else { return nil }
         self.init(bytes: secret)
     }
 
@@ -50,59 +45,18 @@ public struct SyncSecret: Equatable, Sendable, CustomStringConvertible {
     /// The secret as a code to type, in groups of five. Two check bytes at
     /// the end catch a typo.
     public var code: String {
-        let text = Array(encoded)
+        let text = Array(CheckedCode.encode(bytes))
         return stride(from: 0, to: text.count, by: 5).map { String(text[$0..<min($0 + 5, text.count)]) }.joined(separator: "-")
     }
 
     /// For a QR code. Plain text, not a link, so the Camera app doesn't send it to a website.
-    public var qrText: String { Self.qrPrefix + encoded }
+    public var qrText: String { Self.qrPrefix + CheckedCode.encode(bytes) }
 
     /// Keeps the secret out of logs.
     public var description: String { "SyncSecret" }
 
     private func derive(_ info: String) -> SymmetricKey {
         HKDF<SHA256>.deriveKey(inputKeyMaterial: SymmetricKey(data: bytes), info: Data(info.utf8), outputByteCount: 32)
-    }
-
-    private static func check(_ secret: Data) -> Data { Data(SHA256.hash(data: secret).prefix(checkBytes)) }
-
-    private var encoded: String {
-        var out = ""
-        var buffer = 0
-        var bits = 0
-        for byte in bytes + Self.check(bytes) {
-            buffer = (buffer << 8 | Int(byte)) & 0xfff
-            bits += 8
-            while bits >= 5 {
-                out.append(Self.alphabet[(buffer >> (bits - 5)) & 31])
-                bits -= 5
-            }
-        }
-        if bits > 0 { out.append(Self.alphabet[(buffer << (5 - bits)) & 31]) }
-        return out
-    }
-
-    private static func decode(_ code: String) -> [UInt8]? {
-        var out: [UInt8] = []
-        var buffer = 0
-        var bits = 0
-        for character in code.uppercased() where !character.isWhitespace && character != "-" {
-            let value: Int
-            switch character {
-            case "O": value = 0
-            case "I", "L": value = 1
-            default:
-                guard let index = alphabet.firstIndex(of: character) else { return nil }
-                value = index
-            }
-            buffer = (buffer << 5 | value) & 0xfff
-            bits += 5
-            if bits >= 8 {
-                out.append(UInt8((buffer >> (bits - 8)) & 0xff))
-                bits -= 8
-            }
-        }
-        return out
     }
 }
 
