@@ -4,10 +4,11 @@ ref: privacy
 title: Privacy policy
 nav_title: Privacy
 permalink: /privacy.html
+description: "Queuecumber collects no data about you: no account, no analytics, no tracking and no Queuecumber server. What stays on your device and what is sent where."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 7 December 2026. Applies to Queuecumber version 1, which is not yet released.*
+*Last updated 7 December 2026. Applies to Queuecumber version 1 and later.*
 
 **In short:** Queuecumber does not collect any data about you. There is no account, no analytics, no tracking and no Queuecumber server.
 
@@ -36,6 +37,8 @@ Queuecumber only connects to the following, and only to do what you asked:
    
    A search is only sent when you submit it, not while you type. No identifier, cookie or account is sent with it: Podcast Index also receives Queuecumber's API key, which is the same in every copy of the app and says nothing about you. Search results show no artwork, so no other server is contacted until you tap a result or subscribe to it. Tapping a result fetches that series' feed and artwork from its publisher, as subscribing does, to show its description and newest episodes. Private feed addresses are never searched for or sent to a search provider.
 3. **iCloud (optional).** If you turn on sync, your library is stored in your own private iCloud database. Apple's privacy policy applies. The developer cannot read it.
+
+**Sharing.** A link you share points to the share page on queuecumber.dk. The series' name and feed address are in the part after `#`, which a browser never sends to the website: the page reads them on the recipient's device. The site is hosted by GitHub Pages behind Cloudflare. Like any website, they see that the page was opened and from which IP address, but not what was shared. Private feed addresses are never shared.
 
 All connections are encrypted (https). Feeds that are only available unencrypted (http) are not fetched. Queuecumber contains no third-party SDKs.
 

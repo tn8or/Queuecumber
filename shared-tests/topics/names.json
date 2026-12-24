@@ -1,0 +1,113 @@
+[
+  {
+    "name": "Capitals in the middle of a sentence are names",
+    "body": "In Aarhus we met Peter Holm and saw the harbour.",
+    "people": [],
+    "words": [
+      {
+        "word": "aarhus",
+        "fullName": null,
+        "spelling": "Aarhus"
+      },
+      {
+        "word": "holm",
+        "fullName": "Peter Holm",
+        "spelling": "holm"
+      },
+      {
+        "word": "harbour",
+        "fullName": null,
+        "spelling": null
+      }
+    ]
+  },
+  {
+    "name": "The first word of a sentence is no evidence",
+    "body": "Pickles are green. Salt matters.",
+    "people": [],
+    "words": [
+      {
+        "word": "pickles",
+        "fullName": null,
+        "spelling": null
+      },
+      {
+        "word": "salt",
+        "fullName": null,
+        "spelling": null
+      }
+    ]
+  },
+  {
+    "name": "An acronym is a name anywhere",
+    "body": "NASA flies again.",
+    "people": [],
+    "words": [
+      {
+        "word": "nasa",
+        "fullName": null,
+        "spelling": "NASA"
+      }
+    ]
+  },
+  {
+    "name": "A word also written in lower case is not a name",
+    "body": "We like Salt and more salt.",
+    "people": [],
+    "words": [
+      {
+        "word": "salt",
+        "fullName": null,
+        "spelling": null
+      }
+    ]
+  },
+  {
+    "name": "A heading in Title Case is no evidence",
+    "body": "The Secret Life Of Green Pickles",
+    "people": [],
+    "words": [
+      {
+        "word": "secret",
+        "fullName": null,
+        "spelling": null
+      },
+      {
+        "word": "pickles",
+        "fullName": null,
+        "spelling": null
+      }
+    ]
+  },
+  {
+    "name": "A known person's name wins, even when shortened later",
+    "body": "We meet Anna Berg. Later Berg sails, and Berg sings.",
+    "people": [
+      "Anna Berg"
+    ],
+    "words": [
+      {
+        "word": "berg",
+        "fullName": "Anna Berg",
+        "spelling": "Berg"
+      }
+    ]
+  },
+  {
+    "name": "Danish letters",
+    "body": "Vi taler med Søren Ågård om havet.",
+    "people": [],
+    "words": [
+      {
+        "word": "ågård",
+        "fullName": "Søren Ågård",
+        "spelling": "ågård"
+      },
+      {
+        "word": "havet",
+        "fullName": null,
+        "spelling": null
+      }
+    ]
+  }
+]

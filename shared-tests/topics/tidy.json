@@ -1,0 +1,221 @@
+[
+  {
+    "name": "Trims, drops # and repeats, keeps the known spelling",
+    "topics": [
+      "#AI ",
+      "ai",
+      "",
+      "Space travel.",
+      "Football"
+    ],
+    "known": [
+      "AI",
+      "space travel"
+    ],
+    "limit": 2,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "AI",
+      "space travel"
+    ]
+  },
+  {
+    "name": "Words that say nothing on their own go",
+    "topics": [
+      "another",
+      "show",
+      "Lighthouses",
+      "uge",
+      "andre"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Lighthouses"
+    ]
+  },
+  {
+    "name": "Such a word is fine inside a longer topic",
+    "topics": [
+      "Talk radio",
+      "New York"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Talk radio",
+      "New York"
+    ]
+  },
+  {
+    "name": "The show's own name goes, whatever its case",
+    "topics": [
+      "harbour cast",
+      "Lighthouses"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "Harbour Cast",
+    "expected": [
+      "Lighthouses"
+    ]
+  },
+  {
+    "name": "A lower-case word that is part of another topic goes",
+    "topics": [
+      "renewable",
+      "renewable energy",
+      "Wind"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "renewable energy",
+      "Wind"
+    ]
+  },
+  {
+    "name": "A capitalised word beside a longer topic stays",
+    "topics": [
+      "AI",
+      "generative AI"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "AI",
+      "generative AI"
+    ]
+  },
+  {
+    "name": "The limit counts what is left",
+    "topics": [
+      "show",
+      "brine",
+      "brine recipes",
+      "dill",
+      "salt"
+    ],
+    "known": [],
+    "limit": 2,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "brine recipes",
+      "dill"
+    ]
+  },
+  {
+    "name": "Half a name becomes the whole one, when it is a known person",
+    "topics": [
+      "berg",
+      "harbours"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "We visit the harbour with Anna Berg. Berg has sailed for years.",
+    "people": [
+      "Anna Berg"
+    ],
+    "show": "",
+    "expected": [
+      "Anna Berg",
+      "harbours"
+    ]
+  },
+  {
+    "name": "The half and the whole name are one topic",
+    "topics": [
+      "Anna Berg",
+      "Berg",
+      "Anna"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "We visit the harbour with Anna Berg. Berg has sailed for years.",
+    "people": [
+      "Anna Berg"
+    ],
+    "show": "",
+    "expected": [
+      "Anna Berg"
+    ]
+  },
+  {
+    "name": "Half a name the notes never use alone becomes the whole one",
+    "topics": [
+      "holm"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "Ugens gæst er Peter Holm, som bygger både.",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Peter Holm"
+    ]
+  },
+  {
+    "name": "A name the notes also use alone stays as it is",
+    "topics": [
+      "Skagen"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "Vi besøger Skagen Fyr. Bagefter ser vi Skagen fra vandet.",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Skagen"
+    ]
+  },
+  {
+    "name": "A number is not a topic",
+    "topics": [
+      "2026",
+      "12:30",
+      "Brine"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Brine"
+    ]
+  },
+  {
+    "name": "Too long or too short to be a topic",
+    "topics": [
+      "x",
+      "A topic that goes on for far longer than any topic should",
+      "Brine"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Brine"
+    ]
+  }
+]

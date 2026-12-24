@@ -16,16 +16,20 @@ struct ProfileView: View {
 
     var body: some View {
         let heard = model.heardTopics()
+        let confirmed = heard.filter(\.isConfirmed)
         Form {
             Section {
                 if heard.isEmpty {
                     Text("Topics of the episodes you play show up here.")
                         .foregroundStyle(.secondary)
+                } else if confirmed.isEmpty {
+                    Text("Topics that come up in at least two episodes you've played show up here.")
+                        .foregroundStyle(.secondary)
                 }
-                ForEach(heard.prefix(Self.shownTopics), id: \.self) { topic in
+                ForEach(confirmed.prefix(Self.shownTopics), id: \.self) { topic in
                     HeardTopicLink(heard: topic)
                 }
-                if heard.count > Self.shownTopics {
+                if heard.count > min(confirmed.count, Self.shownTopics) {
                     NavigationLink {
                         AllTopicsView()
                     } label: {
@@ -47,13 +51,26 @@ struct ProfileView: View {
     }
 }
 
-/// Every topic you've heard, most recent first.
+/// Every topic you've heard: those of several episodes, then those only one
+/// episode had, each most recent first.
 private struct AllTopicsView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        List(model.heardTopics(), id: \.self) { topic in
-            HeardTopicLink(heard: topic)
+        let heard = model.heardTopics()
+        let confirmed = heard.filter(\.isConfirmed)
+        let once = heard.filter { !$0.isConfirmed }
+        List {
+            if !confirmed.isEmpty {
+                Section("In Several Episodes") {
+                    ForEach(confirmed, id: \.self) { HeardTopicLink(heard: $0) }
+                }
+            }
+            if !once.isEmpty {
+                Section("In One Episode") {
+                    ForEach(once, id: \.self) { HeardTopicLink(heard: $0) }
+                }
+            }
         }
         .navigationTitle("Your Topics")
     }
@@ -126,6 +143,7 @@ struct TopicView: View {
                             artwork: model.artworkURL(for: episode),
                             isCurrent: model.playback.current?.key == episode.key,
                             download: download,
+                            waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                             played: played,
                             topics: topics[episode.key] ?? []
                         )

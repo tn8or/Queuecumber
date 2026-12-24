@@ -4,6 +4,7 @@ ref: support
 lang: da
 title: Support
 permalink: /da/support.html
+description: "Få hjælp til podcastappen Queuecumber, meld en fejl eller kom med en idé, og find svar på almindelige spørgsmål."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -20,6 +21,9 @@ Queuecumber er lavet af én person i Danmark, så der kan gå et par dage, før 
 
 **Hvordan flytter jeg mine serier fra Apple Podcasts?**
 Tryk på **+**, og vælg **Importér fra Apple Podcasts**. [Brugerguiden]({{ '/da/guide.html' | relative_url }}#apple-podcasts) gennemgår det.
+
+**Hvis den er gratis, er jeg så produktet?**
+Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement, og intet om det, du lytter til, forlader dine enheder - så der er heller ikke noget at sælge.
 
 **Skal jeg have en konto?**
 Nej. Queuecumber har ingen konto og ingen server. iCloud-synkronisering er valgfri og bruger din egen iCloud.

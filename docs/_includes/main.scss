@@ -1,10 +1,10 @@
----
-# This Source Code Form is subject to the terms of the Mozilla Public
-# License, v. 2.0. If a copy of the MPL was not distributed with this
-# file, You can obtain one at https://mozilla.org/MPL/2.0/.
----
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 // Own stylesheet: no theme CSS, no web fonts, no external requests.
+// _layouts/default.html compiles it into a <style> in every page: it is
+// small, and the first paint then needs no second request.
 // Colours come from the app icon and the app's "Cucumber" accent.
 
 :root {
@@ -16,7 +16,7 @@
   --line: #dbe5d5;
   --accent: #2d6a4f;
   --accent-strong: #1b4332;
-  --accent-bright: #2fa84f;
+  --accent-bright: #1f7a3a;
   --mint: #d8f3dc;
   --hero-a: #1b4332;
   --hero-b: #2d6a4f;
@@ -135,12 +135,13 @@ h1, h2, h3 {
 .hero-row {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  align-items: center;
+  align-items: start;
   gap: 48px;
   padding-top: 72px;
 }
 
 .hero-copy {
+  min-width: 0;
   padding-bottom: 72px;
   .status {
     display: inline-block;
@@ -156,12 +157,14 @@ h1, h2, h3 {
     font-size: clamp(2.4rem, 5.5vw, 4rem);
     margin: 18px 0 16px;
     color: #fff;
+    text-wrap: balance;
   }
   .tagline {
     font-size: 1.25rem;
     color: rgba(238, 247, 240, 0.85);
-    max-width: 30ch;
-    margin: 0 0 28px;
+    max-width: 34ch;
+    margin: 0 0 24px;
+    text-wrap: pretty;
   }
 }
 
@@ -169,12 +172,30 @@ h1, h2, h3 {
   list-style: none;
   padding: 0;
   margin: 0 0 32px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 20px;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 8px 32px;
   color: var(--mint);
   font-size: 0.95rem;
-  li::before { content: "✓ "; font-weight: 700; }
+  li { white-space: nowrap; }
+  li::before { content: "✓"; display: inline-block; width: 1.25em; font-weight: 700; }
+}
+
+// Badge and buttons share one height and one gap, so their tops and
+// bottoms line up.
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  .button, .store-badge { margin: 0; }
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    padding: 0 22px;
+  }
 }
 
 .button {
@@ -196,13 +217,25 @@ h1, h2, h3 {
   }
 }
 
+.store-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 10px;
+  margin-bottom: 10px;
+  img { display: block; height: 48px; width: auto; }
+}
+
 .hero-shots {
   position: relative;
+  // Tall enough for the tilted back phone, so it is never cut off and the
+  // hero is the same height in every language.
   height: 100%;
-  min-height: 520px;
+  min-height: 660px;
   .phone { position: absolute; width: 270px; }
-  .phone.front { right: 90px; top: 0; z-index: 2; }
-  .phone.back { right: -40px; top: 60px; opacity: 0.9; transform: rotate(4deg); }
+  // Kept inside the content column: the back phone's edge lines up with
+  // the right edge of the cards below.
+  .phone.front { right: 120px; top: 0; z-index: 2; }
+  .phone.back { right: 0; top: 44px; opacity: 0.9; transform: rotate(4deg); transform-origin: top right; }
 }
 
 // Device frames (pure CSS)
@@ -365,6 +398,14 @@ h1, h2, h3 {
   > p { color: var(--muted); max-width: 52ch; margin: 0 auto 40px; }
 }
 
+.free {
+  padding: 56px 0 8px;
+  text-align: center;
+  h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 8px 0 12px; }
+  p { color: var(--muted); max-width: 56ch; margin: 0 auto 12px; }
+  p:first-of-type { color: var(--text); font-weight: 600; }
+}
+
 .device-row {
   display: grid;
   grid-template-columns: 0.75fr 1.25fr;
@@ -476,6 +517,15 @@ h1, h2, h3 {
 @media (max-width: 860px) {
   .hero-row { grid-template-columns: 1fr; padding-top: 48px; gap: 8px; }
   .hero-copy { padding-bottom: 8px; }
+  .hero-points { gap: 8px 16px; font-size: 0.875rem; }
+  .hero-actions {
+    .store-badge { flex-basis: 100%; }
+    .store-badge img { width: auto; }
+    .button { flex: 1 1 0; padding: 0 12px; }
+  }
+  .site-nav a { padding: 6px 8px; font-size: 0.9rem; white-space: nowrap; }
+  .hero-copy .status { font-size: 0.8rem; }
+  .site-nav a.lang-switch { margin-left: 2px; }
   .hero-shots {
     min-height: 0;
     display: flex;
@@ -492,4 +542,35 @@ h1, h2, h3 {
   .device-row { grid-template-columns: 1fr; }
   .privacy-row { grid-template-columns: 1fr; .cards { grid-template-columns: 1fr; } .phone { width: 250px; } }
   .v1 .v1-box { grid-template-columns: 1fr; padding: 24px; }
+}
+
+// Very narrow phones (iPhone SE and smaller)
+
+@media (max-width: 380px) {
+  .hero-points { grid-template-columns: max-content; }
+  .hero-actions .button { flex-basis: 100%; }
+}
+
+// The share page (share/index.html).
+.share {
+  .share-episode { font-size: 1.1rem; color: var(--muted); margin-top: 4px; }
+  .share-apps { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 24px; }
+  .share-apps .button, .share-rss .button {
+    margin: 0;
+    background: var(--accent);
+    color: #fff;
+    &:hover { background: var(--accent-strong); color: #fff; }
+  }
+  .share-rss { display: flex; gap: 10px; align-items: center; margin-bottom: 24px; }
+  .share-rss input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font: 0.95rem var(--mono);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .share-rss button { border: 0; cursor: pointer; font: inherit; font-weight: 600; }
 }

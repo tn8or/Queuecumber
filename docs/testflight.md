@@ -2,6 +2,7 @@
 layout: page
 title: TestFlight builds
 permalink: /testflight.html
+description: "How official Queuecumber builds are archived, signed and uploaded to TestFlight and the App Store from GitHub Actions."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -39,9 +40,27 @@ One-time: in App Store Connect, open the app and add the **tvOS** platform (*Add
 
 ## Uploading a build
 
-*Actions › TestFlight › Run workflow* on `main`. Optionally write what to test. It may be started while CI on `main` is still running: it waits and then builds the commit CI tested. If CI fails or is cancelled (a newer commit reached `main`), the run stops without uploading. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
+*Actions › TestFlight › Run workflow* on `main`. Choose the platform, and optionally write what's new or what to test. It may be started while CI on `main` is still running: it waits and then builds the commit CI tested. If CI fails or is cancelled (a newer commit reached `main`), the run stops without uploading. After the run, App Store Connect takes 10–30 minutes to process the build; then it appears in the TestFlight app.
 
 Export compliance is answered in the app itself (`ITSAppUsesNonExemptEncryption = NO`: it only uses https), so builds don't stop at that question.
+
+## Making a release
+
+The same workflow makes a release in one go. Under **New version**, choose `patch` (1.0 → 1.0.1), `minor` (→ 1.1.0) or `major` (→ 2.0.0), or type an exact version. The run then:
+
+1. works out the version from the `v*` tags (`ci/release-version.py`) and stops straight away if a typed version is lower than the current one;
+2. builds and uploads it as above, with that version (`CFBundleShortVersionString`) and the usual build number;
+3. once every upload has passed, tags the commit `v1.0.1` and publishes a GitHub release, *Queuecumber 1.0.1*: your notes, the build number, and the pull requests merged since the last version, Renovate's dependency updates left out (`ci/publish-release.sh`). If that step fails, *Re-run failed jobs* runs it again without uploading again; a release that's already there is left as it is.
+
+With `none` (the default) it uploads a test build of the next patch version (1.0.2 after 1.0.1), with no tag or release. It can't use the current version, because Apple refuses more builds of a version once it's approved. A later `patch` release gets the same version with a higher build number.
+
+For another build of the current version, for example to fix something Apple rejected, type that version. That makes a test build too, and works until Apple approves the version.
+
+The version lives in the tags, not in the code: `MARKETING_VERSION` in `project.yml` is only for local builds, so nothing has to be committed to `main` for a new version. Version 1.0 (build 120, commit `76fe2f9`) predates the tags, so the first release counts its changes from that commit.
+
+The workflow's token can only tag a commit whose workflow files are the same as `main`'s: tagging an older one would need the *workflows* permission, which a workflow token never has. So if a workflow file changed on `main` during the run, the release step fails with *Resource not accessible by integration*. Then make the release by hand: *Releases › Draft a new release*, tag `v1.0.2` on the built commit (in the run's summary).
+
+Left to do by hand in App Store Connect: create the new version (iOS and tvOS), write its *What's New* text (the release notes are a start), choose the build and submit it for review.
 
 ## Signing on the Mac
 
@@ -56,6 +75,7 @@ Xcode stores the certificates it creates in the default keychain. So while xcode
 
 - **"No signing certificate" / "requires an Admin key"**: the key isn't Admin, or the secret is cut short. Re-create it as above.
 - **"Cloud signing permission error"**: in *Users and Access*, check the key's role is Admin and that it's a Team key, not an individual key.
+- **"Invalid Pre-Release Train" / "must contain a higher version"**: Apple has already approved the version being uploaded. Run again with `none`, a bump or a higher version.
 - **Build number already used**: re-run the workflow; each run has a new number.
 
 ## Texts for TestFlight

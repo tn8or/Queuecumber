@@ -36,6 +36,14 @@ extension AppModel {
         return (try? library.downloadStates(episodes.map(\.key))) ?? [:]
     }
 
+    /// Whether a download is held back until Wi-Fi: an automatic one, with
+    /// "Wi-Fi only" on, while on mobile data or in Low Data Mode. The
+    /// system keeps such a transfer waiting, so it isn't shown as running.
+    func waitsForWiFi(_ record: DownloadRecord?) -> Bool {
+        guard let record, record.state == .queued || record.state == .downloading else { return false }
+        return !DownloadExecutor.anyNetwork(record, wifiOnly: downloadSettings.wifiOnly) && !onWiFi
+    }
+
     func isPlayed(_ episodeKey: String) -> Bool {
         _ = revision
         return (try? library.playState(episodeKey))?.completedAt != nil

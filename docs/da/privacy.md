@@ -5,10 +5,11 @@ lang: da
 title: Privatlivspolitik
 nav_title: Privatliv
 permalink: /da/privacy.html
+description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server. Hvad bliver på din enhed, og hvad sendes hvorhen."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Senest opdateret 7. december 2026. Gælder Queuecumber version 1, som endnu ikke er udgivet. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
+*Senest opdateret 7. december 2026. Gælder Queuecumber version 1 og senere. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
 
 **Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server.
 
@@ -37,6 +38,8 @@ Queuecumber forbinder kun til følgende, og kun for at gøre det, du har bedt om
 
    En søgning sendes først, når du trykker søg, ikke mens du skriver. Der sendes ingen identifikator, cookie eller konto med: Podcast Index modtager også Queuecumbers API-nøgle, som er den samme i alle kopier af appen og ikke siger noget om dig. Søgeresultaterne viser ingen billeder, så ingen anden server bliver kontaktet, før du trykker på et resultat eller abonnerer på det. Trykker du på et resultat, hentes seriens feed og billeder fra udgiveren, ligesom når du abonnerer, for at vise beskrivelsen og de nyeste episoder. Private feed-adresser bliver aldrig søgt efter eller sendt til en søgetjeneste.
 3. **iCloud (valgfrit).** Slår du synkronisering til, gemmes dit bibliotek i din egen private iCloud-database. Apples privatlivspolitik gælder. Udvikleren kan ikke læse den.
+
+**Deling.** Et link, du deler, peger på delesiden på queuecumber.dk. Seriens navn og feed-adresse står i den del af linket, der kommer efter `#`, og den sender en browser aldrig til websitet: siden læser dem på modtagerens enhed. Sitet ligger hos GitHub Pages bag Cloudflare. Ligesom ved ethvert website kan de se, at siden blev åbnet og fra hvilken IP-adresse, men ikke hvad der blev delt. Private feed-adresser bliver aldrig delt.
 
 Alle forbindelser er krypterede (https). Feeds, der kun findes ukrypteret (http), bliver ikke hentet. Queuecumber indeholder ingen tredjeparts-SDK'er.
 

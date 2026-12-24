@@ -101,6 +101,7 @@ private struct QueueListView: View {
                         artwork: model.artworkURL(for: episode),
                         isCurrent: model.playback.current?.key == episode.key,
                         download: download,
+                        waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                         topics: topics[episode.key] ?? []
                     )
                 }
@@ -168,6 +169,7 @@ private struct PickListView: View {
                         artwork: model.artworkURL(for: episode),
                         isCurrent: model.playback.current?.key == episode.key,
                         download: download,
+                        waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                         topics: topics[episode.key] ?? [],
                         note: Self.note(for: row.pick)
                     )
@@ -222,6 +224,8 @@ struct EpisodeRow: View {
     let artwork: URL?
     var isCurrent = false
     var download: DownloadState?
+    /// The download waits for Wi-Fi (`AppModel.waitsForWiFi`).
+    var waitingForWiFi = false
     var played = false
     /// Topics found in the episode's title and show notes.
     var topics: [String] = []
@@ -234,7 +238,7 @@ struct EpisodeRow: View {
                 .frame(width: 56, height: 56)
             details
             if let download {
-                DownloadBadge(state: download)
+                DownloadBadge(state: download, waitingForWiFi: waitingForWiFi)
             }
         }
         .opacity(played ? 0.5 : 1)
@@ -284,6 +288,7 @@ struct EpisodeRow: View {
 /// A small icon for an episode's download state.
 struct DownloadBadge: View {
     let state: DownloadState
+    var waitingForWiFi = false
 
     var body: some View {
         switch state {
@@ -292,9 +297,16 @@ struct DownloadBadge: View {
                 .foregroundStyle(.tint)
                 .accessibilityLabel("Downloaded")
         case .queued, .downloading:
-            ProgressView()
-                .controlSize(.small)
-                .accessibilityLabel("Downloading")
+            if waitingForWiFi {
+                Image(systemName: "wifi")
+                    .foregroundStyle(.secondary)
+                    .imageScale(.small)
+                    .accessibilityLabel("Waiting for Wi-Fi")
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+                    .accessibilityLabel("Downloading")
+            }
         case .failed:
             Image(systemName: "exclamationmark.circle")
                 .foregroundStyle(.orange)

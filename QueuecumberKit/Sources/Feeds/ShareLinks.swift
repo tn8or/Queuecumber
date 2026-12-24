@@ -6,27 +6,99 @@ import Foundation
 
 /// Which links the share button hands out for a show or an episode.
 ///
-/// Only links that come from the publisher's own feed: nothing goes through
-/// a server of ours and nothing is added to them. Tracking parameters
-/// (`utm_*` and the like) are removed, and so is any login.
+/// A public series is shared as a link to the share page on queuecumber.dk
+/// (`page(...)`), which offers it to the recipient's podcast app. The
+/// series' title and feed address, and the episode's, are in the link's
+/// fragment (after `#`), which browsers never send to any server: the page
+/// is static, and reads them on the recipient's device.
 ///
 /// A private feed (a paid or members-only feed, with a login or a secret
 /// token in its address) is never shared, nor are its media file links,
-/// which often carry the same token. Its show and episode web pages are.
+/// which often carry the same token. Only its website or episode page is
+/// (`show(website:feed:)`, `episode(page:enclosure:feed:)`), without a login
+/// or tracking parameters (`utm_*` and the like).
 public enum ShareLinks {
+    /// The share page. Its path is also the app's universal link.
+    public static let pageBase = URL(string: "https://queuecumber.dk/share/")!
+
+    /// A series or episode, as carried by a share page link.
+    public struct Shared: Equatable, Sendable {
+        public var feed: URL
+        public var title: String
+        public var episodeTitle: String?
+        /// The episode's web page, or its media file when it has none.
+        public var episodeLink: URL?
+
+        public init(feed: URL, title: String, episodeTitle: String? = nil, episodeLink: URL? = nil) {
+            self.feed = feed
+            self.title = title
+            self.episodeTitle = episodeTitle
+            self.episodeLink = episodeLink
+        }
+    }
+
+    /// The share page link for a public series, or one of its episodes.
+    /// Nil for a private feed.
+    public static func page(_ shared: Shared) -> URL? {
+        guard !isPrivate(shared.feed) else { return nil }
+        var fragment = URLComponents()
+        var items = [
+            URLQueryItem(name: "f", value: FeedURL.withoutCredentials(shared.feed).absoluteString),
+            URLQueryItem(name: "t", value: shared.title),
+        ]
+        if let episodeTitle = shared.episodeTitle {
+            items.append(URLQueryItem(name: "e", value: episodeTitle))
+        }
+        // Already checked by `episode(page:enclosure:feed:)`: a page as the
+        // feed gives it, or a media file without a token.
+        if let link = shared.episodeLink {
+            items.append(URLQueryItem(name: "l", value: cleaned(link).absoluteString))
+        }
+        fragment.queryItems = items
+        var components = URLComponents(url: pageBase, resolvingAgainstBaseURL: false)!
+        // `&`, `=`, `#` and `+` inside values must stay encoded in a fragment.
+        components.percentEncodedFragment = fragment.percentEncodedQuery?
+            .replacingOccurrences(of: "+", with: "%2B")
+        return components.url
+    }
+
+    /// What a share page link carries, or nil when the URL isn't one, or
+    /// its feed isn't an http(s) address.
+    public static func shared(from url: URL) -> Shared? {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              components.scheme?.lowercased() == "https",
+              components.host?.lowercased() == pageBase.host(),
+              components.path.hasPrefix(pageBase.path()),
+              let fragment = components.percentEncodedFragment
+        else { return nil }
+        var query = URLComponents()
+        query.percentEncodedQuery = fragment
+        let items = query.queryItems ?? []
+        func value(_ name: String) -> String? {
+            items.first { $0.name == name }?.value?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        }
+        guard let feed = value("f").flatMap(webURL) else { return nil }
+        return Shared(
+            feed: feed,
+            title: value("t") ?? feed.host() ?? "",
+            episodeTitle: value("e"),
+            episodeLink: value("l").flatMap(webURL)
+        )
+    }
+
+    private static func webURL(_ string: String) -> URL? {
+        guard let url = URL(string: string),
+              let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http",
+              url.host() != nil
+        else { return nil }
+        return url
+    }
+
     /// The link to share for a show: its website, or for a public feed
     /// without a website the feed itself. Nil when there's nothing safe to share.
     public static func show(website: URL?, feed: URL) -> URL? {
         if let website { return cleaned(website) }
         return isPrivate(feed) ? nil : FeedURL.withoutCredentials(feed)
-    }
-
-    /// The feed address to mention next to a show's website, so the
-    /// recipient can follow it in any podcast app. Nil for a private feed,
-    /// and when the feed is already the shared link.
-    public static func feedToMention(website: URL?, feed: URL) -> URL? {
-        guard website != nil, !isPrivate(feed) else { return nil }
-        return FeedURL.withoutCredentials(feed)
     }
 
     /// The link to share for an episode: its web page, or for a public feed
@@ -99,4 +171,8 @@ public enum ShareLinks {
         }
         return components.url ?? url
     }
+}
+
+private extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
 }

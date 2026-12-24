@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Feeds
+import Search
 import SwiftUI
 
 /// The app's top-level tabs.
@@ -35,6 +37,8 @@ enum RootTab: String, CaseIterable, Identifiable {
 struct RootView: View {
     @State private var selection: RootTab = .upNext
     @State private var shortcutImport = ShortcutImport.shared
+    /// A series someone shared, opened from its queuecumber.dk/share link.
+    @State private var opened: SearchResult?
 
     /// Shows handed over by the Apple Podcasts Shortcut, unless an open
     /// Add Shows sheet takes them.
@@ -72,6 +76,16 @@ struct RootView: View {
         )) { pending in
             AddShowView(initialImport: pending.addresses)
         }
+        // A share page link (queuecumber.dk/share/#…) opens here when the
+        // app is installed: the series, ready to follow.
+        .onOpenURL { url in
+            guard let shared = ShareLinks.shared(from: url) else { return }
+            opened = SearchResult(title: shared.title, feedURL: shared.feed)
+        }
+        .sheet(item: $opened) { found in
+            SearchResultView(result: found)
+        }
+        .asksForReview()
     }
 }
 

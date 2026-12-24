@@ -3,6 +3,7 @@ layout: page
 ref: developers
 title: Developers
 permalink: /developers.html
+description: "Queuecumber is open source under the MPL 2.0: how to build it, the architecture, translations and how the official builds are made."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -41,6 +42,7 @@ swift test --package-path QueuecumberKit
 | `Queuecumber/` | The app: SwiftUI views, player, CarPlay |
 | `QueuecumberTV/` | The Apple TV app (in progress); it shares the app model and player with `Queuecumber/` |
 | `QueuecumberKit/` | Feeds, storage, queue, downloads, sync, search, import |
+| `sync-server/` | Server for encrypted sync across platforms (not in use yet) |
 | `design/` | Icon source artwork |
 | `docs/` | This site (Jekyll, published by GitHub Pages) |
 
@@ -60,4 +62,4 @@ If you ship a fork, please:
 
 ## App Store screenshots
 
-The **Screenshots** workflow (Actions tab, run by hand) makes the App Store screenshots on the project's Mac: a 6.9-inch iPhone, a 13-inch iPad and Apple TV 4K, in English and Danish. The app starts with `-ScreenshotSeed`, a made-up library of 16 invented series on different topics, each with its own style of original artwork (`Queuecumber/Resources/Screenshots`, drawn by `design/screenshot-art.py`), so no real subscription list is ever shown. A few older episodes count as heard, so the Topics list has topics to show. `ScreenshotTests` (and `TVScreenshotTests` on Apple TV) taps through the app, and the full-size PNGs come out as one artifact per device. Started by hand, it first waits for CI on the same commit to finish (`ci/wait-for-ci.sh`, on a Linux runner) and runs only if CI passed, so it can be started while CI is still running.
+The **Screenshots** workflow (Actions tab, run by hand) makes the App Store screenshots on the project's Mac: a 6.3-inch iPhone (1206 × 2622, the size App Store Connect requires), a 13-inch iPad and Apple TV 4K, in English and Danish. The app starts with `-ScreenshotSeed`, a made-up library of 16 invented series on different topics, each with its own style of original artwork (`Queuecumber/Resources/Screenshots`, drawn by `design/screenshot-art.py`), so no real subscription list is ever shown. A few older episodes count as heard, so the Topics list has topics to show. `ScreenshotTests` (and `TVScreenshotTests` on Apple TV) taps through the app, and the full-size PNGs come out as one artifact per device. The job fails if a screenshot is not a size App Store Connect takes. A last job, on a Linux runner, puts each one in a device outline on a coloured background with a caption above it (`ci/frame-screenshots.py`, captions in English and Danish in the script) and uploads that set as `app-store-screenshots-framed`, at the same sizes: that is the set for App Store Connect. A new screen needs a caption there, or the job fails. Started by hand, it first waits for CI on the same commit to finish (`ci/wait-for-ci.sh`, on a Linux runner) and runs only if CI passed, so it can be started while CI is still running.

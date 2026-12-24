@@ -5,7 +5,8 @@
 # App Store screenshots, made on the project's Mac from the made-up library
 # (-ScreenshotSeed, never a real subscription list). Run it by hand from the
 # Actions tab; the full-size PNGs come out as one artifact per device, named
-# for App Store Connect.
+# for App Store Connect, and the same set framed for the store (a coloured
+# background and a caption, ci/frame-screenshots.py) as one more artifact.
 
 name: Screenshots
 
@@ -20,6 +21,7 @@ on:
       - QueuecumberUITests/ScreenshotTests.swift
       - QueuecumberTVUITests/TVScreenshotTests.swift
       - .github/workflows/screenshots.yml
+      - ci/frame-screenshots.py
 
 permissions:
   contents: read
@@ -39,6 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: ci/wait-for-ci.sh
           sparse-checkout-cone-mode: false
       - name: Wait for CI on this commit
@@ -61,13 +64,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 6.9" iPhone and 13" iPad: App Store Connect scales these down for
-        # the smaller sizes. Apple TV 4K: 3840 x 2160.
-        device: [iphone-max, ipad-13, tv]
+        # The sizes App Store Connect requires: 6.3" iPhone ("iPhone with
+        # Dynamic Island (medium display)", 1206 x 2622) and 13" iPad
+        # (2064 x 2752); it scales these for the other sizes. Apple TV 4K:
+        # 3840 x 2160. iPhone Duo has a slot of its own, not required yet.
+        device: [iphone-63, ipad-13, tv]
         # English for every store page but Denmark's, Danish for that one.
         language: [en, da]
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Select newest stable Xcode
         uses: ./.github/actions/select-xcode
@@ -154,9 +161,22 @@ jobs:
                       label = name[len("AppStore-"):].split("_")[0]
                       shutil.copy(f"raw/{a['exportedFileName']}", f"app-store/{device}-{label}.png")
           PY
+          # The sizes App Store Connect takes for each device, portrait and
+          # landscape: anything else it refuses as "File dimensions are invalid".
+          case "${DEVICE%-*}" in
+            iphone-63) SIZES="1206x2622 2622x1206 1179x2556 2556x1179" ;;
+            ipad-13) SIZES="2064x2752 2752x2064 2048x2732 2732x2048" ;;
+            tv) SIZES="3840x2160 1920x1080" ;;
+          esac
+          BAD=0
           for f in app-store/*.png; do
             [ -f "$f" ] || continue
-            echo "$f: $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {printf "%s ", $2}')"
+            SIZE=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixelWidth/ {w=$2} /pixelHeight/ {h=$2} END {print w "x" h}')
+            echo "$f: $SIZE"
+            case " $SIZES " in
+              *" $SIZE "*) ;;
+              *) echo "::error file=$f::$SIZE is not a size App Store Connect takes for ${DEVICE%-*} ($SIZES)"; BAD=1 ;;
+            esac
             # A small JPEG copy in the log too, for reading where artifact
             # storage isn't reachable.
             sips -s format jpeg -s formatOptions 45 -Z 700 "$f" --out "/tmp/$(basename "${f%.png}").jpg" >/dev/null
@@ -164,6 +184,7 @@ jobs:
             base64 -i "/tmp/$(basename "${f%.png}").jpg" | fold -w 1000
             echo "SCREENSHOT-END"
           done
+          exit $BAD
 
       - name: Upload the screenshots
         if: always()
@@ -179,3 +200,59 @@ jobs:
         run: |
           xcrun simctl shutdown "$SIM_UDID" 2>/dev/null || true
           xcrun simctl delete "$SIM_UDID" || true
+
+  # The set for the store: each screenshot in a device outline on a
+  # coloured background, with a caption (ci/frame-screenshots.py), on a
+  # cheap Linux runner. Runs on whatever the Mac jobs made, so one failed
+  # device doesn't hold the others back; the script fails on a screen
+  # that has no caption yet.
+  frame:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/frame-screenshots.py
+          sparse-checkout-cone-mode: false
+
+      - name: Install Pillow and the Inter font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-pil fonts-inter
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: app-store-screenshots-*
+          path: raw
+          merge-multiple: true
+
+      - name: Frame the screenshots
+        run: |
+          python3 ci/frame-screenshots.py raw framed
+          # Small JPEG copies in the log too, for reading where artifact
+          # storage isn't reachable.
+          python3 - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for name in sorted(os.listdir("framed")):
+              im = Image.open(f"framed/{name}").convert("RGB")
+              im.thumbnail((700, 700))
+              buf = io.BytesIO()
+              im.save(buf, "JPEG", quality=60)
+              data = base64.b64encode(buf.getvalue()).decode()
+              print(f"SCREENSHOT-BEGIN framed-{name[:-4]}")
+              for i in range(0, len(data), 1000):
+                  print(data[i:i + 1000])
+              print("SCREENSHOT-END")
+          PY
+
+      - name: Upload the framed screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-store-screenshots-framed
+          path: framed
+          if-no-files-found: error
+          retention-days: 30

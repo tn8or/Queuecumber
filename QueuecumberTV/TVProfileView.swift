@@ -10,18 +10,22 @@ import SwiftUI
 struct TVProfileView: View {
     @Environment(AppModel.self) private var model
 
-    /// Topics shown on the TV; the rest are a scroll too far with a remote.
+    /// Topics of several episodes shown on the TV; the rest are a scroll too far with a remote.
     static let shownTopics = 12
 
     var body: some View {
         let heard = model.heardTopics()
+        let confirmed = heard.filter(\.isConfirmed)
         Form {
             Section {
                 if heard.isEmpty {
                     Text("Topics of the episodes you play show up here.")
                         .foregroundStyle(.secondary)
+                } else if confirmed.isEmpty {
+                    Text("Topics that come up in at least two episodes you've played show up here.")
+                        .foregroundStyle(.secondary)
                 }
-                ForEach(heard.prefix(Self.shownTopics), id: \.self) { topic in
+                ForEach(confirmed.prefix(Self.shownTopics), id: \.self) { topic in
                     NavigationLink {
                         TVTopicView(topic: topic.topic)
                     } label: {

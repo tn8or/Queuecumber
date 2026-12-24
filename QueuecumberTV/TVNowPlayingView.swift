@@ -15,15 +15,32 @@ extension EnvironmentValues {
 /// screen. The Siri Remote drives it:
 /// - select or play/pause: play or pause;
 /// - left / right: skip back / forward;
-/// - long press: speed, sleep timer, next episode;
+/// - long press: speed, sleep timer, go to the series, next episode;
 /// - Menu (back): close the player; audio keeps playing.
 struct TVNowPlayingView: View {
     @Environment(AppModel.self) private var model
     /// Shown over a video for a few seconds after a press, or while paused.
     @State private var showsInfo = true
     @State private var hideInfo: Task<Void, Never>?
+    /// The playing episode's series, opened on top of the player. Menu
+    /// (back) returns to the player.
+    @State private var showingSeries = false
 
     var body: some View {
+        NavigationStack {
+            player
+                .navigationDestination(isPresented: $showingSeries) {
+                    if let show = model.playback.current?.podcastKey {
+                        TVShowView(podcastKey: show)
+                    }
+                }
+        }
+        // Picking another episode on the series' page brings the player
+        // back, now playing that one.
+        .onChange(of: model.playback.current?.key) { showingSeries = false }
+    }
+
+    private var player: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             if let episode = model.playback.current {
@@ -54,6 +71,9 @@ struct TVNowPlayingView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        // The player is always black, so its text must be light even when
+        // the Apple TV uses the light appearance (the default).
+        .environment(\.colorScheme, .dark)
         .focusable()
         .onTapGesture { press { model.togglePlayPause() } }
         .onPlayPauseCommand { press { model.togglePlayPause() } }
@@ -116,6 +136,7 @@ struct TVNowPlayingView: View {
             }
             Button("End of Episode") { model.setSleepTimer(.endOfEpisode) }
         }
+        Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
         Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
     }
 

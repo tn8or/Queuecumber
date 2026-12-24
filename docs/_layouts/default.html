@@ -7,16 +7,13 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f6f8f3" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#0f1f17" media="(prefers-color-scheme: dark)">
-    {%- seo -%}
+    {%- include seo.html %}
+    <link rel="icon" href="{{ '/favicon.ico' | relative_url }}" sizes="48x48">
     <link rel="icon" href="{{ '/assets/icon.svg' | relative_url }}" type="image/svg+xml">
-    <link rel="stylesheet" href="{{ '/assets/main.css' | relative_url }}">
-    {%- if page.ref -%}
-      {%- for candidate in site.pages -%}
-        {%- if candidate.ref == page.ref %}
-    <link rel="alternate" hreflang="{{ candidate.lang | default: site.lang }}" href="{{ candidate.url | absolute_url }}">
-        {%- endif -%}
-      {%- endfor -%}
-    {%- endif %}
+    <link rel="apple-touch-icon" href="{{ '/apple-touch-icon.png' | relative_url }}">
+    <link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
+    {%- capture css %}{% include main.scss %}{% endcapture %}
+    <style>{{ css | scssify }}</style>
   </head>
   <body class="{% if page.ref == 'home' %}home{% else %}inner{% endif %}">
     {%- include header.html -%}

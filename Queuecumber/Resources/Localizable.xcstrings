@@ -1,16 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@\nRSS feed: %@" : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@\nRSS-feed: %@"
-          }
-        }
-      }
-    },
     "%@ couldn't search right now. Try again later." : {
       "localizations" : {
         "da" : {
@@ -751,6 +741,16 @@
         }
       }
     },
+    "Go to Series" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå til serien"
+          }
+        }
+      }
+    },
     "Graphite" : {
       "localizations" : {
         "da" : {
@@ -767,6 +767,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hold nede for at ændre hastighed eller indstille sleep-timer"
+          }
+        }
+      }
+    },
+    "In One Episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I én episode"
+          }
+        }
+      }
+    },
+    "In Several Episodes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I flere episoder"
           }
         }
       }
@@ -927,6 +947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emnerne i de episoder, du afspiller, kommer frem her."
+          }
+        }
+      }
+    },
+    "Topics that come up in at least two episodes you've played show up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner, der går igen i mindst to episoder, du har afspillet, kommer frem her."
           }
         }
       }
@@ -2111,6 +2141,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version"
+          }
+        }
+      }
+    },
+    "Waiting for Wi-Fi" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på Wi-Fi"
           }
         }
       }

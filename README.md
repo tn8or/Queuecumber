@@ -2,16 +2,20 @@
 
 # Queuecumber
 
-A privacy-first podcast player for iPhone that learns what you like and builds your queue for you, without telling anyone.
+A podcast player for iPhone, iPad and Apple TV that guesses what you want to hear next. It learns from what you finish and skip, lines up the next episodes and downloads them for the car, all on your device, without selling you as the product.
 
 ## What it does
 
-- **Builds your queue automatically.** New episodes are ranked by what you actually listen to: shows you finish move up, shows you skip move down. You can reorder or remove anything, and those changes feed back into the ranking. Autoplay is a toggle.
-- **Works in the car.** Full CarPlay support, so the queue is ready when you start driving.
-- **Looks at home on iOS.** A native SwiftUI interface in the spirit of Apple Podcasts: Up Next, latest episodes across all shows, and your subscriptions sorted A–Z or by newest episode.
-- **Brings your shows along.** Import your subscriptions from Apple Podcasts or any OPML file.
+- **Builds your queue by itself.** New episodes are ranked by what you actually listen to: series you finish move up, series you skip early move down, and one spot goes to a series you haven't heard lately so the queue doesn't only feed itself. Reorder or skip anything, and the ranking learns from that too.
+- **Finds episodes about what you like, across series.** Topics are worked out on your device from each episode's title and show notes. Up Next › Topics lists new episodes about topics you like, from any series.
+- **Has it ready in the car.** The top of the queue downloads by itself, so CarPlay can play it without signal. CarPlay has Up Next, Topics, Latest and Library.
+- **Picks up where you left off.** With iCloud sync on, pause on your phone and carry on on the iPad or Apple TV.
+- **Brings your series along.** Import from Apple Podcasts with a Shortcut, or from any app with OPML, and export OPML whenever you like.
+- **Looks at home on iOS.** A native SwiftUI interface in English and Danish, with audio and video podcasts, speed per series and a sleep timer.
 
 ## Privacy promise
+
+All of the above happens on your device.
 
 - **No telemetry.** No analytics, no crash-reporting SDKs, no third-party SDKs at all.
 - **Your history stays yours.** Listening history and ranking live on your device.
@@ -21,9 +25,15 @@ A privacy-first podcast player for iPhone that learns what you like and builds y
 
 The only network traffic is fetching the feeds and episodes you subscribe to, podcast search, and (if enabled) iCloud sync.
 
+## If it's free, am I the product?
+
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. No ads, no subscription, and nothing about what you listen to leaves your devices, so there's nothing to sell.
+
 ## Status
 
-Early development. Nothing to install yet.
+Version 1 is out: get it free [on the App Store](https://apps.apple.com/app/id6842800112) for iPhone, iPad and Apple TV, with CarPlay. More at [queuecumber.dk](https://queuecumber.dk).
+
+An Android version is in development on the [`android`](https://github.com/tn8or/QueueCumber/tree/android) branch. It isn't released yet.
 
 ## Building
 

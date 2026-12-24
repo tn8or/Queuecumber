@@ -3,10 +3,9 @@ layout: page
 ref: guide
 title: User guide
 permalink: /guide.html
+description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and iCloud sync."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-
-*Queuecumber is still being built. This guide describes how version 1 will work.*
 
 ## Finding series
 
@@ -49,14 +48,14 @@ Playing from Topics or Suggestions counts as picking the episode yourself. Swipe
 
 ## Profile
 
-The **Profile** tab has every setting, and **Your Topics**: the topics of the episodes you've played, the most recent first, with how many episodes had each. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
+The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
 
 ## Downloads
 
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.
 - Per series you can choose **Follow the queue**, **Always download** (with a maximum number of episodes, 3 by default) or **Never download**.
 - A **storage cap** (5 GB by default) limits the total. When it's full, fewer episodes are downloaded; nothing in your top 5 is deleted to make room.
-- **Only on Wi-Fi** keeps downloads off mobile data.
+- **Only on Wi-Fi** keeps downloads off mobile data. While you are on mobile data, an episode waiting for Wi-Fi shows a Wi-Fi symbol instead of a spinner. Episodes still stream.
 
 Downloads clean up after themselves:
 
@@ -69,7 +68,7 @@ Downloads clean up after themselves:
 
 ## Sharing series and episodes
 
-Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. A series is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the series' feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
+Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. The link opens a page on queuecumber.dk with buttons for Apple Podcasts, Overcast, Pocket Casts and Castro, and the RSS feed address to copy into any other app. If the person you send it to has Queuecumber, the link opens straight in the app, ready to follow. The series' name and feed address are in the part of the link after `#`, which browsers never send to the website: the page reads them on the recipient's device. Private feeds (paid or members-only) are never shared this way; at most their website or episode page is, so your login or access token stays yours.
 
 ## "Not available securely"
 

@@ -3,9 +3,17 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Builds the app from main and uploads it to App Store Connect, for
-# TestFlight and App Store review. Started by hand: Actions › TestFlight › Run workflow, choosing the
-# iPhone app, the Apple TV app or both (same bundle ID, one App Store
-# Connect app with both platforms).
+# TestFlight and App Store review. Started by hand: Actions › TestFlight ›
+# Run workflow, choosing the iPhone app, the Apple TV app or both (same
+# bundle ID, one App Store Connect app with both platforms).
+#
+# A release in one go: choose a bump (patch, minor, major) or type the
+# version. The run works out the version from the v* tags
+# (ci/release-version.py), builds and uploads it, and then tags the commit
+# and makes a GitHub release with notes from the pull requests merged since
+# the last version. Bump "none" uploads a test build of the next patch
+# version, with no tag or release: once Apple has approved a version, it
+# refuses more builds of it.
 #
 # Needs, in the "testflight" environment (Settings › Environments):
 #   ASC_KEY_ID        App Store Connect API key ID
@@ -18,11 +26,24 @@
 
 name: TestFlight
 
+run-name: >-
+  ${{ inputs.version != '' && format('Version {0}', inputs.version)
+  || inputs.bump != 'none' && format('Release ({0} bump)', inputs.bump)
+  || 'TestFlight build' }} for ${{ inputs.platform }}
+
 on:
   workflow_dispatch:
     inputs:
+      bump:
+        description: "New version: patch (1.0 → 1.0.1), minor (→ 1.1.0), major (→ 2.0.0), or none for a test build of the next patch version"
+        type: choice
+        options: [none, patch, minor, major]
+        default: none
+      version:
+        description: Or an exact version, like 1.2.0 (wins over the bump); the current one makes another test build of it
+        required: false
       notes:
-        description: What to test in this build (shown in the run summary)
+        description: What's new or what to test (top of the release notes and the run summary)
         required: false
       platform:
         description: Which app to upload
@@ -51,6 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: ci/wait-for-ci.sh
           sparse-checkout-cone-mode: false
       - name: Wait for CI on this commit
@@ -59,8 +81,36 @@ jobs:
           SHA: ${{ github.sha }}
         run: ci/wait-for-ci.sh
 
+  # Which version to build, from the v* tags. Fails before anything is
+  # built if the typed version is lower than the current one.
+  version:
+    if: github.ref == 'refs/heads/main' && github.repository == 'tn8or/Queuecumber'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      previous_tag: ${{ steps.version.outputs.previous_tag }}
+      release: ${{ steps.version.outputs.release }}
+      first: ${{ steps.version.outputs.first }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/release-version.py
+          sparse-checkout-cone-mode: false
+      - name: Work out the version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tags?per_page=100" --jq '.[].name' > "$RUNNER_TEMP/tags.txt"
+          python3 ci/release-version.py < "$RUNNER_TEMP/tags.txt" >> "$GITHUB_OUTPUT"
+
   upload:
-    needs: wait-for-ci
+    needs: [wait-for-ci, version]
     # Only from main, only on the project's own Mac: the signing key never
     # reaches a GitHub-hosted runner or a fork.
     if: github.ref == 'refs/heads/main' && github.repository == 'tn8or/Queuecumber'
@@ -77,8 +127,11 @@ jobs:
       PLATFORM: ${{ matrix.platform }}
       APP_NAME: ${{ matrix.app }}
       ENTITLEMENTS: ${{ matrix.entitlements }}
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Select newest stable Xcode
         uses: ./.github/actions/select-xcode
@@ -112,7 +165,8 @@ jobs:
           # Each run gets a higher build number than the last.
           BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER))
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> "$GITHUB_ENV"
-          # Archived unsigned: no development certificate or profile is
+          # The version comes from the tags (job "version"), not from
+          # project.yml. Archived unsigned: no development certificate or profile is
           # needed on this Mac. The export below signs it for the App Store
           # with cloud signing.
           xcodebuild archive \
@@ -122,6 +176,7 @@ jobs:
             -destination "generic/platform=$PLATFORM" \
             -archivePath "$RUNNER_TEMP/$APP_NAME.xcarchive" \
             CODE_SIGNING_ALLOWED=NO \
+            MARKETING_VERSION="$VERSION" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
 
       - name: Add the Podcast Index key
@@ -195,9 +250,9 @@ jobs:
         env:
           NOTES: ${{ inputs.notes }}
         run: |
-          VERSION=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/$APP_NAME.xcarchive/Info.plist")
+          BUILT=$(/usr/libexec/PlistBuddy -c 'Print :ApplicationProperties:CFBundleShortVersionString' "$RUNNER_TEMP/$APP_NAME.xcarchive/Info.plist")
           {
-            echo "### Uploaded Queuecumber for ${{ matrix.name }} $VERSION ($BUILD_NUMBER)"
+            echo "### Uploaded Queuecumber for ${{ matrix.name }} $BUILT ($BUILD_NUMBER)"
             echo "From \`${GITHUB_SHA::7}\`. App Store Connect processes it for about 10–30 minutes before it shows up in TestFlight."
             if [ -n "$NOTES" ]; then echo; echo "$NOTES"; fi
           } >> "$GITHUB_STEP_SUMMARY"
@@ -208,3 +263,33 @@ jobs:
           rm -rf "$RUNNER_TEMP/AuthKey_"*.p8 "$RUNNER_TEMP/$APP_NAME.xcarchive" "$RUNNER_TEMP/export" "$RUNNER_TEMP/check"
           # In case the upload step was cancelled before its own restore.
           ci/signing-keychain.sh restore
+
+  # After every upload passed: tag the commit and publish a GitHub release,
+  # with the pull requests merged since the last version
+  # (ci/publish-release.sh).
+  release:
+    needs: [version, upload]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/publish-release.sh
+          sparse-checkout-cone-mode: false
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ github.sha }}
+          # Version 1.0 (build 120, commit 76fe2f9) predates the tags, so
+          # the first release counts its changes from that commit.
+          BASE: ${{ needs.version.outputs.first == 'true' && '76fe2f969c6513c71507cc6491a940ec67c9820f' || needs.version.outputs.previous_tag }}
+          NOTES: ${{ inputs.notes }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          # Same build number as the upload job: 100 + run number.
+          BUILD_NUMBER=$((100 + GITHUB_RUN_NUMBER)) ci/publish-release.sh

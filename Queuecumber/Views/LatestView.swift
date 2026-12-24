@@ -23,6 +23,7 @@ struct LatestView: View {
                     artwork: model.artworkURL(for: episode),
                     isCurrent: model.playback.current?.key == episode.key,
                     download: downloads[episode.key]?.state,
+                    waitingForWiFi: model.waitsForWiFi(downloads[episode.key]),
                     played: played
                 )
             }
