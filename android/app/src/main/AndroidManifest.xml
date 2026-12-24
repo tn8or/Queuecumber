@@ -14,6 +14,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Scanning the code that connects two devices; asked for then. Typing it works too. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
     <!-- No cleartext traffic anywhere: http feeds are upgraded to https, as on iOS.
        - Backup: the library and the settings, never downloads or caches, and only
        - where the backup is encrypted end to end (res/xml/data_extraction_rules.xml). -->

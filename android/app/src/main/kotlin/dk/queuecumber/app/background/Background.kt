@@ -27,7 +27,7 @@ object Background {
     internal const val REFRESH = "refresh"
     internal const val REFRESH_NOW = "refresh-now"
     internal const val SYNC_DOWNLOADS = "sync-downloads"
-    internal const val SYNC_DRIVE = "sync-drive"
+    internal const val SYNC_GROUP = "sync-group"
 
     /** At app start: the hourly refresh, kept if it is already scheduled, and a download sync. */
     fun schedule(context: Context) {
@@ -54,13 +54,13 @@ object Background {
         WorkManager.getInstance(context).enqueueUniqueWork(SYNC_DOWNLOADS, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
-    /** Syncs with Google Drive, if it's on, once there is a network. Runs one at a time, in order. */
-    fun syncDrive(context: Context) {
-        if (!context.app.settings.driveEnabled) return
-        val request = OneTimeWorkRequestBuilder<DriveSyncWorker>()
+    /** Syncs with the other devices, if it's on, once there is a network. Runs one at a time, in order. */
+    fun syncGroup(context: Context) {
+        if (!context.app.settings.syncEnabled) return
+        val request = OneTimeWorkRequestBuilder<GroupSyncWorker>()
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(SYNC_DRIVE, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+        WorkManager.getInstance(context).enqueueUniqueWork(SYNC_GROUP, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
     }
 
     /** The download settings from the Profile tab. */

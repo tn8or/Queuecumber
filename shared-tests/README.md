@@ -9,6 +9,7 @@ Test data that both apps check: the Swift package tests (`QueuecumberKit/Tests`,
 - `feeds/opml-export.json`: the exact OPML file written for a list of shows.
 - `feeds/share-links.json`: which links the share button hands out.
 - `search/`: Podcast Index and Apple search requests, and results read from responses.
+- `sync/keys.json`: the keys, codes and a sealed file that come from a sync group's secret (`sync-server/README.md` describes them). Android only so far (`SyncSecretTest`).
 - `queue/ranking.json`: Up Next cases (candidates, listening history, hand-placed entries, pinned shows) and the queue each must give, entry by entry with its reason, plus the Topics and Suggestions lists. Times are hours before `now`. `SharedQueueTests` on both sides.
 - `queue/generator.json`: the seeded random numbers behind the exploration slot, which must be the same bits on both platforms.
 

@@ -4,6 +4,9 @@
 
 package dk.queuecumber.core.sync
 
+import dk.queuecumber.core.Shared
+import dk.queuecumber.core.arr
+import dk.queuecumber.core.obj
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.ListeningEvent
 import dk.queuecumber.core.storage.ListeningEventKind
@@ -25,40 +28,47 @@ import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.storage.knownVersions
 import dk.queuecumber.core.storage.savePosition
 import dk.queuecumber.core.storage.setQueue
+import dk.queuecumber.core.str
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import java.io.IOException
 import java.time.Instant
 
-/** A shared folder in memory, standing in for Drive's app folder. */
+/** A group's folder in memory, with the server's rules: a file never changes, and only a marker starts a group. */
 class MemoryFolder : RemoteFolder {
-    private val files = LinkedHashMap<String, Pair<String, ByteArray>>()
-    private var next = 0
-    var reads = 0
+    val files = LinkedHashMap<String, ByteArray>()
+    var lists = 0
 
-    override fun list() = files.map { (id, file) -> RemoteFile(id, file.first) }
-    override fun read(file: RemoteFile): ByteArray {
-        reads++
-        return files.getValue(file.id).second
+    override fun list(): List<String> {
+        lists++
+        return files.keys.toList()
     }
-    override fun create(name: String, bytes: ByteArray) = RemoteFile("f${next++}", name).also { files[it.id] = name to bytes }
-    override fun delete(file: RemoteFile) {
-        files.remove(file.id)
+    override fun read(name: String) = files[name] ?: throw RemoteFileMissingException(name)
+    override fun create(name: String, bytes: ByteArray) {
+        if (files.isEmpty() && !name.startsWith("k-")) throw SyncRemovedException()
+        val existing = files[name]
+        if (existing != null && !existing.contentEquals(bytes)) throw IOException("$name exists")
+        files[name] = bytes
     }
+    override fun delete(name: String) {
+        files.remove(name)
+    }
+    override fun deleteEverything() = files.clear()
 
-    fun names() = files.values.map { it.first }
+    fun names() = files.keys.toList()
 }
 
-class DriveSyncTest {
+class GroupSyncTest {
     private val folder = MemoryFolder()
-    private val key = SyncCrypto.newKey()
+    private val key = SyncSecret.random().encryptionKey
 
-    private fun device(compactAfter: Int = 100): Pair<Library, DriveSync> {
+    private fun device(compactAfter: Int = 100): Pair<Library, GroupSync> {
         val library = Library.inMemory()
-        return library to DriveSync(library, folder, SyncCrypto(key), compactAfter)
+        return library to GroupSync(library, folder, SyncCrypto(key), compactAfter)
     }
 
     /** The trigger dates changes by the clock in milliseconds; keep devices apart. */
@@ -83,8 +93,8 @@ class DriveSyncTest {
         assertEquals(ListeningSource.UpNext, b.listeningEvents().single().source)
 
         // What came in isn't sent straight back, and nothing is read twice.
-        assertEquals(DriveSync.Result(0, 0), syncB.sync())
-        assertEquals(DriveSync.Result(0, 0), syncA.sync())
+        assertEquals(GroupSync.Result(0, 0), syncB.sync())
+        assertEquals(GroupSync.Result(0, 0), syncA.sync())
     }
 
     @Test fun theLaterChangeWins() {
@@ -187,46 +197,17 @@ class DriveSyncTest {
             fail("Expected B to notice the new data")
         } catch (_: SyncRemovedException) {
         }
-        syncB.leave()
+        b.resetSync()
         syncB.sync()
         assertEquals(1.0, b.playState("e")!!.position, 0.0)
-    }
-
-    @Test fun theKeyIsCheckedBeforeJoining() {
-        val (_, syncA) = device()
-        assertTrue(!syncA.folderInUse())
-        syncA.sync()
-        assertTrue(syncA.folderInUse())
-        assertTrue(syncA.keyFits())
-        val other = DriveSync(Library.inMemory(), folder, SyncCrypto(SyncCrypto.newKey()))
-        assertTrue(!other.keyFits())
-    }
-
-    @Test fun twoDevicesStartingAtOnceEndUpInOneFolder() {
-        val (a, syncA) = device()
-        val (b, syncB) = device()
-        // Both write a marker before seeing the other's.
-        syncB.sync()
-        val elsewhere = MemoryFolder()
-        DriveSync(a, elsewhere, SyncCrypto(key)).sync()
-        val markerA = elsewhere.list().single { it.name.startsWith("k-") }
-        folder.create(markerA.name, elsewhere.read(markerA))
-        syncA.sync()
-        syncB.sync()
-        syncA.sync()
-        a.savePosition(2.0, "e")
-        syncA.sync()
-        syncB.sync()
-        assertEquals(2.0, b.playState("e")!!.position, 0.0)
-        assertEquals(1, folder.names().count { it.startsWith("k-") })
     }
 
     @Test fun upNextIsOnlySharedWhenWanted() {
         var sharing = false
         val a = Library.inMemory()
         val b = Library.inMemory()
-        val syncA = DriveSync(a, folder, SyncCrypto(key)) { true }
-        val syncB = DriveSync(b, folder, SyncCrypto(key)) { sharing }
+        val syncA = GroupSync(a, folder, SyncCrypto(key)) { true }
+        val syncB = GroupSync(b, folder, SyncCrypto(key)) { sharing }
         a.setQueue(listOf("one", "two"))
         b.setQueue(listOf("mine"))
         syncA.sync()
@@ -251,6 +232,32 @@ class DriveSyncTest {
         assertEquals(listOf("one"), b.queue().map { it.episodeKey })
     }
 
+    @Test fun aGroupExistsOnceADeviceHasSynced() {
+        val (_, syncA) = device()
+        assertTrue(!syncA.groupExists())
+        syncA.sync()
+        assertTrue(syncA.groupExists())
+    }
+
+    @Test fun aStartWhoseAnswerWasLostIsPickedUp() {
+        val (a, syncA) = device()
+        a.savePosition(1.0, "e")
+        val losing = object : RemoteFolder by folder {
+            override fun create(name: String, bytes: ByteArray) {
+                folder.create(name, bytes)
+                throw IOException("no answer")
+            }
+        }
+        try {
+            GroupSync(a, losing, SyncCrypto(key)).sync()
+            fail("Expected the lost answer to stop the sync")
+        } catch (_: IOException) {
+        }
+        syncA.sync()
+        assertEquals(1, folder.names().count { it.startsWith("k-") })
+        assertEquals(1, folder.names().count { it.startsWith("c-") })
+    }
+
     @Test fun aCompactionThatFailedHalfWayLosesNothing() {
         val (a, syncA) = device()
         val (b, syncB) = device()
@@ -261,23 +268,109 @@ class DriveSyncTest {
             a.savePosition(round.toDouble(), "e$round")
             syncA.sync()
         }
-        // A writes its copy, but Drive refuses the deletes...
+        // A writes its copy, but the server refuses the deletes...
         val refusing = object : RemoteFolder by folder {
-            override fun delete(file: RemoteFile) = throw java.io.IOException("refused")
+            override fun delete(name: String) = throw IOException("refused")
         }
-        DriveSync(a, refusing, SyncCrypto(key), compactAfter = 0).sync()
+        GroupSync(a, refusing, SyncCrypto(key), compactAfter = 0).sync()
         assertTrue(folder.names().any { it.startsWith("s-") })
         // ...except one in the middle, which went through.
-        folder.delete(folder.list().filter { it.name.startsWith("c-") }.sortedBy { it.name }[2])
+        folder.delete(folder.names().filter { it.startsWith("c-") }.sorted()[2])
         syncB.sync()
         for (round in 1..6) assertEquals("e$round", round.toDouble(), b.playState("e$round")!!.position, 0.0)
+        // The next time the deletes go through, with no second copy.
+        GroupSync(a, folder, SyncCrypto(key), compactAfter = 0).sync()
+        assertEquals(listOf("k", "s"), folder.names().map { it.take(1) }.sorted())
+    }
+
+    @Test fun nothingIsBiggerThanTheServerTakes() {
+        val (a, _) = device()
+        val small = GroupSync(a, folder, SyncCrypto(key), compactAfter = 3, maxFileBytes = 2_000)
+        repeat(60) { a.savePosition(it.toDouble(), "episode-$it") }
+        small.sync()
+        assertTrue(folder.names().toString(), folder.names().count { it.startsWith("s-") } > 1)
+        assertTrue(folder.names().none { it.startsWith("c-") })
+        assertTrue(folder.files.values.all { it.size <= 2_000 })
+        val (b, syncB) = device()
+        assertEquals(60, syncB.sync().received)
+        assertEquals(59.0, b.playState("episode-59")!!.position, 0.0)
+    }
+
+    @Test fun aCopyThatIsntCompleteIsLeftAloneAndWrittenAgain() {
+        val (a, _) = device()
+        repeat(60) { a.savePosition(it.toDouble(), "episode-$it") }
+        var room = 1
+        val failing = object : RemoteFolder by folder {
+            override fun create(name: String, bytes: ByteArray) {
+                if (name.startsWith("s-") && room-- == 0) throw IOException("connection lost")
+                folder.create(name, bytes)
+            }
+        }
+        try {
+            GroupSync(a, failing, SyncCrypto(key), compactAfter = 3, maxFileBytes = 2_000).sync()
+            fail("Expected the lost connection to stop the sync")
+        } catch (_: IOException) {
+        }
+        assertEquals(1, folder.names().count { it.startsWith("s-") })
+        val (b, syncB) = device()
+        assertEquals("read from the change files", 60, syncB.sync().received)
+        assertEquals(59.0, b.playState("episode-59")!!.position, 0.0)
+
+        GroupSync(a, folder, SyncCrypto(key), compactAfter = 3, maxFileBytes = 2_000).sync()
+        assertTrue(folder.names().none { it.startsWith("c-") })
+        val (_, syncC) = device()
+        assertEquals(60, syncC.sync().received)
+    }
+
+    @Test fun aSyncAsksForTheListOnce() {
+        val (a, syncA) = device(compactAfter = 0)
+        a.savePosition(1.0, "e")
+        syncA.sync()
+        assertEquals(1, folder.lists)
+        assertTrue(folder.names().any { it.startsWith("s-") })
+    }
+
+    @Test fun aFileTidiedAwayMeanwhileIsLookedForAgain() {
+        val (a, syncA) = device()
+        repeat(3) {
+            a.savePosition(it.toDouble(), "e$it")
+            syncA.sync()
+        }
+        var compacted = false
+        val racing = object : RemoteFolder by folder {
+            override fun read(name: String): ByteArray {
+                if (name.startsWith("c-") && !compacted) {
+                    compacted = true
+                    GroupSync(a, folder, SyncCrypto(key), compactAfter = 0).sync()
+                }
+                return folder.read(name)
+            }
+        }
+        val b = Library.inMemory()
+        GroupSync(b, racing, SyncCrypto(key)).sync()
+        assertTrue(compacted)
+        assertEquals(2.0, b.playState("e2")!!.position, 0.0)
+    }
+
+    @Test fun aFileUnderAnothersNameIsRefused() {
+        val (a, syncA) = device()
+        a.savePosition(1.0, "e")
+        syncA.sync()
+        val name = folder.names().single { it.startsWith("c-") }
+        folder.files[name.replace("000000000001", "000000000002")] = folder.files.getValue(name)
+        val (_, syncB) = device()
+        try {
+            syncB.sync()
+            fail("Expected the copied file to be noticed")
+        } catch (_: SyncKeyException) {
+        }
     }
 
     @Test fun anotherKeyStopsTheSync() {
         val (a, syncA) = device()
         a.savePosition(1.0, "e")
         syncA.sync()
-        val other = DriveSync(Library.inMemory(), folder, SyncCrypto(SyncCrypto.newKey()))
+        val other = GroupSync(Library.inMemory(), folder, SyncCrypto(SyncSecret.random().encryptionKey))
         try {
             other.sync()
             fail("Expected the wrong key to be noticed")
@@ -314,45 +407,64 @@ class SyncCodecTest {
 }
 
 class SyncCryptoTest {
-    @Test fun sealsAndOpensAndNoticesChanges() {
-        val crypto = SyncCrypto(SyncCrypto.newKey())
-        val sealed = crypto.seal("hello".toByteArray())
-        assertArrayEquals("hello".toByteArray(), crypto.open(sealed))
-        sealed[sealed.size - 1] = (sealed[sealed.size - 1] + 1).toByte()
-        try {
-            crypto.open(sealed)
-            fail("Expected a changed file to be refused")
-        } catch (_: javax.crypto.AEADBadTagException) {
-        }
+    private val crypto = SyncCrypto(SyncSecret.random().encryptionKey)
+
+    @Test fun opensWhatItSealed() {
+        assertArrayEquals("hello".toByteArray(), crypto.open(crypto.seal("hello".toByteArray(), "name"), "name"))
     }
 
-    @Test fun thePassphraseGivesTheSameKeyOnEveryDevice() {
-        val salt = ByteArray(16) { it.toByte() }
-        val one = SyncCrypto.keyFromPassphrase("pickled cucumbers".toCharArray(), salt, iterations = 1_000)
-        val two = SyncCrypto.keyFromPassphrase("pickled cucumbers".toCharArray(), salt, iterations = 1_000)
-        assertArrayEquals(one, two)
-        assertEquals(32, one.size)
-        assertTrue(!one.contentEquals(SyncCrypto.keyFromPassphrase("pickled cucumber".toCharArray(), salt, iterations = 1_000)))
+    @Test fun aChangedOrRenamedFileIsRefused() {
+        val sealed = crypto.seal("hello".toByteArray(), "name")
+        val changed = sealed.copyOf().also { it[it.size - 1] = (it.last() + 1).toByte() }
+        for ((bytes, name) in listOf(changed to "name", sealed to "other")) {
+            try {
+                crypto.open(bytes, name)
+                fail("Expected the file to be refused")
+            } catch (_: javax.crypto.AEADBadTagException) {
+            }
+        }
     }
 }
 
-class SyncKeyCodeTest {
-    @Test fun theCodeGivesBackTheKey() {
-        val key = SyncCrypto.newKey()
-        val code = SyncKeyCode.format(key)
-        assertTrue(code, code.matches(Regex("([0-9A-HJKMNP-TV-Z]{5}-)*[0-9A-HJKMNP-TV-Z]{1,5}")))
-        assertArrayEquals(key, SyncKeyCode.parse(code))
-        // Typed sloppily: lower case, spaces, O for 0 and l for 1.
-        val sloppy = code.lowercase().replace("-", " ").replace('0', 'o').replace('1', 'l')
-        assertArrayEquals(key, SyncKeyCode.parse(sloppy))
+/** The shared key data (shared-tests/sync), for the apps on every platform. */
+class SyncSecretTest {
+    private val cases = Shared.json("sync/keys.json").obj.getValue("keys").arr.map { it.obj }
+
+    private fun hex(text: String) = text.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+
+    @Test fun everyPlatformDerivesTheSameKeys() {
+        for (case in cases) {
+            val secret = SyncSecret(hex(case.str("secret")!!))
+            assertArrayEquals(hex(case.str("encryptionKey")!!), secret.encryptionKey)
+            assertEquals(case.str("accessToken"), secret.accessToken)
+            assertEquals(case.str("code"), secret.code)
+            assertEquals(case.str("qr"), secret.qrText)
+            val file = case.getValue("file").obj
+            val plain = SyncCrypto(secret.encryptionKey).open(hex(file.str("sealed")!!), file.str("name")!!)
+            assertEquals(file.str("plain"), plain.toString(Charsets.UTF_8))
+        }
     }
 
-    @Test fun aTypoIsCaught() {
-        val code = SyncKeyCode.format(SyncCrypto.newKey())
-        val wrong = code.replaceRange(0, 1, if (code[0] == 'A') "B" else "A")
-        assertNull(SyncKeyCode.parse(wrong))
-        assertNull(SyncKeyCode.parse(code.dropLast(3)))
-        assertNull(SyncKeyCode.parse("not a code!"))
+    @Test fun aCodeTypedOrScannedGivesBackTheSecret() {
+        val secret = SyncSecret.random()
+        assertEquals(secret, SyncSecret.parse(secret.code))
+        assertEquals(secret, SyncSecret.parse(secret.qrText))
+        // Typed sloppily: lower case, spaces, O for 0 and l for 1.
+        assertEquals(secret, SyncSecret.parse(secret.code.lowercase().replace("-", " ").replace('0', 'o').replace('1', 'l')))
+    }
+
+    @Test fun anythingElseIsNoCode() {
+        val code = SyncSecret.random().code
+        assertNull(SyncSecret.parse(code.replaceRange(0, 1, if (code[0] == 'A') "B" else "A")))
+        assertNull(SyncSecret.parse(code.dropLast(3)))
+        assertNull(SyncSecret.parse("not a code!"))
+        assertNull(SyncSecret.parse("https://example.com/"))
+        assertNull("a later version", SyncSecret.parse("QCSYNC2:" + code.replace("-", "")))
+    }
+
+    @Test fun theSecretStaysOutOfLogs() {
+        val secret = SyncSecret.random()
+        assertTrue(secret.code !in secret.toString())
     }
 }
 
@@ -360,7 +472,7 @@ class SyncIdentityTest {
     @Test fun aRestoredLibraryGetsANewIdButKeepsItsVersions() {
         val folder = MemoryFolder()
         val library = Library.inMemory()
-        val sync = DriveSync(library, folder, SyncCrypto(SyncCrypto.newKey()))
+        val sync = GroupSync(library, folder, SyncCrypto(SyncSecret.random().encryptionKey))
         library.savePosition(1.0, "e")
         sync.sync()
         val id = sync.deviceId

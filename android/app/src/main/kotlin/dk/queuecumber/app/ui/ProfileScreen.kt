@@ -18,18 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.activity.result.IntentSenderRequest
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import dk.queuecumber.app.drive.DriveProblem
-import dk.queuecumber.app.drive.DriveSetup
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -234,8 +223,8 @@ private fun LazyListScope.settingsSections(model: AppModel) {
         )
     }
 
-    header(R.string.google_drive)
-    item { DriveSection(model) }
+    header(R.string.sync_devices)
+    item { SyncSection(model) }
 
     header(R.string.your_series)
     item {
@@ -283,147 +272,6 @@ private fun LazyListScope.settingsSections(model: AppModel) {
     }
 }
 
-/** Sync through the user's own Google Drive (the iCloud section on iOS). */
-@Composable
-private fun DriveSection(model: AppModel) {
-    val state = model.drive
-    val step = model.driveStep
-    val consent = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        model.driveConsentDone(result.data)
-    }
-    LaunchedEffect(step) {
-        if (step is DriveStep.Consent) consent.launch(IntentSenderRequest.Builder(step.screen).build())
-    }
-    var showingCode by remember { mutableStateOf(false) }
-    var confirmingRemoval by remember { mutableStateOf(false) }
-
-    ListItem(
-        modifier = Modifier.testTag("setting:drive").clickableRow {
-            if (step != null) return@clickableRow
-            if (state.enabled) model.turnOffDrive() else model.turnOnDrive()
-        },
-        headlineContent = { Text(stringResource(R.string.drive_sync)) },
-        supportingContent = if (step != null) ({ Text(stringResource(R.string.drive_connecting)) }) else null,
-        trailingContent = { Switch(checked = state.enabled, onCheckedChange = null, enabled = step == null) },
-    )
-    if (state.enabled) {
-        SwitchRow(stringResource(R.string.drive_share_queue), state.shareQueue, "setting:driveShareQueue", model::shareQueueOnDrive)
-    }
-    val status = when (state.problem) {
-        DriveProblem.SignIn -> stringResource(R.string.drive_problem_sign_in)
-        DriveProblem.Key -> stringResource(R.string.drive_problem_key)
-        DriveProblem.Removed -> stringResource(R.string.drive_problem_removed)
-        DriveProblem.Offline -> stringResource(R.string.drive_problem_offline)
-        DriveProblem.Failed -> stringResource(R.string.drive_problem_failed)
-        null -> if (!state.enabled) null else state.lastSync?.let { stringResource(R.string.drive_last_sync, Format.ago(it)) }
-            ?: stringResource(R.string.drive_not_synced)
-    }
-    if (status != null) {
-        Text(
-            status,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (state.problem != null && state.problem != DriveProblem.Offline) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).testTag("driveStatus"),
-        )
-    }
-    if (state.enabled && state.problem == DriveProblem.Key) {
-        ListItem(
-            modifier = Modifier.testTag("driveEnterCode").clickableRow(model::askForDriveCode),
-            headlineContent = { Text(stringResource(R.string.drive_enter_code), color = MaterialTheme.colorScheme.primary) },
-        )
-    }
-    if (state.enabled) {
-        ListItem(
-            modifier = Modifier.testTag("driveShowCode").clickableRow { showingCode = true },
-            headlineContent = { Text(stringResource(R.string.drive_show_code), color = MaterialTheme.colorScheme.primary) },
-        )
-        ListItem(
-            modifier = Modifier.testTag("driveRemove").clickableRow { confirmingRemoval = true },
-            headlineContent = { Text(stringResource(R.string.drive_remove), color = MaterialTheme.colorScheme.error) },
-        )
-    }
-    Footnote(stringResource(R.string.drive_footer))
-
-    if (step is DriveStep.Code) DriveCodeDialog(step.error, model::enterDriveCode, model::cancelDriveSetup)
-    if (showingCode) KeyCodeDialog(model) { showingCode = false }
-    if (confirmingRemoval) {
-        AlertDialog(
-            onDismissRequest = { confirmingRemoval = false },
-            title = { Text(stringResource(R.string.drive_remove_title)) },
-            text = { Text(stringResource(R.string.drive_remove_text)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmingRemoval = false
-                        model.removeDriveData()
-                    },
-                    modifier = Modifier.testTag("driveRemoveConfirm"),
-                ) { Text(stringResource(R.string.drive_remove), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = { TextButton(onClick = { confirmingRemoval = false }) { Text(stringResource(R.string.cancel)) } },
-        )
-    }
-}
-
-/** Asks for the code shown on another phone. */
-@Composable
-private fun DriveCodeDialog(error: DriveSetup?, onEnter: (String) -> Unit, onCancel: () -> Unit) {
-    var code by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.drive_enter_code)) },
-        text = {
-            Column {
-                Text(stringResource(R.string.drive_enter_code_text))
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it },
-                    label = { Text(stringResource(R.string.drive_code_field)) },
-                    isError = error != null,
-                    supportingText = when (error) {
-                        DriveSetup.BadCode -> ({ Text(stringResource(R.string.drive_code_bad)) })
-                        DriveSetup.WrongCode -> ({ Text(stringResource(R.string.drive_code_wrong)) })
-                        else -> null
-                    },
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
-                    modifier = Modifier.padding(top = 12.dp).testTag("driveCode"),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onEnter(code) }, enabled = code.isNotBlank(), modifier = Modifier.testTag("driveCodeOk")) {
-                Text(stringResource(R.string.drive_use_code))
-            }
-        },
-        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
-    )
-}
-
-/** Shows this phone's key as a code, for another phone. */
-@Composable
-private fun KeyCodeDialog(model: AppModel, onClose: () -> Unit) {
-    val code by produceState<String?>(null) { value = model.driveKeyCode() }
-    val follows by produceState(true) { value = model.driveKeyFollows() }
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(stringResource(R.string.drive_code_title)) },
-        text = {
-            Column {
-                SelectionContainer {
-                    Text(
-                        code ?: "…",
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
-                        modifier = Modifier.testTag("driveKeyCode"),
-                    )
-                }
-                Text(stringResource(R.string.drive_code_text), modifier = Modifier.padding(top = 12.dp))
-                if (!follows) Text(stringResource(R.string.drive_code_not_backed_up), modifier = Modifier.padding(top = 8.dp))
-            }
-        },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
-    )
-}
-
 private fun LazyListScope.header(label: Int) {
     item(key = "header:$label") {
         Column {
@@ -439,7 +287,7 @@ private fun LazyListScope.header(label: Int) {
 }
 
 @Composable
-private fun Footnote(text: String) {
+internal fun Footnote(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
@@ -449,7 +297,7 @@ private fun Footnote(text: String) {
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     ListItem(
         modifier = Modifier.testTag(tag).clickableRow { onChange(!checked) },
         headlineContent = { Text(label) },

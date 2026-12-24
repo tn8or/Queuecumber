@@ -7,7 +7,7 @@ package dk.queuecumber.app.settings
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
-import dk.queuecumber.app.drive.DriveProblem
+import dk.queuecumber.app.sync.SyncProblem
 import dk.queuecumber.core.downloads.DownloadSettings
 import dk.queuecumber.core.playback.PlaybackSettings
 import dk.queuecumber.core.search.SearchProvider
@@ -61,25 +61,25 @@ class Settings(context: Context) {
             ?: SearchProvider.PodcastIndex
         set(value) = prefs.edit { putString(SEARCH_PROVIDER, value.name) }
 
-    /** Sync through the user's own Google Drive (POD-41). Off until turned on, as iCloud sync is on iOS. */
-    var driveEnabled: Boolean
-        get() = prefs.getBoolean(DRIVE_ENABLED, false)
-        set(value) = prefs.edit { putBoolean(DRIVE_ENABLED, value) }
+    /** In a group of devices that sync (GroupSyncer). Off until turned on, as iCloud sync is on iOS. */
+    var syncEnabled: Boolean
+        get() = prefs.getBoolean(SYNC_ENABLED, false)
+        set(value) = prefs.edit { putBoolean(SYNC_ENABLED, value) }
 
-    /** Share Up Next with the other phones that have this on. Off by default, as on iOS. */
-    var driveShareQueue: Boolean
-        get() = prefs.getBoolean(DRIVE_SHARE_QUEUE, false)
-        set(value) = prefs.edit { putBoolean(DRIVE_SHARE_QUEUE, value) }
+    /** Share Up Next with the other devices that have this on. Off by default, as on iOS. */
+    var syncShareQueue: Boolean
+        get() = prefs.getBoolean(SYNC_SHARE_QUEUE, false)
+        set(value) = prefs.edit { putBoolean(SYNC_SHARE_QUEUE, value) }
 
     /** Why the last sync didn't work, if it didn't. */
-    var driveProblem: DriveProblem?
-        get() = prefs.getString(DRIVE_PROBLEM, null)?.let { name -> DriveProblem.entries.firstOrNull { it.name == name } }
-        set(value) = prefs.edit { putString(DRIVE_PROBLEM, value?.name) }
+    var syncProblem: SyncProblem?
+        get() = prefs.getString(SYNC_PROBLEM, null)?.let { name -> SyncProblem.entries.firstOrNull { it.name == name } }
+        set(value) = prefs.edit { putString(SYNC_PROBLEM, value?.name) }
 
     /** When the last sync went through. */
-    var driveLastSync: Instant?
-        get() = prefs.getLong(DRIVE_LAST_SYNC, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
-        set(value) = prefs.edit { putLong(DRIVE_LAST_SYNC, value?.toEpochMilli() ?: 0) }
+    var syncLast: Instant?
+        get() = prefs.getLong(SYNC_LAST, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+        set(value) = prefs.edit { putLong(SYNC_LAST, value?.toEpochMilli() ?: 0) }
 
     companion object {
         /** The choices the iOS app offers (SettingsSections.swift). */
@@ -97,9 +97,9 @@ class Settings(context: Context) {
         private const val CAP_BYTES = "downloads.capBytes"
         private const val KEEP_MANUAL_DAYS = "downloads.keepManualDays"
         private const val SEARCH_PROVIDER = "search.provider"
-        private const val DRIVE_ENABLED = "drive.enabled"
-        private const val DRIVE_SHARE_QUEUE = "drive.shareQueue"
-        private const val DRIVE_PROBLEM = "drive.problem"
-        private const val DRIVE_LAST_SYNC = "drive.lastSync"
+        private const val SYNC_ENABLED = "sync.enabled"
+        private const val SYNC_SHARE_QUEUE = "sync.shareQueue"
+        private const val SYNC_PROBLEM = "sync.problem"
+        private const val SYNC_LAST = "sync.lastSync"
     }
 }

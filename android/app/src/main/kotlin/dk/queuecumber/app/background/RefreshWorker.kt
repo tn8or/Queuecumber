@@ -14,15 +14,15 @@ import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.refresh.FeedRefresher
 import dk.queuecumber.core.refresh.asSource
 
-/** Syncs with Drive (if on), refreshes the feeds that are due, ranks the queue again, then lets the downloads follow. */
+/** Syncs with the other devices (if on), refreshes the feeds that are due, ranks the queue again, then lets the downloads follow. */
 class RefreshWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val app = applicationContext.app
         val refresher = FeedRefresher(FeedFetcher(app.appVersion, UrlConnectionTransport()).asSource())
         val force = inputData.getBoolean(FORCE, false)
         val only = inputData.getStringArray(ONLY)?.toSet()
-        // The hourly refresh syncs too, as on iOS, so the other phones' changes arrive meanwhile.
-        if (only == null) runCatching { app.driveSyncer.sync() }
+        // The hourly refresh syncs too, as on iOS, so the other devices' changes arrive meanwhile.
+        if (only == null) runCatching { app.syncer.sync() }
         refresher.refreshAll(app.library, force = force, only = only)
         QueueMaintainer().rebuild(app.library)
         Background.syncDownloads(applicationContext)
