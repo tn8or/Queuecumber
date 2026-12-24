@@ -7,6 +7,9 @@ package dk.queuecumber.core.sync
 import dk.queuecumber.core.Shared
 import dk.queuecumber.core.arr
 import dk.queuecumber.core.obj
+import dk.queuecumber.core.storage.AudioRoute
+import dk.queuecumber.core.storage.DeviceKind
+import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.ListeningEvent
 import dk.queuecumber.core.storage.ListeningEventKind
@@ -29,6 +32,7 @@ import dk.queuecumber.core.storage.knownVersions
 import dk.queuecumber.core.storage.savePosition
 import dk.queuecumber.core.storage.setQueue
 import dk.queuecumber.core.str
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -380,6 +384,45 @@ class GroupSyncTest {
 }
 
 class SyncCodecTest {
+    /** The shared change file (shared-tests/sync), which iOS's tests read too. */
+    @Test fun aChangeFileIsTheSameOnEveryPlatform() {
+        val at = Instant::parse
+        val expected = listOf(
+            SyncRecord(
+                SyncRecordType.Podcast, "p1", at("2026-12-15T10:15:30.123Z"),
+                SyncPayload.Show(
+                    SyncedShow(
+                        "p1", "https://example.com/feed.xml", "Æble & pære", at("2026-12-01T08:00:00Z"), at("2026-12-14T09:30:00.500Z"),
+                        DownloadPolicy.Always, alwaysMaxEpisodes = 5, playbackSpeed = 1.25,
+                    ),
+                ),
+            ),
+            SyncRecord(
+                SyncRecordType.PlayState, "e1", at("2026-12-15T10:16:00Z"),
+                SyncPayload.Played(PlayState("e1", 12.5, at("2026-12-15T10:15:59.999Z"), at("2026-12-15T10:16:00Z"))),
+            ),
+            SyncRecord(
+                SyncRecordType.ListeningEvent, "A1", at("2026-12-15T10:17:00.007Z"),
+                SyncPayload.Event(
+                    ListeningEvent(
+                        id = "A1", episodeKey = "e1", podcastKey = "p1", kind = ListeningEventKind.Finished, at = at("2026-12-15T10:17:00.007Z"),
+                        position = 3000.0, duration = 3100.0, source = ListeningSource.UpNext, queuePosition = 2, queueReason = "explore",
+                        speed = 1.5, route = AudioRoute.Bluetooth, device = DeviceKind.Phone, timeZone = "Europe/Copenhagen",
+                        heard = 2900.5, skippedForward = 30.0,
+                    ),
+                ),
+            ),
+            SyncRecord(
+                SyncRecordType.SharedQueue, "queue", at("2026-12-15T10:18:00Z"),
+                SyncPayload.Queue(listOf(SyncedQueueEntry("e2", QueueOrigin.Manual, pinned = true), SyncedQueueEntry("e3"))),
+            ),
+            SyncRecord(SyncRecordType.PlayState, "gone", at("2026-12-15T10:19:00Z"), null),
+        )
+        val file = Shared.json("sync/changes.json")
+        assertEquals(expected, SyncCodec.decode(file.toString().toByteArray()))
+        assertEquals(file, Json.parseToJsonElement(SyncCodec.encode(expected).toString(Charsets.UTF_8)))
+    }
+
     @Test fun everyKindOfRecordRoundTrips() {
         val at = Instant.parse("2026-12-15T10:15:30.123Z")
         val records = listOf(

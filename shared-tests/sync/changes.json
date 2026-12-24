@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "records": [
+    {
+      "type": "podcast", "id": "p1", "changedAt": "2026-12-15T10:15:30.123Z",
+      "show": {
+        "key": "p1", "feedURL": "https://example.com/feed.xml", "title": "Æble & pære", "subscribedAt": "2026-12-01T08:00:00Z",
+        "unsubscribedAt": "2026-12-14T09:30:00.500Z", "downloadPolicy": "always", "alwaysMaxEpisodes": 5, "playbackSpeed": 1.25
+      }
+    },
+    {
+      "type": "playState", "id": "e1", "changedAt": "2026-12-15T10:16:00Z",
+      "playState": { "episodeKey": "e1", "position": 12.5, "completedAt": "2026-12-15T10:15:59.999Z", "lastPlayedAt": "2026-12-15T10:16:00Z" }
+    },
+    {
+      "type": "listeningEvent", "id": "A1", "changedAt": "2026-12-15T10:17:00.007Z",
+      "event": {
+        "id": "A1", "episodeKey": "e1", "podcastKey": "p1", "kind": "finished", "at": "2026-12-15T10:17:00.007Z", "position": 3000.0,
+        "duration": 3100.0, "source": "upNext", "queuePosition": 2, "queueReason": "explore", "speed": 1.5, "route": "bluetooth",
+        "device": "phone", "timeZone": "Europe/Copenhagen", "heard": 2900.5, "skippedForward": 30.0
+      }
+    },
+    {
+      "type": "sharedQueue", "id": "queue", "changedAt": "2026-12-15T10:18:00Z",
+      "queue": [
+        { "episodeKey": "e2", "origin": "manual", "pinned": true },
+        { "episodeKey": "e3", "origin": "auto", "pinned": false }
+      ]
+    },
+    { "type": "playState", "id": "gone", "changedAt": "2026-12-15T10:19:00Z", "deleted": true }
+  ]
+}
