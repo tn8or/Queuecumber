@@ -96,6 +96,17 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
 - Growth: listening events are a few hundred bytes each and are kept whole, locally and in CloudKit, for later on-device learning. The ranking only reads the last 180 days.
 - Turning sync off stops the engine and keeps local data. A separate "Remove iCloud data" button deletes the zone.
 
+### Sync Between Devices (without iCloud)
+
+For people with both iPhone and Android devices: the devices form a group and sync through a small server (`sync-server/`) that only stores encrypted files. A device uses either this or iCloud, as there is one list of changes to send.
+
+- **No account.** The first device makes a random 32-byte secret (`SyncSecret`) and shows it as a QR code and a code to type. The encryption key and the server's access token both come from it (HKDF), so the server never sees the key. The secret is kept in the keychain, on this device only.
+- **Files, not records.** `GroupSync` appends change files (`SyncCodec`, JSON sealed with AES-256-GCM, the file's name bound to it) and reads the other devices' files in order. When its own pile up it writes one full copy and deletes them. `RemoteFolder` is what it needs from a server; `ServerFolder` is ours.
+- **Conflicts** follow the rules above. As the server can't compare records, each device remembers the version (change time) it has of every record, in `syncRecord`, and ignores older ones (`Library.applyIfNewer`).
+- **When:** no push. It syncs when the app comes to the front or leaves it, 3 seconds after changes (2 minutes while playing; pausing sends the position at once), and with the background refresh (`AppModel+GroupSync.swift`).
+- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file and a change file that both apps' tests read. Changing the format means changing both apps.
+- Apple TV has iCloud only.
+
 ## Feed refresh
 
 - Conditional GET (`ETag` / `If-Modified-Since`), with a per-show backoff:

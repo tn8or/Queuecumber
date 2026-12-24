@@ -1,0 +1,30 @@
+{
+  "keys": [
+    {
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "encryptionKey": "895d445246331967930cc9d4fc0eb472e581fd79c3aa11589a9ece47405ed4ea",
+      "accessToken": "609320859cf33fd68897561006aa61fcb511d857c9749f2266febd4315045c96",
+      "groupId": "1e1763dfbc48fc5c4736da6d0c05ae93c2f83f358f3c7efb1aec80b92a2a2c83",
+      "code": "000G4-0R40M-30E20-9185G-R38E1-W8124-GK2GA-HC5RR-34D1P-70X3R-FP638",
+      "qr": "QCSYNC1:000G40R40M30E209185GR38E1W8124GK2GAHC5RR34D1P70X3RFP638",
+      "file": {
+        "name": "k-00000000-0000-4000-8000-000000000001.qcsync",
+        "plain": "queuecumber-sync",
+        "sealed": "000102030405060708090a0b71d4781fe86ddbfb2cba6cb1aeb3bc08b8af36089bf1fbc953ec02fc3b5b8dee"
+      }
+    },
+    {
+      "secret": "48168fa99cb7e014e77dbf4af79fc5b2a50caac8e820883ea7326f88bc713ac9",
+      "encryptionKey": "29c18569a934736e939cc4fd7565447af47c2cf63d721f5c7d07e1bc13955b9d",
+      "accessToken": "145fdb2301418c4ea6cb5e086a72b7b071bf2e3d14d0b55c7e392552d0e2f832",
+      "groupId": "5004f2817905e8c57f6cad1b46e42d15108b39848ec15e98eeb44b1625659242",
+      "code": "90B8Z-ACWPZ-G19SV-XQX5F-F7Y5P-AJGSA-P8X0G-8GFN7-69QRH-F3H7B-4JM2R",
+      "qr": "QCSYNC1:90B8ZACWPZG19SVXQX5FF7Y5PAJGSAP8X0G8GFN769QRHF3H7B4JM2R",
+      "file": {
+        "name": "k-00000000-0000-4000-8000-000000000001.qcsync",
+        "plain": "queuecumber-sync",
+        "sealed": "000102030405060708090a0b6e482556df64feb459af14bb095a9dfff26416277813c795167b71b3d15f58c2"
+      }
+    }
+  ]
+}

@@ -17,7 +17,7 @@ public enum SyncRecordType: String, CaseIterable, Codable, Sendable {
     public static let sharedQueueID = "queue"
 }
 
-/// A record waiting to be sent to iCloud.
+/// A record waiting to be sent to the other devices.
 public struct SyncChange: Codable, Equatable, Hashable, Sendable, FetchableRecord, PersistableRecord {
     public static let databaseTableName = "syncChange"
 
@@ -127,5 +127,21 @@ public enum SyncPayload: Equatable, Sendable {
         case let .listeningEvent(event): event.id
         case .sharedQueue: SyncRecordType.sharedQueueID
         }
+    }
+}
+
+/// A record as a group's devices exchange it: its contents, or nil when it
+/// was deleted, and when that happened. The later one wins.
+public struct VersionedRecord: Equatable, Sendable {
+    public var type: SyncRecordType
+    public var id: String
+    public var changedAt: Date
+    public var payload: SyncPayload?
+
+    public init(type: SyncRecordType, id: String, changedAt: Date, payload: SyncPayload?) {
+        self.type = type
+        self.id = id
+        self.changedAt = changedAt
+        self.payload = payload
     }
 }
