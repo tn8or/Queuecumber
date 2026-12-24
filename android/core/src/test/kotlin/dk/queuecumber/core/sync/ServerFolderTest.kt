@@ -26,6 +26,7 @@ class FakeSyncServer {
     private var next = 1L
     val requests = mutableListOf<String>()
     val agents = mutableSetOf<String?>()
+    val messages = HashMap<String, ByteArray>()
 
     /** Answers every request with this status instead. */
     @Volatile var broken: Int? = null
@@ -46,6 +47,11 @@ class FakeSyncServer {
         requests += "$method $path" + (exchange.requestURI.rawQuery?.let { "?$it" } ?: "")
         agents += exchange.requestHeaders.getFirst("User-Agent")
         broken?.let { return answer(exchange, it) }
+        if (path.startsWith("/v1/pairings/")) {
+            if (exchange.requestHeaders.getFirst("Authorization") != null) return answer(exchange, 400)
+            messages[path.removePrefix("/v1/pairings/")] = body
+            return answer(exchange, 201)
+        }
         val group = Regex("Bearer ([0-9a-f]{64})").matchEntire(exchange.requestHeaders.getFirst("Authorization") ?: "")
             ?.groupValues?.get(1) ?: return answer(exchange, 401)
         val files = groups[group]
@@ -113,6 +119,13 @@ class ServerFolderTest {
         assertEquals(listOf(marker), folder.list())
         folder.deleteEverything()
         assertTrue(folder.list().isEmpty())
+    }
+
+    @Test fun aPairingShowsTheServerNoToken() {
+        SyncServerPairings(server.url).leave("ab12", byteArrayOf(7))
+        assertEquals(listOf("PUT /v1/pairings/ab12"), server.requests)
+        assertArrayEquals(byteArrayOf(7), server.messages["ab12"])
+        assertEquals(setOf<String?>("Queuecumber"), server.agents)
     }
 
     @Test fun whatCameWithTheListIsntAskedForAgain() {

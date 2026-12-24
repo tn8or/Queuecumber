@@ -8,7 +8,9 @@ import dk.queuecumber.app.settings.Settings
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.storage.resetSync
+import dk.queuecumber.core.sync.DeviceInvitation
 import dk.queuecumber.core.sync.GroupSync
+import dk.queuecumber.core.sync.PairingServer
 import dk.queuecumber.core.sync.RemoteFolder
 import dk.queuecumber.core.sync.SyncCrypto
 import dk.queuecumber.core.sync.SyncFullException
@@ -46,6 +48,7 @@ class GroupSyncer(
     private val library: Library,
     private val settings: Settings,
     private val secrets: SecretStore,
+    private val pairings: PairingServer,
     private val folder: (SyncSecret) -> RemoteFolder,
 ) {
     private fun engine(secret: SyncSecret) =
@@ -145,6 +148,18 @@ class GroupSyncer(
 
     /** What another device needs to join, when sync is on. */
     fun secret(): SyncSecret? = if (settings.syncEnabled) runCatching { secrets.load() }.getOrNull() else null
+
+    /** Lets the Apple TV whose code was scanned into this group. Returns whether that worked. */
+    fun letIn(code: String): Boolean = try {
+        val secret = secret()
+        val device = DeviceInvitation.parse(code)
+        if (secret == null || device == null) false else {
+            pairings.leave(device.id, device.seal(secret))
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
 
     /**
      * Deletes the group's data on the server and leaves; the other devices
