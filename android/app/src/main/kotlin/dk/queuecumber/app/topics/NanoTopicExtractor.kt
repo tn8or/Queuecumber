@@ -39,7 +39,7 @@ class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClie
         val response = withTimeout(ANSWER_TIMEOUT_MILLIS) { model.generateContent(request) }
         val answer = response.candidates.firstOrNull()?.text
             ?: throw IllegalStateException("No answer")
-        ModelTopicPrompt.read(answer, known)
+        ModelTopicPrompt.read(answer, known, text)
     }
 
     companion object {

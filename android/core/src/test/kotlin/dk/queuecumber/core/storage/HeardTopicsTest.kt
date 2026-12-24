@@ -4,7 +4,14 @@
 
 package dk.queuecumber.core.storage
 
+import dk.queuecumber.core.Shared
+import dk.queuecumber.core.arr
+import dk.queuecumber.core.bool
+import dk.queuecumber.core.doubleOrNull
 import dk.queuecumber.core.feeds.Keys
+import dk.queuecumber.core.obj
+import dk.queuecumber.core.str
+import dk.queuecumber.core.strOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,6 +49,21 @@ class HeardTopicsTest {
         assertEquals(2, heard.first().episodeCount)
         assertEquals(now, heard.first().lastHeard)
         assertEquals(listOf("Salt"), f.library.heardTopics(limit = 1).map { it.topic })
+    }
+
+    /** The shared case (shared-tests/topics/confirmed.json), which the iOS tests check too. */
+    @Test fun aTopicOfTwoPlayedEpisodesIsConfirmed() {
+        val shared = Shared.json("topics/confirmed.json").obj
+        val f = fixture()
+        for ((key, episode) in f.keys.zip(shared.getValue("episodes").arr.map { it.obj })) {
+            f.tag(key, episode.getValue("topics").arr.map { it.strOrNull()!! })
+            val minutes = episode.getValue("playedMinutesAgo").doubleOrNull() ?: continue
+            f.played(key, ListeningEventKind.Started, (minutes * 60).toLong())
+        }
+        val expected = shared.getValue("heard").arr.map {
+            Triple(it.obj.str("topic"), it.obj.getValue("episodes").doubleOrNull()!!.toInt(), it.obj.bool("confirmed"))
+        }
+        assertEquals(expected, f.library.heardTopics().map { Triple(it.topic, it.episodeCount, it.isConfirmed) })
     }
 
     @Test fun skippingOrRemovingDoesNotCountAsHeard() {

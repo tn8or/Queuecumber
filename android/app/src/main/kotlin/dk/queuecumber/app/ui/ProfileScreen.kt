@@ -81,10 +81,16 @@ fun ProfileScreen(model: AppModel, onOpenTopic: (String) -> Unit, onAllTopics: (
         TopAppBar(title = { Text(stringResource(R.string.profile)) })
         LazyColumn(Modifier.fillMaxSize().testTag("list")) {
             val heard = model.snapshot.heardTopics
+            // Only what you come back to: one episode's topics are in All Topics.
+            val confirmed = heard.filter { it.isConfirmed }
             header(R.string.your_topics)
-            if (heard.isEmpty()) item { Footnote(stringResource(R.string.no_topics_heard)) }
-            topicRows(heard.take(SHOWN_TOPICS), onOpenTopic)
-            if (heard.size > SHOWN_TOPICS) {
+            if (heard.isEmpty()) {
+                item { Footnote(stringResource(R.string.no_topics_heard)) }
+            } else if (confirmed.isEmpty()) {
+                item { Footnote(stringResource(R.string.no_confirmed_topics)) }
+            }
+            topicRows(confirmed.take(SHOWN_TOPICS), onOpenTopic)
+            if (heard.size > minOf(confirmed.size, SHOWN_TOPICS)) {
                 item {
                     ListItem(
                         modifier = Modifier.clickableRow(onAllTopics),
@@ -100,13 +106,26 @@ fun ProfileScreen(model: AppModel, onOpenTopic: (String) -> Unit, onAllTopics: (
     }
 }
 
-/** Every topic you've heard, most recent first. */
+/**
+ * Every topic you've heard: those of several episodes, then those only one
+ * episode had, each most recent first.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AllTopicsScreen(model: AppModel, onOpenTopic: (String) -> Unit, onBack: () -> Unit) {
+    val (confirmed, once) = model.snapshot.heardTopics.partition { it.isConfirmed }
     Column {
         TopAppBar(title = { Text(stringResource(R.string.your_topics)) }, navigationIcon = { BackButton(onBack) })
-        LazyColumn(Modifier.fillMaxSize()) { topicRows(model.snapshot.heardTopics, onOpenTopic) }
+        LazyColumn(Modifier.fillMaxSize().testTag("allTopics")) {
+            if (confirmed.isNotEmpty()) {
+                header(R.string.in_several_episodes)
+                topicRows(confirmed, onOpenTopic)
+            }
+            if (once.isNotEmpty()) {
+                header(R.string.in_one_episode)
+                topicRows(once, onOpenTopic)
+            }
+        }
     }
 }
 

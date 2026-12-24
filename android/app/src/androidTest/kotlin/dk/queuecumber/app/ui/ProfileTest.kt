@@ -7,6 +7,7 @@ package dk.queuecumber.app.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -52,6 +53,7 @@ class ProfileTest {
     private val app = context.applicationContext as QueuecumberApplication
     private val run = UUID.randomUUID().toString().take(8)
     private val topic = "topic$run"
+    private val onceTopic = "once$run"
     private lateinit var sourdough: String
     private lateinit var scenario: ActivityScenario<MainActivity>
     private lateinit var saved: Pair<dk.queuecumber.core.playback.PlaybackSettings, dk.queuecumber.core.downloads.DownloadSettings>
@@ -64,22 +66,28 @@ class ProfileTest {
             title = "Profile Show $run", author = null, artworkUrl = null, podcastGuid = null,
             episodes = listOf(
                 ParsedEpisode("profile-$run", "Topic episode $run", System.currentTimeMillis() / 1000, 60.0, Enclosure("https://example.com/p.mp3", null, "audio/mpeg"), null),
+                ParsedEpisode("again-$run", "More on it $run", System.currentTimeMillis() / 1000 - 30, 60.0, Enclosure("https://example.com/a.mp3", null, "audio/mpeg"), null),
+                ParsedEpisode("once-$run", "Only once $run", System.currentTimeMillis() / 1000 - 90, 60.0, Enclosure("https://example.com/o.mp3", null, "audio/mpeg"), null),
                 ParsedEpisode(
                     "words-$run", "Sourdough $run", System.currentTimeMillis() / 1000 - 60, 60.0,
                     Enclosure("https://example.com/w.mp3", null, "audio/mpeg"),
-                    "We bake with a starter. The starter needs flour, and the starter needs time.",
+                    "We bake with a starter. The starter needs flour, the starter needs water, and the starter needs time.",
                 ),
             ),
         )
         library.apply(FetchResult.Updated(feed, Validators(), null), show)
         val episodes = library.episodes(show)
-        val episode = episodes.single { it.guid == "profile-$run" }
         sourdough = episodes.single { it.guid == "words-$run" }.key
         val now = Instant.now()
-        // Stored as the tagger would, so it isn't tagged again while the test runs.
+        // Stored as the tagger would, so it isn't tagged again while the test runs:
+        // the topic of two played episodes, which Profile shows, and one of only one.
         val tagger = app.topicExtractor().name
-        library.saveTopics(EpisodeTopics(episode.key, listOf(topic), null, EpisodeTopics.Source.Language, tagger, TopicText.of(episode).hash, now))
-        library.record(ListeningEvent(episodeKey = episode.key, podcastKey = show, kind = ListeningEventKind.Finished, at = now))
+        for ((guid, topics) in listOf("profile-$run" to listOf(topic), "again-$run" to listOf(topic), "once-$run" to listOf(onceTopic))) {
+            val episode = episodes.single { it.guid == guid }
+            val text = TopicText.of(episode, feed.title)
+            library.saveTopics(EpisodeTopics(episode.key, topics, null, EpisodeTopics.Source.Language, tagger, text.hash, now))
+            library.record(ListeningEvent(episodeKey = episode.key, podcastKey = show, kind = ListeningEventKind.Finished, at = now))
+        }
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
@@ -118,6 +126,18 @@ class ProfileTest {
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("topic:$topic"))
         compose.onNodeWithTag("topic:$topic").performClick()
         compose.waitUntilAtLeastOneExists(hasText("Topic episode $run"), 10_000)
+    }
+
+    @Test fun aTopicOfOneEpisodeIsOnlyInAllTopics() {
+        compose.onNodeWithTag("tab:Profile").performClick()
+        waitUntil(message = "topics heard") { app.model.snapshot.heardTopics.any { it.topic == onceTopic } }
+        compose.onNodeWithTag("list").performScrollToNode(hasTestTag("topic:$topic"))
+        assertEquals(0, compose.onAllNodesWithTag("topic:$onceTopic").fetchSemanticsNodes().size)
+        compose.onNodeWithTag("list").performScrollToNode(hasText(context.getString(R.string.all_topics)))
+        compose.onNodeWithText(context.getString(R.string.all_topics)).performClick()
+        compose.onNodeWithTag("allTopics").performScrollToNode(hasText(context.getString(R.string.in_one_episode)))
+        compose.onNodeWithTag("allTopics").performScrollToNode(hasTestTag("topic:$onceTopic"))
+        compose.onNodeWithTag("topic:$onceTopic").assertExists()
     }
 
     @Test fun topicsAreFoundWhileTheAppIsOpenAndAgainOnRequest() {

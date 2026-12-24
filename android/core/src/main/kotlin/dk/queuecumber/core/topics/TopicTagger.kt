@@ -9,6 +9,7 @@ import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.allEpisodeTopics
 import dk.queuecumber.core.storage.episodesToTag
 import dk.queuecumber.core.storage.saveTopics
+import java.time.Duration
 import java.time.Instant
 
 /**
@@ -28,29 +29,48 @@ class TopicTagger(
     /** True when topics come from an on-device model. */
     val usesModel: Boolean get() = extractor.name.startsWith("model")
 
+    /** What a record says when [extractor] failed and [fallback] stood in: tried again after [RETRY_AFTER]. */
+    val retryName: String get() = extractor.name + "-retry"
+
     /**
      * Tags up to [limit] episodes that have no topics yet, whose text
      * changed, or that another extractor tagged. Most useful episodes first
      * (see [episodesToTag]). Stops early once [cancelled] says so, after
-     * the episode it's on. Returns how many it tagged.
+     * the episode it's on; an episode it was stopped halfway through is
+     * left as it was. Returns how many it tagged.
      */
     fun run(limit: Int = 40, now: Instant = Instant.now(), cancelled: () -> Boolean = { false }): Int {
         val episodes = library.episodesToTag(now)
         val stored = library.allEpisodeTopics()
-        val known = commonTopics(stored.values).toMutableList()
+        // Only this extractor's own: an older one's noise would be handed on.
+        val known = commonTopics(stored.values.filter { it.tagger.startsWith(extractor.name) }).toMutableList()
+        val shows = library.subscriptions().associate { it.key to it.title }
         var tagged = 0
         for (episode in episodes) {
             if (tagged >= limit || cancelled()) break
-            val text = TopicText.of(episode)
+            val text = TopicText.of(episode, shows[episode.podcastKey] ?: "")
             val hash = text.hash
-            val existing = stored[episode.key]
-            if (existing != null && existing.tagger == extractor.name && existing.textHash == hash) continue
-            val found = when {
-                text.isEmpty -> ExtractedTopics(emptyList(), source = EpisodeTopics.Source.Language)
-                else -> runCatching { extractor.topics(text, known) }.getOrElse { fallback.topics(text, known) }
+            val existing = stored[episode.key]?.takeIf { it.textHash == hash }
+            if (existing?.tagger == extractor.name) continue
+            val failedBefore = existing?.tagger == retryName
+            if (failedBefore && Duration.between(existing!!.taggedAt, now) < RETRY_AFTER) continue
+            var tagger = extractor.name
+            val found: ExtractedTopics
+            if (text.isEmpty) {
+                found = ExtractedTopics(emptyList(), source = EpisodeTopics.Source.Language)
+            } else {
+                val result = runCatching { extractor.topics(text, known) }.getOrNull()
+                if (result != null) {
+                    found = result
+                } else {
+                    // Stopped halfway, as the app left the front: not a failure.
+                    if (cancelled()) break
+                    if (!failedBefore) tagger = retryName
+                    found = fallback.topics(text, known)
+                }
             }
             library.saveTopics(
-                EpisodeTopics(episode.key, found.topics, found.summary, found.source, extractor.name, hash, now),
+                EpisodeTopics(episode.key, found.topics, found.summary, found.source, tagger, hash, now),
             )
             for (topic in found.topics) if (topic !in known) known.add(topic)
             tagged++
@@ -59,6 +79,9 @@ class TopicTagger(
     }
 
     companion object {
+        /** How long a model that failed on an episode waits before it tries that episode again. */
+        val RETRY_AFTER: Duration = Duration.ofDays(1)
+
         /** Topics in use, most common first. */
         fun commonTopics(records: Collection<EpisodeTopics>): List<String> {
             val counts = LinkedHashMap<String, Pair<String, Int>>()
