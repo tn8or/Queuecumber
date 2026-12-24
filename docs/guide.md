@@ -3,7 +3,7 @@ layout: page
 ref: guide
 title: User guide
 permalink: /guide.html
-description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and iCloud sync."
+description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and sync between devices."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -76,7 +76,16 @@ Queuecumber only connects over encrypted connections. If a series' feed is only 
 
 ## Sync between devices
 
-iCloud sync is optional. When it's on, your subscriptions, listening positions and listening history follow you between your devices. It uses your own private iCloud storage, which the developer cannot read.
+Sync is optional, and there are two ways. Each device uses one of them.
+
+**iCloud** is the simple choice when all your devices are from Apple. When it's on, your subscriptions, listening positions and listening history follow you between your devices. It uses your own private iCloud storage, which the developer cannot read.
+
+**A code** connects iPhone, iPad and Android, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it.
+
+1. On the first device, open **Profile** and tap **Start Sync**, then **Connect Another Device**. It shows a QR code and the same code as text.
+2. On the other device, open **Profile**, tap **Connect to Another Device**, and scan the QR code or type the code.
+
+The two libraries are combined; where they differ, the newest change wins. Anyone with the code can read your synced data, so keep it to yourself. If you lose a device, choose **Delete Synced Data** and start again with a new code. Lose every device and the code, and nobody can open the synced data. Apple TV syncs with iCloud only.
 
 Each device chooses its queue mode:
 

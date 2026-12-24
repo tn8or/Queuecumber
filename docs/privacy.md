@@ -4,17 +4,17 @@ ref: privacy
 title: Privacy policy
 nav_title: Privacy
 permalink: /privacy.html
-description: "Queuecumber collects no data about you: no account, no analytics, no tracking and no Queuecumber server. What stays on your device and what is sent where."
+description: "Queuecumber collects no data about you: no account, no analytics and no tracking. What stays on your device and what is sent where."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 7 December 2026. Applies to Queuecumber version 1 and later.*
+*Last updated 24 December 2026. Applies to Queuecumber version 1 and later.*
 
-**In short:** Queuecumber does not collect any data about you. There is no account, no analytics, no tracking and no Queuecumber server.
+**In short:** Queuecumber does not collect any data about you. There is no account, no analytics and no tracking. Your library stays on your devices unless you turn on sync. If you connect devices with a code, it passes through a Queuecumber server that can't read it.
 
 ## What stays on your device
 
-Your subscriptions, listening history, play positions, queue, downloads and settings are stored on your device. The developer never receives them.
+Your subscriptions, listening history, play positions, queue, downloads and settings are stored on your device. The developer can never read them.
 
 The queue is ranked on your device from your own listening history. Nothing about what you listen to is sent anywhere to do it. The history notes what you did with each episode and the context, such as how far in you were, the time of day, and whether you listened on the speaker, headphones or in the car, so the ranking can learn from it on your device.
 
@@ -37,6 +37,9 @@ Queuecumber only connects to the following, and only to do what you asked:
    
    A search is only sent when you submit it, not while you type. No identifier, cookie or account is sent with it: Podcast Index also receives Queuecumber's API key, which is the same in every copy of the app and says nothing about you. Search results show no artwork, so no other server is contacted until you tap a result or subscribe to it. Tapping a result fetches that series' feed and artwork from its publisher, as subscribing does, to show its description and newest episodes. Private feed addresses are never searched for or sent to a search provider.
 3. **iCloud (optional).** If you turn on sync, your library is stored in your own private iCloud database. Apple's privacy policy applies. The developer cannot read it.
+4. **Connected devices (optional).** If you connect devices with a code, your library is encrypted on your device and stored on a Queuecumber server run on Cloudflare in the EU. The key is in the code and is never sent to the server, so neither the developer nor Cloudflare can read the content. The server stores a random group ID, random device IDs, file sizes and times. Cloudflare processes your IP address to answer the request and limit abuse; Queuecumber doesn't store it. Data is deleted when you choose **Delete Synced Data**, or after 12 months without use.
+
+   The camera is only used to scan the code from your other device. No picture is stored or sent, and you can type the code instead.
 
 **Sharing.** A link you share points to the share page on queuecumber.dk. The series' name and feed address are in the part after `#`, which a browser never sends to the website: the page reads them on the recipient's device. The site is hosted by GitHub Pages behind Cloudflare. Like any website, they see that the page was opened and from which IP address, but not what was shared. Private feed addresses are never shared.
 
@@ -47,9 +50,10 @@ All connections are encrypted (https). Feeds that are only available unencrypted
 ## Your control
 
 - Turn sync off at any time, and remove your iCloud data with **Remove iCloud data** in settings. You can also delete it in iOS under **Settings › [your name] › iCloud › Manage Storage**.
-- Deleting the app removes everything stored on the device.
+- If you connected devices with a code, **Delete Synced Data** under **Profile** deletes the data from the server and stops sync on all of them. Your library stays on each device.
+- Deleting the app removes your library from the device. It doesn't delete data on the sync server: use **Delete Synced Data** first, or it is deleted after 12 months without use.
 
-Because the developer holds no data about you, there is nothing to request, export or delete from the developer's side.
+The developer holds no data that can be linked to you. Synced data on the server is encrypted and has no name or address on it, so the developer can't find or open yours: only your own devices can read or delete it.
 
 ## Children
 

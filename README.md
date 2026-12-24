@@ -19,11 +19,11 @@ All of the above happens on your device.
 
 - **No telemetry.** No analytics, no crash-reporting SDKs, no third-party SDKs at all.
 - **Your history stays yours.** Listening history and ranking live on your device.
-- **Sync is optional.** Turn on iCloud sync to share your library across your devices. It uses your own private iCloud database, which the developer cannot read. Turn it off and everything stays on the phone.
+- **Sync is optional.** Turn on iCloud sync to share your library across your devices. It uses your own private iCloud database, which the developer cannot read. Or connect devices with a code, Android too: everything is encrypted on the device, and the [sync server](sync-server/README.md) can't read it. Turn sync off and everything stays on the phone.
 - **Wi-Fi only, if you want.** A single switch keeps sync and downloads off mobile data.
 - **Open source**, so you can check all of the above.
 
-The only network traffic is fetching the feeds and episodes you subscribe to, podcast search, and (if enabled) iCloud sync.
+The only network traffic is fetching the feeds and episodes you subscribe to, podcast search, and (if enabled) sync, through iCloud or the encrypted sync server.
 
 ## If it's free, am I the product?
 

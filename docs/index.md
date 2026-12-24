@@ -85,7 +85,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
       <div>
         <span class="glyph" aria-hidden="true">◎</span>
         <h3>No tracking</h3>
-        <p>No analytics, no tracking, no account and no Queuecumber server. Your history never leaves your devices.</p>
+        <p>No analytics, no tracking and no account. Your history stays on your devices unless you turn on sync, and then nobody but you can read it.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">⌂</span>
@@ -94,8 +94,8 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
       </div>
       <div>
         <span class="glyph" aria-hidden="true">☁</span>
-        <h3>Your own iCloud</h3>
-        <p>Optional sync between your devices uses your own private iCloud storage, which the developer cannot read. It's off until you turn it on.</p>
+        <h3>Sync only you can read</h3>
+        <p>Optional sync between your devices uses your own private iCloud storage, which the developer cannot read. With an Android phone too, connect the devices with a code instead: everything is encrypted before it leaves them. Sync is off until you turn it on.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">{ }</span>
@@ -146,7 +146,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
         <li>iPhone, iPad and Apple TV</li>
         <li>Audio and video podcasts, with playback speed per series and a sleep timer</li>
         <li>Import your series from Apple Podcasts in one go</li>
-        <li>Optional iCloud sync between your devices, with a shared or separate queue per device</li>
+        <li>Optional sync between your devices, through iCloud or with a code, with a shared or separate queue per device</li>
         <li>Downloads that clean up after themselves, and a Wi-Fi-only switch</li>
       </ul>
     </div>

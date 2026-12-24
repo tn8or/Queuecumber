@@ -4,7 +4,7 @@ ref: guide
 lang: da
 title: Brugerguide
 permalink: /da/guide.html
-description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og iCloud-synkronisering."
+description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og synkronisering mellem enheder."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -77,7 +77,16 @@ Queuecumber forbinder kun over krypterede forbindelser. Hvis en series feed kun 
 
 ## Synkronisering mellem enheder {#synkronisering}
 
-iCloud-synkronisering er valgfri. Når den er slået til, følger dine abonnementer, lyttepositioner og lyttehistorik med mellem dine enheder. Den bruger din egen private iCloud, som udvikleren ikke kan læse.
+Synkronisering er valgfri, og der er to måder. Hver enhed bruger en af dem.
+
+**iCloud** er det enkle valg, når alle dine enheder er fra Apple. Når den er slået til, følger dine abonnementer, lyttepositioner og lyttehistorik med mellem dine enheder. Den bruger din egen private iCloud, som udvikleren ikke kan læse.
+
+**En kode** forbinder iPhone, iPad og Android uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det.
+
+1. Åbn **Profil** på den første enhed, og tryk på **Start synkronisering** og derefter **Forbind en enhed mere**. Den viser en QR-kode og den samme kode som tekst.
+2. Åbn **Profil** på den anden enhed, tryk på **Forbind til en anden enhed**, og scan QR-koden, eller skriv koden.
+
+De to biblioteker lægges sammen, og ved uenighed vinder den nyeste ændring. Alle, der har koden, kan læse dine synkroniserede data, så hold den for dig selv. Mister du en enhed, så vælg **Slet synkroniserede data**, og begynd forfra med en ny kode. Mister du alle enheder og koden, kan ingen åbne de synkroniserede data. Apple TV synkroniserer kun med iCloud.
 
 Hver enhed vælger sin køtilstand:
 

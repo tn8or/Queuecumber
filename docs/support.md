@@ -22,10 +22,10 @@ Queuecumber is made by one person in Denmark, so answers can take a few days.
 Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-series-from-apple-podcasts) walks through it.
 
 **If it's free, am I the product?**
-No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and nothing about what you listen to leaves your devices, so there's nothing to sell.
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and nobody else can read what you listen to, so there's nothing to sell.
 
 **Do I need an account?**
-No. Queuecumber has no account and no server. iCloud sync is optional and uses your own iCloud.
+No. Queuecumber has no account. Sync is optional: through your own iCloud, or by connecting devices with a code. See [Sync between devices]({{ '/guide.html' | relative_url }}#sync-between-devices).
 
 **A series says "Not available securely".**
 Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).
@@ -34,4 +34,4 @@ Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch.
 Check that you're signed in to the same iCloud account on both devices, then turn **Sync with iCloud** on under **Profile** in Queuecumber on each device. It shows whether iCloud is available.
 
 **How do I delete my data?**
-Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** under **Profile** first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).
+Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** or **Delete Synced Data** under **Profile** first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).
