@@ -31,7 +31,7 @@ The server sees neither the secret nor the TV's public key, so it can't open a m
 
 ## API
 
-Every request carries `Authorization: Bearer <access token>`. Errors are `{"error": "<word>"}`.
+Every request to `/v1/files` carries `Authorization: Bearer <access token>`. Errors are `{"error": "<word>"}`.
 
 | Request | Answer |
 |---|---|
@@ -40,7 +40,6 @@ Every request carries `Authorization: Bearer <access token>`. Errors are `{"erro
 | `PUT /v1/files/<name>` | 201 when stored, 200 when the same file was already there, 409 when another one was. |
 | `DELETE /v1/files/<name>` | 204, also when there was none. |
 | `DELETE /v1/files` | 204. Deletes the group for every device. |
-
 | `PUT /v1/pairings/<id>` | 201 when left, 200 when the same message was already there, 409 when another one was. No token. |
 | `GET /v1/pairings/<id>` | The message, or 404. No token. |
 
