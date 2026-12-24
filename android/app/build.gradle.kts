@@ -110,6 +110,8 @@ dependencies {
     implementation(libs.camera.camera2)
     implementation(libs.camera.view)
     implementation(libs.zxing.core)
+    // The Play Store's own rating prompt. No datatransport/Firelog (NoUsageLoggingTest).
+    implementation(libs.play.review)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)

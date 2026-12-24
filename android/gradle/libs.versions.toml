@@ -18,6 +18,7 @@ media3 = "1.11.1"
 mlkit-genai-prompt = "1.0.0"
 camera = "1.7.0"
 zxing = "3.5.4"
+play-review = "2.0.2"
 work = "2.11.2"
 
 animalsniffer = "2.0.1"
@@ -53,6 +54,7 @@ work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
 camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+play-review = { module = "com.google.android.play:review", version.ref = "play-review" }
 mlkit-genai-prompt = { module = "com.google.mlkit:genai-prompt", version.ref = "mlkit-genai-prompt" }
 
 [plugins]

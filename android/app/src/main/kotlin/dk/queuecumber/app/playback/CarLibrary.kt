@@ -9,11 +9,13 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import dk.queuecumber.app.R
 import dk.queuecumber.app.ui.ArtworkStore
+import dk.queuecumber.app.ui.Format
 import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.Podcast
 import dk.queuecumber.core.storage.queue
+import java.time.Instant
 
 /**
  * What Android Auto (and other media browsers) can browse, as the iOS
@@ -48,9 +50,9 @@ class CarLibrary(
             val byKey = library.episodes(picks.map { it.episodeKey }).associateBy { it.key }
             episodes(picks.mapNotNull { byKey[it.episodeKey] }, subtitle = { episode -> picks.firstOrNull { it.episodeKey == episode.key }?.topic })
         }
-        parentId == LATEST -> episodes(library.latestEpisodes(LATEST_COUNT))
+        parentId == LATEST -> episodes(library.latestEpisodes(LATEST_COUNT), withAge = true)
         parentId == LIBRARY -> library.subscriptions().map(::show)
-        parentId.startsWith(SHOW) -> episodes(library.episodes(parentId.removePrefix(SHOW)).take(SHOW_COUNT))
+        parentId.startsWith(SHOW) -> episodes(library.episodes(parentId.removePrefix(SHOW)).take(SHOW_COUNT), withAge = true)
         else -> null
     }
 
@@ -88,8 +90,10 @@ class CarLibrary(
         )
         .build()
 
-    private fun episodes(episodes: List<Episode>, subtitle: (Episode) -> String? = { null }): List<MediaItem> {
+    /** [withAge]: the episode's age after the series, "Series · 3 hr", as in CarPlay's Latest. */
+    private fun episodes(episodes: List<Episode>, withAge: Boolean = false, subtitle: (Episode) -> String? = { null }): List<MediaItem> {
         val shows = library.allPodcasts().associateBy { it.key }
+        val now = Instant.now()
         return episodes.map { episode ->
             val show = shows[episode.podcastKey]
             MediaItem.Builder()
@@ -98,7 +102,7 @@ class CarLibrary(
                     MediaMetadata.Builder()
                         .setTitle(episode.title)
                         .setArtist(show?.title)
-                        .setSubtitle(subtitle(episode) ?: show?.title)
+                        .setSubtitle(subtitle(episode) ?: if (withAge) Format.withAge(show?.title, episode.publishedAt, now) else show?.title)
                         .setIsBrowsable(false)
                         .setIsPlayable(true)
                         .setMediaType(if (episode.isVideo) MediaMetadata.MEDIA_TYPE_VIDEO else MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)

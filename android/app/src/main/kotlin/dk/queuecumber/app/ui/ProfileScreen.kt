@@ -158,6 +158,7 @@ fun LazyListScope.pageRows(
                 isCurrent = model.player.current?.key == episode.key,
                 actions = episodeActions(model, episode, source, inQueue = false),
                 onPlay = { model.play(episode.key, source) },
+                waitingForWiFi = model.waitsForWiFi(downloads[episode.key] ?: snapshot.downloads[episode.key]),
             )
         }
     }

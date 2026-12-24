@@ -53,6 +53,17 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Share page links (queuecumber.dk/share/#…) open the series here. Android
+               - opens them in the app by itself only once queuecumber.dk/.well-known/assetlinks.json
+               - names the app's signing key; until then they open in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="queuecumber.dk" />
+                <data android:pathPrefix="/share/" />
+            </intent-filter>
             <!-- "Play … on Queuecumber" from the assistant: plays Up Next. -->
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />

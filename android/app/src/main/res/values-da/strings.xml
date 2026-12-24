@@ -44,6 +44,7 @@
     <string name="skip_episode">Spring episoden over</string>
     <string name="less_from_series">Mindre fra denne serie</string>
     <string name="next_episode">Næste episode</string>
+    <string name="go_to_series">Gå til serien</string>
     <string name="sleep_timer">Sleep-timer</string>
     <string name="sleep_end_of_episode">Slutningen af episoden</string>
     <string name="sleep_off">Fra</string>
@@ -66,6 +67,7 @@
     <string name="problem_offline">Ingen forbindelse. Serien tjekkes igen senere.</string>
     <string name="downloads_channel">Downloads</string>
     <string name="downloading">Henter</string>
+    <string name="waiting_for_wifi">Venter på Wi-Fi</string>
     <plurals name="skip_back">
         <item quantity="one">Spring %1$d sekund tilbage</item>
         <item quantity="other">Spring %1$d sekunder tilbage</item>
@@ -184,4 +186,14 @@
     <string name="sync_footer">Holder dine serier, hvad du har hørt, og din lyttehistorik ens på dine enheder, uden konto. Alt krypteres på telefonen, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Med delt Up Next afspiller alle enheder, der deler den, fra samme liste.</string>
     <string name="sync_setup_failed">Kunne ikke slå synkronisering til. Tjek forbindelsen, og prøv igen.</string>
     <string name="sync_remove_failed">Kunne ikke slette de synkroniserede data. Tjek forbindelsen, og prøv igen.</string>
+    <string name="done">Færdig</string>
+    <string name="subscribe">Abonner</string>
+    <string name="more_text">Mere</string>
+    <string name="loading">Indlæser…</string>
+    <string name="preview_failed">Kunne ikke hente mere om serien lige nu. Du kan stadig abonnere.</string>
+    <string name="newest_episodes">Nyeste episoder</string>
+    <plurals name="episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episoder</item>
+    </plurals>
 </resources>

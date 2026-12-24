@@ -4,8 +4,13 @@
 
 package dk.queuecumber.app.ui
 
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
 import android.text.format.DateUtils
 import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.max
 
@@ -35,6 +40,50 @@ object Format {
     /** "2 hours ago", "Yesterday", "3 Dec": in the device's language. */
     fun ago(at: Instant, now: Instant = Instant.now()): String =
         DateUtils.getRelativeTimeSpanString(at.toEpochMilli(), now.toEpochMilli(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_MONTH).toString()
+
+    /** The largest whole unit of an age, for [shortAge]. */
+    enum class AgeUnit(val chrono: ChronoUnit) {
+        Year(ChronoUnit.YEARS), Month(ChronoUnit.MONTHS), Week(ChronoUnit.WEEKS),
+        Day(ChronoUnit.DAYS), Hour(ChronoUnit.HOURS), Minute(ChronoUnit.MINUTES),
+    }
+
+    /**
+     * How old something is, in its largest whole unit, by the calendar.
+     * Under a minute counts as one minute; nothing for a time in the future.
+     */
+    fun age(at: Instant, now: Instant, zone: ZoneId = ZoneId.systemDefault()): Pair<Long, AgeUnit>? {
+        if (at > now) return null
+        val from = minOf(at, now.minusSeconds(60)).atZone(zone)
+        val to = now.atZone(zone)
+        for (unit in AgeUnit.entries) {
+            val count = unit.chrono.between(from, to)
+            if (count >= 1) return count to unit
+        }
+        return null
+    }
+
+    /**
+     * "45 min", "3 hr", "2 days" ("3 t", "2 d." in Danish): short, in the
+     * device's language, for the car's rows (CarPlayTab.shortAge).
+     */
+    fun shortAge(at: Instant, now: Instant = Instant.now(), locale: Locale = Locale.getDefault()): String? {
+        val (count, unit) = age(at, now) ?: return null
+        val measure = when (unit) {
+            AgeUnit.Year -> MeasureUnit.YEAR
+            AgeUnit.Month -> MeasureUnit.MONTH
+            AgeUnit.Week -> MeasureUnit.WEEK
+            AgeUnit.Day -> MeasureUnit.DAY
+            AgeUnit.Hour -> MeasureUnit.HOUR
+            AgeUnit.Minute -> MeasureUnit.MINUTE
+        }
+        return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.SHORT).format(Measure(count, measure))
+    }
+
+    /** "Series · 3 hr": the series first, so a cut-off line loses the age, not the series. */
+    fun withAge(show: String?, at: Instant?, now: Instant = Instant.now()): String? {
+        val age = at?.let { shortAge(it, now) } ?: return show
+        return if (show.isNullOrEmpty()) age else "$show · $age"
+    }
 
     /** "1.5×", "1×". */
     fun speed(speed: Double): String = speed.toBigDecimal().stripTrailingZeros().toPlainString() + "×"

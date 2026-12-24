@@ -4,6 +4,7 @@
 
 package dk.queuecumber.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -64,7 +65,8 @@ fun SearchProvider.label(): Int = when (this) {
 /**
  * Add Series (AddShowView.swift): search the chosen provider, paste one or
  * more feed addresses, or import an OPML file. Results show title and
- * author only, so a search contacts nobody but the provider.
+ * author only, so a search contacts nobody but the provider; tapping one
+ * opens its details ([SeriesPreviewScreen]), read from its own feed.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,6 +80,7 @@ fun AddShowScreen(model: AppModel, onClose: () -> Unit) {
     var searching by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
+    var opened by remember { mutableStateOf<SearchResult?>(null) }
     val provider = model.searchProvider
     val providerName = stringResource(provider.label())
     val subscribed = model.snapshot.subscriptions.map { it.key }.toSet()
@@ -180,7 +183,8 @@ fun AddShowScreen(model: AppModel, onClose: () -> Unit) {
                         val key = runCatching { Keys.podcastKey(FeedUrl.normalise(result.feedUrl)) }.getOrNull()
                         val isSubscribed = key != null && key in subscribed
                         ListItem(
-                            modifier = Modifier.testTag("result:" + result.title),
+                            // Tap for more about the series; + subscribes right away.
+                            modifier = Modifier.testTag("result:" + result.title).clickableRow { opened = result },
                             headlineContent = { Text(result.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                             supportingContent = result.author?.let { author -> { Text(author, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
                             trailingContent = {
@@ -223,6 +227,10 @@ fun AddShowScreen(model: AppModel, onClose: () -> Unit) {
                 }
             }
         }
+    }
+    opened?.let { result ->
+        BackHandler { opened = null }
+        SeriesPreviewScreen(model, result) { opened = null }
     }
 }
 

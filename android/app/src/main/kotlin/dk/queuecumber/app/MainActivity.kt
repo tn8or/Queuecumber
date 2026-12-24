@@ -11,12 +11,15 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
 import dk.queuecumber.app.playback.PlaybackService
 import dk.queuecumber.app.ui.QueuecumberApp
 import dk.queuecumber.core.storage.ListeningSource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,14 +35,17 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** A voice request to play: Up Next, from the top. */
+    /** A voice request to play: Up Next, from the top. A share page link: that series, ready to follow. */
     private fun handle(intent: Intent?) {
-        if (intent?.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
-            (application as QueuecumberApplication).graph.playback.playQueue(ListeningSource.Remote)
+        val app = application as QueuecumberApplication
+        when (intent?.action) {
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> app.graph.playback.playQueue(ListeningSource.Remote)
+            Intent.ACTION_VIEW -> intent.dataString?.let(app.model::openShared)
         }
     }
 
     private var session: ListenableFuture<MediaController>? = null
+    private var review: Job? = null
 
     /** Connects to the playback service while visible, so it is running when playback starts. */
     override fun onStart() {
@@ -48,9 +54,12 @@ class MainActivity : ComponentActivity() {
         (application as QueuecumberApplication).model.reload()
         (application as QueuecumberApplication).model.cameToFront()
         session = MediaController.Builder(this, SessionToken(this, ComponentName(this, PlaybackService::class.java))).buildAsync()
+        review = lifecycleScope.launch { ReviewRequest.maybeAsk(this@MainActivity) }
     }
 
     override fun onStop() {
+        review?.cancel()
+        review = null
         (application as QueuecumberApplication).model.wentToBackground()
         session?.let(MediaController::releaseFuture)
         session = null

@@ -81,6 +81,11 @@ class Settings(context: Context) {
         get() = prefs.getLong(SYNC_LAST, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
         set(value) = prefs.edit { putLong(SYNC_LAST, value?.toEpochMilli() ?: 0) }
 
+    /** When the app last asked for a rating (ReviewPrompt). */
+    var reviewLastAsked: Instant?
+        get() = prefs.getLong(REVIEW_LAST_ASKED, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+        set(value) = prefs.edit { putLong(REVIEW_LAST_ASKED, value?.toEpochMilli() ?: 0) }
+
     companion object {
         /** The choices the iOS app offers (SettingsSections.swift). */
         val skipChoices = listOf(10, 15, 30, 45, 60)
@@ -101,5 +106,6 @@ class Settings(context: Context) {
         private const val SYNC_SHARE_QUEUE = "sync.shareQueue"
         private const val SYNC_PROBLEM = "sync.problem"
         private const val SYNC_LAST = "sync.lastSync"
+        private const val REVIEW_LAST_ASKED = "review.lastAsked"
     }
 }

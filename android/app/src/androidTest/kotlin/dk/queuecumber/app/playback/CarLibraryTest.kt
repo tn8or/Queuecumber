@@ -105,8 +105,16 @@ class CarLibraryTest {
         val shows = children("library")
         val item = shows.single { it.mediaId == "show:$show" }
         assertEquals("Car Test Show", item.mediaMetadata.title.toString())
-        val episodes = children(item.mediaId).map { it.mediaId }
-        assertEquals(keys.map { "episode:$it" }.toSet(), episodes.toSet())
+        val episodes = children(item.mediaId)
+        assertEquals(keys.map { "episode:$it" }.toSet(), episodes.map { it.mediaId }.toSet())
+        // The series, then how old the episode is, as in CarPlay.
+        assertTrue(episodes.all { it.mediaMetadata.subtitle.toString().startsWith("Car Test Show · ") })
+    }
+
+    @Test fun latestShowsTheEpisodesAge() {
+        // Other tests' shows may come first in Latest: any dated episode will do.
+        val latest = children("latest")
+        assertTrue(latest.any { Regex(".+ · \\S.*").matches(it.mediaMetadata.subtitle.toString()) })
     }
 
     @Test fun unknownFolderIsAnError() {

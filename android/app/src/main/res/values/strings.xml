@@ -45,6 +45,7 @@
     <string name="skip_episode">Skip This Episode</string>
     <string name="less_from_series">Less From This Series</string>
     <string name="next_episode">Next Episode</string>
+    <string name="go_to_series">Go to Series</string>
     <string name="sleep_timer">Sleep Timer</string>
     <string name="sleep_end_of_episode">End of Episode</string>
     <string name="sleep_off">Off</string>
@@ -67,6 +68,7 @@
     <string name="problem_offline">No connection. The series will be checked again later.</string>
     <string name="downloads_channel">Downloads</string>
     <string name="downloading">Downloading</string>
+    <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
     <plurals name="skip_back">
         <item quantity="one">Skip back %1$d second</item>
         <item quantity="other">Skip back %1$d seconds</item>
@@ -187,4 +189,15 @@
     <string name="sync_footer">Keeps your series, what you\'ve played and your listening history the same on your devices, with no account. Everything is encrypted on the phone before it goes to Queuecumber\'s sync server, which can\'t read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.</string>
     <string name="sync_setup_failed">Couldn\'t turn on sync. Check the connection and try again.</string>
     <string name="sync_remove_failed">Couldn\'t delete the synced data. Check the connection and try again.</string>
+    <!-- A series' details, before subscribing (SearchResultView.swift) -->
+    <string name="done">Done</string>
+    <string name="subscribe">Subscribe</string>
+    <string name="more_text">More</string>
+    <string name="loading">Loading…</string>
+    <string name="preview_failed">Couldn\'t load more about this series right now. You can still subscribe.</string>
+    <string name="newest_episodes">Newest Episodes</string>
+    <plurals name="episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
 </resources>
