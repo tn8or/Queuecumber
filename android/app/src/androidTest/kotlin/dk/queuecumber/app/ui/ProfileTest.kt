@@ -100,6 +100,9 @@ class ProfileTest {
     }
 
     @Test fun settingsAreKeptAndReachThePlayer() {
+        // The topic rows above the settings first, so they can't move a row as it's tapped.
+        waitUntil(message = "topics heard") { app.model.snapshot.heardTopics.any { it.topic == onceTopic } }
+        compose.waitForIdle()
         compose.onNodeWithTag("tab:Profile").performClick()
         val before = app.settings.playback.autoplay
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("setting:autoplay"))
