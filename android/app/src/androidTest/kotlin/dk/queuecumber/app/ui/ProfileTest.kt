@@ -6,7 +6,9 @@ package dk.queuecumber.app.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -119,7 +121,9 @@ class ProfileTest {
 
         val wifi = app.settings.downloads.wifiOnly
         compose.onNodeWithTag("list").performScrollToNode(hasTestTag("setting:wifiOnly"))
-        compose.onNodeWithTag("setting:wifiOnly").performClick()
+        // Its section is one list item, so scrolling to it can leave this row
+        // under the tab bar: click it through its semantics rather than a tap.
+        compose.onNodeWithTag("setting:wifiOnly").performSemanticsAction(SemanticsActions.OnClick)
         waitUntil(message = "Wi-Fi only saved") { app.settings.downloads.wifiOnly != wifi }
     }
 
