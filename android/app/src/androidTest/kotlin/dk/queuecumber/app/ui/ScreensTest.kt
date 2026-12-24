@@ -145,6 +145,9 @@ class ScreensTest {
         waitFor(title(0))
         compose.onNodeWithText(title(0)).performClick()
         compose.waitUntilAtLeastOneExists(hasTestTag("miniPlayer"), 10_000)
+        // Tapped while the mini player still slides in, the tap can miss it.
+        waitUntil(message = "playing") { app.graph.playback.isPlaying }
+        compose.waitForIdle()
         compose.onNodeWithTag("miniPlayer").performClick()
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying"), 10_000)
         compose.onNodeWithTag("nowPlaying.series").performClick()
