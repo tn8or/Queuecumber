@@ -44,7 +44,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dk.queuecumber.app.R
-import dk.queuecumber.core.feeds.ShareLinks
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
 import dk.queuecumber.core.storage.Episode
@@ -145,7 +144,7 @@ private fun ShowHeader(model: AppModel, show: Podcast, onUnsubscribe: () -> Unit
         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SpeedMenu(show.playbackSpeed) { model.setShowSpeed(show.key, it) }
             DownloadPolicyMenu(show.downloadPolicy) { model.setDownloadPolicy(show.key, it) }
-            ShareLinks.show(show.websiteUrl, show.feedUrl)?.let { link ->
+            shareLink(show)?.let { link ->
                 IconButton(onClick = { share(context, show.title, link) }) {
                     Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share))
                 }

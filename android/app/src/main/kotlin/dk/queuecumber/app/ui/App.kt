@@ -128,6 +128,11 @@ fun QueuecumberApp(model: AppModel) {
                 )
             }
             if (addingShow) AddShowScreen(model) { addingShow = false }
+            // A series someone shared, opened from its queuecumber.dk/share link.
+            model.sharedSeries?.let { shared ->
+                BackHandler { model.sharedSeriesClosed() }
+                SeriesPreviewScreen(model, shared) { model.sharedSeriesClosed() }
+            }
             // Above every screen, so a problem shows wherever you are, and above the mini player, so it doesn't take its taps.
             val above = if (model.player.current != null) 160.dp else 96.dp
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))

@@ -4,18 +4,76 @@
 
 package dk.queuecumber.core.feeds
 
+import java.net.URLEncoder
+
 /**
- * Which links the share button hands out for a show or an episode.
+ * Which links the share button hands out for a show or an episode
+ * (ShareLinks.swift).
  *
- * Only links that come from the publisher's own feed: nothing goes through
- * a server of ours and nothing is added to them. Tracking parameters
- * (utm_* and the like) are removed, and so is any login.
+ * A public series is shared as a link to the share page on queuecumber.dk
+ * ([page]), which offers it to the recipient's podcast app. The series'
+ * title and feed address, and the episode's, are in the link's fragment
+ * (after #), which browsers never send to any server: the page is static,
+ * and reads them on the recipient's device.
  *
  * A private feed (a paid or members-only feed, with a login or a secret
  * token in its address) is never shared, nor are its media file links,
- * which often carry the same token. Its show and episode web pages are.
+ * which often carry the same token. Only its website or episode page is
+ * ([show], [episode]), without a login or tracking parameters (utm_* and
+ * the like).
  */
 object ShareLinks {
+    /** The share page. Its path is also the link the app opens. */
+    const val PAGE_BASE = "https://queuecumber.dk/share/"
+    private const val PAGE_HOST = "queuecumber.dk"
+    private const val PAGE_PATH = "/share/"
+
+    /** A series or episode, as carried by a share page link. */
+    data class Shared(
+        val feed: String,
+        val title: String,
+        val episodeTitle: String? = null,
+        /** The episode's web page, or its media file when it has none. */
+        val episodeLink: String? = null,
+    )
+
+    /** The share page link for a public series, or one of its episodes. Null for a private feed. */
+    fun page(shared: Shared): String? {
+        if (isPrivate(shared.feed)) return null
+        val items = buildList {
+            add("f" to FeedUrl.withoutCredentials(shared.feed))
+            add("t" to shared.title)
+            shared.episodeTitle?.let { add("e" to it) }
+            // Already checked by episode(): a page as the feed gives it, or a media file without a token.
+            shared.episodeLink?.let { add("l" to cleaned(it)) }
+        }
+        return PAGE_BASE + "#" + items.joinToString("&") { (name, value) -> name + "=" + encode(value) }
+    }
+
+    /** What a share page link carries, or null when the address isn't one, or its feed isn't an http(s) address. */
+    fun shared(url: String): Shared? {
+        val parts = UrlParts.parse(url) ?: return null
+        if (parts.scheme?.lowercase() != "https" || parts.host?.lowercase() != PAGE_HOST) return null
+        if (!parts.rawPath.startsWith(PAGE_PATH)) return null
+        val fragment = parts.rawFragment ?: return null
+        val items = fragment.split('&').filter { it.isNotEmpty() }.map { item ->
+            val eq = item.indexOf('=')
+            if (eq < 0) UrlParts.percentDecode(item) to "" else UrlParts.percentDecode(item.substring(0, eq)) to UrlParts.percentDecode(item.substring(eq + 1))
+        }
+        fun value(name: String) = items.firstOrNull { it.first == name }?.second?.trim()?.ifEmpty { null }
+        val feed = value("f")?.let(::webUrl) ?: return null
+        return Shared(
+            feed = feed,
+            title = value("t") ?: UrlParts.parse(feed)?.host.orEmpty(),
+            episodeTitle = value("e"),
+            episodeLink = value("l")?.let(::webUrl),
+        )
+    }
+
+    /** Everything but letters, digits and -._~ encoded, spaces as %20: `&`, `=`, `#` and `+` must stay encoded in a fragment. */
+    private fun encode(value: String): String =
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20").replace("*", "%2A").replace("%7E", "~")
+
     /** The link to share for a show: its website, or for a public feed without one the feed itself. */
     fun show(website: String?, feed: String): String? {
         if (website != null) return cleaned(website)

@@ -179,4 +179,14 @@
     <string name="drive_footer">Dine serier, hvad du har hørt, og din lyttehistorik synkroniseres gennem en skjult app-mappe i dit eget Google Drive, krypteret på telefonen først, så Google ikke kan læse dem. Downloads bliver på hver telefon. Nøglen følger Googles backup til en ny telefon. Med delt Up Next afspiller alle telefoner, der deler den, fra samme liste.</string>
     <string name="drive_setup_failed">Kunne ikke slå Drive-synkronisering til. Tjek forbindelsen, og prøv igen.</string>
     <string name="drive_remove_failed">Kunne ikke fjerne Drive-dataene. Tjek forbindelsen, og prøv igen.</string>
+    <string name="done">Færdig</string>
+    <string name="subscribe">Abonner</string>
+    <string name="more_text">Mere</string>
+    <string name="loading">Indlæser…</string>
+    <string name="preview_failed">Kunne ikke hente mere om serien lige nu. Du kan stadig abonnere.</string>
+    <string name="newest_episodes">Nyeste episoder</string>
+    <plurals name="episode_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episoder</item>
+    </plurals>
 </resources>

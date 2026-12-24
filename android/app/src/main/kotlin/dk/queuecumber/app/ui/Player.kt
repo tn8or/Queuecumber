@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -203,6 +204,15 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SpeedMenu(state.speed, model::setSpeed)
                 SleepMenu(state.sleepTimer, model::setSleepTimer)
+                val show = model.snapshot.shows[episode.podcastKey]
+                val context = LocalContext.current
+                shareLink(episode, show)?.let { link ->
+                    IconButton(
+                        onClick = { share(context, shareText(episode, show), link) },
+                        colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                        modifier = Modifier.testTag("nowPlaying.share"),
+                    ) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+                }
                 IconButton(
                     onClick = { onOpenSeries(episode.podcastKey) },
                     colors = IconButtonDefaults.filledTonalIconButtonColors(),

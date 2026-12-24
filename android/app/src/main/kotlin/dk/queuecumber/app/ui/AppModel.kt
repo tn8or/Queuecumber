@@ -24,8 +24,12 @@ import dk.queuecumber.app.drive.DriveProblem
 import dk.queuecumber.app.drive.DriveSetup
 import dk.queuecumber.core.feeds.FeedFetchError
 import dk.queuecumber.core.feeds.FeedFetcher
+import dk.queuecumber.core.feeds.FeedUrl
 import dk.queuecumber.core.feeds.FeedUrlError
+import dk.queuecumber.core.feeds.FetchResult
 import dk.queuecumber.core.feeds.OpmlExport
+import dk.queuecumber.core.feeds.ParsedFeed
+import dk.queuecumber.core.feeds.ShareLinks
 import dk.queuecumber.core.search.PodcastIndexCredentials
 import dk.queuecumber.core.search.PodcastSearch
 import dk.queuecumber.core.search.SearchProvider
@@ -336,6 +340,34 @@ class AppModel(private val app: QueuecumberApplication) {
         }
         afterWrite()
         return outcome
+    }
+
+    /**
+     * Reads a series' feed for its details sheet, from the publisher's own
+     * server as subscribing would, and stores nothing. Tests put a stand-in here.
+     */
+    var previewFeeds: (String) -> ParsedFeed = { address ->
+        when (val result = FeedFetcher(app.appVersion, UrlConnectionTransport()).fetch(FeedUrl.normalise(address))) {
+            is FetchResult.Updated -> result.feed
+            else -> throw IllegalStateException("no feed")
+        }
+    }
+
+    suspend fun previewFeed(address: String): ParsedFeed = withContext(Dispatchers.IO) { previewFeeds(address) }
+
+    /** A series someone shared, opened from its queuecumber.dk/share link: shown ready to follow. */
+    var sharedSeries by mutableStateOf<SearchResult?>(null)
+        private set
+
+    /** True when [address] was a share page link. */
+    fun openShared(address: String): Boolean {
+        val shared = ShareLinks.shared(address) ?: return false
+        sharedSeries = SearchResult(title = shared.title, feedUrl = shared.feed)
+        return true
+    }
+
+    fun sharedSeriesClosed() {
+        sharedSeries = null
     }
 
     /** The subscriptions as an OPML file, by title, for other podcast apps. */
