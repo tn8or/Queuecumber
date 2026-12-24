@@ -166,6 +166,24 @@ internal object Schema {
                 "UPDATE podcast SET etag = NULL, lastModified = NULL",
             ),
         ),
+        Migration(
+            "v10-confirmed-topics",
+            listOf(
+                """
+                CREATE TABLE confirmedTopic (
+                    id TEXT PRIMARY KEY NOT NULL,
+                    name TEXT NOT NULL,
+                    confirmedAt DATETIME NOT NULL,
+                    here BOOLEAN NOT NULL
+                )
+                """,
+            ) + SyncSchema.confirmedTopicTriggers + listOf(
+                // The version before this one skipped other devices' topics but
+                // counted their files as read: read them again (an older
+                // version of a record never wins).
+                "DELETE FROM syncState WHERE key LIKE 'group.read.%'",
+            ),
+        ),
     )
 
     /** Runs the migrations not yet applied, up to and including [upTo] when given. */

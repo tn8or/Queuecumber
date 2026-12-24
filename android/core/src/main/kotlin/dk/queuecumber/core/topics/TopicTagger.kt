@@ -7,6 +7,7 @@ package dk.queuecumber.core.topics
 import dk.queuecumber.core.storage.EpisodeTopics
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.allEpisodeTopics
+import dk.queuecumber.core.storage.confirmedTopicNames
 import dk.queuecumber.core.storage.episodesToTag
 import dk.queuecumber.core.storage.saveTopics
 import java.time.Duration
@@ -42,8 +43,13 @@ class TopicTagger(
     fun run(limit: Int = 40, now: Instant = Instant.now(), cancelled: () -> Boolean = { false }): Int {
         val episodes = library.episodesToTag(now)
         val stored = library.allEpisodeTopics()
-        // Only this extractor's own: an older one's noise would be handed on.
-        val known = commonTopics(stored.values.filter { it.tagger.startsWith(extractor.name) }).toMutableList()
+        // Confirmed topics first, so other devices' names are used again; then
+        // only this extractor's own: an older one's noise would be handed on.
+        val known = library.confirmedTopicNames().toMutableList()
+        val knownKeys = known.mapTo(HashSet(), TopicNames::key)
+        for (topic in commonTopics(stored.values.filter { it.tagger.startsWith(extractor.name) })) {
+            if (knownKeys.add(TopicNames.key(topic))) known.add(topic)
+        }
         val shows = library.subscriptions().associate { it.key to it.title }
         var tagged = 0
         for (episode in episodes) {
@@ -72,7 +78,7 @@ class TopicTagger(
             library.saveTopics(
                 EpisodeTopics(episode.key, found.topics, found.summary, found.source, tagger, hash, now),
             )
-            for (topic in found.topics) if (topic !in known) known.add(topic)
+            for (topic in found.topics) if (knownKeys.add(TopicNames.key(topic))) known.add(topic)
             tagged++
         }
         return tagged

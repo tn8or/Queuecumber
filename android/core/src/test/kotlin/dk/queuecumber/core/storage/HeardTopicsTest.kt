@@ -13,6 +13,7 @@ import dk.queuecumber.core.obj
 import dk.queuecumber.core.str
 import dk.queuecumber.core.strOrNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -64,6 +65,72 @@ class HeardTopicsTest {
             Triple(it.obj.str("topic"), it.obj.getValue("episodes").doubleOrNull()!!.toInt(), it.obj.bool("confirmed"))
         }
         assertEquals(expected, f.library.heardTopics().map { Triple(it.topic, it.episodeCount, it.isConfirmed) })
+    }
+
+    private fun Fixture.pendingTopics() =
+        library.pendingChanges().filter { it.recordType == SyncRecordType.ConfirmedTopic }.map { it.recordId }
+
+    private fun Fixture.markAllSent() {
+        for (change in library.pendingChanges()) library.markSent(change)
+    }
+
+    @Test fun confirmedTopicsAreStoredAndQueuedForSync() {
+        val f = fixture()
+        f.tag(f.keys[0], listOf("Brine", "Salt"))
+        f.tag(f.keys[1], listOf("Brine"))
+        f.played(f.keys[0], ListeningEventKind.Started)
+        f.library.updateConfirmedTopics()
+        assertTrue(f.library.confirmedTopicNames().isEmpty())
+
+        f.played(f.keys[1], ListeningEventKind.Started)
+        f.library.updateConfirmedTopics()
+        assertEquals(listOf("Brine"), f.library.confirmedTopicNames())
+        assertEquals(listOf(Keys.topicId("brine")), f.pendingTopics())
+
+        // Nothing new: nothing to send.
+        f.markAllSent()
+        f.library.updateConfirmedTopics()
+        assertTrue(f.pendingTopics().isEmpty())
+
+        // No longer confirmed here: gone, on the other devices too.
+        f.tag(f.keys[1], listOf("Knives"))
+        f.library.updateConfirmedTopics()
+        assertTrue(f.library.confirmedTopicNames().isEmpty())
+        assertEquals(listOf(Keys.topicId("brine")), f.pendingTopics())
+    }
+
+    @Test fun anotherDevicesTopicIsShownAndLeftAlone() {
+        val f = fixture()
+        f.tag(f.keys[0], listOf("Brine"))
+        f.played(f.keys[0], ListeningEventKind.Started)
+        for (name in listOf("Lighthouses", "brine")) {
+            assertTrue(f.library.applyRemote(SyncPayload.Topic(SyncedTopic(Keys.topicId(name), name)), now))
+        }
+        f.library.updateConfirmedTopics()
+        assertTrue(f.pendingTopics().isEmpty())
+
+        val heard = f.library.heardTopics()
+        assertEquals(listOf("Brine", "Lighthouses"), heard.map { it.topic })
+        assertEquals(listOf(1, 0), heard.map { it.episodeCount })
+        assertEquals(listOf(true, true), heard.map { it.isConfirmed })
+        assertNull(heard.last().lastHeard)
+
+        assertTrue(f.library.applyRemoteDeletion(SyncRecordType.ConfirmedTopic, Keys.topicId("lighthouses")))
+        assertEquals(listOf("Brine"), f.library.heardTopics().map { it.topic })
+    }
+
+    @Test fun aTopicConfirmedHereComesBackAfterAnotherDeviceDropsIt() {
+        val f = fixture()
+        for (key in f.keys.take(2)) {
+            f.tag(key, listOf("Brine"))
+            f.played(key, ListeningEventKind.Started)
+        }
+        f.library.updateConfirmedTopics()
+        f.markAllSent()
+        assertTrue(f.library.applyRemoteDeletion(SyncRecordType.ConfirmedTopic, Keys.topicId("Brine")))
+        f.library.updateConfirmedTopics()
+        assertEquals(listOf("Brine"), f.library.confirmedTopicNames())
+        assertEquals(listOf(Keys.topicId("Brine")), f.pendingTopics())
     }
 
     @Test fun skippingOrRemovingDoesNotCountAsHeard() {

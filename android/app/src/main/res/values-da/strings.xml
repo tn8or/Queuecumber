@@ -87,7 +87,8 @@
     <string name="no_confirmed_topics">Emner, der går igen i mindst to episoder, du har afspillet, kommer frem her.</string>
     <string name="in_several_episodes">I flere episoder</string>
     <string name="in_one_episode">I én episode</string>
-    <string name="your_topics_footer">Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder om det.</string>
+    <string name="from_other_devices">Fra dine andre enheder</string>
+    <string name="your_topics_footer">Fundet på denne enhed ud fra det, du har afspillet. Tryk på et for at finde episoder om det.</string>
     <string name="topic_episodes">Episoder fra dine serier</string>
     <string name="no_topic_episodes">Ingen af dine seriers episoder handler om det.</string>
     <string name="playback">Afspilning</string>
@@ -106,7 +107,7 @@
     <string name="topics_words">Ordanalyse</string>
     <string name="episodes_with_topics">Episoder med emner</string>
     <string name="find_topics_again">Find emner igen</string>
-    <string name="topics_footer">Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed, mens appen er åben. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke.</string>
+    <string name="topics_footer">Emner findes ud fra hver episodes titel og shownoter på denne enhed, mens appen er åben. Der bruges ikke lyd. Med synkronisering slået til deles kun navnene på emner fra mindst to episoder, du har afspillet, og de er krypteret.</string>
     <string name="about">Om</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privatlivspolitik</string>

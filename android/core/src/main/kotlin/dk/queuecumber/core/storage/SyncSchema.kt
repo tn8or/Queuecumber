@@ -54,6 +54,13 @@ internal object SyncSchema {
             "INSERT INTO syncControl (id) VALUES (1)",
         ) + triggers
 
+    /** Confirmed topics, added after the rest (v10-confirmed-topics). */
+    val confirmedTopicTriggers: List<String>
+        get() = listOf(
+            trigger("sync_confirmedTopic_insert", "INSERT", "confirmedTopic", body = note(SyncRecordType.ConfirmedTopic, "NEW.id")),
+            trigger("sync_confirmedTopic_delete", "DELETE", "confirmedTopic", body = note(SyncRecordType.ConfirmedTopic, "OLD.id")),
+        )
+
     /** Notes a change to one record. [id] is an SQL expression. */
     private fun note(type: SyncRecordType, id: String) = """
         UPDATE syncControl SET changeCounter = changeCounter + 1;
@@ -115,6 +122,9 @@ enum class SyncRecordType(override val raw: String) : DbEnum {
 
     /** The queue of devices set to share it, as one record. */
     SharedQueue("sharedQueue"),
+
+    /** A topic of several episodes you've played: only its name. */
+    ConfirmedTopic("confirmedTopic"),
     ;
 
     companion object {

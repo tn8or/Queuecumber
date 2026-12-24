@@ -12,7 +12,10 @@ import dk.queuecumber.core.feeds.Validators
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.EpisodeTopics
 import dk.queuecumber.core.storage.Library
+import dk.queuecumber.core.storage.SyncPayload
+import dk.queuecumber.core.storage.SyncedTopic
 import dk.queuecumber.core.storage.allEpisodeTopics
+import dk.queuecumber.core.storage.applyRemote
 import dk.queuecumber.core.storage.episodeTopics
 import dk.queuecumber.core.storage.saveTopics
 import dk.queuecumber.core.storage.now
@@ -251,6 +254,18 @@ class TopicTaggerTest {
         val fake = FakeExtractor()
         TopicTagger(library, fake).run(now = now)
         assertEquals(listOf(emptyList<String>()), fake.knownSeen)
+    }
+
+    @Test fun otherDevicesTopicsAreKnown() {
+        val (library, show) = library()
+        library.applyRemote(SyncPayload.Topic(SyncedTopic("t", "TOPIC of one")), now)
+        val known = object : TopicExtractor {
+            override val name = "fake-1"
+            override fun topics(text: TopicText, known: List<String>) = ExtractedTopics(known, source = EpisodeTopics.Source.Model)
+        }
+        TopicTagger(library, known).run(now = now)
+        val key = library.episodes(show).first().key
+        assertEquals(listOf("TOPIC of one"), library.episodeTopics(listOf(key)).getValue(key).topics)
     }
 
     @Test fun theShowsNameIsNoTopic() {

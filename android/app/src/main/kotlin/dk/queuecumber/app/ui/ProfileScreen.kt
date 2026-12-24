@@ -123,9 +123,15 @@ private fun LazyListScope.topicRows(topics: List<HeardTopic>, onOpenTopic: (Stri
         ListItem(
             modifier = Modifier.testTag("topic:" + topic.topic).clickableRow { onOpenTopic(topic.topic) },
             headlineContent = { Text(topic.topic) },
-            supportingContent = { Text(stringResource(R.string.reason_last_heard, Format.ago(topic.lastHeard))) },
-            // How many episodes you've played with it.
-            trailingContent = { Badge { Text(topic.episodeCount.toString()) } },
+            supportingContent = {
+                val lastHeard = topic.lastHeard
+                Text(
+                    if (lastHeard != null) stringResource(R.string.reason_last_heard, Format.ago(lastHeard))
+                    else stringResource(R.string.from_other_devices),
+                )
+            },
+            // How many episodes you've played with it, here.
+            trailingContent = { if (topic.episodeCount > 0) Badge { Text(topic.episodeCount.toString()) } },
         )
     }
 }

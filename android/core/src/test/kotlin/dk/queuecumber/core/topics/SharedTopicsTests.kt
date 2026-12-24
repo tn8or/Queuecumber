@@ -6,6 +6,7 @@ package dk.queuecumber.core.topics
 
 import dk.queuecumber.core.Shared
 import dk.queuecumber.core.arr
+import dk.queuecumber.core.feeds.Keys
 import dk.queuecumber.core.obj
 import dk.queuecumber.core.str
 import dk.queuecumber.core.strOrNull
@@ -42,6 +43,12 @@ class SharedTopicsTests {
                 assertEquals(label, word.str("fullName"), names.fullName(word.str("word")!!))
                 assertEquals(label, word.str("spelling"), names.spelling(word.str("word")!!))
             }
+        }
+    }
+
+    @Test fun ids() {
+        for (case in Shared.json("topics/ids.json").arr.map { it.obj }) {
+            assertEquals(case.str("topic"), case.str("id"), Keys.topicId(case.str("topic")!!))
         }
     }
 
