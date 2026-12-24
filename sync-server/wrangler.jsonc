@@ -1,0 +1,30 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "queuecumber-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Only reachable at the address set up when it's deployed (README.md).
+  "workers_dev": false,
+  "preview_urls": false,
+  // No logs of requests: they would hold IP addresses and group ids.
+  "observability": {
+    "enabled": false,
+    "logs": { "enabled": false, "invocation_logs": false },
+    "traces": { "enabled": false }
+  },
+  // Where groups are stored. Never change it once deployed: the same
+  // group in another place is another, empty group.
+  "vars": { "JURISDICTION": "eu" },
+  "durable_objects": {
+    "bindings": [{ "name": "GROUPS", "class_name": "Group" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Group"] }],
+  // Counted by Cloudflare in memory, per location; nothing is stored.
+  "ratelimits": [
+    { "name": "GROUP_REQUESTS", "namespace_id": "7001", "simple": { "limit": 300, "period": 60 } },
+    { "name": "NEW_GROUPS", "namespace_id": "7002", "simple": { "limit": 10, "period": 60 } }
+  ]
+}
