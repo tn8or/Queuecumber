@@ -69,7 +69,7 @@ Downloads rydder op efter sig selv:
 
 ## Del serier og episoder {#deling}
 
-Tryk på del-knappen på en series side eller i afspilleren, eller hold fingeren på en episode og vælg **Del episode**. En serie deles som dens hjemmeside, med feed-adressen til andre podcast-apps, og en episode som dens webside, eller som lydfilen, hvis den ikke har en side. Linkene kommer direkte fra seriens feed: de går ikke gennem en server hos os, og sporingsparametre bliver fjernet. Adressen på et privat feed (betalt eller kun for medlemmer) bliver aldrig delt, så dit login eller din adgangsnøgle forbliver din.
+Tryk på del-knappen på en series side eller i afspilleren, eller hold fingeren på en episode og vælg **Del episode**. Linket åbner en side på queuecumber.dk med knapper til Apple Podcasts, Overcast, Pocket Casts og Castro og med RSS-feedets adresse, som man kan kopiere ind i en hvilken som helst anden app. Har modtageren Queuecumber, åbner linket direkte i appen, klar til at følge serien. Seriens navn og feed-adresse står i den del af linket, der kommer efter `#`, og den sender en browser aldrig til websitet: siden læser dem på modtagerens enhed. Private feeds (betalte eller kun for medlemmer) bliver aldrig delt på den måde; højst deres hjemmeside eller episodens webside, så dit login eller din adgangsnøgle forbliver din.
 
 ## "Kan ikke hentes over en sikker forbindelse" {#ikke-sikker}
 

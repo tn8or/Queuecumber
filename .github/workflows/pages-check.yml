@@ -30,7 +30,7 @@ jobs:
           destination: ./_site
       - name: Check the expected pages exist
         run: |
-          for page in index.html guide.html privacy.html developers.html ARCHITECTURE.html assets/icon.svg assets/shots/iphone-01-up-next.jpg da/index.html da/guide.html da/privacy.html da/support.html 404.html robots.txt sitemap.xml favicon.ico apple-touch-icon.png site.webmanifest assets/og-en.jpg assets/og-da.jpg; do
+          for page in index.html guide.html privacy.html developers.html ARCHITECTURE.html assets/icon.svg assets/shots/iphone-01-up-next.jpg da/index.html da/guide.html da/privacy.html da/support.html 404.html robots.txt sitemap.xml favicon.ico apple-touch-icon.png site.webmanifest assets/og-en.jpg assets/og-da.jpg share/index.html .well-known/apple-app-site-association; do
             test -f "_site/$page" || { echo "Missing $page"; exit 1; }
           done
           for page in index.html guide.html da/index.html; do
@@ -39,4 +39,5 @@ jobs:
           grep -q 'hreflang="da" href="https://queuecumber.dk/da/"' _site/index.html || { echo "Missing hreflang on the home page"; exit 1; }
           grep -q 'queuecumber.dk/da/guide.html' _site/sitemap.xml || { echo "Sitemap lacks the Danish pages"; exit 1; }
           if grep -rlE '<script[^>]+src=' _site --include=*.html; then echo "External or script files are not allowed on the site"; exit 1; fi
+          python3 -m json.tool _site/.well-known/apple-app-site-association > /dev/null || { echo "apple-app-site-association isn't valid JSON"; exit 1; }
           ls -R _site | head -40

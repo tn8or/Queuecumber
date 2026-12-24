@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["4Q57LAWR77.dk.queuecumber.app"],
+        "components": [
+          { "/": "/share/*", "comment": "Share page links open the series in the app." }
+        ]
+      }
+    ]
+  }
+}

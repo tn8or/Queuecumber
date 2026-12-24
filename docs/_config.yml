@@ -41,6 +41,11 @@ i18n:
 sass:
   style: compressed
 
+# Jekyll leaves out dot folders by default; iOS reads universal links
+# from /.well-known/apple-app-site-association.
+include:
+  - .well-known
+
 plugins:
   - jekyll-sitemap
 

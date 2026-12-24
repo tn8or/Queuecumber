@@ -68,7 +68,7 @@ Downloads clean up after themselves:
 
 ## Sharing series and episodes
 
-Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. A series is shared as its website, with its feed address for other podcast apps; an episode as its web page, or its audio file when it has no page. The links come straight from the series' feed: they don't go through any server of ours, and tracking parameters are taken off. The address of a private feed (paid or members-only) is never shared, so your login or access token stays yours.
+Tap the share button on a series' page, or in Now Playing, or long-press an episode and choose **Share Episode**. The link opens a page on queuecumber.dk with buttons for Apple Podcasts, Overcast, Pocket Casts and Castro, and the RSS feed address to copy into any other app. If the person you send it to has Queuecumber, the link opens straight in the app, ready to follow. The series' name and feed address are in the part of the link after `#`, which browsers never send to the website: the page reads them on the recipient's device. Private feeds (paid or members-only) are never shared this way; at most their website or episode page is, so your login or access token stays yours.
 
 ## "Not available securely"
 
