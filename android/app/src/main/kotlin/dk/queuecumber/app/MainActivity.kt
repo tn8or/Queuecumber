@@ -32,10 +32,12 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** A voice request to play: Up Next, from the top. */
+    /** A voice request to play: Up Next, from the top. A share page link: that series, ready to follow. */
     private fun handle(intent: Intent?) {
-        if (intent?.action == MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
-            (application as QueuecumberApplication).graph.playback.playQueue(ListeningSource.Remote)
+        val app = application as QueuecumberApplication
+        when (intent?.action) {
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> app.graph.playback.playQueue(ListeningSource.Remote)
+            Intent.ACTION_VIEW -> intent.dataString?.let(app.model::openShared)
         }
     }
 

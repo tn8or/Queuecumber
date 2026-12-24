@@ -232,7 +232,7 @@ fun episodeActions(model: AppModel, episode: Episode, source: ListeningSource, i
             add(RowAction(strings.markPlayed, R.drawable.ic_check_circle) { model.markPlayed(episode.key, true) })
         }
         shareLink(episode, show)?.let { link ->
-            add(RowAction(strings.share, R.drawable.ic_share) { share(context, episode.title, link) })
+            add(RowAction(strings.share, R.drawable.ic_share) { share(context, shareText(episode, show), link) })
         }
         if (inQueue) {
             add(RowAction(strings.skip, R.drawable.ic_skip_next) { model.skipEpisode(episode.key) })
@@ -264,15 +264,30 @@ private class ActionStrings(context: Context) {
     val less = context.getString(R.string.less_from_series)
 }
 
-/** The publisher's own link, never one with a private feed's login or token (see ShareLinks). */
-fun shareLink(episode: Episode, show: Podcast?): String? =
-    ShareLinks.episode(episode.link, episode.enclosureUrl, show?.feedUrl ?: return null)
+/**
+ * The share page on queuecumber.dk, with the episode named and linked; for
+ * a private feed the episode's own web page, never a link with its login
+ * or token (see ShareLinks).
+ */
+fun shareLink(episode: Episode, show: Podcast?): String? {
+    show ?: return null
+    val own = ShareLinks.episode(episode.link, episode.enclosureUrl, show.feedUrl)
+    return ShareLinks.page(ShareLinks.Shared(show.feedUrl, show.title, episode.title, own)) ?: own
+}
 
-fun share(context: Context, title: String, link: String) {
+/** "Series: Episode", above the link. */
+fun shareText(episode: Episode, show: Podcast?): String = show?.let { "${it.title}: ${episode.title}" } ?: episode.title
+
+/** The share page for a series, or for a private feed its website. */
+fun shareLink(show: Podcast): String? =
+    ShareLinks.page(ShareLinks.Shared(show.feedUrl, show.title)) ?: ShareLinks.show(show.websiteUrl, show.feedUrl)
+
+/** Hands [text] and [link] to the app the user picks. */
+fun share(context: Context, text: String, link: String) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, title)
-        putExtra(Intent.EXTRA_TEXT, link)
+        putExtra(Intent.EXTRA_SUBJECT, text)
+        putExtra(Intent.EXTRA_TEXT, "$text\n$link")
     }
     context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
 }

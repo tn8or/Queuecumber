@@ -4,6 +4,8 @@
 
 package dk.queuecumber.app.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -19,8 +21,13 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dk.queuecumber.app.MainActivity
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
+import dk.queuecumber.app.playback.onMain
 import dk.queuecumber.app.playback.waitUntil
+import dk.queuecumber.core.feeds.Enclosure
 import dk.queuecumber.core.feeds.FeedListImport
+import dk.queuecumber.core.feeds.ParsedEpisode
+import dk.queuecumber.core.feeds.ParsedFeed
+import dk.queuecumber.core.feeds.ShareLinks
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
@@ -46,7 +53,13 @@ class AddShowTest {
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 
-    @After fun close() = scenario.close()
+    private val realPreviews = app.model.previewFeeds
+
+    @After fun close() {
+        app.model.previewFeeds = realPreviews
+        onMain { app.model.sharedSeriesClosed() }
+        scenario.close()
+    }
 
     @Test fun pastingSeveralAddressesAddsThemAll() {
         compose.onNodeWithContentDescription(context.getString(R.string.add_series)).performClick()
@@ -68,5 +81,31 @@ class AddShowTest {
         val listed = FeedListImport.addresses(opml)
         assertTrue(listed.any { it.contains("export-$run") })
         assertTrue(listed.size >= app.library.subscriptions().size)
+    }
+
+    @Test fun aSharePageLinkOpensTheSeriesReadyToFollow() {
+        val feed = "https://share-$run.invalid/feed.xml"
+        app.model.previewFeeds = { address ->
+            check(address == feed) { "previewed $address" }
+            ParsedFeed(
+                title = "Shared Series $run", author = "Sharer", artworkUrl = null, podcastGuid = null,
+                episodes = (0 until 7).map { i ->
+                    ParsedEpisode("s-$i", "Shared episode $i", 1_796_000_000L + i * 86_400, 1800.0, Enclosure("https://share-$run.invalid/$i.mp3", null, "audio/mpeg"), null)
+                },
+                description = "All about sharing.",
+            )
+        }
+        val link = ShareLinks.page(ShareLinks.Shared(feed, "Shared Series $run"))!!
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(view)
+
+        compose.waitUntilAtLeastOneExists(hasTestTag("seriesPreview"), 10_000)
+        compose.waitUntilAtLeastOneExists(hasText("All about sharing."), 10_000)
+        // The newest five, newest first.
+        compose.waitUntilAtLeastOneExists(hasText("Shared episode 6"), 5_000)
+        compose.waitUntilDoesNotExist(hasText("Shared episode 1"), 5_000)
+        compose.onNodeWithTag("preview.subscribe").performClick()
+        waitUntil(timeoutMillis = 30_000, message = "subscribed") { app.library.subscriptions().any { it.feedUrl == feed } }
+        compose.waitUntilAtLeastOneExists(hasTestTag("preview.subscribed"), 10_000)
     }
 }
