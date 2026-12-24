@@ -49,7 +49,11 @@ public struct TopicTagger: Sendable {
         let episodes = try library.episodesToTag(now: now)
         let stored = try library.allEpisodeTopics()
         // Only this extractor's own: an older one's noise would be handed on.
-        var known = Self.commonTopics(stored.values.filter { $0.tagger.hasPrefix(extractor.name) })
+        // Confirmed topics first, so other devices' names are used again.
+        var known = try library.confirmedTopicNames()
+        var knownKeys = Set(known.map(TopicNames.key))
+        known += Self.commonTopics(stored.values.filter { $0.tagger.hasPrefix(extractor.name) })
+            .filter { knownKeys.insert(TopicNames.key($0)).inserted }
         let shows = Dictionary(try library.subscriptions().map { ($0.key, $0.title) }, uniquingKeysWith: { first, _ in first })
         var tagged = 0
         for episode in episodes {
@@ -76,7 +80,7 @@ public struct TopicTagger: Sendable {
                 episodeKey: episode.key, topics: found.topics, summary: found.summary,
                 source: found.source, tagger: tagger, textHash: hash, taggedAt: now
             ))
-            for topic in found.topics where !known.contains(topic) { known.append(topic) }
+            for topic in found.topics where knownKeys.insert(TopicNames.key(topic)).inserted { known.append(topic) }
             tagged += 1
         }
         return tagged

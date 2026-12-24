@@ -19,7 +19,7 @@ Dine abonnementer, lyttehistorik, afspilningspositioner, kø, downloads og indst
 
 Køen sorteres på din enhed ud fra din egen lyttehistorik. Intet om det, du lytter til, bliver sendt nogen steder hen for at gøre det. Historikken noterer, hvad du gjorde med hver episode, og i hvilken sammenhæng, fx hvor langt du var nået, tidspunktet på dagen, og om du lyttede på højttaleren, i hovedtelefoner eller i bilen, så sorteringen kan lære af det på din enhed.
 
-**Episodernes emner** findes på din enhed ud fra hver episodes titel og shownoter, som seriens feed allerede har sendt. På enheder med Apple Intelligence gør Apples model på enheden det, ellers systemets indbyggede sproganalyse. Der bruges ikke lyd, intet bliver sendt nogen steder hen, og emnerne bliver ikke synkroniseret.
+**Episodernes emner** findes på din enhed ud fra hver episodes titel og shownoter, som seriens feed allerede har sendt. På enheder med Apple Intelligence gør Apples model på enheden det, ellers systemets indbyggede sproganalyse. Der bruges ikke lyd, og intet bliver sendt nogen steder hen for at finde dem. Slår du synkronisering til, deles navnene på emner, der går igen i mindst to episoder, du har afspillet, krypteret mellem dine egne enheder. Hvilke emner den enkelte episode har, bliver på enheden.
 
 **På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med iCloud-synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud.
 

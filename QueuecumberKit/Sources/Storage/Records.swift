@@ -189,6 +189,18 @@ public struct EpisodeTopics: Codable, Equatable, Sendable, FetchableRecord, Pers
     }
 }
 
+/// A topic of several episodes you've played, on this device or another
+/// (see "Your Topics" in ARCHITECTURE.md). Only `id` and `name` sync.
+struct ConfirmedTopic: Codable, Equatable, Sendable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "confirmedTopic"
+
+    var id: String
+    var name: String
+    var confirmedAt: Date
+    /// Whether this device's own history confirms it.
+    var here: Bool
+}
+
 /// Why an episode was downloaded. Decides which cleanup rules apply
 /// (see "Downloads" in ARCHITECTURE.md).
 public enum DownloadOrigin: String, Codable, Sendable, DatabaseValueConvertible {

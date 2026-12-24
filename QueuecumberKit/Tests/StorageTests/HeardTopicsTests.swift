@@ -89,6 +89,78 @@ struct HeardTopicsTests {
         #expect(heard == shared.heard)
     }
 
+    private func play(_ library: Library, _ show: String, _ key: String) throws {
+        try library.record(ListeningEvent(episodeKey: key, podcastKey: show, kind: .started, at: now))
+    }
+
+    private func pendingTopics(_ library: Library) throws -> [String] {
+        try library.pendingChanges().filter { $0.recordType == .confirmedTopic }.map(\.recordID)
+    }
+
+    private func markAllSent(_ library: Library) throws {
+        for change in try library.pendingChanges() { try library.markSent(change) }
+    }
+
+    @Test func confirmedTopicsAreStoredAndQueuedForSync() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine", "Salt"])
+        try tag(library, keys[1], ["Brine"])
+        try play(library, show, keys[0])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames().isEmpty)
+
+        try play(library, show, keys[1])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames() == ["Brine"])
+        #expect(try pendingTopics(library) == [Keys.topicID("brine")])
+
+        // Nothing new: nothing to send.
+        try markAllSent(library)
+        try library.updateConfirmedTopics()
+        #expect(try pendingTopics(library).isEmpty)
+
+        // No longer confirmed here: gone, on the other devices too.
+        try tag(library, keys[1], ["Knives"])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames().isEmpty)
+        #expect(try pendingTopics(library) == [Keys.topicID("brine")])
+    }
+
+    @Test func anotherDevicesTopicIsShownAndLeftAlone() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine"])
+        try play(library, show, keys[0])
+        for name in ["Lighthouses", "brine"] {
+            let topic = SyncedTopic(id: Keys.topicID(name), name: name)
+            #expect(try library.applyRemote(.confirmedTopic(topic), changedAt: now))
+        }
+        try library.updateConfirmedTopics()
+        #expect(try pendingTopics(library).isEmpty)
+
+        let heard = try library.heardTopics()
+        #expect(heard.map(\.topic) == ["Brine", "Lighthouses"])
+        #expect(heard.map(\.episodeCount) == [1, 0])
+        #expect(heard.map(\.isConfirmed) == [true, true])
+        #expect(heard.last?.lastHeard == nil)
+
+        #expect(try library.applyRemoteDeletion(.confirmedTopic, Keys.topicID("lighthouses")))
+        #expect(try library.heardTopics().map(\.topic) == ["Brine"])
+    }
+
+    @Test func aTopicConfirmedHereComesBackAfterAnotherDeviceDropsIt() throws {
+        let (library, show, keys) = try library()
+        for key in keys.prefix(2) {
+            try tag(library, key, ["Brine"])
+            try play(library, show, key)
+        }
+        try library.updateConfirmedTopics()
+        try markAllSent(library)
+        #expect(try library.applyRemoteDeletion(.confirmedTopic, Keys.topicID("Brine")))
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames() == ["Brine"])
+        #expect(try pendingTopics(library) == [Keys.topicID("Brine")])
+    }
+
     @Test func skippingOrRemovingDoesNotCountAsHeard() throws {
         let (library, show, keys) = try library()
         try tag(library, keys[0], ["Brine"])

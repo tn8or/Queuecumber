@@ -4,7 +4,8 @@
 
 import Feeds
 import Foundation
-import Storage
+import GRDB
+@testable import Storage
 import Testing
 
 struct SyncStorageTests {
@@ -225,6 +226,24 @@ struct SyncStorageTests {
         // So a newer position from another device still wins.
         let newer = PlayState(episodeKey: "e1", position: 900, lastPlayedAt: now.addingTimeInterval(60))
         #expect(try library.applyRemote(.playState(newer), changedAt: now.addingTimeInterval(60)))
+    }
+
+    /// The version before confirmed topics skipped them but counted them as
+    /// read, so the update looks again.
+    @Test func updatingToConfirmedTopicsReadsWhatWasSkippedAgain() throws {
+        func values(cloud: Bool) throws -> Set<String> {
+            let db = try DatabaseQueue()
+            try Schema.migrator.migrate(db, upTo: "v9-share-links")
+            try db.write { db in
+                for key in ["group.read.other-device", "group.device"] + (cloud ? ["engineState"] : []) {
+                    try db.execute(sql: "INSERT INTO syncState (key, value) VALUES (?, X'31')", arguments: [key])
+                }
+            }
+            try Schema.migrator.migrate(db)
+            return try db.read { try Set(String.fetchAll($0, sql: "SELECT key FROM syncState")) }
+        }
+        #expect(try values(cloud: false) == ["group.device"])
+        #expect(try values(cloud: true) == ["group.device", "engineState", Library.missedTopicsKey])
     }
 
     @Test func bookkeepingIsStoredAndReset() throws {

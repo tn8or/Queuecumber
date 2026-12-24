@@ -209,9 +209,25 @@ struct TopicTaggerTests {
         #expect(try library.allEpisodeTopics().isEmpty)
     }
 
+    @Test func otherDevicesTopicsAreKnown() async throws {
+        let (library, show) = try library()
+        _ = try library.applyRemote(.confirmedTopic(SyncedTopic(id: "t", name: "TOPIC of one")), changedAt: now)
+        try await TopicTagger(library: library, extractor: KnownExtractor()).run(now: now)
+        let key = try #require(try library.episodes(of: show).first?.key)
+        #expect(try library.episodeTopics(keys: [key])[key]?.topics == ["TOPIC of one"])
+    }
+
     @Test func stopsAtTheLimit() async throws {
         let (library, _) = try library()
         #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
+    }
+}
+
+/// Answers with the known topics.
+private struct KnownExtractor: TopicExtractor {
+    let name = "fake-1"
+    func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
+        ExtractedTopics(topics: known, source: .model)
     }
 }
 

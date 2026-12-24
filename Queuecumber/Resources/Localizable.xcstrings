@@ -821,12 +821,12 @@
         }
       }
     },
-    "Found on this device from what you've played, and not synced. Tap one to find episodes and series about it." : {
+    "Found on this device from what you've played. Tap one to find episodes and series about it." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder og serier om det."
+            "value" : "Fundet på denne enhed ud fra det, du har afspillet. Tryk på et for at finde episoder og serier om det."
           }
         }
       }
@@ -837,6 +837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fundet med"
+          }
+        }
+      }
+    },
+    "From your other devices" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fra dine andre enheder"
           }
         }
       }
@@ -1221,12 +1231,12 @@
         }
       }
     },
-    "Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced." : {
+    "Topics come from each episode's title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you've played are shared, and they're encrypted." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emnerne kommer fra hver episodes titel og shownoter og findes på denne enhed, mens appen er åben. Intet sendes nogen steder hen, lyden bruges ikke, og emnerne synkroniseres ikke."
+            "value" : "Emner findes ud fra hver episodes titel og shownoter på denne enhed, mens appen er åben. Der bruges ikke lyd. Med synkronisering slået til deles kun navnene på emner fra mindst to episoder, du har afspillet, og de er krypteret."
           }
         }
       }
