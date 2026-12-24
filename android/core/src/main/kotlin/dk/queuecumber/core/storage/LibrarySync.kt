@@ -6,8 +6,8 @@ package dk.queuecumber.core.storage
 
 import java.time.Instant
 
-// What sync reads and writes (Library+Sync.swift). The sync itself (Google
-// Drive, POD-41) lives in core/sync; this side keeps track of what changed
+// What sync reads and writes (Library+Sync.swift). The sync itself
+// (GroupSync) lives in core/sync; this side keeps track of what changed
 // and applies what came in.
 
 /**
@@ -184,8 +184,8 @@ private fun applyRemoteDeletion(db: Db, type: SyncRecordType, recordId: String, 
 }
 
 /**
- * Applies a record from a device that keeps no server-side version (Google
- * Drive): only when it's newer than the version of that record this device
+ * Applies a record from another device (the sync server can't read
+ * versions): only when it's newer than the version of that record this device
  * last applied or sent, so files read out of order can't undo a later
  * change. Then remembers its version. Returns whether it was applied.
  */
@@ -222,7 +222,7 @@ fun Library.knownVersions(): Map<Pair<SyncRecordType, String>, Instant> = databa
 }
 
 // On Android, syncRecord.systemFields holds a record's version (when it was
-// changed) as ISO-8601 text: Drive keeps no change tags like CloudKit's.
+// changed) as ISO-8601 text: the sync server keeps no change tags like CloudKit's.
 private fun knownVersion(db: Db, type: SyncRecordType, recordId: String): Instant? =
     db.queryOne("SELECT systemFields FROM syncRecord WHERE recordType = ? AND recordID = ?", type, recordId) {
         runCatching { Instant.parse(it.blob("systemFields").toString(Charsets.UTF_8)) }.getOrNull()
@@ -260,7 +260,7 @@ fun Library.resetSync() {
         db.execute("DELETE FROM syncRecord")
         // This device keeps its id and file numbers in the folder, so its own
         // files go on being compacted rather than left behind under an old id.
-        db.execute("DELETE FROM syncState WHERE key NOT IN ('drive.device', 'drive.seq')")
+        db.execute("DELETE FROM syncState WHERE key NOT IN ('group.device', 'group.seq')")
     }
     queueEverythingForSync()
 }
@@ -272,7 +272,7 @@ fun Library.resetSync() {
  * stay; what's waiting to be sent stays waiting.
  */
 fun Library.forgetSyncIdentity() = database.write { db ->
-    db.execute("DELETE FROM syncState WHERE key LIKE 'drive.%'")
+    db.execute("DELETE FROM syncState WHERE key LIKE 'group.%'")
 }
 
 // Helpers

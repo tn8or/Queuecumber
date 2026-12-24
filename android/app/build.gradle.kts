@@ -30,6 +30,9 @@ android {
                 .replace("\\", "\\\\").replace("\"", "\\\"")
         buildConfigField("String", "PODCASTINDEX_API_KEY", "\"${secret("PODCASTINDEX_API_KEY")}\"")
         buildConfigField("String", "PODCASTINDEX_API_SECRET", "\"${secret("PODCASTINDEX_API_SECRET")}\"")
+
+        // The sync server (sync-server/ in this repository).
+        buildConfigField("String", "SYNC_SERVER", "\"https://sync.queuecumber.dk\"")
     }
 
     // The upload key, for Play App Signing: Google signs what users get, this
@@ -39,9 +42,8 @@ android {
     val uploadKeystore = providers.environmentVariable("UPLOAD_KEYSTORE_FILE").orNull
     signingConfigs {
         // One debug key for every machine and CI run, so a debug build from
-        // CI installs over the last one, and Google sign-in for Drive sync
-        // can be set up for its SHA-1 (android/README.md). A debug key
-        // proves nothing and signs nothing for Play: it's fine in the repository.
+        // CI installs over the last one. A debug key proves nothing and
+        // signs nothing for Play: it's fine in the repository.
         getByName("debug") {
             storeFile = file("debug.keystore")
             storePassword = "android"
@@ -102,11 +104,12 @@ dependencies {
     // logging to Google is switched off in AndroidManifest.xml (no upload
     // backend) and checked by NoUsageLoggingTest.
     implementation(libs.mlkit.genai.prompt)
-    // Drive sync (POD-41): access to the app's hidden Drive folder, and
-    // Block Store for the sync key. Neither has Google's usage logging
-    // (datatransport) among its dependencies.
-    implementation(libs.play.services.auth)
-    implementation(libs.play.services.blockstore)
+    // Connecting devices with a QR code: CameraX for the camera, ZXing
+    // (plain Java, no network) to read and draw the code. Not Google's code
+    // scanner or ML Kit's, which report their use to Google.
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.view)
+    implementation(libs.zxing.core)
     // The Play Store's own rating prompt. No datatransport/Firelog (NoUsageLoggingTest).
     implementation(libs.play.review)
     implementation(platform(libs.compose.bom))

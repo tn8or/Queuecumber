@@ -11,13 +11,12 @@ import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaMetadata
 import dk.queuecumber.app.background.Background
-import dk.queuecumber.app.drive.DriveConnection
-import dk.queuecumber.app.drive.DriveSyncer
-import dk.queuecumber.app.drive.GoogleDriveConnection
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
 import dk.queuecumber.app.settings.Settings
+import dk.queuecumber.app.sync.GroupSyncer
+import dk.queuecumber.app.sync.KeystoreSecretStore
 import dk.queuecumber.app.topics.NanoTopicExtractor
 import dk.queuecumber.app.ui.AppModel
 import dk.queuecumber.app.ui.ArtworkStore
@@ -26,6 +25,7 @@ import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
 import dk.queuecumber.core.storage.forgetSyncIdentity
+import dk.queuecumber.core.sync.ServerFolder
 import dk.queuecumber.core.topics.TopicExtractor
 import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
@@ -48,17 +48,16 @@ class QueuecumberApplication : Application() {
     /** The Profile tab's settings, on this device only. */
     val settings: Settings by lazy { Settings(this) }
 
-    /** Google's side of Drive sync; tests put a stand-in here before using it. */
-    var drive: DriveConnection
-        get() = driveStandIn ?: googleDrive
+    /** Sync with the user's other devices; tests put one with stand-ins here before using it. */
+    var syncer: GroupSyncer
+        get() = syncerStandIn ?: serverSyncer
         set(value) {
-            driveStandIn = value
+            syncerStandIn = value
         }
-    @Volatile private var driveStandIn: DriveConnection? = null
-    private val googleDrive: DriveConnection by lazy { GoogleDriveConnection(this) }
-
-    /** Drive sync on this phone. */
-    val driveSyncer: DriveSyncer by lazy { DriveSyncer(this) }
+    @Volatile private var syncerStandIn: GroupSyncer? = null
+    private val serverSyncer by lazy {
+        GroupSyncer(library, settings, KeystoreSecretStore(this)) { secret -> ServerFolder(secret, BuildConfig.SYNC_SERVER, library) }
+    }
 
     /** Whether Gemini Nano was ready the last time [checkTopicModel] looked. */
     @Volatile
