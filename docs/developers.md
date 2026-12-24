@@ -42,6 +42,7 @@ swift test --package-path QueuecumberKit
 | `Queuecumber/` | The app: SwiftUI views, player, CarPlay |
 | `QueuecumberTV/` | The Apple TV app (in progress); it shares the app model and player with `Queuecumber/` |
 | `QueuecumberKit/` | Feeds, storage, queue, downloads, sync, search, import |
+| `sync-server/` | Server for encrypted sync across platforms (not in use yet) |
 | `design/` | Icon source artwork |
 | `docs/` | This site (Jekyll, published by GitHub Pages) |
 
