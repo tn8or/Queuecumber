@@ -45,6 +45,7 @@
     <string name="skip_episode">Skip This Episode</string>
     <string name="less_from_series">Less From This Series</string>
     <string name="next_episode">Next Episode</string>
+    <string name="go_to_series">Go to Series</string>
     <string name="sleep_timer">Sleep Timer</string>
     <string name="sleep_end_of_episode">End of Episode</string>
     <string name="sleep_off">Off</string>
@@ -67,6 +68,7 @@
     <string name="problem_offline">No connection. The series will be checked again later.</string>
     <string name="downloads_channel">Downloads</string>
     <string name="downloading">Downloading</string>
+    <string name="waiting_for_wifi">Waiting for Wi-Fi</string>
     <plurals name="skip_back">
         <item quantity="one">Skip back %1$d second</item>
         <item quantity="other">Skip back %1$d seconds</item>

@@ -140,4 +140,17 @@ class ScreensTest {
         compose.onNodeWithContentDescription(context.getString(R.string.back)).performClick()
         waitFor(context.getString(R.string.library))
     }
+
+    @Test fun goToSeriesFromNowPlayingOpensTheSeriesPage() {
+        waitFor(title(0))
+        compose.onNodeWithText(title(0)).performClick()
+        compose.waitUntilAtLeastOneExists(hasTestTag("miniPlayer"), 10_000)
+        compose.onNodeWithTag("miniPlayer").performClick()
+        compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying"), 10_000)
+        compose.onNodeWithTag("nowPlaying.series").performClick()
+        compose.waitUntilDoesNotExist(hasTestTag("nowPlaying"), 5_000)
+        // The series' page, with its Unsubscribe button, under the mini player.
+        compose.waitUntilAtLeastOneExists(hasText(context.getString(R.string.unsubscribe)), 10_000)
+        compose.onNodeWithTag("miniPlayer").assertIsDisplayed()
+    }
 }

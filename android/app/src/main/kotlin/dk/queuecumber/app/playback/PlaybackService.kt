@@ -6,21 +6,27 @@ package dk.queuecumber.app.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.os.Bundle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import androidx.media3.session.MediaLibraryService.MediaLibrarySession
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionError
+import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import dk.queuecumber.app.MainActivity
 import dk.queuecumber.app.QueuecumberApplication
+import dk.queuecumber.app.R
+import dk.queuecumber.core.storage.ListeningSource
 import java.util.concurrent.Executors
 
 /**
@@ -31,6 +37,11 @@ import java.util.concurrent.Executors
  *
  * A library service, so Android Auto can browse Up Next, Topics, Latest
  * and Library ([CarLibrary]) and play from them.
+ *
+ * Next to the usual buttons, "Skip This Episode" ([SKIP_EPISODE]), as on
+ * CarPlay's Now Playing: on to the next one, out of Up Next, without
+ * counting against the series. (CarPlay's "series" button has no Android
+ * Auto counterpart: an app can't open a page of the car's browser.)
  */
 class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null
@@ -38,6 +49,7 @@ class PlaybackService : MediaLibraryService() {
     /** Library reads for the browser, off the main thread, one at a time. */
     private val reads = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
 
+    @androidx.annotation.OptIn(UnstableApi::class) // CommandButton slots, media button preferences
     override fun onCreate() {
         super.onCreate()
         val graph = (application as QueuecumberApplication).graph
@@ -49,8 +61,14 @@ class PlaybackService : MediaLibraryService() {
         )
         val app = application as QueuecumberApplication
         val browser = CarLibrary(this, app.library, app.artwork)
+        val skip = CommandButton.Builder(CommandButton.ICON_SKIP_FORWARD)
+            .setDisplayName(getString(R.string.skip_episode))
+            .setSessionCommand(SKIP_EPISODE)
+            .setSlots(CommandButton.SLOT_OVERFLOW)
+            .build()
         session = MediaLibrarySession.Builder(this, graph.sessionPlayer, Browsing(browser))
             .setSessionActivity(openApp)
+            .setMediaButtonPreferences(listOf(skip))
             .build()
     }
 
@@ -67,14 +85,38 @@ class PlaybackService : MediaLibraryService() {
          * or pick what plays.
          */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            if (mayBrowse(controller)) return super.onConnect(session, controller)
+            if (mayBrowse(controller)) {
+                val standard = super.onConnect(session, controller)
+                return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                    .setAvailableSessionCommands(standard.availableSessionCommands.buildUpon().add(SKIP_EPISODE).build())
+                    .setAvailablePlayerCommands(standard.availablePlayerCommands)
+                    .build()
+            }
             val player = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
                 .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
                 .build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
-                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS)
+                .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(SKIP_EPISODE).build())
                 .setAvailablePlayerCommands(player)
                 .build()
+        }
+
+        /** "Skip This Episode": from the car it counts as the car's, from the notification as a remote's. */
+        override fun onCustomCommand(
+            session: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: Bundle,
+        ): ListenableFuture<SessionResult> {
+            if (customCommand.customAction != SKIP_EPISODE.customAction) {
+                return Futures.immediateFuture(SessionResult(SessionError.ERROR_NOT_SUPPORTED))
+            }
+            val playback = (application as QueuecumberApplication).graph.playback
+            if (playback.current == null) return Futures.immediateFuture(SessionResult(SessionError.ERROR_INVALID_STATE))
+            val source = if (controller.packageName in BrowserAccess.allowed) ListeningSource.Car else ListeningSource.Remote
+            runCatching { playback.skipToNextEpisode(holdAgainstShow = false, source = source) }
+                .onFailure { return Futures.immediateFuture(SessionResult(SessionError.ERROR_UNKNOWN)) }
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
 
         override fun onGetLibraryRoot(
@@ -124,6 +166,11 @@ class PlaybackService : MediaLibraryService() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         val player = session?.player
         if (player == null || !player.playWhenReady) stopSelf()
+    }
+
+    companion object {
+        /** The car's (and the notification's) "Skip This Episode" button. */
+        val SKIP_EPISODE = SessionCommand("dk.queuecumber.SKIP_EPISODE", Bundle.EMPTY)
     }
 
     override fun onDestroy() {
