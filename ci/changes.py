@@ -9,8 +9,8 @@ or "apple=false" (the format of $GITHUB_OUTPUT), with the reason on
 stderr. With no paths at all it says true: when in doubt, test.
 
 Only files that can't change the iPhone, iPad or Apple TV app skip the
-jobs: the Android app and its workflow, and the website (docs/) and its
-check. Everything else runs them, including shared-tests/ (test data the
+jobs: the Android app and its workflow, the sync server and its workflow,
+and the website (docs/) and its check. Everything else runs them, including shared-tests/ (test data the
 Swift and the Kotlin tests both read), ci/ and any other workflow.
 """
 
@@ -20,6 +20,8 @@ import sys
 NOT_APPLE = (
     "android/",
     ".github/workflows/android.yml",
+    "sync-server/",
+    ".github/workflows/sync-server.yml",
     "docs/",
     ".github/workflows/pages-check.yml",
     "README.md",
@@ -44,7 +46,7 @@ def main() -> None:
         result = True
     else:
         print(
-            f"All {len(paths)} changed files are Android or website only: "
+            f"All {len(paths)} changed files are Android, sync server or website only: "
             "skipping the Apple jobs.",
             file=sys.stderr,
         )

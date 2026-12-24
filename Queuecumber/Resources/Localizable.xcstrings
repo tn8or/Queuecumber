@@ -871,6 +871,26 @@
         }
       }
     },
+    "In One Episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I én episode"
+          }
+        }
+      }
+    },
+    "In Several Episodes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I flere episoder"
+          }
+        }
+      }
+    },
     "Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
       "localizations" : {
         "da" : {
@@ -1217,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emnerne i de episoder, du afspiller, kommer frem her."
+          }
+        }
+      }
+    },
+    "Topics that come up in at least two episodes you've played show up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner, der går igen i mindst to episoder, du har afspillet, kommer frem her."
           }
         }
       }

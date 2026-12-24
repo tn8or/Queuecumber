@@ -10,7 +10,7 @@ import FoundationModels
 @Generable
 struct GeneratedTopics {
     @Guide(
-        description: "3 to 5 short topics the episode is about: nouns or names of 1 to 3 words, in the episode's own language",
+        description: "Up to 5 short topics the episode is about: nouns or names of 1 to 3 words, in the episode's own language",
         .maximumCount(5)
     )
     var topics: [String]
@@ -23,7 +23,7 @@ struct GeneratedTopics {
 /// it switched on and support the device's language. Runs entirely on the
 /// device; nothing is sent anywhere.
 public struct ModelTopicExtractor: TopicExtractor {
-    public let name = "model-1"
+    public let name = "model-2"
     public var maxTopics = 5
     /// How much of the show notes the model reads; its context is small.
     public var maxBodyLength = 1_500
@@ -37,11 +37,15 @@ public struct ModelTopicExtractor: TopicExtractor {
 
     static let instructions = """
         You tag podcast episodes so a listener can find the topics they like. \
-        From the title and show notes, give 3 to 5 topics: short nouns or names (1 to 3 words), \
+        From the title and show notes, give up to 5 topics: short nouns or names (1 to 3 words), \
         in the language of the episode, without hashtags. \
+        Each topic must make sense on its own, without the episode's title: \
+        no verbs, adjectives or everyday words, and people by their full name. \
         Prefer what this episode is specifically about over broad categories like "news" or "society". \
+        Give fewer topics rather than vague ones. \
         Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe. \
-        When one of the listener's known topics fits, use it exactly as written.
+        When one of the listener's known topics means the same, use it exactly as written, \
+        even if it is in another language.
         """
 
     public func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
@@ -60,8 +64,12 @@ public struct ModelTopicExtractor: TopicExtractor {
         let session = LanguageModelSession(instructions: Self.instructions)
         let response = try await session.respond(to: prompt, generating: GeneratedTopics.self)
         let summary = response.content.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let people = LanguageTopicExtractor.taggedNames(in: text.body).filter(\.isPerson).map(\.name)
         return ExtractedTopics(
-            topics: TopicNames.tidy(response.content.topics, known: known, limit: maxTopics),
+            topics: TopicNames.tidy(
+                response.content.topics, known: known, limit: maxTopics,
+                names: TextNames(body: text.body, people: people), show: text.show
+            ),
             summary: summary.isEmpty ? nil : summary,
             source: .model
         )
