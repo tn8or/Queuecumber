@@ -6,6 +6,7 @@ package dk.queuecumber.app.playback
 
 import android.content.ComponentName
 import android.net.Uri
+import android.os.Bundle
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -21,6 +22,7 @@ import dk.queuecumber.core.storage.ListeningEventKind
 import dk.queuecumber.core.storage.ListeningSource
 import dk.queuecumber.core.storage.listeningEvents
 import dk.queuecumber.core.storage.playState
+import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.setQueue
 import java.io.File
 import java.util.UUID
@@ -123,5 +125,21 @@ class PlaybackServiceTest {
             graph.playback.settings = graph.playback.settings.copy(buttonsSkipEpisodes = false)
         }
         waitUntil(message = "title of the next episode") { controller.mediaMetadata.title.toString() == "Service episode 1" }
+    }
+
+    @Test fun skipThisEpisodeButtonMovesOnWithoutHoldingItAgainstTheSeries() {
+        onMain { graph.playback.play(keys[0]) }
+        waitUntil(message = "session playing") { controller.isPlaying }
+        onMain {
+            assertTrue(controller.mediaButtonPreferences.any { it.sessionCommand?.customAction == PlaybackService.SKIP_EPISODE.customAction })
+            controller.sendCustomCommand(PlaybackService.SKIP_EPISODE, Bundle.EMPTY)
+        }
+        waitUntil(message = "next episode") { graph.playback.current?.key == keys[1] }
+        onMain {
+            val kinds = graph.library.listeningEvents().filter { it.episodeKey == keys[0] }.map { it.kind }
+            assertTrue(ListeningEventKind.Dismissed in kinds)
+            assertTrue(ListeningEventKind.Skipped !in kinds)
+            assertTrue(graph.library.queue().none { it.episodeKey == keys[0] })
+        }
     }
 }

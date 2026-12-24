@@ -44,6 +44,7 @@
     <string name="skip_episode">Spring episoden over</string>
     <string name="less_from_series">Mindre fra denne serie</string>
     <string name="next_episode">Næste episode</string>
+    <string name="go_to_series">Gå til serien</string>
     <string name="sleep_timer">Sleep-timer</string>
     <string name="sleep_end_of_episode">Slutningen af episoden</string>
     <string name="sleep_off">Fra</string>
@@ -66,6 +67,7 @@
     <string name="problem_offline">Ingen forbindelse. Serien tjekkes igen senere.</string>
     <string name="downloads_channel">Downloads</string>
     <string name="downloading">Henter</string>
+    <string name="waiting_for_wifi">Venter på Wi-Fi</string>
     <plurals name="skip_back">
         <item quantity="one">Spring %1$d sekund tilbage</item>
         <item quantity="other">Spring %1$d sekunder tilbage</item>

@@ -117,11 +117,20 @@ fun QueuecumberApp(model: AppModel) {
                 enter = slideInVertically { it },
                 exit = slideOutVertically { it },
             ) {
-                NowPlayingScreen(model) { nowPlaying = false }
+                NowPlayingScreen(
+                    model,
+                    onClose = { nowPlaying = false },
+                    // The series' page under the player, which slides away: picking an episode there plays it.
+                    onOpenSeries = { key ->
+                        if (pages.lastOrNull() != Page.show(key)) open(Page.show(key))
+                        nowPlaying = false
+                    },
+                )
             }
             if (addingShow) AddShowScreen(model) { addingShow = false }
-            // Above every screen, so a problem shows wherever you are.
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp))
+            // Above every screen, so a problem shows wherever you are, and above the mini player, so it doesn't take its taps.
+            val above = if (model.player.current != null) 160.dp else 96.dp
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))
         }
     }
 }

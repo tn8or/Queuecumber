@@ -139,7 +139,7 @@ private fun SkipButton(@DrawableRes icon: Int, seconds: Int, label: String, mirr
 /** The full player: artwork or the video, where you are, the buttons, speed and sleep timer. */
 @OptIn(UnstableApi::class) // PlayerSurface
 @Composable
-fun NowPlayingScreen(model: AppModel, onClose: () -> Unit) {
+fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String) -> Unit) {
     val state = model.player
     val episode = state.current
     LaunchedEffect(episode == null) { if (episode == null) onClose() }
@@ -203,6 +203,11 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SpeedMenu(state.speed, model::setSpeed)
                 SleepMenu(state.sleepTimer, model::setSleepTimer)
+                IconButton(
+                    onClick = { onOpenSeries(episode.podcastKey) },
+                    colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                    modifier = Modifier.testTag("nowPlaying.series"),
+                ) { Icon(painterResource(R.drawable.ic_podcasts), stringResource(R.string.go_to_series)) }
                 IconButton(
                     onClick = model::skipToNextEpisode,
                     colors = IconButtonDefaults.filledTonalIconButtonColors(),

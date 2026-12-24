@@ -5,6 +5,9 @@
 package dk.queuecumber.app.ui
 
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.content.IntentSender
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
@@ -28,6 +31,7 @@ import dk.queuecumber.core.search.PodcastSearch
 import dk.queuecumber.core.search.SearchProvider
 import dk.queuecumber.core.search.SearchResult
 import dk.queuecumber.core.net.UrlConnectionTransport
+import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.downloads.DownloadSettings
 import dk.queuecumber.core.playback.PlaybackSettings
 import dk.queuecumber.core.playback.SleepTimer
@@ -38,6 +42,7 @@ import dk.queuecumber.core.refresh.asSource
 import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
+import dk.queuecumber.core.storage.DownloadState
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.HeardTopic
 import dk.queuecumber.core.storage.ListeningEventKind
@@ -158,6 +163,14 @@ class AppModel(private val app: QueuecumberApplication) {
     private var retagRequested = false
     private var inFront = false
 
+    /**
+     * On a network that isn't metered (Wi-Fi, Ethernet), so "Wi-Fi only"
+     * downloads can run: the same rule as WorkManager's UNMETERED. Off,
+     * they wait, and their rows say so.
+     */
+    var onWiFi by mutableStateOf(true)
+        private set
+
     /** True when topics come from the on-device model (Gemini Nano), for Profile. */
     var topicsFromModel by mutableStateOf(false)
         private set
@@ -171,6 +184,7 @@ class AppModel(private val app: QueuecumberApplication) {
         updatePlayer()
         reload()
         readDrive()
+        watchNetwork()
         // A refresh or a download finished in the background: show it.
         val work = WorkManager.getInstance(app)
         scope.launch {
@@ -184,6 +198,33 @@ class AppModel(private val app: QueuecumberApplication) {
                 readDrive()
             }
         }
+    }
+
+    private fun watchNetwork() {
+        val connectivity = app.getSystemService(ConnectivityManager::class.java) ?: return
+        fun unmetered(capabilities: NetworkCapabilities?) =
+            capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+        onWiFi = unmetered(connectivity.getNetworkCapabilities(connectivity.activeNetwork))
+        connectivity.registerDefaultNetworkCallback(object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                val free = unmetered(capabilities)
+                scope.launch { if (onWiFi != free) onWiFi = free }
+            }
+
+            override fun onLost(network: Network) {
+                scope.launch { onWiFi = false }
+            }
+        })
+    }
+
+    /**
+     * Whether a download is held back until Wi-Fi: an automatic one, with
+     * "Wi-Fi only" on, while on a metered network. WorkManager keeps it
+     * waiting, so it isn't shown as running (AppModel+Library.swift).
+     */
+    fun waitsForWiFi(record: DownloadRecord?): Boolean {
+        if (record == null || (record.state != DownloadState.Queued && record.state != DownloadState.Downloading)) return false
+        return !DownloadRules.anyNetwork(record, downloadSettings.wifiOnly) && !onWiFi
     }
 
     fun problemShown() {

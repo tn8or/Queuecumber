@@ -78,6 +78,7 @@ fun EpisodeRow(
     isCurrent: Boolean,
     actions: List<RowAction>,
     onPlay: () -> Unit,
+    waitingForWiFi: Boolean = false,
 ) {
     var menu by remember { mutableStateOf(false) }
     val played = playState?.completedAt != null
@@ -97,7 +98,7 @@ fun EpisodeRow(
         supportingContent = {
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    DownloadMark(download)
+                    DownloadMark(download, waitingForWiFi)
                     if (played) {
                         Icon(
                             painterResource(R.drawable.ic_check_circle), stringResource(R.string.played),
@@ -143,11 +144,16 @@ fun EpisodeRow(
 }
 
 @Composable
-private fun DownloadMark(download: DownloadRecord?) {
+private fun DownloadMark(download: DownloadRecord?, waitingForWiFi: Boolean) {
     val (icon, label, tint) = when (download?.state) {
         DownloadState.Done -> Triple(R.drawable.ic_download_done, R.string.downloaded, MaterialTheme.colorScheme.primary)
+        // Held back until Wi-Fi (AppModel.waitsForWiFi): not shown as running.
         DownloadState.Queued, DownloadState.Downloading ->
-            Triple(R.drawable.ic_download, R.string.downloading, MaterialTheme.colorScheme.onSurfaceVariant)
+            if (waitingForWiFi) {
+                Triple(R.drawable.ic_wifi, R.string.waiting_for_wifi, MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Triple(R.drawable.ic_download, R.string.downloading, MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         DownloadState.Failed -> Triple(R.drawable.ic_error, R.string.download_failed, MaterialTheme.colorScheme.error)
         DownloadState.Expired, null -> return
     }
