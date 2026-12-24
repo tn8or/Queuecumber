@@ -209,6 +209,13 @@ struct TopicTaggerTests {
         #expect(try library.allEpisodeTopics().isEmpty)
     }
 
+    @Test func knownTopicsAreConfirmedOnesByUseThenTheRest() {
+        let known = TopicTagger.knownTopics(
+            confirmed: ["From elsewhere", "Rare", "COMMON", "Older from elsewhere"], common: ["Common", "Once", "rare", "Twice"]
+        )
+        #expect(known == ["COMMON", "Rare", "From elsewhere", "Older from elsewhere", "Once", "Twice"])
+    }
+
     @Test func otherDevicesTopicsAreKnown() async throws {
         let (library, show) = try library()
         _ = try library.applyRemote(.confirmedTopic(SyncedTopic(id: "t", name: "TOPIC of one")), changedAt: now)

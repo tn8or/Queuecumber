@@ -142,10 +142,11 @@ extension Library {
     /// update that brought them in (see `Schema`).
     public static let missedTopicsKey = "missedTopics"
 
-    /// The names of confirmed topics, this device's and the others', for
+    /// The names of confirmed topics, this device's and the others', newest
+    /// first, for
     /// the taggers to use again.
     public func confirmedTopicNames() throws -> [String] {
-        try db.read { db in try ConfirmedTopic.order(Column("confirmedAt"), Column("id")).fetchAll(db).map(\.name) }
+        try db.read { db in try ConfirmedTopic.order(Column("confirmedAt").desc, Column("id")).fetchAll(db).map(\.name) }
     }
 
     /// Brings the stored confirmed topics, which sync, in line with this
