@@ -96,8 +96,9 @@ class AddShowTest {
             )
         }
         val link = ShareLinks.page(ShareLinks.Shared(feed, "Shared Series $run"))!!
-        val view = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(view)
+        // The app opened by the link, as the browser would (the scenario's own activity, so it closes after).
+        scenario.close()
+        scenario = ActivityScenario.launch(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(context, MainActivity::class.java))
 
         compose.waitUntilAtLeastOneExists(hasTestTag("seriesPreview"), 10_000)
         compose.waitUntilAtLeastOneExists(hasText("All about sharing."), 10_000)
