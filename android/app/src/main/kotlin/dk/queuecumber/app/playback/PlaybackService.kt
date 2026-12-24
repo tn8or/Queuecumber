@@ -86,8 +86,9 @@ class PlaybackService : MediaLibraryService() {
          */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             if (mayBrowse(controller)) {
-                val standard = super.onConnect(session, controller)
-                return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                // The defaults for this controller (trusted or not), plus the button.
+                val standard = MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller).build()
+                return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                     .setAvailableSessionCommands(standard.availableSessionCommands.buildUpon().add(SKIP_EPISODE).build())
                     .setAvailablePlayerCommands(standard.availablePlayerCommands)
                     .build()
@@ -95,7 +96,7 @@ class PlaybackService : MediaLibraryService() {
             val player = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
                 .removeAll(Player.COMMAND_SET_MEDIA_ITEM, Player.COMMAND_CHANGE_MEDIA_ITEMS)
                 .build()
-            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon().add(SKIP_EPISODE).build())
                 .setAvailablePlayerCommands(player)
                 .build()
