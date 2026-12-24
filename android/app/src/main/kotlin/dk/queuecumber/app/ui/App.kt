@@ -128,8 +128,9 @@ fun QueuecumberApp(model: AppModel) {
                 )
             }
             if (addingShow) AddShowScreen(model) { addingShow = false }
-            // Above every screen, so a problem shows wherever you are.
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp))
+            // Above every screen, so a problem shows wherever you are, and above the mini player, so it doesn't take its taps.
+            val above = if (model.player.current != null) 160.dp else 96.dp
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))
         }
     }
 }
