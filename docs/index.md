@@ -114,7 +114,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
   <section class="devices">
     <span class="kicker">iPad and Apple TV</span>
     <h2>Pick up where you left off</h2>
-    <p>Queuecumber runs on iPad and Apple TV too. With iCloud sync on, pause on your phone and carry on on the TV, from the same spot. Each device can share one queue or keep its own.</p>
+    <p>Queuecumber runs on iPad and Apple TV too. With sync on, pause on your phone and carry on on the TV, from the same spot. Each device can share one queue or keep its own.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Up Next on iPad" width="525" height="700" loading="lazy"></div>
@@ -131,7 +131,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
     <span class="kicker">Free</span>
     <h2>If it's free, am I the product?</h2>
     <p>No. It's just good old-fashioned open source.</p>
-    <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and since nothing about what you listen to leaves your devices, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
+    <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and since nobody else can read what you listen to, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
   </section>
 
   <section class="v1">

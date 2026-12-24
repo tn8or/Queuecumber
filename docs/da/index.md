@@ -116,7 +116,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
   <section class="devices">
     <span class="kicker">iPad og Apple TV</span>
     <h2>Fortsæt, hvor du slap</h2>
-    <p>Queuecumber kører også på iPad og Apple TV. Med iCloud-synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Hver enhed kan dele én kø eller have sin egen.</p>
+    <p>Queuecumber kører også på iPad og Apple TV. Med synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Hver enhed kan dele én kø eller have sin egen.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Næste på iPad" width="525" height="700" loading="lazy"></div>
@@ -133,7 +133,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
     <span class="kicker">Gratis</span>
     <h2>Hvis den er gratis, er jeg så produktet?</h2>
     <p>Nej. Det er bare god, gammeldags open source.</p>
-    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement - og da intet om det, du lytter til, forlader dine enheder, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
+    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement - og da ingen andre kan læse, hvad du lytter til, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
   </section>
 
   <section class="v1">

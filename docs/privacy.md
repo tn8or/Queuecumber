@@ -20,7 +20,7 @@ The queue is ranked on your device from your own listening history. Nothing abou
 
 **Episode topics** are found on your device from each episode's title and show notes, which the show's feed already sent. On devices with Apple Intelligence, Apple's on-device model does it; elsewhere, the system's built-in language analysis. No audio is used, nothing is sent anywhere, and topics aren't synced.
 
-**On Apple TV** the app works the same way, but streams episodes instead of downloading them. tvOS may clear an app's stored data when it needs space; with iCloud sync on, your library comes back from your own iCloud.
+**On Apple TV** the app works the same way, but streams episodes instead of downloading them. tvOS may clear an app's stored data when it needs space; with sync on, your library comes back from your own iCloud or your connected devices' encrypted data.
 
 **Importing from Apple Podcasts** runs a Shortcut on your device that reads your Apple Podcasts subscriptions and hands the feed addresses to Queuecumber. iOS asks for your permission first. Nothing is sent anywhere in the process.
 

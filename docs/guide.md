@@ -80,12 +80,14 @@ Sync is optional, and there are two ways. Each device uses one of them.
 
 **iCloud** is the simple choice when all your devices are from Apple. When it's on, your subscriptions, listening positions and listening history follow you between your devices. It uses your own private iCloud storage, which the developer cannot read.
 
-**A code** connects iPhone, iPad and Android, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it.
+**A code** connects iPhone, iPad, Apple TV and Android, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it.
 
 1. On the first device, open **Profile** and tap **Start Sync**, then **Connect Another Device**. It shows a QR code and the same code as text.
 2. On the other device, open **Profile**, tap **Connect to Another Device**, and scan the QR code or type the code.
 
-The two libraries are combined; where they differ, the newest change wins. Anyone with the code can read your synced data, so keep it to yourself. If you lose a device, choose **Delete Synced Data** and start again with a new code. Lose every device and the code, and nobody can open the synced data. Apple TV syncs with iCloud only.
+The two libraries are combined; where they differ, the newest change wins. Anyone with the code can read your synced data, so keep it to yourself. If you lose a device, choose **Delete Synced Data** and start again with a new code. Lose every device and the code, and nobody can open the synced data.
+
+**Apple TV** has no camera, so there it's the other way round: open **Profile** on the TV, choose **Connect to Your Phone**, and on a phone that already syncs tap **Connect Another Device**, then **Scan Code on Apple TV**.
 
 Each device chooses its queue mode:
 

@@ -21,7 +21,7 @@ Køen sorteres på din enhed ud fra din egen lyttehistorik. Intet om det, du lyt
 
 **Episodernes emner** findes på din enhed ud fra hver episodes titel og shownoter, som seriens feed allerede har sendt. På enheder med Apple Intelligence gør Apples model på enheden det, ellers systemets indbyggede sproganalyse. Der bruges ikke lyd, intet bliver sendt nogen steder hen, og emnerne bliver ikke synkroniseret.
 
-**På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med iCloud-synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud.
+**På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud eller fra dine forbundne enheders krypterede data.
 
 **Import fra Apple Podcasts** kører en genvej på din enhed, som læser dine abonnementer i Apple Podcasts og giver feed-adresserne videre til Queuecumber. iOS beder om din tilladelse først. Intet bliver sendt nogen steder hen undervejs.
 
