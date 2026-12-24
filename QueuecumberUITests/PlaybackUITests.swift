@@ -164,14 +164,19 @@ final class PlaybackUITests: XCTestCase {
         let anyTopic = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'topic-'")).firstMatch
         XCTAssertFalse(anyTopic.exists)
 
-        // Play an episode; its topics show up on the Profile tab.
+        // Play an episode; its topics are under All Topics on the Profile
+        // tab, as one episode doesn't confirm them.
         app.tab("Up Next").tap()
         episodeRow(0).tap()
         waitFor("label == 'Pause'", app.buttons["miniPlayer.playPause"])
         app.buttons["miniPlayer.playPause"].tap()
         app.tab("Profile").tap()
-        waitFor("exists == true", anyTopic, timeout: 30)
+        waitFor("exists == true", app.buttons["profile.allTopics"], timeout: 30)
+        XCTAssertFalse(anyTopic.exists)
         screenshot("16 Profile with topics")
+        app.buttons["profile.allTopics"].tap()
+        waitFor("exists == true", anyTopic)
+        screenshot("16b All Topics")
 
         // A topic lists the episodes of your shows about it.
         anyTopic.tap()

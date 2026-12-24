@@ -54,6 +54,41 @@ struct HeardTopicsTests {
         #expect(try library.heardTopics(limit: 1).map(\.topic) == ["Salt"])
     }
 
+    /// The shared case (shared-tests/topics), which the Android tests check too.
+    @Test func aTopicOfTwoPlayedEpisodesIsConfirmed() throws {
+        struct Shared: Decodable {
+            struct Played: Decodable {
+                var playedMinutesAgo: Double?
+                var topics: [String]
+            }
+            struct Heard: Decodable, Equatable {
+                var topic: String
+                var episodes: Int
+                var confirmed: Bool
+            }
+            var episodes: [Played]
+            var heard: [Heard]
+        }
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("shared-tests/topics/confirmed.json"))
+        let shared = try JSONDecoder().decode(Shared.self, from: data)
+
+        let (library, show, keys) = try library()
+        for (key, episode) in zip(keys, shared.episodes) {
+            try tag(library, key, episode.topics)
+            guard let minutes = episode.playedMinutesAgo else { continue }
+            try library.record(ListeningEvent(
+                episodeKey: key, podcastKey: show, kind: .started, at: now.addingTimeInterval(-minutes * 60)
+            ))
+        }
+        let heard = try library.heardTopics().map {
+            Shared.Heard(topic: $0.topic, episodes: $0.episodeCount, confirmed: $0.isConfirmed)
+        }
+        #expect(heard == shared.heard)
+    }
+
     @Test func skippingOrRemovingDoesNotCountAsHeard() throws {
         let (library, show, keys) = try library()
         try tag(library, keys[0], ["Brine"])

@@ -70,6 +70,27 @@ struct LanguageTopicExtractorTests {
         #expect(!keys.contains("episode"))
     }
 
+    @Test func looseWordsOfTheTitleAreNoTopics() async throws {
+        let text = TopicText(
+            title: "Opening another heavy door",
+            body: "A lighthouse keeper explains the lighthouse, and why every lighthouse needs a lighthouse keeper and paint."
+        )
+        let keys = try await LanguageTopicExtractor().topics(for: text, known: []).topics.map { $0.lowercased() }
+        #expect(keys.contains("lighthouse"))
+        for word in ["opening", "another", "heavy", "door", "paint"] { #expect(!keys.contains(word), "\(word)") }
+    }
+
+    @Test func danishNamesAreWholeAndLooseWordsLeftOut() async throws {
+        let text = TopicText(
+            title: "Endelig sommer med Holm",
+            body: "I denne uge taler vi med Peter Holm om at bygge både. Bagefter fortæller Peter Holm om havet."
+        )
+        let topics = try await LanguageTopicExtractor().topics(for: text, known: []).topics
+        #expect(topics.contains("Peter Holm"))
+        let keys = topics.map { $0.lowercased() }
+        for word in ["holm", "peter", "endelig", "denne", "fortæller"] { #expect(!keys.contains(word), "\(word)") }
+    }
+
     @Test func feedKeywordsCount() async throws {
         let text = TopicText(title: "Untitled", body: "", keywords: ["Fermentation", "Dill"])
         let found = try await LanguageTopicExtractor().topics(for: text, known: ["dill"])
@@ -163,14 +184,43 @@ struct TopicTaggerTests {
         let key = try #require(try library.episodes(of: show).first?.key)
         let stored = try #require(try library.episodeTopics(keys: [key])[key])
         #expect(stored.source == .language)
-        // Stored under the main extractor's name, so it isn't retried on every run.
-        #expect(stored.tagger == "fake-1")
+        // Not on every run, but the main extractor gets one more try a day later.
         #expect(try await tagger.run(now: now) == 0)
+        let later = now.addingTimeInterval(TopicTagger.retryAfter)
+        #expect(try await tagger.run(now: later) == 1)
+        #expect(try library.episodeTopics(keys: [key])[key]?.tagger == "fake-1")
+        #expect(try await tagger.run(now: later.addingTimeInterval(TopicTagger.retryAfter)) == 0)
+    }
+
+    @Test func theSecondTryUsesTheMainExtractorAgain() async throws {
+        let (library, show) = try library()
+        try await TopicTagger(library: library, extractor: FakeExtractor(fails: true), fallback: FakeFallback()).run(now: now)
+        let later = now.addingTimeInterval(TopicTagger.retryAfter)
+        #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(now: later) == 1)
+        let key = try #require(try library.episodes(of: show).first?.key)
+        #expect(try library.episodeTopics(keys: [key])[key]?.source == .model)
+    }
+
+    @Test func stoppedHalfwayStoresNothing() async throws {
+        let (library, _) = try library()
+        let tagger = TopicTagger(library: library, extractor: CancellingExtractor(), fallback: FakeFallback())
+        let now = now
+        #expect(try await Task { try await tagger.run(now: now) }.value == 0)
+        #expect(try library.allEpisodeTopics().isEmpty)
     }
 
     @Test func stopsAtTheLimit() async throws {
         let (library, _) = try library()
         #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
+    }
+}
+
+/// Cancels the run while it works, as leaving the app does.
+private struct CancellingExtractor: TopicExtractor {
+    let name = "fake-1"
+    func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
+        withUnsafeCurrentTask { $0?.cancel() }
+        throw CancellationError()
     }
 }
 

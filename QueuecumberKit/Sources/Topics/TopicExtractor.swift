@@ -34,21 +34,32 @@ enum TopicNames {
         topic.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    /// Trimmed, without "#", empty ones and repeats; a topic that matches a
-    /// known one takes its spelling. At most `limit`.
-    static func tidy(_ topics: [String], known: [String], limit: Int) -> [String] {
+    /// What's worth showing of `topics`, from any extractor, at most
+    /// `limit`: trimmed and without "#", empty ones and repeats. Out go
+    /// words that say nothing on their own, the show's own name, and a word
+    /// that is part of another topic ("generative" beside "generative AI").
+    /// Half a name becomes the whole one when `names` has it. A topic that
+    /// matches a known one takes its spelling.
+    static func tidy(
+        _ topics: [String], known: [String], limit: Int, names: TextNames? = nil, show: String = ""
+    ) -> [String] {
         let knownByKey = Dictionary(known.map { (key($0), $0) }, uniquingKeysWith: { first, _ in first })
         var seen = Set<String>()
         var result: [String] = []
         for raw in topics {
             var topic = raw.trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
             while topic.hasPrefix("#") { topic.removeFirst() }
-            guard !topic.isEmpty, topic.count <= 40 else { continue }
+            if !topic.contains(" "), let whole = names?.fullName(for: topic) { topic = whole }
             let topicKey = key(topic)
-            guard seen.insert(topicKey).inserted else { continue }
+            guard topic.count >= 2, topic.count <= 40, topic.contains(where: \.isLetter),
+                  !stopwords.contains(topicKey), topicKey != key(show),
+                  seen.insert(topicKey).inserted
+            else { continue }
             result.append(knownByKey[topicKey] ?? topic)
-            if result.count == limit { break }
         }
-        return result
+        // Only words in lower case: "AI" and "Google" stand on their own.
+        let phraseWords = Set(result.filter { $0.contains(" ") }.flatMap { key($0).split(separator: " ").map(String.init) })
+        result.removeAll { $0 == $0.lowercased() && phraseWords.contains($0) }
+        return Array(result.prefix(limit))
     }
 }

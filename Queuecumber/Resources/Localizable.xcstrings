@@ -771,6 +771,26 @@
         }
       }
     },
+    "In One Episode" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I én episode"
+          }
+        }
+      }
+    },
+    "In Several Episodes" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I flere episoder"
+          }
+        }
+      }
+    },
     "Language analysis" : {
       "localizations" : {
         "da" : {
@@ -927,6 +947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Emnerne i de episoder, du afspiller, kommer frem her."
+          }
+        }
+      }
+    },
+    "Topics that come up in at least two episodes you've played show up here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emner, der går igen i mindst to episoder, du har afspillet, kommer frem her."
           }
         }
       }
