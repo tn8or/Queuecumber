@@ -81,6 +81,11 @@ class Settings(context: Context) {
         get() = prefs.getLong(DRIVE_LAST_SYNC, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
         set(value) = prefs.edit { putLong(DRIVE_LAST_SYNC, value?.toEpochMilli() ?: 0) }
 
+    /** When the app last asked for a rating (ReviewPrompt). */
+    var reviewLastAsked: Instant?
+        get() = prefs.getLong(REVIEW_LAST_ASKED, 0).takeIf { it > 0 }?.let(Instant::ofEpochMilli)
+        set(value) = prefs.edit { putLong(REVIEW_LAST_ASKED, value?.toEpochMilli() ?: 0) }
+
     companion object {
         /** The choices the iOS app offers (SettingsSections.swift). */
         val skipChoices = listOf(10, 15, 30, 45, 60)
@@ -98,6 +103,7 @@ class Settings(context: Context) {
         private const val KEEP_MANUAL_DAYS = "downloads.keepManualDays"
         private const val SEARCH_PROVIDER = "search.provider"
         private const val DRIVE_ENABLED = "drive.enabled"
+        private const val REVIEW_LAST_ASKED = "review.lastAsked"
         private const val DRIVE_SHARE_QUEUE = "drive.shareQueue"
         private const val DRIVE_PROBLEM = "drive.problem"
         private const val DRIVE_LAST_SYNC = "drive.lastSync"

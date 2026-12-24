@@ -107,6 +107,8 @@ dependencies {
     // (datatransport) among its dependencies.
     implementation(libs.play.services.auth)
     implementation(libs.play.services.blockstore)
+    // The Play Store's own rating prompt. No datatransport/Firelog (NoUsageLoggingTest).
+    implementation(libs.play.review)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
