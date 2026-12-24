@@ -256,6 +256,14 @@ class TopicTaggerTest {
         assertEquals(listOf(emptyList<String>()), fake.knownSeen)
     }
 
+    @Test fun knownTopicsAreConfirmedOnesByUseThenTheRest() {
+        val known = TopicTagger.knownTopics(
+            confirmed = listOf("From elsewhere", "Rare", "COMMON", "Older from elsewhere"),
+            common = listOf("Common", "Once", "rare", "Twice"),
+        )
+        assertEquals(listOf("COMMON", "Rare", "From elsewhere", "Older from elsewhere", "Once", "Twice"), known)
+    }
+
     @Test fun otherDevicesTopicsAreKnown() {
         val (library, show) = library()
         library.applyRemote(SyncPayload.Topic(SyncedTopic("t", "TOPIC of one")), now)

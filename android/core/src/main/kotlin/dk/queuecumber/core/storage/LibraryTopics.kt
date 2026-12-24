@@ -143,8 +143,10 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
     if (limit != null) sorted.take(limit) else sorted
 }
 
-/** The names of confirmed topics, this device's and the others', for the taggers to use again. */
-fun Library.confirmedTopicNames(): List<String> = database.read { db -> ConfirmedTopic.fetchAll(db).map { it.name } }
+/** The names of confirmed topics, this device's and the others', newest first, for the taggers to use again. */
+fun Library.confirmedTopicNames(): List<String> = database.read { db ->
+    db.query("SELECT name FROM confirmedTopic ORDER BY confirmedAt DESC, id") { it.text("name") }
+}
 
 /**
  * Brings the stored confirmed topics, which sync, in line with this
