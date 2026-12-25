@@ -111,6 +111,7 @@
     <string name="topics_wait_power_saver">Fortsætter, når batterisparefunktion er slået fra.</string>
     <string name="find_topics_again">Find emner igen</string>
     <string name="topics_footer">Emner findes ud fra hver episodes titel og shownoter på denne enhed, mens appen er åben. Der bruges ikke lyd. Med synkronisering slået til deles kun navnene på emner fra mindst to episoder, du har afspillet, og de er krypteret.</string>
+    <string name="topics_footer_charging">Emner findes ud fra hver episodes titel og shownoter på denne enhed, mens appen er åben eller enheden oplader. Der bruges ikke lyd. Med synkronisering slået til deles kun navnene på emner fra mindst to episoder, du har afspillet, og de er krypteret.</string>
     <string name="about">Om</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privatlivspolitik</string>

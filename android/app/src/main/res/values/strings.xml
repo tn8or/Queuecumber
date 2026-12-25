@@ -113,6 +113,7 @@
     <string name="topics_wait_power_saver">Goes on when Battery Saver is off.</string>
     <string name="find_topics_again">Find Topics Again</string>
     <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you\'ve played are shared, and they\'re encrypted.</string>
+    <string name="topics_footer_charging">Topics come from each episode\'s title and show notes, found on this device while the app is open or the device is charging. No audio is used. With sync on, only the names of topics from at least two episodes you\'ve played are shared, and they\'re encrypted.</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privacy policy</string>

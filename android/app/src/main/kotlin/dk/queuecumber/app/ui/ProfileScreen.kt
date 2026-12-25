@@ -299,7 +299,8 @@ private fun LazyListScope.settingsSections(model: AppModel) {
             modifier = Modifier.testTag("findTopicsAgain").clickableRow { model.retagTopics() },
             headlineContent = { Text(stringResource(R.string.find_topics_again), color = MaterialTheme.colorScheme.primary) },
         )
-        Footnote(stringResource(R.string.topics_footer))
+        // Gemini Nano runs only while the app is open; word analysis also while charging.
+        Footnote(stringResource(if (model.topicsFromModel) R.string.topics_footer else R.string.topics_footer_charging))
     }
 
     header(R.string.about)
