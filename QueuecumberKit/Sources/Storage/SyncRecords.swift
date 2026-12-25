@@ -12,12 +12,14 @@ public enum SyncRecordType: String, CaseIterable, Codable, Sendable {
     case listeningEvent
     /// The queue of devices set to share it, as one record.
     case sharedQueue
+    /// A topic of several episodes you've played: only its name.
+    case confirmedTopic
 
     /// The record ID of the shared queue; there is only one.
     public static let sharedQueueID = "queue"
 }
 
-/// A record waiting to be sent to iCloud.
+/// A record waiting to be sent to the other devices.
 public struct SyncChange: Codable, Equatable, Hashable, Sendable, FetchableRecord, PersistableRecord {
     public static let databaseTableName = "syncChange"
 
@@ -104,12 +106,25 @@ public struct SyncedQueueEntry: Codable, Equatable, Sendable {
     }
 }
 
+/// A confirmed topic as it syncs: its name, not which episodes have it.
+public struct SyncedTopic: Codable, Equatable, Sendable {
+    /// See `Keys.topicID`.
+    public var id: String
+    public var name: String
+
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
 /// The contents of one synced record.
 public enum SyncPayload: Equatable, Sendable {
     case podcast(SyncedShow)
     case playState(PlayState)
     case listeningEvent(ListeningEvent)
     case sharedQueue([SyncedQueueEntry])
+    case confirmedTopic(SyncedTopic)
 
     public var recordType: SyncRecordType {
         switch self {
@@ -117,6 +132,7 @@ public enum SyncPayload: Equatable, Sendable {
         case .playState: .playState
         case .listeningEvent: .listeningEvent
         case .sharedQueue: .sharedQueue
+        case .confirmedTopic: .confirmedTopic
         }
     }
 
@@ -126,6 +142,23 @@ public enum SyncPayload: Equatable, Sendable {
         case let .playState(state): state.episodeKey
         case let .listeningEvent(event): event.id
         case .sharedQueue: SyncRecordType.sharedQueueID
+        case let .confirmedTopic(topic): topic.id
         }
+    }
+}
+
+/// A record as a group's devices exchange it: its contents, or nil when it
+/// was deleted, and when that happened. The later one wins.
+public struct VersionedRecord: Equatable, Sendable {
+    public var type: SyncRecordType
+    public var id: String
+    public var changedAt: Date
+    public var payload: SyncPayload?
+
+    public init(type: SyncRecordType, id: String, changedAt: Date, payload: SyncPayload?) {
+        self.type = type
+        self.id = id
+        self.changedAt = changedAt
+        self.payload = payload
     }
 }

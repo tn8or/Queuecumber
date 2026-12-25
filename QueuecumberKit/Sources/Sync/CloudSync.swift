@@ -97,6 +97,35 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         let observation = library.observeSyncChanges { [weak self] in self?.requestSchedule() }
         state.withLock { $0.observation = observation }
         schedulePending()
+        Task { [weak self] in await self?.fetchMissedTopics() }
+    }
+
+    /// Fetches the confirmed topics other devices sent while this one ran
+    /// a version that skipped them; the engine doesn't fetch those again.
+    /// Once, after that update; tried again at the next start if it fails.
+    private func fetchMissedTopics() async {
+        guard (try? library.syncValue(Library.missedTopicsKey)) != nil else { return }
+        do {
+            var token: CKServerChangeToken?
+            var more = true
+            var changed = false
+            while more {
+                let page = try await container.privateCloudDatabase.recordZoneChanges(
+                    inZoneWith: CloudRecords.zoneID, since: token
+                )
+                guard state.withLock({ !$0.stopped }) else { return }
+                for case let .success(modification) in page.modificationResultsByID.values
+                where CloudRecords.parse(modification.record.recordID)?.type == .confirmedTopic {
+                    changed = apply(modification.record) || changed
+                }
+                token = page.changeToken
+                more = page.moreComing
+            }
+            try library.setSyncValue(nil, for: Library.missedTopicsKey)
+            if changed { onRemoteChange() }
+        } catch {
+            log.notice("Couldn't fetch topics from iCloud yet: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// Stops syncing. What's on the device stays.

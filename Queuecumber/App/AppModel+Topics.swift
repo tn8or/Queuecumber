@@ -23,6 +23,7 @@ extension AppModel {
     /// background: no churning through text while the phone is in a pocket.
     func tagTopics() {
         guard topicTagging == nil, UIApplication.shared.applicationState == .active else { return }
+        let library = library
         let tagger = TopicTagger(library: library)
         let batch = Self.taggingBatch, batches = Self.taggingBatches
         topicTagging = Task { [weak self] in
@@ -30,7 +31,10 @@ extension AppModel {
                 // Off the main thread: the model takes a moment per episode.
                 // A detached task doesn't inherit cancellation, so pass it on.
                 let work = Task.detached(priority: .utility) {
-                    (try? await tagger.run(limit: batch)) ?? 0
+                    guard let tagged = try? await tagger.run(limit: batch) else { return 0 }
+                    // Every episode has its topics now, so what recurs is known.
+                    if tagged < batch, !Task.isCancelled { try? library.updateConfirmedTopics() }
+                    return tagged
                 }
                 let tagged = await withTaskCancellationHandler {
                     await work.value
@@ -120,8 +124,8 @@ extension AppModel {
             : String(localized: "Language analysis")
     }
 
-    /// Topics of episodes you've played, most recently heard first, for
-    /// the Profile tab. Found on this device and never synced.
+    /// Topics of episodes you've played, most recently heard first, then
+    /// those only your other devices know, for the Profile tab.
     func heardTopics() -> [HeardTopic] {
         _ = revision
         return (try? library.heardTopics()) ?? []

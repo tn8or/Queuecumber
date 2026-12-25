@@ -72,7 +72,7 @@ struct AddShowView: View {
                         .lineLimit(1...8)
                         .accessibilityIdentifier("addShow.address")
                 } footer: {
-                    Text("Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud.")
+                    Text("Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on your own devices, and sync encrypts it.")
                 }
 
                 Section {

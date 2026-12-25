@@ -102,4 +102,29 @@ final class TVUITests: XCTestCase {
         remote.press(.menu)
         check(first.waitForExistence(timeout: 10), "Menu didn't go back to Up Next")
     }
+
+    func testProfileShowsACodeForThePhone() {
+        app.launch()
+        check(episodeRow(0).waitForExistence(timeout: 15), "Up Next has no episodes")
+
+        let tab = app.tabBars.buttons["Profile"]
+        check(
+            focus(tab, pressing: .right, limit: 6) || focus(tab, pressing: .up, limit: 4) || focus(tab, pressing: .right, limit: 6),
+            "Couldn't reach the Profile tab"
+        )
+        let connect = app.descendants(matching: .any)["tvSync.connect"].firstMatch
+        let cell = app.cells.containing(.any, identifier: "tvSync.connect").firstMatch
+        for _ in 0..<15 where !((connect.exists && connect.hasFocus) || (cell.exists && cell.hasFocus)) { remote.press(.down) }
+        check((connect.exists && connect.hasFocus) || (cell.exists && cell.hasFocus), "Couldn't reach Connect to Your Phone")
+        screenshot("sync-between-devices")
+        remote.press(.select)
+
+        let code = app.descendants(matching: .any)["QR code for your phone to scan"].firstMatch
+        check(code.waitForExistence(timeout: 10), "No code for the phone")
+        check(app.staticTexts["Waiting for your phone…"].exists, "Not waiting for the phone")
+        screenshot("connect-to-your-phone")
+
+        remote.press(.menu)
+        check(cell.waitForExistence(timeout: 10) || connect.exists, "Menu didn't go back to Profile")
+    }
 }

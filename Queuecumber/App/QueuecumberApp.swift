@@ -27,6 +27,7 @@ struct QueuecumberApp: App {
             if phase == .background {
                 Self.scheduleRefresh()
                 model.stopTaggingTopics()
+                model.syncGroupBeforeSuspension()
             }
             if phase == .active {
                 Task { await model.syncNow() }

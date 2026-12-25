@@ -8,6 +8,8 @@ import Foundation
 import Refresh
 import Search
 import Storage
+import Sync
+import Synchronization
 import Topics
 
 /// A fixed library for UI tests: launched with `-UITestSeed`, the app uses
@@ -80,9 +82,41 @@ enum UITestSeed {
             search: StubSearch(),
             previewFeeds: StubPreviewFeeds(),
             downloadsEnabled: false,
-            syncAllowed: false
+            syncAllowed: false,
+            groupSyncer: GroupSyncer(library: library, secrets: StubSecretStore(), pairings: StubPairings()) { [folder = StubSyncFolder()] _ in folder }
         )
     }
+}
+
+/// The sync server's part, in memory.
+actor StubSyncFolder: RemoteFolder {
+    private var files: [(name: String, data: Data)] = []
+
+    func list() -> [String] { files.map(\.name) }
+
+    func read(_ name: String) throws -> Data {
+        guard let file = files.first(where: { $0.name == name }) else { throw GroupSyncError.fileMissing(name) }
+        return file.data
+    }
+
+    func create(_ name: String, _ data: Data) { files.append((name, data)) }
+    func delete(_ name: String) { files.removeAll { $0.name == name } }
+    func deleteEverything() { files = [] }
+}
+
+/// Where nobody ever answers a waiting Apple TV.
+struct StubPairings: PairingServer {
+    func leave(_ message: Data, for id: String) {}
+    func message(for id: String) -> Data? { nil }
+}
+
+/// Keeps the group's secret in memory, away from the simulator's keychain.
+final class StubSecretStore: SecretStore {
+    private let secret = Mutex<SyncSecret?>(nil)
+
+    func load() -> SyncSecret? { secret.withLock { $0 } }
+    func save(_ secret: SyncSecret) { self.secret.withLock { $0 = secret } }
+    func delete() { secret.withLock { $0 = nil } }
 }
 
 /// Serves the test artwork from the app bundle instead of the network.

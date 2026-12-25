@@ -5,8 +5,8 @@
 import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { groups, network } from "../src/index";
-import { INLINE_FILE_BYTES, MAX_FILE_BYTES, MAX_GROUP_BYTES, UNUSED_AFTER_MS } from "../src/limits";
+import { groups, network, pairings } from "../src/index";
+import { INLINE_FILE_BYTES, MAX_FILE_BYTES, MAX_GROUP_BYTES, MAX_PAIRING_BYTES, PAIRING_MS, UNUSED_AFTER_MS } from "../src/limits";
 
 const MARKER = "k-11111111-1111-4111-8111-111111111111.qcsync";
 const change = (seq: number) => `c-22222222-2222-4222-8222-222222222222-${String(seq).padStart(12, "0")}.qcsync`;
@@ -237,5 +237,64 @@ describe("limits", () => {
     expect(from("2001:db8:1:2:3:4:5:6")).toBe("2001:db8:1:2");
     expect(from("2001:db8:1:2::9")).toBe("2001:db8:1:2");
     expect(from("2001:db8::9")).toBe("2001:db8:0:0");
+  });
+});
+
+describe("pairing", () => {
+  const box = () => hex(crypto.getRandomValues(new Uint8Array(32)));
+  const send = (method: string, id: string, body?: Uint8Array, address = `test-${crypto.randomUUID()}`) =>
+    exports.default.fetch(
+      new Request(`https://sync.test/v1/pairings/${id}`, { method, body, headers: { "CF-Connecting-IP": address } }),
+    );
+
+  it("hands a message on to the waiting device", async () => {
+    const id = box();
+    expect((await send("GET", id)).status).toBe(404);
+    expect((await send("PUT", id, bytes(1, 2, 255))).status).toBe(201);
+    const read = await send("GET", id);
+    expect(new Uint8Array(await read.arrayBuffer())).toEqual(bytes(1, 2, 255));
+    expect(read.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("keeps the first message", async () => {
+    const id = box();
+    await send("PUT", id, bytes(1));
+    expect((await send("PUT", id, bytes(1))).status).toBe(200);
+    expect((await send("PUT", id, bytes(2))).status).toBe(409);
+    expect(new Uint8Array(await (await send("GET", id)).arrayBuffer())).toEqual(bytes(1));
+  });
+
+  it("deletes the message after ten minutes", async () => {
+    const id = box();
+    await send("PUT", id, bytes(1));
+    const stub = pairings(env).getByName(id);
+    const due = await runInDurableObject(stub, (_, state) => state.storage.getAlarm());
+    expect(due! - Date.now()).toBeGreaterThan(PAIRING_MS - 60_000);
+    expect(due! - Date.now()).toBeLessThanOrEqual(PAIRING_MS);
+    expect(await runDurableObjectAlarm(stub)).toBe(true);
+    expect((await send("GET", id)).status).toBe(404);
+    expect(await runInDurableObject(stub, async (_, state) => (await state.storage.list()).size)).toBe(0);
+  });
+
+  it("leaves no trace of a question about nothing", async () => {
+    const id = box();
+    await send("GET", id);
+    const stub = pairings(env).getByName(id);
+    expect(await runInDurableObject(stub, async (_, state) => [(await state.storage.list()).size, await state.storage.getAlarm()])).toEqual([0, null]);
+  });
+
+  it("refuses what isn't a pairing", async () => {
+    expect((await send("GET", "abc")).status).toBe(400);
+    expect((await send("PUT", box(), new Uint8Array(0))).status).toBe(400);
+    expect((await send("PUT", box(), new Uint8Array(MAX_PAIRING_BYTES + 1))).status).toBe(413);
+    expect((await send("DELETE", box())).status).toBe(405);
+  });
+
+  it("limits new pairings from one network", async () => {
+    const address = `test-${crypto.randomUUID()}`;
+    const statuses = [];
+    for (let i = 0; i < 11; i++) statuses.push((await send("PUT", box(), bytes(1), address)).status);
+    expect(statuses.slice(0, 10)).toEqual(Array(10).fill(201));
+    expect(statuses[10]).toBe(429);
   });
 });

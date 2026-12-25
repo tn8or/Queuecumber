@@ -18,6 +18,12 @@ public enum Keys {
         "\(podcastKey):\(sha256Hex(guid))"
     }
 
+    /// SHA-256 of "topic:" and the topic, trimmed and in lower case, so
+    /// every device gives a topic the same id.
+    public static func topicID(_ topic: String) -> String {
+        sha256Hex("topic:" + topic.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
+    }
+
     static func sha256Hex(_ string: String) -> String {
         SHA256.hash(data: Data(string.utf8))
             .map { String(format: "%02x", $0) }

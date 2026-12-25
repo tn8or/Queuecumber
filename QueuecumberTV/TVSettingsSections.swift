@@ -18,6 +18,10 @@ struct TVSettingsSections: View {
         @Bindable var model = model
         Section {
             Toggle("Sync with iCloud", isOn: $model.syncSettings.enabled)
+                .disabled(model.groupSync.enabled || model.groupSyncWorking)
+            if model.groupSync.enabled {
+                Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
+            }
             if model.syncSettings.enabled {
                 Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
                 if let note = accountNote {
@@ -35,6 +39,8 @@ struct TVSettingsSections: View {
         .task(id: model.syncSettings.enabled) {
             accountStatus = await model.cloudSync?.accountStatus()
         }
+
+        TVGroupSyncSection()
 
         Section("Playback") {
             Picker("Skip back", selection: $model.playbackSettings.skipBack) {

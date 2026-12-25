@@ -5,7 +5,7 @@
 import Foundation
 import GRDB
 
-/// What the iCloud sync reads and writes. The sync itself lives in the app;
+/// What sync reads and writes. The sync itself (iCloud's or a group's) lives in `Sync`;
 /// this side keeps track of what changed and applies what came in.
 extension Library {
     // MARK: Sending
@@ -63,6 +63,9 @@ extension Library {
             for row in try Row.fetchAll(db, sql: "SELECT id, at FROM listeningEvent") {
                 try Self.note(db, .listeningEvent, row["id"], at: row["at"])
             }
+            for row in try Row.fetchAll(db, sql: "SELECT id, confirmedAt FROM confirmedTopic") {
+                try Self.note(db, .confirmedTopic, row["id"], at: row["confirmedAt"])
+            }
             if try QueueEntry.fetchCount(db) > 0 {
                 try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: origin)
             }
@@ -85,27 +88,7 @@ extension Library {
     @discardableResult
     public func applyRemote(_ payload: SyncPayload, changedAt: Date) throws -> Bool {
         try db.write { db in
-            let pending = try Self.pending(db, payload.recordType, payload.recordID)
-            if let pending, pending.changedAt > changedAt {
-                return false
-            }
-            var mergedLocalEdits = false
-            try Self.asRemote(db) {
-                switch payload {
-                case let .podcast(show): try Self.apply(db, show)
-                case let .playState(state): try state.save(db)
-                case let .listeningEvent(event): try event.insert(db, onConflict: .ignore)
-                case let .sharedQueue(entries):
-                    mergedLocalEdits = try Self.apply(db, entries, keepingLocalManual: pending != nil)
-                }
-            }
-            if mergedLocalEdits {
-                // The merged queue differs from what came in, so it goes back out.
-                try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: Date())
-            } else {
-                try Self.forget(db, payload.recordType, payload.recordID)
-            }
-            return true
+            try Self.applyRemote(db, payload, changedAt: changedAt)
         }
     }
 
@@ -114,30 +97,70 @@ extension Library {
     @discardableResult
     public func applyRemoteDeletion(_ type: SyncRecordType, _ recordID: String) throws -> Bool {
         try db.write { db in
-            if try Self.pending(db, type, recordID) != nil { return false }
-            try Self.asRemote(db) {
-                switch type {
-                case .podcast:
-                    // Shows are never deleted, only left; do the same here so
-                    // the downloads are cleaned up by the usual rules.
-                    try db.execute(
-                        sql: "UPDATE podcast SET unsubscribedAt = COALESCE(unsubscribedAt, ?) WHERE key = ?",
-                        arguments: [Date(), recordID]
-                    )
-                case .playState:
-                    _ = try PlayState.deleteOne(db, key: recordID)
-                case .listeningEvent:
-                    _ = try ListeningEvent.deleteOne(db, key: recordID)
-                case .sharedQueue:
-                    // Another device stopped sharing; this one keeps its queue.
-                    break
-                }
+            try Self.applyRemoteDeletion(db, type, recordID)
+        }
+    }
+
+    /// Applies a record a group's device sent (nil: it was deleted), if
+    /// it's newer than the version of it this device last applied or sent:
+    /// files read out of order can't undo a later change. iCloud keeps
+    /// versions itself; a group's server can't read any. Returns whether it
+    /// was applied.
+    public func applyIfNewer(_ type: SyncRecordType, _ recordID: String, changedAt: Date, payload: SyncPayload?) throws -> Bool {
+        try db.write { db in
+            if let known = try Self.version(db, type, recordID), known >= Self.version(changedAt) { return false }
+            let applied = if let payload {
+                try Self.applyRemote(db, payload, changedAt: changedAt)
+            } else {
+                try Self.applyRemoteDeletion(db, type, recordID)
             }
-            try db.execute(
-                sql: "DELETE FROM syncRecord WHERE recordType = ? AND recordID = ?",
-                arguments: [type, recordID]
-            )
-            return true
+            if applied { try Self.setVersion(db, type, recordID, Self.version(changedAt)) }
+            return applied
+        }
+    }
+
+    /// Forgets changes a group's file carried, and remembers their
+    /// versions, so older copies from other devices are ignored.
+    public func markSentToGroup(_ changes: [SyncChange]) throws {
+        try db.write { db in
+            for change in changes {
+                try db.execute(
+                    sql: "DELETE FROM syncChange WHERE recordType = ? AND recordID = ? AND seq = ?",
+                    arguments: [change.recordType, change.recordID, change.seq]
+                )
+                let version = Self.version(change.changedAt)
+                if let known = try Self.version(db, change.recordType, change.recordID), known >= version { continue }
+                try Self.setVersion(db, change.recordType, change.recordID, version)
+            }
+        }
+    }
+
+    /// Every record as it is here with its version, and what was deleted
+    /// (without a payload), for a full copy to a group.
+    public func everythingForGroup() throws -> [VersionedRecord] {
+        try db.read { db in
+            var versions: [SyncRecordType: [String: Date]] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT * FROM syncRecord") {
+                guard let type = SyncRecordType(rawValue: row["recordType"]), let version = Self.version(row["systemFields"] as Data) else { continue }
+                versions[type, default: [:]][row["recordID"]] = Date(timeIntervalSince1970: Double(version) / 1000)
+            }
+            var payloads: [SyncPayload] = try Podcast.fetchAll(db).map { .podcast(SyncedShow($0)) }
+            payloads += try PlayState.fetchAll(db).map { .playState($0) }
+            payloads += try ListeningEvent.order(Column("at")).fetchAll(db).map { .listeningEvent($0) }
+            payloads += try ConfirmedTopic.fetchAll(db).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
+            if try QueueEntry.fetchCount(db) > 0, let queue = try Self.payload(db, .sharedQueue, SyncRecordType.sharedQueueID) {
+                payloads.append(queue)
+            }
+            let records = payloads.map { payload in
+                VersionedRecord(
+                    type: payload.recordType, id: payload.recordID,
+                    changedAt: versions[payload.recordType]?.removeValue(forKey: payload.recordID) ?? Date(timeIntervalSince1970: 0),
+                    payload: payload
+                )
+            }
+            return records + versions.flatMap { type, ids in
+                ids.map { VersionedRecord(type: type, id: $0.key, changedAt: $0.value, payload: nil) }
+            }
         }
     }
 
@@ -193,8 +216,8 @@ extension Library {
         }
     }
 
-    /// Forgets everything iCloud told this device, for when the iCloud
-    /// account changes or its data was deleted. What's on the device stays,
+    /// Forgets everything sync told this device, for when the iCloud account
+    /// or the group changes or its data was deleted. What's on the device stays,
     /// and is queued to be sent again.
     public func resetSync() throws {
         try db.write { db in
@@ -208,6 +231,94 @@ extension Library {
 // MARK: Helpers
 
 extension Library {
+    static func applyRemote(_ db: Database, _ payload: SyncPayload, changedAt: Date) throws -> Bool {
+        let pending = try pending(db, payload.recordType, payload.recordID)
+        if let pending, pending.changedAt > changedAt {
+            return false
+        }
+        var mergedLocalEdits = false
+        try asRemote(db) {
+            switch payload {
+            case let .podcast(show): try apply(db, show)
+            case let .playState(state): try state.save(db)
+            case let .listeningEvent(event): try event.insert(db, onConflict: .ignore)
+            case let .sharedQueue(entries):
+                mergedLocalEdits = try apply(db, entries, keepingLocalManual: pending != nil)
+            case let .confirmedTopic(topic):
+                var row = try ConfirmedTopic.fetchOne(db, key: topic.id)
+                    ?? ConfirmedTopic(id: topic.id, name: topic.name, confirmedAt: changedAt, here: false)
+                row.name = topic.name
+                try row.save(db)
+            }
+        }
+        if mergedLocalEdits {
+            // The merged queue differs from what came in, so it goes back out.
+            try note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: Date())
+        } else {
+            try forget(db, payload.recordType, payload.recordID)
+        }
+        return true
+    }
+
+    static func applyRemoteDeletion(_ db: Database, _ type: SyncRecordType, _ recordID: String) throws -> Bool {
+        if try pending(db, type, recordID) != nil { return false }
+        try asRemote(db) {
+            switch type {
+            case .podcast:
+                // Shows are never deleted, only left; do the same here so
+                // the downloads are cleaned up by the usual rules.
+                try db.execute(
+                    sql: "UPDATE podcast SET unsubscribedAt = COALESCE(unsubscribedAt, ?) WHERE key = ?",
+                    arguments: [Date(), recordID]
+                )
+            case .playState:
+                _ = try PlayState.deleteOne(db, key: recordID)
+            case .listeningEvent:
+                _ = try ListeningEvent.deleteOne(db, key: recordID)
+            case .sharedQueue:
+                // Another device stopped sharing; this one keeps its queue.
+                break
+            case .confirmedTopic:
+                // If this device's history confirms it too, the next
+                // `updateConfirmedTopics` puts it back.
+                _ = try ConfirmedTopic.deleteOne(db, key: recordID)
+            }
+        }
+        try db.execute(
+            sql: "DELETE FROM syncRecord WHERE recordType = ? AND recordID = ?",
+            arguments: [type, recordID]
+        )
+        return true
+    }
+
+    // In a group, `syncRecord.systemFields` holds a record's version: when
+    // it was changed, in milliseconds since 1970, as text. Joining a group
+    // starts from an empty table, so CloudKit's fields are never read as one.
+
+    static func version(_ date: Date) -> Int64 {
+        Int64((date.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    private static func version(_ data: Data) -> Int64? {
+        Int64(String(decoding: data, as: UTF8.self))
+    }
+
+    private static func version(_ db: Database, _ type: SyncRecordType, _ recordID: String) throws -> Int64? {
+        try Data.fetchOne(
+            db, sql: "SELECT systemFields FROM syncRecord WHERE recordType = ? AND recordID = ?", arguments: [type, recordID]
+        ).flatMap(version)
+    }
+
+    private static func setVersion(_ db: Database, _ type: SyncRecordType, _ recordID: String, _ version: Int64) throws {
+        try db.execute(
+            sql: """
+            INSERT INTO syncRecord (recordType, recordID, systemFields) VALUES (?, ?, ?)
+            ON CONFLICT (recordType, recordID) DO UPDATE SET systemFields = excluded.systemFields
+            """,
+            arguments: [type, recordID, Data(String(version).utf8)]
+        )
+    }
+
     static func pending(_ db: Database, _ type: SyncRecordType, _ recordID: String) throws -> SyncChange? {
         try SyncChange.fetchOne(db, key: ["recordType": type.rawValue, "recordID": recordID])
     }
@@ -252,6 +363,8 @@ extension Library {
         case .sharedQueue:
             let entries = try QueueEntry.order(Column("position")).fetchAll(db)
             return .sharedQueue(entries.map { SyncedQueueEntry(episodeKey: $0.episodeKey, origin: $0.origin, pinned: $0.pinned) })
+        case .confirmedTopic:
+            return try ConfirmedTopic.fetchOne(db, key: recordID).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
         }
     }
 
