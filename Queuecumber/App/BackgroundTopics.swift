@@ -21,19 +21,20 @@ enum BackgroundTopics {
         }
     }
 
-    /// Asks for a run once the device charges, replacing an earlier request.
-    static func schedule(after delay: TimeInterval = soon) {
+    /// Asks for a run once the device charges, replacing an earlier request:
+    /// soon while episodes are waiting for topics, later when none are.
+    static func schedule(finished: Bool) {
         guard !UITestSeed.isActive, !ScreenshotSeed.isActive else { return }
         let request = BGProcessingTaskRequest(identifier: identifier)
         request.requiresExternalPower = true
-        request.earliestBeginDate = Date(timeIntervalSinceNow: delay)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: finished ? later : soon)
         try? BGTaskScheduler.shared.submit(request)
     }
 
     private static func run(_ task: BGTask) {
         let work = Task {
             let finished = await AppModel.current?.tagTopicsInBackground() ?? false
-            schedule(after: finished ? later : soon)
+            schedule(finished: finished)
             task.setTaskCompleted(success: finished)
         }
         // Not on the main actor: iOS doesn't say where it calls this.
