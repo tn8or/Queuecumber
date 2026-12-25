@@ -133,6 +133,26 @@ class HeardTopicsTest {
         assertEquals(listOf(Keys.topicId("Brine")), f.pendingTopics())
     }
 
+    /** The shared rules for episodes in parts (shared-tests/topics/parts.json). */
+    @Test fun partsOfAnEpisode() {
+        val shared = Shared.json("topics/parts.json").obj
+        for (item in shared.getValue("markers").arr.map { it.obj }) {
+            assertEquals(item.str("topic"), item.bool("marker"), EpisodeParts.isMarker(item.str("topic")!!))
+        }
+        for (item in shared.getValue("titles").arr.map { it.obj }) {
+            val titles = item.getValue("titles").arr.map { it.strOrNull()!! }
+            val episodes = item.getValue("episodes").doubleOrNull()!!.toInt()
+            assertEquals(titles.toString(), episodes, titles.map(EpisodeParts::title).toSet().size)
+            val f = fixture(titles)
+            for (key in f.keys) {
+                f.tag(key, listOf("Boats", "pt1"))
+                f.played(key, ListeningEventKind.Started)
+            }
+            assertEquals(listOf("Boats"), f.library.heardTopics().map { it.topic })
+            assertEquals(titles.toString(), listOf(episodes), f.library.heardTopics().map { it.episodeCount })
+        }
+    }
+
     @Test fun skippingOrRemovingDoesNotCountAsHeard() {
         val f = fixture()
         f.tag(f.keys[0], listOf("Brine"))

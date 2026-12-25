@@ -72,4 +72,17 @@ final class GroupSyncUITests: XCTestCase {
         app.buttons["groupSync.useCode"].tap()
         expect(connect, "The code didn't bring the device back")
     }
+
+    /// Opening the app gets what the other devices did meanwhile.
+    func testSyncsWhenTheAppOpens() {
+        app.terminate()
+        app.launchArguments.append("-UITestInGroup")
+        app.launch()
+
+        app.tab("Profile").tap()
+        let shown = app.scrolledTo(status)
+        expect(shown, "Not in a group")
+        let synced = expectation(for: NSPredicate(format: "label BEGINSWITH 'Synced'"), evaluatedWith: shown)
+        if XCTWaiter().wait(for: [synced], timeout: 20) != .completed { XCTFail(shown.label) }
+    }
 }

@@ -22,6 +22,11 @@ struct QueuecumberApp: App {
                 .tint(accent.color)
                 .onAppear { accent.applyToWindows() }
                 .onChange(of: accent) { _, choice in choice.applyToWindows() }
+                // At launch too, when the scene phase can turn active before
+                // the app does, or not change at all.
+                .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+                    model.tagTopics()
+                }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {

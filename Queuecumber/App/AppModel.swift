@@ -13,6 +13,7 @@ import Refresh
 import Search
 import Storage
 import Sync
+import Topics
 import UIKit
 
 /// The app's state: the library, the player and the queue on screen.
@@ -110,6 +111,8 @@ final class AppModel {
     private(set) var onWiFi = true
     /// Running while episode topics are being found (AppModel+Topics.swift).
     @ObservationIgnored var topicTagging: Task<Void, Never>?
+    /// How many episodes have been through it; nil until first counted.
+    var topicProgress: TopicProgress?
     /// A pending rebuild of the Topics and Suggestions lists.
     @ObservationIgnored var listsReload: Task<Void, Never>?
     /// "Find Topics Again" was tapped during a run: it starts over when the run ends.

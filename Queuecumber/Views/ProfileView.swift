@@ -33,9 +33,8 @@ struct ProfileView: View {
                     NavigationLink {
                         AllTopicsView()
                     } label: {
-                        Text("All Topics")
+                        LabeledContent("All Topics", value: heard.count, format: .number)
                     }
-                    .badge(heard.count)
                     .accessibilityIdentifier("profile.allTopics")
                 }
             } header: {
@@ -84,15 +83,17 @@ private struct HeardTopicLink: View {
         NavigationLink {
             TopicView(topic: heard.topic)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
+            // Not a badge: that showed to the right of the chevron.
+            LabeledContent {
+                // How many episodes you've played with it.
+                if heard.episodeCount > 0 { Text(heard.episodeCount, format: .number) }
+            } label: {
                 Text(heard.topic)
                 Text(heard.lastHeard.map(Self.lastHeard) ?? String(localized: "From your other devices"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
         }
-        // How many episodes you've played with it.
-        .badge(heard.episodeCount)
         .accessibilityIdentifier("topic-\(heard.topic)")
     }
 

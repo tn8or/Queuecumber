@@ -36,7 +36,7 @@ enum TopicNames {
 
     /// What's worth showing of `topics`, from any extractor, at most
     /// `limit`: trimmed and without "#", empty ones and repeats. Out go
-    /// words that say nothing on their own, the show's own name, and a word
+    /// words that say nothing on their own, "pt1" and the like, the show's own name, and a word
     /// that is part of another topic ("generative" beside "generative AI").
     /// Half a name becomes the whole one when `names` has it. A topic that
     /// matches a known one takes its spelling.
@@ -52,7 +52,7 @@ enum TopicNames {
             if !topic.contains(" "), let whole = names?.fullName(for: topic) { topic = whole }
             let topicKey = key(topic)
             guard topic.count >= 2, topic.count <= 40, topic.contains(where: \.isLetter),
-                  !stopwords.contains(topicKey), topicKey != key(show),
+                  !stopwords.contains(topicKey), !EpisodeParts.isMarker(topicKey), topicKey != key(show),
                   seen.insert(topicKey).inserted
             else { continue }
             result.append(knownByKey[topicKey] ?? topic)

@@ -9,6 +9,15 @@ import GRDB
 /// Episode topics (see "Episode topics" in ARCHITECTURE.md): derived on
 /// this device from the feed's text, never synced.
 extension Library {
+    /// Every episode you've played: Your Topics reads these.
+    public func playedEpisodeKeys() throws -> Set<String> {
+        try db.read { db in
+            try Set(String.fetchAll(
+                db, sql: "SELECT DISTINCT episodeKey FROM listeningEvent WHERE kind IN ('started', 'finished') AND episodeKey IS NOT NULL"
+            ))
+        }
+    }
+
     /// Episodes worth tagging, most useful first: what's in Up Next, then
     /// episodes heard lately (what learning and Your Topics read), then
     /// recent episodes of current shows (the queue's candidates).
@@ -87,6 +96,7 @@ extension Library {
     /// the Profile tab. Read from the listening history and the topics found
     /// on this device, so it's never stored or synced itself. Topics that
     /// differ only in case count as one, spelled as most recently heard.
+    /// The parts of one episode count as one episode (`EpisodeParts`).
     public func heardTopics(limit: Int? = nil) throws -> [HeardTopic] {
         try db.read { db in
             let heard = try Row.fetchAll(
@@ -102,7 +112,15 @@ extension Library {
                 if let key: String = row["episodeKey"], let at: Date = row["lastAt"] { lastHeard[key] = at }
             }
             let records = try EpisodeTopics.fetchAll(db, keys: Array(lastHeard.keys))
+            // Parts of one episode share a name here.
+            var whole: [String: String] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT key, podcastKey, title FROM episode") {
+                let key: String = row["key"]
+                guard lastHeard[key] != nil else { continue }
+                whole[key] = (row["podcastKey"] as String) + "\n" + EpisodeParts.title(row["title"])
+            }
             var byName: [String: HeardTopic] = [:]
+            var counted: [String: Set<String>] = [:]
             // Newest first, so the first spelling met is the latest one.
             let ordered = records.sorted { lastHeard[$0.episodeKey]! > lastHeard[$1.episodeKey]! }
             for record in ordered {
@@ -110,7 +128,9 @@ extension Library {
                 var seen = Set<String>()
                 for topic in record.topics {
                     let name = Self.topicName(topic)
-                    guard !name.isEmpty, seen.insert(name).inserted else { continue }
+                    guard !name.isEmpty, !EpisodeParts.isMarker(name), seen.insert(name).inserted,
+                          counted[name, default: []].insert(whole[record.episodeKey] ?? record.episodeKey).inserted
+                    else { continue }
                     if var known = byName[name] {
                         known.episodeCount += 1
                         byName[name] = known
@@ -126,7 +146,7 @@ extension Library {
             // Confirmed on another device: known here by name only.
             for topic in try ConfirmedTopic.filter(Column("here") == false).fetchAll(db) {
                 let name = Self.topicName(topic.name)
-                guard !name.isEmpty else { continue }
+                guard !name.isEmpty, !EpisodeParts.isMarker(name) else { continue }
                 byName[name, default: HeardTopic(topic: topic.name, lastHeard: nil, episodeCount: 0)].confirmedElsewhere = true
             }
             let sorted = byName.values.sorted {
@@ -143,15 +163,14 @@ extension Library {
     public static let missedTopicsKey = "missedTopics"
 
     /// The names of confirmed topics, this device's and the others', newest
-    /// first, for
-    /// the taggers to use again.
+    /// first, for the taggers to use again.
     public func confirmedTopicNames() throws -> [String] {
         try db.read { db in try ConfirmedTopic.order(Column("confirmedAt").desc, Column("id")).fetchAll(db).map(\.name) }
     }
 
     /// Brings the stored confirmed topics, which sync, in line with this
-    /// device's history. Call it once every episode has its topics: halfway
-    /// through finding them again, topics would seem to be gone. A topic
+    /// device's history. Call it once every episode you've played has its
+    /// topics: halfway through finding them again, topics would seem to be gone. A topic
     /// only another device confirmed is left alone.
     public func updateConfirmedTopics(now: Date = Date()) throws {
         let confirmed = try heardTopics().filter { $0.episodeCount >= HeardTopic.confirmingEpisodes }

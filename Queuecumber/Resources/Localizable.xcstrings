@@ -55,6 +55,16 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld af %2$lld"
+          }
+        }
+      }
+    },
     "%lld seconds" : {
       "localizations" : {
         "da" : {

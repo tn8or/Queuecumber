@@ -41,6 +41,7 @@ import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.refresh.FeedRefresher
 import dk.queuecumber.core.refresh.asSource
 import dk.queuecumber.core.sync.SyncSecret
+import dk.queuecumber.core.topics.TopicProgress
 import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
@@ -169,6 +170,10 @@ class AppModel(private val app: QueuecumberApplication) {
      * they wait, and their rows say so.
      */
     var onWiFi by mutableStateOf(true)
+        private set
+
+    /** How many episodes have been through the tagger; null until first counted (Profile). */
+    var topicProgress by mutableStateOf<TopicProgress?>(null)
         private set
 
     /** True when topics come from the on-device model (Gemini Nano), for Profile. */
@@ -657,15 +662,18 @@ class AppModel(private val app: QueuecumberApplication) {
                 withContext(Dispatchers.IO) { app.checkTopicModel() }
                 val tagger = TopicTagger(library, app.topicExtractor())
                 topicsFromModel = tagger.usesModel
+                topicProgress = withContext(Dispatchers.IO) { runCatching { tagger.progress() }.getOrNull() }
                 for (batch in 0 until TAGGING_BATCHES) {
-                    val tagged = withContext(Dispatchers.IO) {
+                    val (tagged, progress) = withContext(Dispatchers.IO) {
                         val job = coroutineContext[Job]
                         val stopped = { job?.isActive == false }
                         val tagged = runCatching { tagger.run(TAGGING_BATCH, cancelled = stopped) }.getOrDefault(0)
-                        // Every episode has its topics now, so what recurs is known (and synced).
-                        if (tagged < TAGGING_BATCH && !stopped()) runCatching { library.updateConfirmedTopics() }
-                        tagged
+                        val progress = runCatching { tagger.progress() }.getOrNull()
+                        // What recurs is known, and synced, without waiting for the rest.
+                        if (progress?.playedAreTagged == true && !stopped()) runCatching { library.updateConfirmedTopics() }
+                        tagged to progress
                     }
+                    topicProgress = progress
                     if (tagged > 0) reload()
                     if (tagged < TAGGING_BATCH) break
                 }

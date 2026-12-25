@@ -27,20 +27,24 @@ extension AppModel {
         let tagger = TopicTagger(library: library)
         let batch = Self.taggingBatch, batches = Self.taggingBatches
         topicTagging = Task { [weak self] in
+            let start = await Task.detached(priority: .utility) { try? tagger.progress() }.value
+            self?.topicProgress = start
             for _ in 0..<batches {
                 // Off the main thread: the model takes a moment per episode.
                 // A detached task doesn't inherit cancellation, so pass it on.
                 let work = Task.detached(priority: .utility) {
-                    guard let tagged = try? await tagger.run(limit: batch) else { return 0 }
-                    // Every episode has its topics now, so what recurs is known.
-                    if tagged < batch, !Task.isCancelled { try? library.updateConfirmedTopics() }
-                    return tagged
+                    let tagged = (try? await tagger.run(limit: batch)) ?? 0
+                    let progress = try? tagger.progress()
+                    // What recurs is known, and synced, without waiting for the rest.
+                    if progress?.playedAreTagged == true { try? library.updateConfirmedTopics() }
+                    return (tagged, progress)
                 }
-                let tagged = await withTaskCancellationHandler {
+                let (tagged, progress) = await withTaskCancellationHandler {
                     await work.value
                 } onCancel: {
                     work.cancel()
                 }
+                self?.topicProgress = progress
                 guard let self, !Task.isCancelled else { break }
                 if tagged > 0 { self.reloadLists() }
                 if tagged < batch { break }
@@ -138,10 +142,13 @@ extension AppModel {
         return (try? library.episodes(matchingTopic: topic)) ?? []
     }
 
-    /// How many episodes have topics, for Settings.
-    func taggedEpisodeCount() -> Int {
-        _ = revision
-        return (try? library.allEpisodeTopics().count) ?? 0
+    /// How many episodes have been through the tagger, for Settings:
+    /// "312 of 1197" until it's all of them.
+    var topicProgressText: String {
+        guard let progress = topicProgress else { return "–" }
+        return progress.tagged < progress.total
+            ? String(localized: "\(progress.tagged) of \(progress.total)")
+            : "\(progress.total)"
     }
 }
 
