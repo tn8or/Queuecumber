@@ -19,11 +19,14 @@ extension Library {
     }
 
     /// Episodes worth tagging, most useful first: what's in Up Next, then
-    /// episodes heard lately (what learning and Your Topics read), then
-    /// recent episodes of current shows (the queue's candidates).
+    /// episodes heard lately (what learning and Your Topics read), then the
+    /// newest unplayed ones of each current show. Those are the candidates
+    /// for the lists (see `QueueMaintainer`), and nothing reads the topics of
+    /// the rest: the model costs too much battery to run it on every episode.
     public func episodesToTag(
         now: Date = Date(),
         window: TimeInterval = 90 * 86_400,
+        perShow: Int = 3,
         historyWindow: TimeInterval = 180 * 86_400
     ) throws -> [Episode] {
         try db.read { db in
@@ -40,7 +43,9 @@ extension Library {
                 sql: """
                 SELECT episode.* FROM episode
                 JOIN podcast ON podcast.key = episode.podcastKey
+                LEFT JOIN playState ON playState.episodeKey = episode.key
                 WHERE podcast.unsubscribedAt IS NULL
+                  AND playState.completedAt IS NULL
                   AND COALESCE(episode.publishedAt, episode.firstSeenAt) >= ?
                 ORDER BY COALESCE(episode.publishedAt, episode.firstSeenAt) DESC
                 """,
@@ -55,8 +60,13 @@ extension Library {
                 """,
                 arguments: [now.addingTimeInterval(-historyWindow)]
             )
+            var count: [String: Int] = [:]
+            let newest = recent.filter {
+                count[$0.podcastKey, default: 0] += 1
+                return count[$0.podcastKey]! <= perShow
+            }
             var seen = Set<String>()
-            return (queued + heard + recent).filter { seen.insert($0.key).inserted }
+            return (queued + heard + newest).filter { seen.insert($0.key).inserted }
         }
     }
 
@@ -126,7 +136,7 @@ extension Library {
             for record in ordered {
                 let at = lastHeard[record.episodeKey]!
                 var seen = Set<String>()
-                for topic in record.topics {
+                for topic in record.topics.map(EpisodeParts.withoutPart) {
                     let name = Self.topicName(topic)
                     guard !name.isEmpty, !EpisodeParts.isMarker(name), seen.insert(name).inserted,
                           counted[name, default: []].insert(whole[record.episodeKey] ?? record.episodeKey).inserted

@@ -166,7 +166,7 @@ public struct EpisodeTopics: Codable, Equatable, Sendable, FetchableRecord, Pers
     public var episodeKey: String
     /// Short topics, most telling first, as shown to the user.
     public var topics: [String]
-    /// A one-sentence summary, when the model made one.
+    /// A one-sentence summary, from versions that had the model make one.
     public var summary: String?
     public var source: Source
     /// The tagger that ran (its kind and version); a different one tags again.
