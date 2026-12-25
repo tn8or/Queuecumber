@@ -86,6 +86,24 @@ public struct TopicTagger: Sendable {
         return tagged
     }
 
+    /// How far the tagging is. Reads and hashes every episode's text, so
+    /// keep it off the main thread.
+    public func progress(now: Date = Date()) throws -> TopicProgress {
+        let episodes = try library.episodesToTag(now: now)
+        let stored = try library.allEpisodeTopics()
+        let played = try library.playedEpisodeKeys()
+        var progress = TopicProgress(tagged: 0, total: episodes.count, playedAreTagged: true)
+        for episode in episodes {
+            if let topics = stored[episode.key], [extractor.name, retryName].contains(topics.tagger),
+               topics.textHash == TopicText(episode: episode).hash {
+                progress.tagged += 1
+            } else if played.contains(episode.key) {
+                progress.playedAreTagged = false
+            }
+        }
+        return progress
+    }
+
     /// Confirmed topics first, so other devices' names are used again, and
     /// the most common first among them: the model only sees the first ones.
     /// Those not in use here keep their order, after those that are.
@@ -111,4 +129,14 @@ public struct TopicTagger: Sendable {
             .sorted { $0.count != $1.count ? $0.count > $1.count : $0.spelling < $1.spelling }
             .map(\.spelling)
     }
+}
+
+/// How far `TopicTagger` is.
+public struct TopicProgress: Equatable, Sendable {
+    /// Episodes that have been through the tagger in use.
+    public var tagged: Int
+    public var total: Int
+    /// Whether that includes every episode you've played, so what recurs
+    /// among them is known (`Library.updateConfirmedTopics`).
+    public var playedAreTagged: Bool
 }

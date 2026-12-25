@@ -89,6 +89,38 @@ struct HeardTopicsTests {
         #expect(heard == shared.heard)
     }
 
+    /// The shared rules for episodes in parts (shared-tests/topics).
+    @Test func partsOfAnEpisode() throws {
+        struct Shared: Decodable {
+            struct Marker: Decodable {
+                var topic: String
+                var marker: Bool
+            }
+            struct Titles: Decodable {
+                var titles: [String]
+                var episodes: Int
+            }
+            var markers: [Marker]
+            var titles: [Titles]
+        }
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("shared-tests/topics/parts.json"))
+        let shared = try JSONDecoder().decode(Shared.self, from: data)
+        for item in shared.markers { #expect(EpisodeParts.isMarker(item.topic) == item.marker, "\(item.topic)") }
+        for item in shared.titles {
+            #expect(Set(item.titles.map(EpisodeParts.title)).count == item.episodes, "\(item.titles)")
+            let (library, show, keys) = try library(titles: item.titles)
+            for key in keys {
+                try tag(library, key, ["Boats", "pt1"])
+                try play(library, show, key)
+            }
+            #expect(try library.heardTopics().map(\.topic) == ["Boats"])
+            #expect(try library.heardTopics().map(\.episodeCount) == [item.episodes], "\(item.titles)")
+        }
+    }
+
     private func play(_ library: Library, _ show: String, _ key: String) throws {
         try library.record(ListeningEvent(episodeKey: key, podcastKey: show, kind: .started, at: now))
     }

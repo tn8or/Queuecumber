@@ -217,5 +217,21 @@
     "expected": [
       "Brine"
     ]
+  },
+  {
+    "name": "Which part it is says nothing",
+    "topics": [
+      "pt1",
+      "Part 2",
+      "Harbours"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Harbours"
+    ]
   }
 ]

@@ -63,7 +63,7 @@ struct SettingsSections: View {
 
         Section {
             LabeledContent("Found with", value: model.topicsMethod)
-            LabeledContent("Episodes with topics", value: "\(model.taggedEpisodeCount())")
+            LabeledContent("Episodes with topics", value: model.topicProgressText)
             Button("Find Topics Again") { model.retagTopics() }
         } header: {
             Text("Topics")
