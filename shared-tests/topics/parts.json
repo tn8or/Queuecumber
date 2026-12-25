@@ -1,0 +1,28 @@
+{
+  "markers": [
+    { "topic": "pt1", "marker": true },
+    { "topic": "Pt. 2", "marker": true },
+    { "topic": "Part 3", "marker": true },
+    { "topic": "part 1 of 3", "marker": true },
+    { "topic": "Del 2", "marker": true },
+    { "topic": "del 1/2", "marker": true },
+    { "topic": "Episode 12", "marker": true },
+    { "topic": "afsnit 4", "marker": true },
+    { "topic": "Sæson 2", "marker": true },
+    { "topic": "Brine", "marker": false },
+    { "topic": "Party 2", "marker": false },
+    { "topic": "Delta 4", "marker": false },
+    { "topic": "Part of Denmark", "marker": false },
+    { "topic": "5G", "marker": false }
+  ],
+  "titles": [
+    { "titles": ["Harbours pt1", "Harbours pt2", "Harbours, Pt. 3"], "episodes": 1 },
+    { "titles": ["Harbours (1/2)", "Harbours (2/2)"], "episodes": 1 },
+    { "titles": ["Havne - del 1 af 2", "Havne – Del 2 af 2"], "episodes": 1 },
+    { "titles": ["#7 Harbours part 1", "#8 Harbours part 1"], "episodes": 2 },
+    { "titles": ["Part 1: Harbours", "Part 2: Lighthouses"], "episodes": 2 },
+    { "titles": ["Part 1", "Part 2"], "episodes": 2 },
+    { "titles": ["Harbours", "Harbours"], "episodes": 1 },
+    { "titles": ["Model 1", "Model 2"], "episodes": 2 }
+  ]
+}
