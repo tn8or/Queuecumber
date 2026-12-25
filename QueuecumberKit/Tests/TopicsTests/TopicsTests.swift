@@ -224,6 +224,24 @@ struct TopicTaggerTests {
         #expect(try library.episodeTopics(keys: [key])[key]?.topics == ["TOPIC of one"])
     }
 
+    @Test func progressCountsWhatThisTaggerHasDone() async throws {
+        let (library, show) = try library()
+        let episodes = try library.episodes(of: show)
+        let old = try #require(episodes.last)
+        try library.record(ListeningEvent(episodeKey: old.key, podcastKey: show, kind: .started, at: now))
+        try library.saveTopics(EpisodeTopics(
+            episodeKey: old.key, topics: ["noise"], source: .language, tagger: "older-1",
+            textHash: TopicText(episode: old).hash, taggedAt: now
+        ))
+        let tagger = TopicTagger(library: library, extractor: FakeExtractor())
+        #expect(try tagger.progress(now: now) == TopicProgress(tagged: 0, total: episodes.count, playedAreTagged: false))
+        // What was played comes first, so it's done before the rest.
+        try await tagger.run(limit: 1, now: now)
+        #expect(try tagger.progress(now: now) == TopicProgress(tagged: 1, total: episodes.count, playedAreTagged: true))
+        try await tagger.run(now: now)
+        #expect(try tagger.progress(now: now).tagged == episodes.count)
+    }
+
     @Test func stopsAtTheLimit() async throws {
         let (library, _) = try library()
         #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
