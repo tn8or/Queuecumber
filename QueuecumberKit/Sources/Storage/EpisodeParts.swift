@@ -15,6 +15,12 @@ public enum EpisodeParts {
         return topic.trimmingCharacters(in: .whitespacesAndNewlines).lowercased().wholeMatch(of: marker) != nil
     }
 
+    /// A topic without the part at its end: "Harbours pt1" is "Harbours".
+    public static func withoutPart(_ topic: String) -> String {
+        let part = /[^\p{L}\p{N}]+(pt|part|del)[ .:#-]*[0-9]+( *(\/|of|af) *[0-9]+)?[^\p{L}\p{N}]*$/.ignoresCase()
+        return topic.replacing(part, with: "")
+    }
+
     /// The title without its part, in lower case and without punctuation:
     /// the same for every part of one episode. A title that is nothing but
     /// its part is kept, so "Part 1" and "Part 2" stay apart.

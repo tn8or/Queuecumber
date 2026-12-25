@@ -45,6 +45,11 @@ extension AppModel {
                     work.cancel()
                 }
                 self?.topicProgress = progress
+                if let progress, progress.tagged < progress.total, case let .waiting(reason) = TaggingPace.current {
+                    self?.topicWait = reason
+                } else {
+                    self?.topicWait = nil
+                }
                 guard let self, !Task.isCancelled else { break }
                 if tagged > 0 { self.reloadLists() }
                 if tagged < batch { break }

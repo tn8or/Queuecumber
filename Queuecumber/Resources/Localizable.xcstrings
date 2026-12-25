@@ -921,6 +921,26 @@
         }
       }
     },
+    "Goes on when Low Power Mode is off." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsætter, når strømbesparelse er slået fra."
+          }
+        }
+      }
+    },
+    "Goes on when the device has cooled down." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsætter, når enheden er kølet af."
+          }
+        }
+      }
+    },
     "Graphite" : {
       "localizations" : {
         "da" : {

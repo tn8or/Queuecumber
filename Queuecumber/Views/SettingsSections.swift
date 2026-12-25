@@ -66,6 +66,10 @@ struct SettingsSections: View {
             LabeledContent("Episodes with topics", value: model.topicProgressText)
                 // Counted as the tagging starts, if it hasn't been yet.
                 .task { if model.topicProgress == nil { model.tagTopics() } }
+            if let wait = model.topicWait {
+                Text(wait == .warm ? "Goes on when the device has cooled down." : "Goes on when Low Power Mode is off.")
+                    .foregroundStyle(.secondary)
+            }
             Button("Find Topics Again") { model.retagTopics() }
         } header: {
             Text("Topics")

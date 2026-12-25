@@ -100,7 +100,12 @@ struct HeardTopicsTests {
                 var titles: [String]
                 var episodes: Int
             }
+            struct Topic: Decodable {
+                var topic: String
+                var without: String
+            }
             var markers: [Marker]
+            var topics: [Topic]
             var titles: [Titles]
         }
         let root = URL(fileURLWithPath: #filePath)
@@ -109,11 +114,12 @@ struct HeardTopicsTests {
         let data = try Data(contentsOf: root.appendingPathComponent("shared-tests/topics/parts.json"))
         let shared = try JSONDecoder().decode(Shared.self, from: data)
         for item in shared.markers { #expect(EpisodeParts.isMarker(item.topic) == item.marker, "\(item.topic)") }
+        for item in shared.topics { #expect(EpisodeParts.withoutPart(item.topic) == item.without, "\(item.topic)") }
         for item in shared.titles {
             #expect(Set(item.titles.map(EpisodeParts.title)).count == item.episodes, "\(item.titles)")
             let (library, show, keys) = try library(titles: item.titles)
             for key in keys {
-                try tag(library, key, ["Boats", "pt1"])
+                try tag(library, key, ["Boats", "pt1", "Boats pt1"])
                 try play(library, show, key)
             }
             #expect(try library.heardTopics().map(\.topic) == ["Boats"])
@@ -191,6 +197,20 @@ struct HeardTopicsTests {
         try library.updateConfirmedTopics()
         #expect(try library.confirmedTopicNames() == ["Brine"])
         #expect(try pendingTopics(library) == [Keys.topicID("Brine")])
+    }
+
+    @Test func onlyTheNewestUnplayedOfAShowAreTagged() throws {
+        let (library, show, keys) = try library(titles: ["A", "B", "C", "D", "E", "F"])
+        #expect(try library.episodesToTag(now: now).map(\.key) == Array(keys[0...2]))
+        // Played: still tagged, as heard, and the next one takes its place.
+        try play(library, show, keys[1])
+        _ = try library.applyRemote(
+            .playState(PlayState(episodeKey: keys[1], position: 0, completedAt: now, lastPlayedAt: now)), changedAt: now
+        )
+        #expect(try Set(library.episodesToTag(now: now).map(\.key)) == Set(keys[0...3]))
+        // Heard long ago in the list: tagged too.
+        try play(library, show, keys[5])
+        #expect(try Set(library.episodesToTag(now: now).map(\.key)) == Set(keys[0...3] + [keys[5]]))
     }
 
     @Test func skippingOrRemovingDoesNotCountAsHeard() throws {

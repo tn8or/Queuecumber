@@ -15,8 +15,14 @@ public struct TopicTagger: Sendable {
     /// Used when the main extractor fails on an episode (unsupported
     /// language, a guardrail, the model busy).
     public let fallback: any TopicExtractor
+    /// Asked before each episode.
+    let pace: @Sendable () -> TaggingPace
 
-    public init(library: Library, extractor: (any TopicExtractor)? = nil, fallback: (any TopicExtractor)? = nil) {
+    public init(
+        library: Library, extractor: (any TopicExtractor)? = nil, fallback: (any TopicExtractor)? = nil,
+        pace: @escaping @Sendable () -> TaggingPace = { .current }
+    ) {
+        self.pace = pace
         self.library = library
         self.extractor = extractor ?? Self.bestExtractor()
         self.fallback = fallback ?? LanguageTopicExtractor()
@@ -43,7 +49,8 @@ public struct TopicTagger: Sendable {
     /// Tags up to `limit` episodes that have no topics yet, whose text
     /// changed, that another extractor tagged, or that the main extractor
     /// failed on a day ago. Most useful episodes
-    /// first (see `Library.episodesToTag`). Returns how many it tagged.
+    /// first (see `Library.episodesToTag`). Returns how many it tagged:
+    /// fewer when there are no more, or the device needs a rest (`pace`).
     @discardableResult
     public func run(limit: Int = 40, now: Date = Date()) async throws -> Int {
         let episodes = try library.episodesToTag(now: now)
@@ -56,6 +63,7 @@ public struct TopicTagger: Sendable {
         var knownKeys = Set(known.map(TopicNames.key))
         let shows = Dictionary(try library.subscriptions().map { ($0.key, $0.title) }, uniquingKeysWith: { first, _ in first })
         var tagged = 0
+        var lastTook = Duration.zero
         for episode in episodes {
             guard tagged < limit, !Task.isCancelled else { break }
             let text = TopicText(episode: episode, show: shows[episode.podcastKey] ?? "")
@@ -64,24 +72,35 @@ public struct TopicTagger: Sendable {
             if existing?.tagger == extractor.name { continue }
             let failedBefore = existing?.tagger == retryName
             if failedBefore, let existing, now.timeIntervalSince(existing.taggedAt) < Self.retryAfter { continue }
+            switch pace() {
+            case .waiting: return tagged
+            case .eased:
+                // Resting twice as long as it works lets the device cool.
+                guard (try? await Task.sleep(for: lastTook * 2)) != nil else { return tagged }
+            case .full: break
+            }
+            let started = ContinuousClock.now
             var tagger = extractor.name
             let found: ExtractedTopics
-            if text.isEmpty {
-                found = ExtractedTopics(topics: [], source: .language)
-            } else if let result = try? await extractor.topics(for: text, known: known) {
-                found = result
-            } else {
+            do {
+                found = text.isEmpty
+                    ? ExtractedTopics(topics: [], source: .language)
+                    : try await extractor.topics(for: text, known: known)
+            } catch is TopicExtractorBusy {
+                return tagged
+            } catch {
                 // Stopped halfway, as the app left the front: not a failure.
                 if Task.isCancelled { break }
                 if !failedBefore { tagger = retryName }
                 found = try await fallback.topics(for: text, known: known)
             }
             try library.saveTopics(EpisodeTopics(
-                episodeKey: episode.key, topics: found.topics, summary: found.summary,
+                episodeKey: episode.key, topics: found.topics,
                 source: found.source, tagger: tagger, textHash: hash, taggedAt: now
             ))
             for topic in found.topics where knownKeys.insert(TopicNames.key(topic)).inserted { known.append(topic) }
             tagged += 1
+            lastTook = ContinuousClock.now - started
         }
         return tagged
     }
@@ -139,4 +158,26 @@ public struct TopicProgress: Equatable, Sendable {
     /// Whether that includes every episode you've played, so what recurs
     /// among them is known (`Library.updateConfirmedTopics`).
     public var playedAreTagged: Bool
+}
+
+/// How hard the tagging may work now. Apple Intelligence keeps the
+/// device busy, and a big library takes a while.
+public enum TaggingPace: Equatable, Sendable {
+    public enum Reason: Sendable { case warm, lowPower }
+
+    case full
+    /// With rests, as the device is getting warm.
+    case eased
+    /// Not until that has passed.
+    case waiting(Reason)
+
+    public static var current: TaggingPace {
+        let info = ProcessInfo.processInfo
+        if info.isLowPowerModeEnabled { return .waiting(.lowPower) }
+        return switch info.thermalState {
+        case .nominal: .full
+        case .fair: .eased
+        default: .waiting(.warm)
+        }
+    }
 }
