@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * falls back to word analysis.
  */
 object ModelTopicPrompt {
-    const val NAME = "model-1"
+    const val NAME = "model-2"
     const val MAX_TOPICS = 5
 
     /** How much of the show notes the model reads; its context is small. */
@@ -26,11 +26,15 @@ object ModelTopicPrompt {
 
     val instructions = """
         You tag podcast episodes so a listener can find the topics they like. 
-        From the title and show notes, give 3 to 5 topics: short nouns or names (1 to 3 words), 
+        From the title and show notes, give up to 5 topics: short nouns or names (1 to 3 words), 
         in the language of the episode, without hashtags. 
+        Each topic must make sense on its own, without the episode's title: 
+        no verbs, adjectives or everyday words, and people by their full name. 
         Prefer what this episode is specifically about over broad categories like "news" or "society". 
+        Give fewer topics rather than vague ones. 
         Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe. 
-        When one of the listener's known topics fits, use it exactly as written. 
+        When one of the listener's known topics means the same, use it exactly as written, 
+        even if it is in another language. 
         Also give one short sentence, in the episode's own language, saying what the episode is about. 
         Answer with JSON only, like {"topics": ["...", "..."], "summary": "..."}.
     """.trimIndent().replace("\n", "")
@@ -44,10 +48,10 @@ object ModelTopicPrompt {
     }
 
     /**
-     * The topics in the model's answer, tidied like iOS's.
+     * The topics in the model's answer about [text], tidied like iOS's.
      * @throws IllegalArgumentException when the answer has no usable topics.
      */
-    fun read(answer: String, known: List<String>): ExtractedTopics {
+    fun read(answer: String, known: List<String>, text: TopicText = TopicText("", "")): ExtractedTopics {
         val start = answer.indexOf('{')
         val end = answer.lastIndexOf('}')
         require(start >= 0 && end > start) { "No JSON in the answer" }
@@ -55,7 +59,7 @@ object ModelTopicPrompt {
             ?: throw IllegalArgumentException("The answer isn't a JSON object")
         val topics = (json["topics"] as? JsonArray).orEmpty()
             .mapNotNull { (it as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content }
-        val tidy = TopicNames.tidy(topics, known, MAX_TOPICS)
+        val tidy = TopicNames.tidy(topics, known, MAX_TOPICS, TextNames(text.body), text.show)
         require(tidy.isNotEmpty()) { "No topics in the answer" }
         val summary = (json["summary"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content?.trim()
         return ExtractedTopics(tidy, summary?.takeIf(String::isNotEmpty), EpisodeTopics.Source.Model)

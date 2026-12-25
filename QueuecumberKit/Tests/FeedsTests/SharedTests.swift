@@ -162,7 +162,7 @@ struct SharedFeedTests {
             let website = sharedText(item["website"]).flatMap { URL(string: $0) }
             let feed = try #require(sharedURL(item["feed"]))
             #expect(ShareLinks.show(website: website, feed: feed)?.absoluteString == sharedText(item["link"]), "\(item)")
-            #expect(ShareLinks.feedToMention(website: website, feed: feed)?.absoluteString == sharedText(item["feedToMention"]), "\(item)")
+            // "feedToMention" is only Android's: iOS shares the share page instead (#123).
         }
         for item in try Shared.cases("feeds/share-links.json", "episode") {
             let page = sharedText(item["page"]).flatMap { URL(string: $0) }

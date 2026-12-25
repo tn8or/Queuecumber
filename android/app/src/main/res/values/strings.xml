@@ -85,6 +85,9 @@
     <string name="your_topics">Your Topics</string>
     <string name="all_topics">All Topics</string>
     <string name="no_topics_heard">Topics of the episodes you play show up here.</string>
+    <string name="no_confirmed_topics">Topics that come up in at least two episodes you\'ve played show up here.</string>
+    <string name="in_several_episodes">In Several Episodes</string>
+    <string name="in_one_episode">In One Episode</string>
     <string name="your_topics_footer">Found on this device from what you\'ve played, and not synced. Tap one to find episodes about it.</string>
     <string name="topic_episodes">Episodes of Your Series</string>
     <string name="no_topic_episodes">None of your series\' episodes are about this.</string>

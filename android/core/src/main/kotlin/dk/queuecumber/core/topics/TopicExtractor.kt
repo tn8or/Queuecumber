@@ -33,26 +33,44 @@ interface TopicExtractor {
 object TopicNames {
     private val edges = Regex("^[\\p{P}\\s]+|[\\p{P}\\s]+$")
 
+    /** Words that on their own say nothing about what an episode is about. */
+    val stopwords: Set<String> get() = topicStopwords
+
     /** How topics are compared: case and surrounding space don't matter. */
     fun key(topic: String): String = topic.trim().lowercase()
 
     /**
-     * Trimmed, without "#", empty ones and repeats; a topic that matches a
-     * known one takes its spelling. At most [limit].
+     * What's worth showing of [topics], from any extractor, at most
+     * [limit]: trimmed and without "#", empty ones and repeats. Out go
+     * words that say nothing on their own, the show's own name, and a word
+     * that is part of another topic ("generative" beside "generative AI").
+     * Half a name becomes the whole one when [names] has it. A topic that
+     * matches a known one takes its spelling. As on iOS (TopicNames.tidy);
+     * shared-tests/topics/tidy.json checks both.
      */
-    fun tidy(topics: List<String>, known: List<String>, limit: Int): List<String> {
+    fun tidy(
+        topics: List<String>,
+        known: List<String>,
+        limit: Int,
+        names: TextNames? = null,
+        show: String = "",
+    ): List<String> {
         val knownByKey = LinkedHashMap<String, String>()
         for (topic in known) knownByKey.putIfAbsent(key(topic), topic)
+        val showKey = key(show)
         val seen = HashSet<String>()
         val result = ArrayList<String>()
         for (raw in topics) {
-            if (result.size >= limit) break
-            val topic = raw.replace(edges, "").trimStart('#')
-            if (topic.isEmpty() || topic.length > 40) continue
+            var topic = raw.replace(edges, "").trimStart('#')
+            if (' ' !in topic) names?.fullName(topic)?.let { topic = it }
             val topicKey = key(topic)
-            if (!seen.add(topicKey)) continue
+            if (topic.length !in 2..40 || topic.none(Char::isLetter)) continue
+            if (topicKey in topicStopwords || topicKey == showKey || !seen.add(topicKey)) continue
             result.add(knownByKey[topicKey] ?: topic)
         }
-        return result
+        // Only words in lower case: "AI" and "Google" stand on their own.
+        val phraseWords = result.filter { ' ' in it }.flatMap { key(it).split(' ').filter(String::isNotEmpty) }.toSet()
+        result.removeAll { it == it.lowercase() && it in phraseWords }
+        return result.take(limit)
     }
 }

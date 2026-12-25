@@ -33,33 +33,48 @@ public struct TopicTagger: Sendable {
     /// True when topics come from Apple Intelligence on this device.
     public var usesModel: Bool { extractor.name.hasPrefix("model") }
 
+    /// The main extractor is tried once more on an episode it failed on,
+    /// after this long: the model may just have been busy or not ready.
+    static let retryAfter: TimeInterval = 86_400
+
+    /// Stored as the tagger after a first failure, until that second try.
+    private var retryName: String { extractor.name + "-retry" }
+
     /// Tags up to `limit` episodes that have no topics yet, whose text
-    /// changed, or that another extractor tagged. Most useful episodes
+    /// changed, that another extractor tagged, or that the main extractor
+    /// failed on a day ago. Most useful episodes
     /// first (see `Library.episodesToTag`). Returns how many it tagged.
     @discardableResult
     public func run(limit: Int = 40, now: Date = Date()) async throws -> Int {
         let episodes = try library.episodesToTag(now: now)
         let stored = try library.allEpisodeTopics()
-        var known = Self.commonTopics(stored.values)
+        // Only this extractor's own: an older one's noise would be handed on.
+        var known = Self.commonTopics(stored.values.filter { $0.tagger.hasPrefix(extractor.name) })
+        let shows = Dictionary(try library.subscriptions().map { ($0.key, $0.title) }, uniquingKeysWith: { first, _ in first })
         var tagged = 0
         for episode in episodes {
             guard tagged < limit, !Task.isCancelled else { break }
-            let text = TopicText(episode: episode)
+            let text = TopicText(episode: episode, show: shows[episode.podcastKey] ?? "")
             let hash = text.hash
-            if let existing = stored[episode.key], existing.tagger == extractor.name, existing.textHash == hash {
-                continue
-            }
+            let existing = stored[episode.key].flatMap { $0.textHash == hash ? $0 : nil }
+            if existing?.tagger == extractor.name { continue }
+            let failedBefore = existing?.tagger == retryName
+            if failedBefore, let existing, now.timeIntervalSince(existing.taggedAt) < Self.retryAfter { continue }
+            var tagger = extractor.name
             let found: ExtractedTopics
             if text.isEmpty {
                 found = ExtractedTopics(topics: [], source: .language)
             } else if let result = try? await extractor.topics(for: text, known: known) {
                 found = result
             } else {
+                // Stopped halfway, as the app left the front: not a failure.
+                if Task.isCancelled { break }
+                if !failedBefore { tagger = retryName }
                 found = try await fallback.topics(for: text, known: known)
             }
             try library.saveTopics(EpisodeTopics(
                 episodeKey: episode.key, topics: found.topics, summary: found.summary,
-                source: found.source, tagger: extractor.name, textHash: hash, taggedAt: now
+                source: found.source, tagger: tagger, textHash: hash, taggedAt: now
             ))
             for topic in found.topics where !known.contains(topic) { known.append(topic) }
             tagged += 1

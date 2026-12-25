@@ -16,6 +16,8 @@ data class TopicText(
     val title: String,
     val body: String,
     val keywords: List<String> = emptyList(),
+    /** The show's name, which is never a topic of its episodes. Not part of [hash]. */
+    val show: String = "",
 ) {
     /** Changes when the text does, so changed show notes are tagged again. FNV-1a, as on iOS. */
     val hash: String
@@ -33,11 +35,11 @@ data class TopicText(
 
     companion object {
         /** The longer of the cleaned show notes and description, cut at about [maxBodyLength] characters. */
-        fun of(episode: Episode, maxBodyLength: Int = 2_000): TopicText {
+        fun of(episode: Episode, show: String = "", maxBodyLength: Int = 2_000): TopicText {
             val notes = episode.showNotes?.let(::clean) ?: ""
             val summary = episode.summary?.let(::clean) ?: ""
             val body = if (notes.length >= summary.length) notes else summary
-            return TopicText(episode.title.trim(), body.take(maxBodyLength), episode.keywords)
+            return TopicText(episode.title.trim(), body.take(maxBodyLength), episode.keywords, show)
         }
 
         /**

@@ -12,6 +12,10 @@ final class PlaybackUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+        // Upright to start with, whatever the last test left: a landscape
+        // test that fails halfway leaves the simulator sideways, and then
+        // its retry (and every test after it) opens the player full screen.
+        XCUIDevice.shared.orientation = .portrait
         app = XCUIApplication()
         // A fixed language and region, so labels like "1.5×" don't depend
         // on the Mac running the tests (a Danish one shows "1,5×").
@@ -160,14 +164,19 @@ final class PlaybackUITests: XCTestCase {
         let anyTopic = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'topic-'")).firstMatch
         XCTAssertFalse(anyTopic.exists)
 
-        // Play an episode; its topics show up on the Profile tab.
+        // Play an episode; its topics are under All Topics on the Profile
+        // tab, as one episode doesn't confirm them.
         app.tab("Up Next").tap()
         episodeRow(0).tap()
         waitFor("label == 'Pause'", app.buttons["miniPlayer.playPause"])
         app.buttons["miniPlayer.playPause"].tap()
         app.tab("Profile").tap()
-        waitFor("exists == true", anyTopic, timeout: 30)
+        waitFor("exists == true", app.buttons["profile.allTopics"], timeout: 30)
+        XCTAssertFalse(anyTopic.exists)
         screenshot("16 Profile with topics")
+        app.buttons["profile.allTopics"].tap()
+        waitFor("exists == true", anyTopic)
+        screenshot("16b All Topics")
 
         // A topic lists the episodes of your shows about it.
         anyTopic.tap()
@@ -204,6 +213,28 @@ final class PlaybackUITests: XCTestCase {
         show.tap()
         XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 30))
         screenshot("17 Show with Share")
+    }
+
+    /// The player opens the playing episode's series; picking another
+    /// episode there plays it and brings the player back.
+    func testPlayerGoesToTheSeries() {
+        XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
+        episodeRow(0).tap()
+        let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
+        waitFor("label CONTAINS 'First Episode'", miniInfo)
+        miniInfo.tap()
+        let title = app.staticTexts["nowPlaying.title"]
+        XCTAssertTrue(title.waitForExistence(timeout: 30))
+
+        app.buttons["nowPlaying.series"].tap()
+        XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 30))
+        screenshot("18 Series from the player")
+
+        let other = app.buttons["showEpisode-uitest-1"]
+        XCTAssertTrue(other.waitForExistence(timeout: 30))
+        other.tap()
+        waitFor("label == 'Second Episode'", title)
+        screenshot("19 Back in the player")
     }
 
     func testUpNextLongPressOpensAMenuAndSkips() {

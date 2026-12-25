@@ -16,6 +16,9 @@ build/
 .build/
 .swiftpm/
 Package.resolved
+# The package's lockfile is committed so dependency scanners and `swift test`
+# use the same GRDB version. Bump it with `swift package update` in QueuecumberKit.
+!QueuecumberKit/Package.resolved
 
 # macOS
 .DS_Store

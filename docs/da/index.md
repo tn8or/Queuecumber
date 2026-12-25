@@ -4,7 +4,7 @@ ref: home
 lang: da
 title: Queuecumber
 permalink: /da/
-description: En podcastafspiller, der sætter din kø sammen for dig, uden at fortælle det til nogen.
+seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste gang"
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 {%- assign shots = '/assets/shots/da-' | relative_url -%}
@@ -12,27 +12,31 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
 <section class="hero">
   <div class="wrapper hero-row">
     <div class="hero-copy">
-      <span class="status">Under udvikling · endnu ikke i App Store</span>
-      <h1>Dine podcasts, sat i kø og holdt for dig selv.</h1>
-      <p class="tagline">Podcastafspilleren, der sætter din kø sammen for dig, uden at fortælle det til nogen.</p>
+      <span class="status">Gratis i App Store · iPhone, iPad og Apple TV</span>
+      <h1>Podcast-app'en, der gætter, hvad du vil høre næste gang.</h1>
+      <p class="tagline">Den lærer af det, du hører færdig og springer over, og stiller de næste episoder klar for dig. Uden at sælge dig som produkt.</p>
       <ul class="hero-points">
-        <li>Ingen konto</li>
-        <li>Ingen sporing</li>
-        <li>Ingen Queuecumber-server</li>
-        <li>Open source</li>
+        <li>Lærer, mens du lytter</li>
+        <li>Emner på tværs af serier</li>
+        <li>Klar i CarPlay</li>
+        <li>Bliver på din enhed</li>
       </ul>
-      <a class="button" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
-      <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
+      <div class="hero-actions">
+        <a class="store-badge" href="https://apps.apple.com/dk/app/id6842800112"><img src="{{ '/assets/badges/app-store-da.svg' | relative_url }}" alt="Hent i App Store" width="144" height="48"></a>
+        <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
+        <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
+      </div>
     </div>
+    <!-- The back phone is hidden on small screens, so they get an empty image instead of the download. -->
     <div class="hero-shots" aria-hidden="true">
-      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" width="322" height="700"></span>
-      <span class="phone back"><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" width="322" height="700"></span>
+      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" fetchpriority="high" width="322" height="700"></span>
+      <span class="phone back"><picture><source media="(max-width: 860px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" fetchpriority="high" width="322" height="700"></picture></span>
     </div>
   </div>
 </section>
 
 <div class="wrapper">
-  <p class="lead">Queuecumber lærer, hvad du faktisk lytter til, og stiller de næste episoder klar, så de er der, når du sætter dig ind i bilen. Alt, hvad den lærer, bliver på din enhed.</p>
+  <p class="lead">Du behøver ikke selv sætte en kø sammen. Queuecumber lægger mærke til, hvad du hører færdig, og hvad du springer over, finder ud af, hvad hver episode handler om, og har de næste hentet, før du sætter dig ind i bilen. Det hele sker på din enhed.</p>
 
   <section class="rules">
     <span class="kicker">Næste</span>
@@ -60,8 +64,8 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
   <section class="feature flip">
     <div class="feature-copy">
       <span class="kicker">Lytning</span>
-      <h2>Klar i bilen, som du vil have det</h2>
-      <p>Fuld CarPlay-understøttelse, med toppen af din kø downloadet og klar. For hver serie vælger du, om episoderne følger køen, altid downloades eller aldrig downloades, og hvor hurtigt den spiller.</p>
+      <h2>Klar, før du sætter dig ind i bilen</h2>
+      <p>Toppen af din kø bliver hentet af sig selv, så CarPlay har den klar, også uden dækning. For hver serie vælger du, om episoderne følger køen, altid downloades eller aldrig downloades, og hvor hurtigt den spiller.</p>
       <ul>
         <li>Lyd- og videopodcasts og en sleep-timer</li>
         <li>Downloads, der rydder op efter sig selv</li>
@@ -77,7 +81,7 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
 <section class="privacy-band">
   <div class="wrapper">
     <span class="kicker">Privat fra starten</span>
-    <h2>Hvad du lytter til, rager ikke andre</h2>
+    <h2>Smart, uden at sælge dig som produkt</h2>
     <div class="privacy-row">
     <div class="cards">
       <div>
@@ -111,8 +115,8 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
 <div class="wrapper">
   <section class="devices">
     <span class="kicker">iPad og Apple TV</span>
-    <h2>Den samme kø på den store skærm</h2>
-    <p>Queuecumber kører også på iPad og Apple TV. Med iCloud-synkronisering slået til kan hver enhed dele én kø eller have sin egen.</p>
+    <h2>Fortsæt, hvor du slap</h2>
+    <p>Queuecumber kører også på iPad og Apple TV. Med iCloud-synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Hver enhed kan dele én kø eller have sin egen.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Næste på iPad" width="525" height="700" loading="lazy"></div>
@@ -125,11 +129,19 @@ description: En podcastafspiller, der sætter din kø sammen for dig, uden at fo
     </div>
   </section>
 
+  <section class="free">
+    <span class="kicker">Gratis</span>
+    <h2>Hvis den er gratis, er jeg så produktet?</h2>
+    <p>Nej. Det er bare god, gammeldags open source.</p>
+    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement - og da intet om det, du lytter til, forlader dine enheder, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
+  </section>
+
   <section class="v1">
     <div class="v1-box">
       <div>
-        <span class="kicker">Kommer med version 1</span>
-        <h2>Næsten klar</h2>
+        <span class="kicker">Version 1</span>
+        <h2>Ude nu</h2>
+        <p>Hent den gratis <a href="https://apps.apple.com/dk/app/id6842800112">i App Store</a>.</p>
         <p>Læs <a href="{{ '/da/guide.html' | relative_url }}">brugerguiden</a> eller <a href="{{ '/da/privacy.html' | relative_url }}">privatlivspolitikken</a>, eller <a href="{{ '/da/support.html' | relative_url }}">skriv til mig</a>.</p>
       </div>
       <ul>

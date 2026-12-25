@@ -12,7 +12,9 @@ import dk.queuecumber.core.feeds.Validators
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.EpisodeTopics
 import dk.queuecumber.core.storage.Library
+import dk.queuecumber.core.storage.allEpisodeTopics
 import dk.queuecumber.core.storage.episodeTopics
+import dk.queuecumber.core.storage.saveTopics
 import dk.queuecumber.core.storage.now
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,9 +81,32 @@ class WordTopicExtractorTest {
         val keys = found.topics.map { it.lowercase() }
         assertEquals(EpisodeTopics.Source.Language, found.source)
         assertTrue(found.topics.isNotEmpty() && found.topics.size <= 5)
-        assertEquals(listOf("mars", "nasa", "astronauts"), keys.take(3))
+        assertEquals(listOf("mars", "nasa"), keys.take(2))
         assertEquals("Mars", found.topics.first())
+        // Three mentions aren't enough for a word that may not be a noun.
+        assertFalse("astronauts" in keys)
         assertFalse("episode" in keys)
+    }
+
+    @Test fun looseWordsOfTheTitleAreNoTopics() {
+        val text = TopicText(
+            title = "Opening another heavy door",
+            body = "A lighthouse keeper explains the lighthouse, and why every lighthouse needs a lighthouse keeper and paint.",
+        )
+        val keys = WordTopicExtractor().topics(text, emptyList()).topics.map { it.lowercase() }
+        assertTrue("lighthouse" in keys)
+        for (word in listOf("opening", "another", "heavy", "door", "paint")) assertFalse(word, word in keys)
+    }
+
+    @Test fun danishNamesAreWholeAndLooseWordsLeftOut() {
+        val text = TopicText(
+            title = "Endelig sommer med Holm",
+            body = "I denne uge taler vi med Peter Holm om at bygge både. Bagefter fortæller Peter Holm om havet.",
+        )
+        val topics = WordTopicExtractor().topics(text, emptyList()).topics
+        assertTrue(topics.toString(), "Peter Holm" in topics)
+        val keys = topics.map { it.lowercase() }
+        for (word in listOf("holm", "peter", "endelig", "denne", "fortæller")) assertFalse(word, word in keys)
     }
 
     @Test fun feedKeywordsCount() {
@@ -94,14 +119,11 @@ class WordTopicExtractorTest {
     @Test fun capitalisedSentenceStartsAreNotNames() {
         val text = TopicText(
             title = "Gardening In Winter",
-            body = "Today we prune. Tomatoes need light. Tomatoes need warmth too.",
+            body = "Today we prune. Tomatoes need light. Tomatoes need warmth. Tomatoes need water. Tomatoes grow.",
         )
-        val keys = WordTopicExtractor().topics(text, emptyList()).topics.map { it.lowercase() }
-        assertTrue("gardening" in keys && "winter" in keys)
-        assertFalse("today" in keys)
+        val topics = WordTopicExtractor().topics(text, emptyList()).topics
         // Not a name, but it recurs, in lower case like any word.
-        assertTrue("tomatoes" in keys)
-        assertFalse("prune" in keys)
+        assertEquals(listOf("tomatoes"), topics)
     }
 
     @Test fun danishNamesAndRecurringWords() {
@@ -121,8 +143,10 @@ class WordTopicExtractorTest {
 /** Returns fixed topics, or fails, and counts its calls. */
 private class FakeExtractor(override val name: String = "fake-1", val fails: Boolean = false) : TopicExtractor {
     var calls = 0
+    val knownSeen = ArrayList<List<String>>()
     override fun topics(text: TopicText, known: List<String>): ExtractedTopics {
         calls++
+        knownSeen.add(known.toList())
         if (fails) throw IllegalStateException("model busy")
         return ExtractedTopics(listOf("Topic of ${text.title}"), "About ${text.title}.", EpisodeTopics.Source.Model)
     }
@@ -134,15 +158,15 @@ private class FakeFallback : TopicExtractor {
 }
 
 class TopicTaggerTest {
-    private fun library(notes: String = "<p>Notes</p>"): Pair<Library, String> {
+    private fun library(notes: String = "<p>Notes</p>", title: String = "Show"): Pair<Library, String> {
         val library = Library.inMemory()
         val show = library.subscribe("https://show.example.com/feed", now)
-        library.apply(FetchResult.Updated(feed(notes), Validators(), null), show, now)
+        library.apply(FetchResult.Updated(feed(notes, title), Validators(), null), show, now)
         return library to show
     }
 
-    private fun feed(notes: String) = ParsedFeed(
-        title = "Show", author = null, artworkUrl = null, podcastGuid = null,
+    private fun feed(notes: String, title: String = "Show") = ParsedFeed(
+        title = title, author = null, artworkUrl = null, podcastGuid = null,
         episodes = listOf(
             ParsedEpisode(
                 guid = "one", title = "One", publishedAt = now.epochSecond - 86_400, duration = 600.0,
@@ -186,15 +210,59 @@ class TopicTaggerTest {
         val key = library.episodes(show).first().key
         val stored = library.episodeTopics(listOf(key)).getValue(key)
         assertEquals(EpisodeTopics.Source.Language, stored.source)
-        // Stored under the main extractor's name, so it isn't retried on every run.
-        assertEquals("fake-1", stored.tagger)
+        // Not on every run, but the main extractor gets one more try a day later.
         assertEquals(0, tagger.run(now = now))
+        val later = now.plus(TopicTagger.RETRY_AFTER)
+        assertEquals(1, tagger.run(now = later))
+        assertEquals("fake-1", library.episodeTopics(listOf(key)).getValue(key).tagger)
+        assertEquals(0, tagger.run(now = later.plus(TopicTagger.RETRY_AFTER)))
     }
 
-    @Test fun stopsAtTheLimitAndWhenCancelled() {
+    @Test fun theSecondTryUsesTheMainExtractorAgain() {
+        val (library, show) = library()
+        TopicTagger(library, FakeExtractor(fails = true), FakeFallback()).run(now = now)
+        val later = now.plus(TopicTagger.RETRY_AFTER)
+        assertEquals(1, TopicTagger(library, FakeExtractor()).run(now = later))
+        val key = library.episodes(show).first().key
+        assertEquals(EpisodeTopics.Source.Model, library.episodeTopics(listOf(key)).getValue(key).source)
+    }
+
+    @Test fun stoppedHalfwayStoresNothing() {
         val (library, _) = library()
-        assertEquals(0, TopicTagger(library, FakeExtractor()).run(limit = 0, now = now))
-        assertEquals(0, TopicTagger(library, FakeExtractor()).run(now = now, cancelled = { true }))
+        var stopped = false
+        // Fails as the app leaves the front, as a cancelled model call does.
+        val extractor = object : TopicExtractor {
+            override val name = "fake-1"
+            override fun topics(text: TopicText, known: List<String>): ExtractedTopics {
+                stopped = true
+                throw IllegalStateException("cancelled")
+            }
+        }
+        assertEquals(0, TopicTagger(library, extractor, FakeFallback()).run(now = now, cancelled = { stopped }))
+        assertTrue(library.allEpisodeTopics().isEmpty())
+    }
+
+    @Test fun knownTopicsComeOnlyFromThisExtractor() {
+        val (library, show) = library()
+        val key = library.episodes(show).first().key
+        library.saveTopics(
+            EpisodeTopics(key, listOf("Noise"), source = EpisodeTopics.Source.Language, tagger = "old-1", textHash = "h", taggedAt = now),
+        )
+        val fake = FakeExtractor()
+        TopicTagger(library, fake).run(now = now)
+        assertEquals(listOf(emptyList<String>()), fake.knownSeen)
+    }
+
+    @Test fun theShowsNameIsNoTopic() {
+        val (library, show) = library(
+            "<p>Pickle Talk talks about Brine. Pickle Talk and Brine again, Pickle Talk.</p>",
+            title = "Pickle Talk",
+        )
+        TopicTagger(library, WordTopicExtractor()).run(now = now)
+        val key = library.episodes(show).first().key
+        val topics = library.episodeTopics(listOf(key)).getValue(key).topics
+        assertFalse("Pickle Talk" in topics)
+        assertTrue("Brine" in topics)
     }
 
     @Test fun commonTopicsMostUsedFirst() {

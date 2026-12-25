@@ -4,10 +4,9 @@ ref: guide
 lang: da
 title: Brugerguide
 permalink: /da/guide.html
+description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og iCloud-synkronisering."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
-
-*Queuecumber er stadig under udvikling. Guiden beskriver, hvordan version 1 kommer til at virke.*
 
 ## Find serier {#find-serier}
 
@@ -50,14 +49,14 @@ Afspiller du fra Emner eller Forslag, tæller det, som om du selv har valgt epis
 
 ## Profil {#profil}
 
-Fanen **Profil** har alle indstillingerne og **Dine emner**: emnerne fra de episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed og bliver ikke synkroniseret.
+Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed og bliver ikke synkroniseret.
 
 ## Downloads {#downloads}
 
 - **Download Næste automatisk** (slået til fra start) holder top 5 i din kø downloadet.
 - For hver serie kan du vælge **Følg køen**, **Altid** (med et maksimalt antal episoder, 3 fra start) eller **Aldrig**.
 - En **Pladsgrænse** (5 GB fra start) begrænser det samlede forbrug. Når den er nået, downloades færre episoder. Intet i din top 5 bliver slettet for at gøre plads.
-- **Kun på Wi-Fi** holder downloads væk fra mobildata.
+- **Kun på Wi-Fi** holder downloads væk fra mobildata. Mens du er på mobildata, viser et afsnit, der venter på Wi-Fi, et Wi-Fi-symbol i stedet for en spinner. Afsnit kan stadig streames.
 
 Downloads rydder op efter sig selv:
 
@@ -70,7 +69,7 @@ Downloads rydder op efter sig selv:
 
 ## Del serier og episoder {#deling}
 
-Tryk på del-knappen på en series side eller i afspilleren, eller hold fingeren på en episode og vælg **Del episode**. En serie deles som dens hjemmeside, med feed-adressen til andre podcast-apps, og en episode som dens webside, eller som lydfilen, hvis den ikke har en side. Linkene kommer direkte fra seriens feed: de går ikke gennem en server hos os, og sporingsparametre bliver fjernet. Adressen på et privat feed (betalt eller kun for medlemmer) bliver aldrig delt, så dit login eller din adgangsnøgle forbliver din.
+Tryk på del-knappen på en series side eller i afspilleren, eller hold fingeren på en episode og vælg **Del episode**. Linket åbner en side på queuecumber.dk med knapper til Apple Podcasts, Overcast, Pocket Casts og Castro og med RSS-feedets adresse, som man kan kopiere ind i en hvilken som helst anden app. Har modtageren Queuecumber, åbner linket direkte i appen, klar til at følge serien. Seriens navn og feed-adresse står i den del af linket, der kommer efter `#`, og den sender en browser aldrig til websitet: siden læser dem på modtagerens enhed. Private feeds (betalte eller kun for medlemmer) bliver aldrig delt på den måde; højst deres hjemmeside eller episodens webside, så dit login eller din adgangsnøgle forbliver din.
 
 ## "Kan ikke hentes over en sikker forbindelse" {#ikke-sikker}
 

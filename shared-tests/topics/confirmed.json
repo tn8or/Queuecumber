@@ -1,0 +1,54 @@
+{
+  "episodes": [
+    {
+      "playedMinutesAgo": 10,
+      "topics": [
+        "Brine",
+        "Salt"
+      ]
+    },
+    {
+      "playedMinutesAgo": 20,
+      "topics": [
+        "Knives",
+        "salt"
+      ]
+    },
+    {
+      "playedMinutesAgo": 30,
+      "topics": [
+        "Dill",
+        "dill"
+      ]
+    },
+    {
+      "playedMinutesAgo": null,
+      "topics": [
+        "Brine",
+        "Dill"
+      ]
+    }
+  ],
+  "heard": [
+    {
+      "topic": "Salt",
+      "episodes": 2,
+      "confirmed": true
+    },
+    {
+      "topic": "Brine",
+      "episodes": 1,
+      "confirmed": false
+    },
+    {
+      "topic": "Knives",
+      "episodes": 1,
+      "confirmed": false
+    },
+    {
+      "topic": "Dill",
+      "episodes": 1,
+      "confirmed": false
+    }
+  ]
+}

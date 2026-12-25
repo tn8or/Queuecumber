@@ -84,6 +84,9 @@
     <string name="your_topics">Dine emner</string>
     <string name="all_topics">Alle emner</string>
     <string name="no_topics_heard">Emnerne i de episoder, du afspiller, kommer frem her.</string>
+    <string name="no_confirmed_topics">Emner, der går igen i mindst to episoder, du har afspillet, kommer frem her.</string>
+    <string name="in_several_episodes">I flere episoder</string>
+    <string name="in_one_episode">I én episode</string>
     <string name="your_topics_footer">Fundet på denne enhed ud fra det, du har afspillet, og synkroniseres ikke. Tryk på et for at finde episoder om det.</string>
     <string name="topic_episodes">Episoder fra dine serier</string>
     <string name="no_topic_episodes">Ingen af dine seriers episoder handler om det.</string>

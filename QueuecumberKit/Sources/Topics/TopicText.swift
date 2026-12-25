@@ -13,23 +13,27 @@ public struct TopicText: Equatable, Sendable {
     public var title: String
     public var body: String
     public var keywords: [String]
+    /// The show's name, which is never a topic of its episodes.
+    public var show: String
 
-    public init(title: String, body: String, keywords: [String] = []) {
+    public init(title: String, body: String, keywords: [String] = [], show: String = "") {
         self.title = title
         self.body = body
         self.keywords = keywords
+        self.show = show
     }
 
     /// The longer of the cleaned show notes and description, cut at about
     /// `maxBodyLength` characters.
-    public init(episode: Episode, maxBodyLength: Int = 2_000) {
+    public init(episode: Episode, show: String = "", maxBodyLength: Int = 2_000) {
         let notes = episode.showNotes.map(Self.clean) ?? ""
         let summary = episode.summary.map(Self.clean) ?? ""
         let body = notes.count >= summary.count ? notes : summary
         self.init(
             title: episode.title.trimmingCharacters(in: .whitespacesAndNewlines),
             body: String(body.prefix(maxBodyLength)),
-            keywords: episode.keywords
+            keywords: episode.keywords,
+            show: show
         )
     }
 
