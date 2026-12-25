@@ -85,6 +85,7 @@ public enum SyncCodec {
         var playState: State?
         var event: Event?
         var queue: [Entry]?
+        var topic: Topic?
 
         init(_ record: VersionedRecord) {
             type = record.type
@@ -95,6 +96,7 @@ public enum SyncCodec {
             case let .playState(state): playState = State(state)
             case let .listeningEvent(event): self.event = Event(event)
             case let .sharedQueue(entries): queue = entries.map { Entry(episodeKey: $0.episodeKey, origin: $0.origin, pinned: $0.pinned) }
+            case let .confirmedTopic(topic): self.topic = Topic(name: topic.name)
             case nil: deleted = true
             }
         }
@@ -108,6 +110,7 @@ public enum SyncCodec {
             case .sharedQueue: queue.map { entries in
                 .sharedQueue(entries.map { SyncedQueueEntry(episodeKey: $0.episodeKey, origin: $0.origin ?? .auto, pinned: $0.pinned ?? false) })
             }
+            case .confirmedTopic: topic.map { .confirmedTopic(SyncedTopic(id: id, name: $0.name)) }
             }
             guard let payload, payload.recordID == id else { return nil }
             return VersionedRecord(type: type, id: id, changedAt: changedAt, payload: payload)
@@ -207,6 +210,10 @@ public enum SyncCodec {
                 skippedForward: skippedForward
             )
         }
+    }
+
+    private struct Topic: Codable {
+        var name: String
     }
 
     private struct Entry: Codable {

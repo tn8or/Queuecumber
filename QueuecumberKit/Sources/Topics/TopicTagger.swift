@@ -49,7 +49,11 @@ public struct TopicTagger: Sendable {
         let episodes = try library.episodesToTag(now: now)
         let stored = try library.allEpisodeTopics()
         // Only this extractor's own: an older one's noise would be handed on.
-        var known = Self.commonTopics(stored.values.filter { $0.tagger.hasPrefix(extractor.name) })
+        var known = Self.knownTopics(
+            confirmed: try library.confirmedTopicNames(),
+            common: Self.commonTopics(stored.values.filter { $0.tagger.hasPrefix(extractor.name) })
+        )
+        var knownKeys = Set(known.map(TopicNames.key))
         let shows = Dictionary(try library.subscriptions().map { ($0.key, $0.title) }, uniquingKeysWith: { first, _ in first })
         var tagged = 0
         for episode in episodes {
@@ -76,10 +80,22 @@ public struct TopicTagger: Sendable {
                 episodeKey: episode.key, topics: found.topics, summary: found.summary,
                 source: found.source, tagger: tagger, textHash: hash, taggedAt: now
             ))
-            for topic in found.topics where !known.contains(topic) { known.append(topic) }
+            for topic in found.topics where knownKeys.insert(TopicNames.key(topic)).inserted { known.append(topic) }
             tagged += 1
         }
         return tagged
+    }
+
+    /// Confirmed topics first, so other devices' names are used again, and
+    /// the most common first among them: the model only sees the first ones.
+    /// Those not in use here keep their order, after those that are.
+    static func knownTopics(confirmed: [String], common: [String]) -> [String] {
+        let rank = Dictionary(common.enumerated().map { (TopicNames.key($1), $0) }, uniquingKeysWith: { first, _ in first })
+        let ranked = confirmed.enumerated().sorted {
+            (rank[TopicNames.key($0.element)] ?? .max, $0.offset) < (rank[TopicNames.key($1.element)] ?? .max, $1.offset)
+        }.map(\.element)
+        var seen = Set<String>()
+        return (ranked + common).filter { seen.insert(TopicNames.key($0)).inserted }
     }
 
     /// Topics in use, most common first.

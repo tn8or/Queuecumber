@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Feeds
 import Foundation
 import Storage
 import Testing
@@ -93,6 +94,18 @@ struct GroupSyncTests {
         // What came in isn't sent straight back, and nothing is read twice.
         #expect(try await syncB.sync() == GroupSync.Result())
         #expect(try await syncA.sync() == GroupSync.Result())
+    }
+
+    @Test func confirmedTopicsReachTheOtherDevice() async throws {
+        let (a, syncA) = try device()
+        let (b, syncB) = try device()
+        let topic = SyncedTopic(id: Feeds.Keys.topicID("Lighthouses"), name: "Lighthouses")
+        _ = try a.applyRemote(.confirmedTopic(topic), changedAt: Date())
+        try a.queueEverythingForSync()
+        #expect(try await syncA.sync().sent == 1)
+        #expect(try await syncB.sync().received == 1)
+        #expect(try b.confirmedTopicNames() == ["Lighthouses"])
+        #expect(try b.heardTopics().map(\.isConfirmed) == [true])
     }
 
     @Test func theLaterChangeWins() async throws {
@@ -359,6 +372,10 @@ struct SharedSyncTests {
             VersionedRecord(type: .sharedQueue, id: "queue", changedAt: try date("2026-12-15T10:18:00Z"), payload: .sharedQueue([
                 SyncedQueueEntry(episodeKey: "e2", origin: .manual, pinned: true), SyncedQueueEntry(episodeKey: "e3"),
             ])),
+            VersionedRecord(
+                type: .confirmedTopic, id: Feeds.Keys.topicID("Lighthouses"), changedAt: try date("2026-12-15T10:18:30Z"),
+                payload: .confirmedTopic(SyncedTopic(id: Feeds.Keys.topicID("Lighthouses"), name: "Lighthouses"))
+            ),
             VersionedRecord(type: .playState, id: "gone", changedAt: try date("2026-12-15T10:19:00Z"), payload: nil),
         ]
         let records = try SyncCodec.decode(Data(contentsOf: Self.directory.appendingPathComponent("changes.json")))

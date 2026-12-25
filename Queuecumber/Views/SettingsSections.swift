@@ -68,7 +68,7 @@ struct SettingsSections: View {
         } header: {
             Text("Topics")
         } footer: {
-            Text("Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced.")
+            Text("Topics come from each episode's title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you've played are shared, and they're encrypted.")
         }
 
         Section("Appearance") {

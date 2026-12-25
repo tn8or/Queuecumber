@@ -63,6 +63,9 @@ extension Library {
             for row in try Row.fetchAll(db, sql: "SELECT id, at FROM listeningEvent") {
                 try Self.note(db, .listeningEvent, row["id"], at: row["at"])
             }
+            for row in try Row.fetchAll(db, sql: "SELECT id, confirmedAt FROM confirmedTopic") {
+                try Self.note(db, .confirmedTopic, row["id"], at: row["confirmedAt"])
+            }
             if try QueueEntry.fetchCount(db) > 0 {
                 try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: origin)
             }
@@ -144,6 +147,7 @@ extension Library {
             var payloads: [SyncPayload] = try Podcast.fetchAll(db).map { .podcast(SyncedShow($0)) }
             payloads += try PlayState.fetchAll(db).map { .playState($0) }
             payloads += try ListeningEvent.order(Column("at")).fetchAll(db).map { .listeningEvent($0) }
+            payloads += try ConfirmedTopic.fetchAll(db).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
             if try QueueEntry.fetchCount(db) > 0, let queue = try Self.payload(db, .sharedQueue, SyncRecordType.sharedQueueID) {
                 payloads.append(queue)
             }
@@ -240,6 +244,11 @@ extension Library {
             case let .listeningEvent(event): try event.insert(db, onConflict: .ignore)
             case let .sharedQueue(entries):
                 mergedLocalEdits = try apply(db, entries, keepingLocalManual: pending != nil)
+            case let .confirmedTopic(topic):
+                var row = try ConfirmedTopic.fetchOne(db, key: topic.id)
+                    ?? ConfirmedTopic(id: topic.id, name: topic.name, confirmedAt: changedAt, here: false)
+                row.name = topic.name
+                try row.save(db)
             }
         }
         if mergedLocalEdits {
@@ -269,6 +278,10 @@ extension Library {
             case .sharedQueue:
                 // Another device stopped sharing; this one keeps its queue.
                 break
+            case .confirmedTopic:
+                // If this device's history confirms it too, the next
+                // `updateConfirmedTopics` puts it back.
+                _ = try ConfirmedTopic.deleteOne(db, key: recordID)
             }
         }
         try db.execute(
@@ -350,6 +363,8 @@ extension Library {
         case .sharedQueue:
             let entries = try QueueEntry.order(Column("position")).fetchAll(db)
             return .sharedQueue(entries.map { SyncedQueueEntry(episodeKey: $0.episodeKey, origin: $0.origin, pinned: $0.pinned) })
+        case .confirmedTopic:
+            return try ConfirmedTopic.fetchOne(db, key: recordID).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
         }
     }
 
