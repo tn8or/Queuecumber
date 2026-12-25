@@ -11,6 +11,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import dk.queuecumber.app.QueuecumberApplication
@@ -68,14 +69,18 @@ object Background {
     /**
      * Finds topics once the phone is charging, as iOS's background task: asked
      * for when the app goes to the background, at the earliest after 15
-     * minutes, or 6 hours when every episode already has its topics.
+     * minutes, or 6 hours when every episode already has its topics. One
+     * that is running is left to finish. Blocking: call it off the main thread.
      */
     fun tagTopicsWhileCharging(context: Context, allTagged: Boolean) {
+        val work = WorkManager.getInstance(context)
+        val running = runCatching { work.getWorkInfosForUniqueWork(TOPICS).get(5, TimeUnit.SECONDS) }
+            .getOrNull().orEmpty().any { it.state == WorkInfo.State.RUNNING }
         val request = OneTimeWorkRequestBuilder<TopicWorker>()
             .setInitialDelay(if (allTagged) 6L * 60 else 15L, TimeUnit.MINUTES)
             .setConstraints(Constraints.Builder().setRequiresCharging(true).build())
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(TOPICS, ExistingWorkPolicy.REPLACE, request)
+        work.enqueueUniqueWork(TOPICS, if (running) ExistingWorkPolicy.KEEP else ExistingWorkPolicy.REPLACE, request)
     }
 
     /** The download settings from the Profile tab. */

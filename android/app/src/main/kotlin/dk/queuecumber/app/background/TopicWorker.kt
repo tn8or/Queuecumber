@@ -26,16 +26,20 @@ class TopicWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
     override suspend fun doWork(): Result {
         if (NanoTopicExtractor.isReady()) return Result.success()
         val app = applicationContext.app
-        withContext(Dispatchers.IO) {
+        val done = withContext(Dispatchers.IO) {
             val tagger = TopicTagger(app.library, WordTopicExtractor(), pace = { DevicePace.current(app) })
             for (batch in 0 until BATCHES) {
                 if (isStopped || tagger.run(BATCH, cancelled = { isStopped }) < BATCH) break
             }
+            val progress = tagger.progress()
             // So confirmed topics reach the other devices.
-            if (!isStopped && tagger.progress().playedAreTagged) app.library.updateConfirmedTopics()
+            if (!isStopped && progress.playedAreTagged) app.library.updateConfirmedTopics()
+            progress.tagged >= progress.total
         }
         Background.syncGroup(app)
-        return Result.success()
+        // Paused for a warm phone or Battery Saver, or at the limit: again later,
+        // with WorkManager's backoff and still only while charging.
+        return if (done) Result.success() else Result.retry()
     }
 
     private companion object {

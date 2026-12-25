@@ -556,7 +556,8 @@ class AppModel(private val app: QueuecumberApplication) {
         tagging?.cancel()
         Background.syncGroup(app)
         val progress = topicProgress
-        Background.tagTopicsWhileCharging(app, allTagged = progress != null && progress.tagged >= progress.total)
+        val allTagged = progress != null && progress.tagged >= progress.total
+        scope.launch(Dispatchers.IO) { Background.tagTopicsWhileCharging(app, allTagged) }
     }
 
     // Sync with the user's other devices
