@@ -29,8 +29,12 @@ import kotlinx.coroutines.withTimeoutOrNull
  * the episode's text never leaves it, and ML Kit's usage logging has no
  * way out (see AndroidManifest.xml). Blocking, like every extractor.
  */
-class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClient()) : TopicExtractor {
-    override val name = ModelTopicPrompt.NAME
+class NanoTopicExtractor(
+    /** Nano's own name and version ([baseModelName]), so a new one tags again. */
+    modelName: String?,
+    private val model: GenerativeModel = Generation.getClient(),
+) : TopicExtractor {
+    override val name = ModelTopicPrompt.name(modelName)
 
     override fun topics(text: TopicText, known: List<String>): ExtractedTopics = runBlocking {
         val request = generateContentRequest(TextPart(ModelTopicPrompt.prompt(text, known))) {
@@ -80,5 +84,9 @@ class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClie
             }
             return status == FeatureStatus.AVAILABLE
         }
+
+        /** Which Nano the phone has, such as an update's new version; null when it can't say. */
+        suspend fun baseModelName(model: GenerativeModel = Generation.getClient()): String? =
+            withTimeoutOrNull(10_000) { runCatching { model.getBaseModelName() }.getOrNull() }
     }
 }

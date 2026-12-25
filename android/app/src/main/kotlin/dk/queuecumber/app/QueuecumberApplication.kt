@@ -67,13 +67,20 @@ class QueuecumberApplication : Application() {
     var topicModelReady = false
         private set
 
-    /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched). */
+    /** Which Gemini Nano it is, when [topicModelReady]. */
+    @Volatile
+    private var topicModelName: String? = null
+
+    /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched), and which one. */
     suspend fun checkTopicModel() {
-        topicModelReady = NanoTopicExtractor.isReady()
+        val ready = NanoTopicExtractor.isReady()
+        topicModelName = if (ready) NanoTopicExtractor.baseModelName() else null
+        topicModelReady = ready
     }
 
     /** How episode topics are found: Gemini Nano where the phone has it, words from the text otherwise. */
-    fun topicExtractor(): TopicExtractor = if (topicModelReady) NanoTopicExtractor() else WordTopicExtractor()
+    fun topicExtractor(): TopicExtractor =
+        if (topicModelReady) NanoTopicExtractor(topicModelName) else WordTopicExtractor()
 
     /** What the screens show and do. Main thread only, like the graph. */
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
