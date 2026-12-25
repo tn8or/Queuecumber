@@ -172,6 +172,11 @@
     <string name="sync_connect">Forbind en enhed mere</string>
     <string name="sync_connect_text">Åbn Profil på den anden enhed, tryk på Forbind til en anden enhed, og scan koden her, eller skriv den. Alle, der har den, kan læse dine synkroniserede data, så hold den for dig selv.</string>
     <string name="sync_qr">QR-kode til at forbinde en enhed mere</string>
+    <string name="sync_tv_text">Et Apple TV viser i stedet en kode, som du scanner: Åbn Profil på det, og vælg Forbind til din telefon.</string>
+    <string name="sync_tv_scan">Scan koden på Apple TV</string>
+    <string name="sync_tv_connected">Apple TV forbindes om et øjeblik.</string>
+    <string name="sync_tv_failed">Kunne ikke forbinde Apple TV. Vælg Forbind til din telefon på det igen, og scan den nye kode.</string>
+    <string name="sync_tv_no_camera">Queuecumber kan ikke bruge kameraet. Giv adgang i Androids indstillinger for at forbinde et Apple TV.</string>
     <string name="sync_join_text">Åbn Profil på en enhed, der allerede synkroniserer, og tryk på Forbind en enhed mere. Scan så dens QR-kode, eller skriv koden under den her.</string>
     <string name="sync_scan">Scan QR-kode</string>
     <string name="sync_scan_text">Ret kameraet mod QR-koden på den anden enhed.</string>

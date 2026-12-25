@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import dk.queuecumber.app.sync.QrCode
 import dk.queuecumber.app.sync.SyncProblem
 import dk.queuecumber.app.sync.SyncSetup
 import dk.queuecumber.core.sync.SyncSecret
+import kotlinx.coroutines.launch
 
 private enum class SyncDialog { Connect, Leave, Remove }
 
@@ -73,7 +75,7 @@ internal fun SyncSection(model: AppModel) {
     when (dialog) {
         SyncDialog.Connect -> {
             val secret by produceState<SyncSecret?>(null) { value = model.syncSecret() }
-            ConnectDialog(secret) { dialog = null }
+            ConnectDialog(secret, model::letIntoSync) { dialog = null }
         }
         SyncDialog.Leave -> ConfirmDialog(
             stringResource(R.string.sync_leave_title), stringResource(R.string.sync_leave_text), stringResource(R.string.sync_leave_confirm),
@@ -112,7 +114,12 @@ private fun SyncStatus(state: SyncState) {
 
 /** Shows this group's secret, for another device to scan or type. */
 @Composable
-private fun ConnectDialog(secret: SyncSecret?, onClose: () -> Unit) {
+private fun ConnectDialog(secret: SyncSecret?, letIn: suspend (String) -> Boolean, onClose: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var scanning by rememberSaveable { mutableStateOf(false) }
+    var noCamera by rememberSaveable { mutableStateOf(false) }
+    // Whether the last Apple TV scanned was let in; null before one is.
+    var tvConnected by rememberSaveable { mutableStateOf<Boolean?>(null) }
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text(stringResource(R.string.sync_connect)) },
@@ -129,10 +136,37 @@ private fun ConnectDialog(secret: SyncSecret?, onClose: () -> Unit) {
                         )
                     }
                 }
+                // The other way round, as an Apple TV has no camera.
+                Text(stringResource(R.string.sync_tv_text), modifier = Modifier.padding(top = 24.dp))
+                if (noCamera) {
+                    Text(stringResource(R.string.sync_tv_no_camera), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
+                } else {
+                    TextButton(onClick = { tvConnected = null; scanning = true }, modifier = Modifier.testTag("syncScanTv")) {
+                        Text(stringResource(R.string.sync_tv_scan))
+                    }
+                }
+                when (tvConnected) {
+                    true -> Text(stringResource(R.string.sync_tv_connected))
+                    false -> Text(stringResource(R.string.sync_tv_failed), color = MaterialTheme.colorScheme.error)
+                    null -> Unit
+                }
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
     )
+    if (scanning) {
+        CodeScanner(
+            onCode = {
+                scanning = false
+                scope.launch { tvConnected = letIn(it) }
+            },
+            onNoCamera = {
+                scanning = false
+                noCamera = true
+            },
+            onClose = { scanning = false },
+        )
+    }
 }
 
 /** Black on white in the dark theme too: not every reader takes it the other way round. */

@@ -631,6 +631,9 @@ class AppModel(private val app: QueuecumberApplication) {
     /** What another device needs to join. */
     suspend fun syncSecret(): SyncSecret? = withContext(Dispatchers.IO) { app.syncer.secret() }
 
+    /** Lets the Apple TV whose code was scanned into the group. Returns whether that worked. */
+    suspend fun letIntoSync(code: String): Boolean = withContext(Dispatchers.IO) { app.syncer.letIn(code) }
+
     /** Deletes the group's data on the server, for every device. */
     fun removeSyncData() {
         scope.launch {

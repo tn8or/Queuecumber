@@ -175,6 +175,11 @@
     <string name="sync_connect">Connect Another Device</string>
     <string name="sync_connect_text">On the other device, open Profile, tap Connect to Another Device and scan this, or type the code. Anyone who has it can read your synced data, so keep it to yourself.</string>
     <string name="sync_qr">QR code for connecting another device</string>
+    <string name="sync_tv_text">An Apple TV shows a code for you to scan instead: open Profile there and choose Connect to Your Phone.</string>
+    <string name="sync_tv_scan">Scan Code on Apple TV</string>
+    <string name="sync_tv_connected">The Apple TV connects in a moment.</string>
+    <string name="sync_tv_failed">Couldn\'t connect the Apple TV. Choose Connect to Your Phone on it again, and scan the new code.</string>
+    <string name="sync_tv_no_camera">Queuecumber can\'t use the camera. Allow it in Android\'s settings to connect an Apple TV.</string>
     <string name="sync_join_text">On a device that already syncs, open Profile and tap Connect Another Device. Then scan its QR code, or type the code under it here.</string>
     <string name="sync_scan">Scan QR Code</string>
     <string name="sync_scan_text">Point the camera at the QR code on the other device.</string>
