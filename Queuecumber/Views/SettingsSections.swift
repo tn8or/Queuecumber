@@ -64,6 +64,8 @@ struct SettingsSections: View {
         Section {
             LabeledContent("Found with", value: model.topicsMethod)
             LabeledContent("Episodes with topics", value: model.topicProgressText)
+                // Counted as the tagging starts, if it hasn't been yet.
+                .task { if model.topicProgress == nil { model.tagTopics() } }
             Button("Find Topics Again") { model.retagTopics() }
         } header: {
             Text("Topics")
