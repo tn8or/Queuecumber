@@ -108,6 +108,10 @@ struct SettingsSections: View {
         Section {
             Toggle("Sync with iCloud", isOn: $model.syncSettings.enabled)
                 .accessibilityIdentifier("settings.icloud")
+                .disabled(model.groupSync.enabled || model.groupSyncWorking)
+            if model.groupSync.enabled {
+                Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
+            }
             if model.syncSettings.enabled {
                 Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
                 if let note = accountNote {
@@ -137,6 +141,8 @@ struct SettingsSections: View {
         } message: {
             Text("Sync turns off on all your devices. What's on each device stays.")
         }
+
+        GroupSyncSection()
 
         Section("About") {
             LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")

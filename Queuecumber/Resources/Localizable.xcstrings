@@ -307,6 +307,16 @@
         }
       }
     },
+    "An Apple TV shows a code for you to scan instead: open Profile there and choose Connect to Your Phone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et Apple TV viser i stedet en kode, som du scanner: Åbn Profil på det, og vælg Forbind til din telefon."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "da" : {
@@ -409,6 +419,16 @@
         }
       }
     },
+    "Code" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kode"
+          }
+        }
+      }
+    },
     "Color" : {
       "localizations" : {
         "da" : {
@@ -419,12 +439,82 @@
         }
       }
     },
+    "Connect" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbind"
+          }
+        }
+      }
+    },
+    "Connect Another Device" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbind en enhed mere"
+          }
+        }
+      }
+    },
+    "Connect to Another Device" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbind til en anden enhed"
+          }
+        }
+      }
+    },
+    "Connect to Your Phone" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbind til din telefon"
+          }
+        }
+      }
+    },
+    "Connecting…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbinder…"
+          }
+        }
+      }
+    },
     "Couldn't add the series." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serien kunne ikke tilføjes."
+          }
+        }
+      }
+    },
+    "Couldn't connect the Apple TV. Choose Connect to Your Phone on it again, and scan the new code." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke forbinde Apple TV. Vælg Forbind til din telefon på det igen, og scan den nye kode."
+          }
+        }
+      }
+    },
+    "Couldn't delete the synced data. Check the connection and try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke slette de synkroniserede data. Tjek forbindelsen, og prøv igen."
           }
         }
       }
@@ -445,6 +535,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke få forbindelse til %@. Prøv igen om lidt."
+          }
+        }
+      }
+    },
+    "Couldn't reach the sync server. It tries again by itself." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke nå synkroniseringsserveren. Den prøver igen af sig selv."
           }
         }
       }
@@ -489,12 +589,52 @@
         }
       }
     },
+    "Couldn't turn on sync. Check the connection and scan the new code." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke slå synkronisering til. Tjek forbindelsen, og scan den nye kode."
+          }
+        }
+      }
+    },
+    "Couldn't turn on sync. Check the connection and try again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke slå synkronisering til. Tjek forbindelsen, og prøv igen."
+          }
+        }
+      }
+    },
     "Cucumber" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agurk"
+          }
+        }
+      }
+    },
+    "Delete Synced Data" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slet synkroniserede data"
+          }
+        }
+      }
+    },
+    "Delete the synced data?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slet de synkroniserede data?"
           }
         }
       }
@@ -699,6 +839,16 @@
         }
       }
     },
+    "For when you also use Queuecumber on Android. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til dig, der også bruger Queuecumber på Android. Dine serier, hvad du har afspillet, og din lyttehistorik krypteres på enheden, før de sendes til Queuecumbers synkroniseringsserver, som ikke kan læse dem. Du behøver ingen konto."
+          }
+        }
+      }
+    },
     "Forward %lld seconds" : {
       "localizations" : {
         "da" : {
@@ -791,6 +941,16 @@
         }
       }
     },
+    "Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holder dine serier, hvad du har afspillet, og din lyttehistorik ens på dine enheder, også Android, uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Når Næste er delt, afspiller alle enheder, der deler den, fra den samme liste."
+          }
+        }
+      }
+    },
     "Language analysis" : {
       "localizations" : {
         "da" : {
@@ -851,6 +1011,66 @@
         }
       }
     },
+    "Not synced yet" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikke synkroniseret endnu"
+          }
+        }
+      }
+    },
+    "Nothing is synced with that code any more. Get a new one from the other device." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der synkroniseres ikke længere noget med den kode. Få en ny fra den anden enhed."
+          }
+        }
+      }
+    },
+    "Off while this device uses Sync Between Devices." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slået fra, mens enheden bruger Synkronisering mellem enheder."
+          }
+        }
+      }
+    },
+    "On a device that already syncs, open Profile and tap Connect Another Device. Then scan its QR code, or type the code under it here." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Profil på en enhed, der allerede synkroniserer, og tryk på Forbind en enhed mere. Scan så dens QR-kode, eller skriv koden under den her."
+          }
+        }
+      }
+    },
+    "On the other device, open Profile, tap Connect to Another Device and scan this, or type the code. Anyone who has it can read your synced data, so keep it to yourself." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Profil på den anden enhed, tryk på Forbind til en anden enhed, og scan koden her, eller skriv den. Alle, der har den, kan læse dine synkroniserede data, så hold den for dig selv."
+          }
+        }
+      }
+    },
+    "On your phone, open Queuecumber and go to Profile. Tap Connect Another Device, then Scan Code on Apple TV. If sync is off there, tap Start Sync first." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Queuecumber på din telefon, og gå til Profil. Tryk på Forbind en enhed mere og derefter Scan koden på Apple TV. Er synkronisering slået fra dér, så tryk først på Start synkronisering."
+          }
+        }
+      }
+    },
     "Only your search words are sent, to %@. You can change where on the Profile tab." : {
       "localizations" : {
         "da" : {
@@ -861,12 +1081,92 @@
         }
       }
     },
+    "Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on your own devices, and sync encrypts it." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indsæt RSS-feed-adressen på en serie, eller flere på én gang. Betalte serier fra tjenester som Patreon eller Supporting Cast giver dig en privat adresse; den bliver på dine egne enheder, og synkronisering krypterer den."
+          }
+        }
+      }
+    },
+    "Point the camera at the QR code on the other device." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ret kameraet mod QR-koden på den anden enhed."
+          }
+        }
+      }
+    },
     "Profile" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil"
+          }
+        }
+      }
+    },
+    "QR code for connecting another device" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-kode til at forbinde en enhed mere"
+          }
+        }
+      }
+    },
+    "QR code for your phone to scan" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-kode, som din telefon skal scanne"
+          }
+        }
+      }
+    },
+    "Queuecumber can't use the camera. Allow it in the Settings app to connect an Apple TV." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queuecumber kan ikke bruge kameraet. Giv adgang i appen Indstillinger for at forbinde et Apple TV."
+          }
+        }
+      }
+    },
+    "Queuecumber can't use the camera. Type the code instead." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queuecumber kan ikke bruge kameraet. Skriv koden i stedet."
+          }
+        }
+      }
+    },
+    "Scan Code on Apple TV" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan koden på Apple TV"
+          }
+        }
+      }
+    },
+    "Scan QR Code" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan QR-kode"
           }
         }
       }
@@ -911,12 +1211,102 @@
         }
       }
     },
+    "Start Sync" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start synkronisering"
+          }
+        }
+      }
+    },
     "Suggestions" : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forslag"
+          }
+        }
+      }
+    },
+    "Sync Between Devices" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkronisering mellem enheder"
+          }
+        }
+      }
+    },
+    "Sync is off because the synced data was deleted. Your library on this device is unchanged." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkronisering er slået fra, fordi de synkroniserede data blev slettet. Dit bibliotek på denne enhed er uændret."
+          }
+        }
+      }
+    },
+    "Sync ran into a problem. It tries again by itself." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkronisering løb ind i et problem. Den prøver igen af sig selv."
+          }
+        }
+      }
+    },
+    "Synced %@" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniseret %@"
+          }
+        }
+      }
+    },
+    "That isn't a whole code. Check for typos." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det er ikke en hel kode. Tjek for slåfejl."
+          }
+        }
+      }
+    },
+    "The Apple TV connects in a moment." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV forbindes om et øjeblik."
+          }
+        }
+      }
+    },
+    "The sync server has no more room for your devices." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synkroniseringsserveren har ikke plads til mere fra dine enheder."
+          }
+        }
+      }
+    },
+    "This device was restored from a backup, which doesn't bring the connection along. Connect it to another of your devices again." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enheden er gendannet fra en backup, og forbindelsen følger ikke med. Forbind den til en af dine andre enheder igen."
           }
         }
       }
@@ -971,12 +1361,62 @@
         }
       }
     },
+    "Turn Off" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå fra"
+          }
+        }
+      }
+    },
+    "Turn Off Sync on This Device" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå synkronisering fra på enheden"
+          }
+        }
+      }
+    },
+    "Turn off sync on this device?" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå synkronisering fra på enheden?"
+          }
+        }
+      }
+    },
+    "Turn off Sync with iCloud to use this instead." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå Synkroniser med iCloud fra for at bruge dette i stedet."
+          }
+        }
+      }
+    },
     "Turn on iCloud sync on the Profile tab to bring your series from your iPhone, or search for a series to add." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slå iCloud-synkronisering til på fanen Profil for at hente dine serier fra din iPhone, eller søg efter en serie at tilføje."
+          }
+        }
+      }
+    },
+    "Waiting for your phone…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på din telefon…"
           }
         }
       }
@@ -1459,16 +1899,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orange"
-          }
-        }
-      }
-    },
-    "Paste the RSS feed address of a series, or several at once. Paid series from services like Patreon or Supporting Cast give you a private address; it stays on this device and in your own iCloud." : {
-      "localizations" : {
-        "da" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Indsæt RSS-feed-adressen på en serie, eller flere på én gang. Betalte serier fra tjenester som Patreon eller Supporting Cast giver dig en privat adresse; den bliver på denne enhed og i din egen iCloud."
           }
         }
       }
@@ -2171,6 +2601,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du er offline. Søgning kræver en forbindelse."
+          }
+        }
+      }
+    },
+    "Your library stays here, and the other devices go on syncing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bibliotek bliver her, og de andre enheder synkroniserer videre."
+          }
+        }
+      }
+    },
+    "Your library stays here, and the other devices go on syncing. To connect again you need the code from one of them. If this is the only device, nobody can open the synced data afterwards." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bibliotek bliver her, og de andre enheder synkroniserer videre. For at forbinde igen skal du bruge koden fra en af dem. Er det her den eneste enhed, kan ingen åbne de synkroniserede data bagefter."
           }
         }
       }

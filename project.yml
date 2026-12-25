@@ -95,6 +95,8 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
+        # Danish: Queuecumber/Resources/InfoPlist.xcstrings.
+        NSCameraUsageDescription: To scan the QR code that connects this device to your other devices.
         PodcastIndexAPIKey: $(PODCASTINDEX_API_KEY)
         PodcastIndexAPISecret: $(PODCASTINDEX_API_SECRET)
         # The phone's window is SwiftUI's; the scene manifest only adds the
@@ -142,9 +144,12 @@ targets:
       - QueuecumberTV
       - Queuecumber/App/AppModel.swift
       - Queuecumber/App/AppModel+Library.swift
+      - Queuecumber/App/AppModel+GroupSync.swift
       - Queuecumber/App/AppModel+Topics.swift
       - Queuecumber/App/SearchProvider+Name.swift
       - Queuecumber/Views/ArtworkView.swift
+      - Queuecumber/Views/GroupSyncStatus.swift
+      - Queuecumber/Views/QRCodeImage.swift
       - Queuecumber/Views/VideoSurface.swift
       - Queuecumber/App/UITestSeed.swift
       - Queuecumber/Resources/UITest
