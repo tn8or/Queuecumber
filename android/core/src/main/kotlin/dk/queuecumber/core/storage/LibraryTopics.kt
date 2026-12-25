@@ -13,6 +13,13 @@ import java.util.Locale
 // Episode topics (Library+Topics.swift): derived on this device from the
 // feed's text, never synced.
 
+/** Every episode you've played: Your Topics reads these. */
+fun Library.playedEpisodeKeys(): Set<String> = database.read { db ->
+    db.query(
+        "SELECT DISTINCT episodeKey FROM listeningEvent WHERE kind IN ('started', 'finished') AND episodeKey IS NOT NULL",
+    ) { it.text("episodeKey") }.toSet()
+}
+
 /**
  * Episodes worth tagging, most useful first: what's in Up Next, then
  * episodes heard lately (what learning and Your Topics read), then
@@ -105,7 +112,8 @@ data class HeardTopic(
  * those only your other devices know, for the Profile tab. Read from the
  * listening history and the topics found on this device, plus the
  * confirmed topics synced from the others. Topics that differ only in case
- * count as one, spelled as most recently heard.
+ * count as one, spelled as most recently heard. The parts of one episode
+ * count as one episode ([EpisodeParts]).
  */
 fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { db ->
     val lastHeard = db.query(
@@ -116,6 +124,11 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
         """,
     ) { it.text("episodeKey") to it.instant("lastAt") }.toMap()
     val records = fetchByKeys(db, "episodeTopics", "episodeKey", lastHeard.keys, EpisodeTopics::read)
+    // Parts of one episode share a name here.
+    val whole = HashMap<String, String>()
+    db.query("SELECT key, podcastKey, title FROM episode") { Triple(it.text("key"), it.text("podcastKey"), it.text("title")) }
+        .forEach { (key, show, title) -> if (key in lastHeard) whole[key] = show + "\n" + EpisodeParts.title(title) }
+    val counted = HashMap<String, MutableSet<String>>()
     val byName = LinkedHashMap<String, HeardTopic>()
     // Newest first, so the first spelling met is the latest one.
     for (record in records.sortedByDescending { lastHeard.getValue(it.episodeKey) }) {
@@ -123,7 +136,8 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
         val seen = mutableSetOf<String>()
         for (topic in record.topics) {
             val name = topicName(topic)
-            if (name.isEmpty() || !seen.add(name)) continue
+            if (name.isEmpty() || EpisodeParts.isMarker(name) || !seen.add(name)) continue
+            if (!counted.getOrPut(name, ::HashSet).add(whole[record.episodeKey] ?: record.episodeKey)) continue
             val known = byName[name]
             byName[name] = known?.copy(episodeCount = known.episodeCount + 1) ?: HeardTopic(topic.trim(), at, 1)
         }
@@ -131,7 +145,7 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
     // Confirmed on another device: known here by name only.
     for (topic in db.query("SELECT * FROM confirmedTopic WHERE here = 0", read = ConfirmedTopic::read)) {
         val name = topicName(topic.name)
-        if (name.isEmpty()) continue
+        if (name.isEmpty() || EpisodeParts.isMarker(name)) continue
         byName[name] = (byName[name] ?: HeardTopic(topic.name, null, 0)).copy(confirmedElsewhere = true)
     }
     val collator = Collator.getInstance()
@@ -150,7 +164,7 @@ fun Library.confirmedTopicNames(): List<String> = database.read { db ->
 
 /**
  * Brings the stored confirmed topics, which sync, in line with this
- * device's history. Call it once every episode has its topics: halfway
+ * device's history. Call it once every episode you've played has its topics: halfway
  * through finding them again, topics would seem to be gone. A topic only
  * another device confirmed is left alone.
  */

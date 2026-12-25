@@ -9,6 +9,7 @@ import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.allEpisodeTopics
 import dk.queuecumber.core.storage.confirmedTopicNames
 import dk.queuecumber.core.storage.episodesToTag
+import dk.queuecumber.core.storage.playedEpisodeKeys
 import dk.queuecumber.core.storage.saveTopics
 import java.time.Duration
 import java.time.Instant
@@ -83,6 +84,27 @@ class TopicTagger(
         return tagged
     }
 
+    /**
+     * How far the tagging is. Reads and hashes every episode's text, so
+     * keep it off the main thread.
+     */
+    fun progress(now: Instant = Instant.now()): TopicProgress {
+        val episodes = library.episodesToTag(now)
+        val stored = library.allEpisodeTopics()
+        val played = library.playedEpisodeKeys()
+        var tagged = 0
+        var playedAreTagged = true
+        for (episode in episodes) {
+            val topics = stored[episode.key]
+            if (topics != null && topics.tagger in setOf(extractor.name, retryName) && topics.textHash == TopicText.of(episode).hash) {
+                tagged++
+            } else if (episode.key in played) {
+                playedAreTagged = false
+            }
+        }
+        return TopicProgress(tagged, episodes.size, playedAreTagged)
+    }
+
     companion object {
         /** How long a model that failed on an episode waits before it tries that episode again. */
         val RETRY_AFTER: Duration = Duration.ofDays(1)
@@ -120,3 +142,15 @@ class TopicTagger(
         }
     }
 }
+
+/** How far [TopicTagger] is. */
+data class TopicProgress(
+    /** Episodes that have been through the tagger in use. */
+    val tagged: Int,
+    val total: Int,
+    /**
+     * Whether that includes every episode you've played, so what recurs
+     * among them is known ([dk.queuecumber.core.storage.updateConfirmedTopics]).
+     */
+    val playedAreTagged: Boolean,
+)

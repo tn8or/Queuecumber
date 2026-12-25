@@ -12,7 +12,10 @@ import dk.queuecumber.core.feeds.Validators
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.EpisodeTopics
 import dk.queuecumber.core.storage.Library
+import dk.queuecumber.core.storage.ListeningEvent
+import dk.queuecumber.core.storage.ListeningEventKind
 import dk.queuecumber.core.storage.SyncPayload
+import dk.queuecumber.core.storage.record
 import dk.queuecumber.core.storage.SyncedTopic
 import dk.queuecumber.core.storage.allEpisodeTopics
 import dk.queuecumber.core.storage.applyRemote
@@ -274,6 +277,23 @@ class TopicTaggerTest {
         TopicTagger(library, known).run(now = now)
         val key = library.episodes(show).first().key
         assertEquals(listOf("TOPIC of one"), library.episodeTopics(listOf(key)).getValue(key).topics)
+    }
+
+    @Test fun progressCountsWhatThisTaggerHasDone() {
+        val (library, show) = library()
+        val episodes = library.episodes(show)
+        val old = episodes.last()
+        library.record(ListeningEvent(episodeKey = old.key, podcastKey = show, kind = ListeningEventKind.Started, at = now))
+        library.saveTopics(
+            EpisodeTopics(old.key, listOf("noise"), source = EpisodeTopics.Source.Language, tagger = "older-1", textHash = TopicText.of(old).hash, taggedAt = now),
+        )
+        val tagger = TopicTagger(library, FakeExtractor())
+        assertEquals(TopicProgress(0, episodes.size, playedAreTagged = false), tagger.progress(now))
+        // What was played comes first, so it's done before the rest.
+        tagger.run(limit = 1, now = now)
+        assertEquals(TopicProgress(1, episodes.size, playedAreTagged = true), tagger.progress(now))
+        tagger.run(now = now)
+        assertEquals(episodes.size, tagger.progress(now).tagged)
     }
 
     @Test fun theShowsNameIsNoTopic() {

@@ -279,7 +279,16 @@ private fun LazyListScope.settingsSections(model: AppModel) {
         ListItem(headlineContent = { Text(stringResource(R.string.found_with)) }, trailingContent = { Text(stringResource(method)) })
         ListItem(
             headlineContent = { Text(stringResource(R.string.episodes_with_topics)) },
-            trailingContent = { Text(model.snapshot.taggedEpisodes.toString(), modifier = Modifier.testTag("taggedEpisodes")) },
+            trailingContent = {
+                // "312 of 1197" until it's all of them.
+                val progress = model.topicProgress
+                val text = when {
+                    progress == null -> model.snapshot.taggedEpisodes.toString()
+                    progress.tagged < progress.total -> stringResource(R.string.count_of_total, progress.tagged, progress.total)
+                    else -> progress.total.toString()
+                }
+                Text(text, modifier = Modifier.testTag("taggedEpisodes"))
+            },
         )
         ListItem(
             modifier = Modifier.testTag("findTopicsAgain").clickableRow { model.retagTopics() },

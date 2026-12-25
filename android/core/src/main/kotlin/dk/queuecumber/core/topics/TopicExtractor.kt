@@ -4,6 +4,7 @@
 
 package dk.queuecumber.core.topics
 
+import dk.queuecumber.core.storage.EpisodeParts
 import dk.queuecumber.core.storage.EpisodeTopics
 
 // Episode topics (QueuecumberKit Topics): found on this device from the
@@ -42,7 +43,7 @@ object TopicNames {
     /**
      * What's worth showing of [topics], from any extractor, at most
      * [limit]: trimmed and without "#", empty ones and repeats. Out go
-     * words that say nothing on their own, the show's own name, and a word
+     * words that say nothing on their own, "pt1" and the like, the show's own name, and a word
      * that is part of another topic ("generative" beside "generative AI").
      * Half a name becomes the whole one when [names] has it. A topic that
      * matches a known one takes its spelling. As on iOS (TopicNames.tidy);
@@ -65,7 +66,7 @@ object TopicNames {
             if (' ' !in topic) names?.fullName(topic)?.let { topic = it }
             val topicKey = key(topic)
             if (topic.length !in 2..40 || topic.none(Char::isLetter)) continue
-            if (topicKey in topicStopwords || topicKey == showKey || !seen.add(topicKey)) continue
+            if (topicKey in topicStopwords || EpisodeParts.isMarker(topicKey) || topicKey == showKey || !seen.add(topicKey)) continue
             result.add(knownByKey[topicKey] ?: topic)
         }
         // Only words in lower case: "AI" and "Google" stand on their own.
