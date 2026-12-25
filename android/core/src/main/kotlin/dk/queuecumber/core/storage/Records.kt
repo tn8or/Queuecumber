@@ -210,6 +210,33 @@ data class EpisodeTopics(
     }
 }
 
+/**
+ * A topic of several episodes you've played, on this device or another
+ * (ConfirmedTopic on iOS). Only [id] and [name] sync.
+ */
+data class ConfirmedTopic(
+    /** [dk.queuecumber.core.feeds.Keys.topicId], the same on every device. */
+    val id: String,
+    val name: String,
+    val confirmedAt: Instant,
+    /** Whether this device's own history confirms it; device-local. */
+    val here: Boolean,
+) {
+    internal fun insert(db: Db) = db.execute(
+        "INSERT INTO confirmedTopic (id, name, confirmedAt, here) VALUES (?, ?, ?, ?)", id, name, confirmedAt, here,
+    )
+
+    internal companion object {
+        fun read(row: Row) = ConfirmedTopic(row.text("id"), row.text("name"), row.instant("confirmedAt"), row.bool("here"))
+
+        fun fetchAll(db: Db): List<ConfirmedTopic> =
+            db.query("SELECT * FROM confirmedTopic ORDER BY confirmedAt, id", read = ::read)
+
+        fun fetch(db: Db, id: String): ConfirmedTopic? =
+            db.queryOne("SELECT * FROM confirmedTopic WHERE id = ?", id, read = ::read)
+    }
+}
+
 /** Why an episode was downloaded. Decides which cleanup rules apply. */
 enum class DownloadOrigin(override val raw: String) : DbEnum {
     /** Part of the top of the queue. */

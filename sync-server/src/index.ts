@@ -3,14 +3,17 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import type { Group } from "./group";
-import { MAX_FILE_BYTES } from "./limits";
+import { MAX_FILE_BYTES, MAX_PAIRING_BYTES } from "./limits";
+import type { Pairing } from "./pairing";
 
 export { Group } from "./group";
+export { Pairing } from "./pairing";
 
 /** `k-…` marks a group, `c-…` holds changes and `s-…` a full copy. The server only cares about the marker. */
 const FILE_NAME = /^[a-z]-[0-9a-f-]{1,80}\.qcsync$/;
 const MARKER = /^k-/;
 const FILES = "/v1/files";
+const PAIRINGS = "/v1/pairings/";
 
 /**
  * The sync server: folders of encrypted files, one for each group of
@@ -31,6 +34,7 @@ export default {
 
 async function handle(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname.startsWith(PAIRINGS)) return pair(url.pathname.slice(PAIRINGS.length), request, env);
   if (url.pathname !== FILES && !url.pathname.startsWith(`${FILES}/`)) return answer(404, "notFound");
 
   const id = await groupId(request);
@@ -72,6 +76,39 @@ export function groups(env: Env): DurableObjectNamespace<Group> {
   return env.JURISDICTION === "none" ? env.GROUPS : env.GROUPS.jurisdiction(env.JURISDICTION);
 }
 
+export function pairings(env: Env): DurableObjectNamespace<Pairing> {
+  return env.JURISDICTION === "none" ? env.PAIRINGS : env.PAIRINGS.jurisdiction(env.JURISDICTION);
+}
+
+/**
+ * A device without a camera (Apple TV) shows a one-time public key and
+ * waits here for the group's secret, sealed to that key. There is no
+ * token: the id is a hash of the key, so only who saw the screen knows it,
+ * and only the device itself can open the message.
+ */
+async function pair(id: string, request: Request, env: Env): Promise<Response> {
+  if (!/^[0-9a-f]{64}$/.test(id)) return answer(400, "id");
+  const pairing = pairings(env).getByName(id);
+  switch (request.method) {
+    case "GET": {
+      if (!(await env.GROUP_REQUESTS.limit({ key: id })).success) return answer(429, "slowDown");
+      const message = await pairing.read();
+      return message ? new Response(message, { headers: BINARY }) : answer(404, "notFound");
+    }
+    case "PUT": {
+      if (!(await env.NEW_PAIRINGS.limit({ key: network(request) })).success) return answer(429, "slowDown");
+      const message = await body(request, MAX_PAIRING_BYTES);
+      if (!message) return answer(413, "tooBig");
+      if (message.byteLength === 0) return answer(400, "empty");
+      const result = await pairing.leave(message);
+      if (result === "exists") return answer(409, "exists");
+      return new Response(null, { status: result === "created" ? 201 : 200, headers: PRIVATE });
+    }
+    default:
+      return answer(405, "method");
+  }
+}
+
 async function list(group: DurableObjectStub<Group>, url: URL): Promise<Response> {
   const after = Number(url.searchParams.get("after") ?? "0");
   if (!Number.isSafeInteger(after) || after < 0) return answer(400, "after");
@@ -83,7 +120,7 @@ async function list(group: DurableObjectStub<Group>, url: URL): Promise<Response
 }
 
 async function put(group: DurableObjectStub<Group>, name: string, request: Request, env: Env): Promise<Response> {
-  const data = await body(request);
+  const data = await body(request, MAX_FILE_BYTES);
   if (!data) return answer(413, "tooBig");
   if (data.byteLength === 0) return answer(400, "empty");
 
@@ -107,14 +144,14 @@ async function put(group: DurableObjectStub<Group>, name: string, request: Reque
   }
 }
 
-/** The body, or null once it's bigger than a file may be; stops reading there. */
-async function body(request: Request): Promise<Uint8Array | null> {
-  if (Number(request.headers.get("Content-Length") ?? "0") > MAX_FILE_BYTES) return null;
+/** The body, or null once it's bigger than `max`; stops reading there. */
+async function body(request: Request, max: number): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("Content-Length") ?? "0") > max) return null;
   const parts: Uint8Array[] = [];
   let size = 0;
   for await (const part of request.body ?? []) {
     size += part.byteLength;
-    if (size > MAX_FILE_BYTES) return null;
+    if (size > max) return null;
     parts.push(part);
   }
   const all = new Uint8Array(size);

@@ -4,6 +4,7 @@
 
 package dk.queuecumber.core.storage
 
+import dk.queuecumber.core.feeds.Keys
 import java.text.Collator
 import java.time.Duration
 import java.time.Instant
@@ -80,16 +81,18 @@ fun Library.deleteAllTopics() = database.write { db -> db.execute("DELETE FROM e
 data class HeardTopic(
     /** As shown: the spelling of the most recently heard episode. */
     val topic: String,
-    /** When you last played an episode with it. */
-    val lastHeard: Instant,
-    /** How many episodes you've played with it. */
+    /** When you last played an episode with it; null when only another device knows it. */
+    val lastHeard: Instant?,
+    /** How many episodes you've played with it, as far as this device knows. */
     val episodeCount: Int,
+    /** Confirmed on another of your devices, and synced from it. */
+    val confirmedElsewhere: Boolean = false,
 ) {
     /**
      * True when it counts as confirmed: a subject you come back to rather
      * than something one episode mentioned. The only place this is decided.
      */
-    val isConfirmed: Boolean get() = episodeCount >= CONFIRMING_EPISODES
+    val isConfirmed: Boolean get() = confirmedElsewhere || episodeCount >= CONFIRMING_EPISODES
 
     companion object {
         /** How many episodes you play with a topic before it is confirmed. */
@@ -98,10 +101,11 @@ data class HeardTopic(
 }
 
 /**
- * The topics of episodes you've played, most recently heard first, for the
- * Profile tab. Read from the listening history and the topics found on
- * this device, so it's never stored or synced itself. Topics that differ
- * only in case count as one, spelled as most recently heard.
+ * The topics of episodes you've played, most recently heard first, then
+ * those only your other devices know, for the Profile tab. Read from the
+ * listening history and the topics found on this device, plus the
+ * confirmed topics synced from the others. Topics that differ only in case
+ * count as one, spelled as most recently heard.
  */
 fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { db ->
     val lastHeard = db.query(
@@ -111,7 +115,6 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
         GROUP BY episodeKey
         """,
     ) { it.text("episodeKey") to it.instant("lastAt") }.toMap()
-    if (lastHeard.isEmpty()) return@read emptyList()
     val records = fetchByKeys(db, "episodeTopics", "episodeKey", lastHeard.keys, EpisodeTopics::read)
     val byName = LinkedHashMap<String, HeardTopic>()
     // Newest first, so the first spelling met is the latest one.
@@ -125,13 +128,51 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
             byName[name] = known?.copy(episodeCount = known.episodeCount + 1) ?: HeardTopic(topic.trim(), at, 1)
         }
     }
+    // Confirmed on another device: known here by name only.
+    for (topic in db.query("SELECT * FROM confirmedTopic WHERE here = 0", read = ConfirmedTopic::read)) {
+        val name = topicName(topic.name)
+        if (name.isEmpty()) continue
+        byName[name] = (byName[name] ?: HeardTopic(topic.name, null, 0)).copy(confirmedElsewhere = true)
+    }
     val collator = Collator.getInstance()
     val sorted = byName.values.sortedWith(
-        compareByDescending<HeardTopic> { it.lastHeard }
+        compareByDescending<HeardTopic> { it.lastHeard ?: Instant.MIN }
             .thenByDescending { it.episodeCount }
             .thenComparator { a, b -> collator.compare(a.topic, b.topic) },
     )
     if (limit != null) sorted.take(limit) else sorted
+}
+
+/** The names of confirmed topics, this device's and the others', newest first, for the taggers to use again. */
+fun Library.confirmedTopicNames(): List<String> = database.read { db ->
+    db.query("SELECT name FROM confirmedTopic ORDER BY confirmedAt DESC, id") { it.text("name") }
+}
+
+/**
+ * Brings the stored confirmed topics, which sync, in line with this
+ * device's history. Call it once every episode has its topics: halfway
+ * through finding them again, topics would seem to be gone. A topic only
+ * another device confirmed is left alone.
+ */
+fun Library.updateConfirmedTopics(now: Instant = Instant.now()) {
+    val confirmed = heardTopics().filter { it.episodeCount >= HeardTopic.CONFIRMING_EPISODES }
+    val byId = LinkedHashMap<String, HeardTopic>()
+    for (topic in confirmed) byId.putIfAbsent(Keys.topicId(topic.topic), topic)
+    database.write { db ->
+        val stored = HashSet<String>()
+        for (row in ConfirmedTopic.fetchAll(db)) {
+            stored.add(row.id)
+            val isHere = row.id in byId
+            if (row.here && !isHere) {
+                db.execute("DELETE FROM confirmedTopic WHERE id = ?", row.id)
+            } else if (row.here != isHere) {
+                db.execute("UPDATE confirmedTopic SET here = ? WHERE id = ?", isHere, row.id)
+            }
+        }
+        for ((id, topic) in byId) {
+            if (id !in stored) ConfirmedTopic(id, topic.topic, topic.lastHeard ?: now, here = true).insert(db)
+        }
+    }
 }
 
 /**

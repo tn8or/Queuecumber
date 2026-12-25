@@ -18,6 +18,12 @@ object Keys {
     /** The podcast key and the SHA-256 of the episode's GUID, joined by ":". */
     fun episodeKey(podcastKey: String, guid: String): String = podcastKey + ":" + sha256Hex(guid)
 
+    /**
+     * SHA-256 of "topic:" and the topic, trimmed and in lower case, so every
+     * device gives a topic the same id (Keys.topicID on iOS).
+     */
+    fun topicId(topic: String): String = sha256Hex("topic:" + topic.trim().lowercase(java.util.Locale.ROOT))
+
     internal fun sha256Hex(string: String): String = hex("SHA-256", string)
 
     internal fun hex(algorithm: String, string: String): String =

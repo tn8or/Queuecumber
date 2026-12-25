@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Feeds
 import Foundation
 import GRDB
 
@@ -100,7 +101,6 @@ extension Library {
             for row in heard {
                 if let key: String = row["episodeKey"], let at: Date = row["lastAt"] { lastHeard[key] = at }
             }
-            guard !lastHeard.isEmpty else { return [] }
             let records = try EpisodeTopics.fetchAll(db, keys: Array(lastHeard.keys))
             var byName: [String: HeardTopic] = [:]
             // Newest first, so the first spelling met is the latest one.
@@ -123,12 +123,54 @@ extension Library {
                     }
                 }
             }
+            // Confirmed on another device: known here by name only.
+            for topic in try ConfirmedTopic.filter(Column("here") == false).fetchAll(db) {
+                let name = Self.topicName(topic.name)
+                guard !name.isEmpty else { continue }
+                byName[name, default: HeardTopic(topic: topic.name, lastHeard: nil, episodeCount: 0)].confirmedElsewhere = true
+            }
             let sorted = byName.values.sorted {
-                if $0.lastHeard != $1.lastHeard { return $0.lastHeard > $1.lastHeard }
+                if $0.lastHeard != $1.lastHeard { return ($0.lastHeard ?? .distantPast) > ($1.lastHeard ?? .distantPast) }
                 if $0.episodeCount != $1.episodeCount { return $0.episodeCount > $1.episodeCount }
                 return $0.topic.localizedStandardCompare($1.topic) == .orderedAscending
             }
             return limit.map { Array(sorted.prefix($0)) } ?? sorted
+        }
+    }
+
+    /// Set until iCloud's topics have been fetched once more, after the
+    /// update that brought them in (see `Schema`).
+    public static let missedTopicsKey = "missedTopics"
+
+    /// The names of confirmed topics, this device's and the others', newest
+    /// first, for
+    /// the taggers to use again.
+    public func confirmedTopicNames() throws -> [String] {
+        try db.read { db in try ConfirmedTopic.order(Column("confirmedAt").desc, Column("id")).fetchAll(db).map(\.name) }
+    }
+
+    /// Brings the stored confirmed topics, which sync, in line with this
+    /// device's history. Call it once every episode has its topics: halfway
+    /// through finding them again, topics would seem to be gone. A topic
+    /// only another device confirmed is left alone.
+    public func updateConfirmedTopics(now: Date = Date()) throws {
+        let confirmed = try heardTopics().filter { $0.episodeCount >= HeardTopic.confirmingEpisodes }
+        let byID = Dictionary(confirmed.map { (Keys.topicID($0.topic), $0) }, uniquingKeysWith: { first, _ in first })
+        try db.write { db in
+            var stored = Set<String>()
+            for var row in try ConfirmedTopic.fetchAll(db) {
+                stored.insert(row.id)
+                let isHere = byID[row.id] != nil
+                if row.here, !isHere {
+                    try row.delete(db)
+                } else if row.here != isHere {
+                    row.here = isHere
+                    try row.update(db)
+                }
+            }
+            for (id, topic) in byID where !stored.contains(id) {
+                try ConfirmedTopic(id: id, name: topic.topic, confirmedAt: topic.lastHeard ?? now, here: true).insert(db)
+            }
         }
     }
 
@@ -168,20 +210,24 @@ extension Library {
 public struct HeardTopic: Equatable, Hashable, Sendable {
     /// As shown: the spelling of the most recently heard episode.
     public var topic: String
-    /// When you last played an episode with it.
-    public var lastHeard: Date
-    /// How many episodes you've played with it.
+    /// When you last played an episode with it; nil when only another
+    /// device knows it.
+    public var lastHeard: Date?
+    /// How many episodes you've played with it, as far as this device knows.
     public var episodeCount: Int
+    /// Confirmed on another of your devices, and synced from it.
+    public var confirmedElsewhere = false
     /// True when it counts as confirmed: a subject you come back to
     /// rather than something one episode mentioned. The only place this is
     /// decided.
-    public var isConfirmed: Bool { episodeCount >= Self.confirmingEpisodes }
+    public var isConfirmed: Bool { confirmedElsewhere || episodeCount >= Self.confirmingEpisodes }
     /// How many episodes you play with a topic before it is confirmed.
     public static let confirmingEpisodes = 2
 
-    public init(topic: String, lastHeard: Date, episodeCount: Int) {
+    public init(topic: String, lastHeard: Date?, episodeCount: Int, confirmedElsewhere: Bool = false) {
         self.topic = topic
         self.lastHeard = lastHeard
         self.episodeCount = episodeCount
+        self.confirmedElsewhere = confirmedElsewhere
     }
 }

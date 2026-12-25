@@ -14,6 +14,7 @@ import dk.queuecumber.core.storage.ListeningSource
 import dk.queuecumber.core.storage.PlayState
 import dk.queuecumber.core.storage.QueueOrigin
 import dk.queuecumber.core.storage.SyncPayload
+import dk.queuecumber.core.storage.SyncedTopic
 import dk.queuecumber.core.storage.SyncRecordType
 import dk.queuecumber.core.storage.SyncedQueueEntry
 import dk.queuecumber.core.storage.SyncedShow
@@ -83,6 +84,7 @@ object SyncCodec {
                     obj("episodeKey" to it.episodeKey, "origin" to it.origin, "pinned" to it.pinned)
                 },
             )
+            is SyncPayload.Topic -> fields["topic"] = obj("name" to payload.topic.name)
         }
         return JsonObject(fields)
     }
@@ -105,6 +107,7 @@ object SyncCodec {
                     )
                 },
             )
+            SyncRecordType.ConfirmedTopic -> SyncPayload.Topic(SyncedTopic(id, json.getValue("topic").jsonObject.string("name")!!))
         }
         require(payload == null || payload.recordId == id) { "Record id doesn't match its contents" }
         return SyncRecord(type, id, changedAt, payload)

@@ -7,6 +7,7 @@ package dk.queuecumber.core.topics
 import dk.queuecumber.core.storage.EpisodeTopics
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.allEpisodeTopics
+import dk.queuecumber.core.storage.confirmedTopicNames
 import dk.queuecumber.core.storage.episodesToTag
 import dk.queuecumber.core.storage.saveTopics
 import java.time.Duration
@@ -43,7 +44,11 @@ class TopicTagger(
         val episodes = library.episodesToTag(now)
         val stored = library.allEpisodeTopics()
         // Only this extractor's own: an older one's noise would be handed on.
-        val known = commonTopics(stored.values.filter { it.tagger.startsWith(extractor.name) }).toMutableList()
+        val known = knownTopics(
+            library.confirmedTopicNames(),
+            commonTopics(stored.values.filter { it.tagger.startsWith(extractor.name) }),
+        ).toMutableList()
+        val knownKeys = known.mapTo(HashSet(), TopicNames::key)
         val shows = library.subscriptions().associate { it.key to it.title }
         var tagged = 0
         for (episode in episodes) {
@@ -72,7 +77,7 @@ class TopicTagger(
             library.saveTopics(
                 EpisodeTopics(episode.key, found.topics, found.summary, found.source, tagger, hash, now),
             )
-            for (topic in found.topics) if (topic !in known) known.add(topic)
+            for (topic in found.topics) if (knownKeys.add(TopicNames.key(topic))) known.add(topic)
             tagged++
         }
         return tagged
@@ -81,6 +86,23 @@ class TopicTagger(
     companion object {
         /** How long a model that failed on an episode waits before it tries that episode again. */
         val RETRY_AFTER: Duration = Duration.ofDays(1)
+
+        /**
+         * What the extractors are told is known: confirmed topics first, by
+         * how many episodes here have them, then those only other devices
+         * use (newest first, as [confirmed] comes), then the rest, most common
+         * first. So other devices' names are used again, and the model's
+         * window doesn't fill with the oldest.
+         */
+        fun knownTopics(confirmed: List<String>, common: List<String>): List<String> {
+            val rank = HashMap<String, Int>()
+            common.forEachIndexed { index, topic -> rank.putIfAbsent(TopicNames.key(topic), index) }
+            val ranked = confirmed.withIndex()
+                .sortedWith(compareBy({ rank[TopicNames.key(it.value)] ?: Int.MAX_VALUE }, { it.index }))
+                .map { it.value }
+            val seen = HashSet<String>()
+            return (ranked + common).filter { seen.add(TopicNames.key(it)) }
+        }
 
         /** Topics in use, most common first. */
         fun commonTopics(records: Collection<EpisodeTopics>): List<String> {

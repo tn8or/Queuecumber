@@ -88,7 +88,8 @@
     <string name="no_confirmed_topics">Topics that come up in at least two episodes you\'ve played show up here.</string>
     <string name="in_several_episodes">In Several Episodes</string>
     <string name="in_one_episode">In One Episode</string>
-    <string name="your_topics_footer">Found on this device from what you\'ve played, and not synced. Tap one to find episodes about it.</string>
+    <string name="from_other_devices">From your other devices</string>
+    <string name="your_topics_footer">Found on this device from what you\'ve played. Tap one to find episodes about it.</string>
     <string name="topic_episodes">Episodes of Your Series</string>
     <string name="no_topic_episodes">None of your series\' episodes are about this.</string>
     <string name="playback">Playback</string>
@@ -108,7 +109,7 @@
     <string name="topics_model" translatable="false">Gemini Nano</string>
     <string name="episodes_with_topics">Episodes with topics</string>
     <string name="find_topics_again">Find Topics Again</string>
-    <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren\'t synced.</string>
+    <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you\'ve played are shared, and they\'re encrypted.</string>
     <string name="about">About</string>
     <string name="version">Version</string>
     <string name="privacy_policy">Privacy policy</string>

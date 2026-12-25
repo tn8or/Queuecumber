@@ -38,6 +38,13 @@ data class SyncedQueueEntry(
     val pinned: Boolean = false,
 )
 
+/** A confirmed topic as it syncs: its name, not which episodes have it. */
+data class SyncedTopic(
+    /** See [dk.queuecumber.core.feeds.Keys.topicId]. */
+    val id: String,
+    val name: String,
+)
+
 /** The contents of one synced record. */
 sealed interface SyncPayload {
     val recordType: SyncRecordType
@@ -61,6 +68,11 @@ sealed interface SyncPayload {
     data class Queue(val entries: List<SyncedQueueEntry>) : SyncPayload {
         override val recordType get() = SyncRecordType.SharedQueue
         override val recordId get() = SyncRecordType.SHARED_QUEUE_ID
+    }
+
+    data class Topic(val topic: SyncedTopic) : SyncPayload {
+        override val recordType get() = SyncRecordType.ConfirmedTopic
+        override val recordId get() = topic.id
     }
 }
 
@@ -105,6 +117,7 @@ fun Library.queueEverythingForSync() = database.write { db ->
     for ((id, at) in db.query("SELECT id, at FROM listeningEvent") { it.text("id") to it.instant("at") }) {
         note(db, SyncRecordType.ListeningEvent, id, at)
     }
+    for (topic in ConfirmedTopic.fetchAll(db)) note(db, SyncRecordType.ConfirmedTopic, topic.id, topic.confirmedAt)
     if (db.count("SELECT COUNT(*) FROM queueEntry") > 0) {
         note(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, origin)
     }
@@ -117,14 +130,15 @@ fun Library.queueSharedQueueForSync() = database.write { db ->
 
 /**
  * Every synced record as it is now, for a full copy: shows, play states,
- * the history and the queue (when there is one).
+ * the history, confirmed topics and the queue (when there is one).
  */
 fun Library.allSyncPayloads(): List<SyncPayload> = database.read { db ->
     val shows = db.query("SELECT * FROM podcast", read = Podcast::read).map { SyncPayload.Show(SyncedShow(it)) }
     val states = db.query("SELECT * FROM playState", read = PlayState::read).map(SyncPayload::Played)
     val events = db.query("SELECT * FROM listeningEvent ORDER BY at", read = ListeningEvent::read).map(SyncPayload::Event)
     val queue = QueueEntry.fetchAll(db).map { SyncedQueueEntry(it.episodeKey, it.origin, it.pinned) }
-    shows + states + events + listOfNotNull(queue.takeIf { it.isNotEmpty() }?.let(SyncPayload::Queue))
+    val topics = ConfirmedTopic.fetchAll(db).map { SyncPayload.Topic(SyncedTopic(it.id, it.name)) }
+    shows + states + events + topics + listOfNotNull(queue.takeIf { it.isNotEmpty() }?.let(SyncPayload::Queue))
 }
 
 // Receiving
@@ -150,6 +164,15 @@ private fun applyRemote(db: Db, payload: SyncPayload, changedAt: Instant, now: I
             )
             is SyncPayload.Event -> payload.event.insert(db, orIgnore = true)
             is SyncPayload.Queue -> mergedLocalEdits = apply(db, payload.entries, keepingLocalManual = pending != null)
+            is SyncPayload.Topic -> {
+                // Whether this device confirms it too is its own business.
+                val existing = ConfirmedTopic.fetch(db, payload.topic.id)
+                if (existing == null) {
+                    ConfirmedTopic(payload.topic.id, payload.topic.name, changedAt, here = false).insert(db)
+                } else {
+                    db.execute("UPDATE confirmedTopic SET name = ? WHERE id = ?", payload.topic.name, payload.topic.id)
+                }
+            }
         }
     }
     if (mergedLocalEdits) {
@@ -177,6 +200,9 @@ private fun applyRemoteDeletion(db: Db, type: SyncRecordType, recordId: String, 
             SyncRecordType.ListeningEvent -> db.execute("DELETE FROM listeningEvent WHERE id = ?", recordId)
             // Another device stopped sharing; this one keeps its queue.
             SyncRecordType.SharedQueue -> Unit
+            // If this device's history confirms it too, the next
+            // updateConfirmedTopics puts it back.
+            SyncRecordType.ConfirmedTopic -> db.execute("DELETE FROM confirmedTopic WHERE id = ?", recordId)
         }
     }
     db.execute("DELETE FROM syncRecord WHERE recordType = ? AND recordID = ?", type, recordId)
@@ -316,6 +342,7 @@ private fun payload(db: Db, type: SyncRecordType, recordId: String): SyncPayload
     SyncRecordType.ListeningEvent ->
         db.queryOne("SELECT * FROM listeningEvent WHERE id = ?", recordId, read = ListeningEvent::read)?.let(SyncPayload::Event)
     SyncRecordType.SharedQueue -> SyncPayload.Queue(QueueEntry.fetchAll(db).map { SyncedQueueEntry(it.episodeKey, it.origin, it.pinned) })
+    SyncRecordType.ConfirmedTopic -> ConfirmedTopic.fetch(db, recordId)?.let { SyncPayload.Topic(SyncedTopic(it.id, it.name)) }
 }
 
 private fun apply(db: Db, show: SyncedShow) {

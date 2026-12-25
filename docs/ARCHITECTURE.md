@@ -59,6 +59,7 @@ All IDs are deterministic, so two devices create the same IDs for the same show 
 | `podcast` | key, feedURL, title, author, artworkURL, podcastGUID, etag, lastModified, lastRefreshAt, **downloadPolicy** (`followQueue` / `always` / `never`), **alwaysMaxEpisodes** (default 3), **playbackSpeed** (default 1.0), subscribedAt | Subscription, title, downloadPolicy, alwaysMaxEpisodes and playbackSpeed |
 | `episode` | key, podcastKey, guid, title, publishedAt, duration, enclosureURL, enclosureLength, mimeType, summary, artworkURL (the episode's own image; the show's is used when empty), showNotes (`content:encoded`), keywords (`itunes:keywords` and `<category>`) | **No.** Rebuilt from the feeds on each device |
 | `episodeTopics` | episodeKey, topics, summary, source (`model` / `language`), tagger, textHash, taggedAt | **No.** Derived on each device (see "Episode topics") |
+| `confirmedTopic` | id (SHA-256 of the topic's name in lower case), name, confirmedAt, here (this device's own history confirms it; device-local) | id and name |
 | `playState` | episodeKey, position, completedAt, lastPlayedAt | Yes |
 | `listeningEvent` | id, episodeKey, podcastKey, kind (`started`, `finished`, `skipped`, `abandoned`, `removedFromQueue`, `movedUp`, `movedDown`, `dismissed`: "Skip This Episode", `switched`: left unfinished for another episode), at, position; context (see below): duration, source, queuePosition, queueReason, speed, route, device, timeZone, heard, skippedForward | Yes (append-only) |
 | `queueEntry` | episodeKey, position, origin (`auto` / `manual`), pinned, reason (why the ranking put it there; device-local) | Only in shared-queue mode (see Sync), without reason |
@@ -84,7 +85,7 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
 - `CKSyncEngine` against the user's **private** database, in a custom zone `Library`. CloudKit container: `iCloud.dk.queuecumber.app`. Schema: `cloudkit/schema.ckdb`; setup in `docs/icloud.md`.
 - Every field is stored encrypted (`encryptedValues`): paid feed addresses carry their token, and the history is private.
 - **When changes arrive:** CloudKit sends a silent push when another device saves a change (`aps-environment`, `remote-notification` background mode), and the engine fetches it. The app also checks when it comes to the front and in background refresh, as pushes can be delayed or dropped.
-- Record types: `Subscription`, `PlayState`, `ListeningEvent`, `SharedQueue`. Episodes are never uploaded; each device rebuilds them from the feeds.
+- Record types: `Subscription`, `PlayState`, `ListeningEvent`, `SharedQueue`, `ConfirmedTopic`. Episodes are never uploaded; each device rebuilds them from the feeds.
 - **Queue mode is a per-device switch:**
   - **Shared queue:** the device joins one queue shared by every device that has it switched on. That queue is a single `SharedQueue` record holding the ordered episode keys, manual edits and pins. Whichever device re-ranks or edits it writes the new order.
   - **Separate queue** (default): the device keeps its own queue, ranked locally. Listening history still syncs, so the show affinity is learnt from everything you hear, while the order and manual edits stay on this device.
@@ -93,10 +94,22 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
   - `PlayState`: in practice the most recent play wins.
   - `Subscription`: the subscription and the user's settings (download policy, max episodes, speed) travel as one record.
   - `ListeningEvent`: append-only, so it cannot conflict.
+  - `ConfirmedTopic`: a name, so there is nothing to conflict. A device that no longer confirms a topic itself deletes it; one that still does puts it back.
   - `SharedQueue`: last writer wins for the order. A device whose own edit lost keeps its manual places that the shared queue lacks and sends the merged queue back, so a manual change is never silently dropped.
 - **First sync:** everything on the device is queued, dated by when it actually happened (last play, event time), so newer data already in iCloud still wins.
 - Growth: listening events are a few hundred bytes each and are kept whole, locally and in CloudKit, for later on-device learning. The ranking only reads the last 180 days.
 - Turning sync off stops the engine and keeps local data. A separate "Remove iCloud data" button deletes the zone.
+
+### Sync Between Devices (without iCloud)
+
+For people with both iPhone and Android devices: the devices form a group and sync through a small server (`sync-server/`) that only stores encrypted files. A device uses either this or iCloud, as there is one list of changes to send.
+
+- **No account.** The first device makes a random 32-byte secret (`SyncSecret`) and shows it as a QR code and a code to type. The encryption key and the server's access token both come from it (HKDF), so the server never sees the key. The secret is kept in the keychain, on this device only.
+- **Files, not records.** `GroupSync` appends change files (`SyncCodec`, JSON sealed with AES-256-GCM, the file's name bound to it) and reads the other devices' files in order. When its own pile up it writes one full copy and deletes them. `RemoteFolder` is what it needs from a server; `ServerFolder` is ours.
+- **Conflicts** follow the rules above. As the server can't compare records, each device remembers the version (change time) it has of every record, in `syncRecord`, and ignores older ones (`Library.applyIfNewer`).
+- **When:** no push. It syncs when the app comes to the front or leaves it, 3 seconds after changes (2 minutes while playing; pausing sends the position at once), and with the background refresh (`AppModel+GroupSync.swift`).
+- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file, pairings with a TV and a change file that both apps' tests read. Changing the format means changing both apps.
+- **Apple TV** has no camera, so it shows the code and the phone scans it (`WaitingDevice`, `DeviceInvitation`). The code is a one-time public key, and the phone leaves the group's secret on the server sealed to it, so the secret is never on the TV's screen. A TV can only join a group, not start one. Known limit, as with other codes on a TV screen: someone who sees the code before the owner scans it can put the TV in a group of their own and so read what the TV syncs. A code works once and for ten minutes, and the owner's phone then says it couldn't connect the TV.
 
 ## Feed refresh
 
@@ -186,7 +199,7 @@ Each episode gets up to 5 short topics, found on the device from text the feed a
 - **Language analysis** (NaturalLanguage) everywhere else, including Apple TV, and when the model fails on an episode: names of people, places and organisations, nouns in both the title and the notes or three times in the notes, plus the feed's keywords. Where the framework doesn't know names (Danish), capitals in the notes show them (`TextNames`); without word classes a word has to recur more. After a failure the model gets one more try, a day later.
 - **Kept** (`TopicNames.tidy`, whatever found them): not words that say nothing on their own (`TopicNames.stopwords`), the show's name, or a word that is part of another topic; half a name becomes the whole one from the notes. These rules are the same on Android, and both apps test them against `shared-tests/topics/`.
 - **When:** only while the app is in front: at launch, when it comes to the front and after a refresh, in batches of 40, at most 400 each time. Cancelled when the app goes to the background (the run stops after the episode it is on); a background refresh never tags. Queued episodes first, then episodes heard in the last 180 days (what learning and Your Topics read), then recent episodes of current shows.
-- **Stored** in `episodeTopics`, never synced: each device finds its own. An episode is tagged again when its text changes (`textHash`) or another tagger ran (`tagger`, e.g. `model-2`). Profile › Topics shows which is in use and can start over.
+- **Stored** in `episodeTopics`, never synced: each device finds its own. Only the names of confirmed topics sync (see Your Topics below). An episode is tagged again when its text changes (`textHash`) or another tagger ran (`tagger`, e.g. `model-2`). Profile › Topics shows which is in use and can start over.
 
 ### Topics and Suggestions
 
@@ -194,7 +207,7 @@ The Up Next tab has three lists. **Shows** is the queue, unchanged: downloads, a
 
 - **Topics:** a topic's outcomes are counted like a show's (the same weights, faded the same way) over the episodes that have it, and smoothed the same way. It counts as liked when the outcomes lean good, add up to at least **1.5**, and come from at least **2 shows** (otherwise it's just a favourite show by another name). Each candidate scores by its best liked topic, plus a little for being new; at most 2 per show, 30 in all. Started episodes aren't in it (they're in Shows).
 - **Suggestions:** the newest episode of each show not started in the last 10 plays, ordered by the exploration slot's draw (seeded by the day). 20 at most. A show never heard says "A show you haven't started yet", others "Last heard …".
-- **Your Topics** (Profile tab): the topics of episodes you've started or finished, most recently heard first, with how many such episodes had each (`Library.heardTopics`, read from the listening history and `episodeTopics`, so nothing new is stored or synced; topics differing only in case are one). A topic is **confirmed** once two played episodes had it (`HeardTopic.isConfirmed`): only those are on the Profile tab itself, the rest are under All Topics (not shown on Apple TV). Tapping one lists your current shows' episodes with it as a topic or in the title (`Library.episodes(matchingTopic:)`, on the device), and offers a search for shows about it, sent to the chosen provider only on that tap. On Apple TV the same, with the TV's search.
+- **Your Topics** (Profile tab): the topics of episodes you've started or finished, most recently heard first, with how many such episodes had each (`Library.heardTopics`, read from the listening history and `episodeTopics`, topics differing only in case are one). A topic is **confirmed** once two played episodes had it (`HeardTopic.isConfirmed`): only those are on the Profile tab itself, the rest are under All Topics (not shown on Apple TV). Confirmed topics are also stored in `confirmedTopic` once a tagging run has been through every episode (`Library.updateConfirmedTopics`), and with sync on their names, nothing else, go to the user's other devices. There they count as confirmed, and are known topics for the taggers, so a subject gets the same name everywhere. A version that didn't know them yet skipped them, so the update that adds them reads a group's files again and fetches iCloud's topics once. Tapping one lists your current shows' episodes with it as a topic or in the title (`Library.episodes(matchingTopic:)`, on the device), and offers a search for shows about it, sent to the chosen provider only on that tap. On Apple TV the same, with the TV's search.
 - **Measuring:** `QueueReplay.runLists` takes every episode picked over the queue and checks whether the Topics and Suggestions lists, rebuilt just before, held it in their first 10. `TopicsOnLibraryTests` runs it on a copy of a real library (`QUEUECUMBER_REPLAY_DB`, as above), with stored topics or, for episodes without, language analysis, and prints how much text each feed carries.
 
 ## Downloads (POD-3 decisions)

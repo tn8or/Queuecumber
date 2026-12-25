@@ -44,6 +44,7 @@ struct CloudRecordsTests {
                 route: .carPlay, device: .phone, timeZone: "Europe/Copenhagen", heard: 1500, skippedForward: 240
             )),
             .sharedQueue([SyncedQueueEntry(episodeKey: "a", origin: .manual, pinned: true), SyncedQueueEntry(episodeKey: "b")]),
+            .confirmedTopic(SyncedTopic(id: "t1", name: "Lighthouses")),
         ]
         for payload in payloads {
             let (back, changedAt) = try roundTrip(payload)

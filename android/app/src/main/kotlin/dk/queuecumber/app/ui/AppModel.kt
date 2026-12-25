@@ -59,6 +59,7 @@ import dk.queuecumber.core.storage.deleteDownload
 import dk.queuecumber.core.storage.downloadStates
 import dk.queuecumber.core.storage.episodes
 import dk.queuecumber.core.storage.heardTopics
+import dk.queuecumber.core.storage.updateConfirmedTopics
 import dk.queuecumber.core.storage.markCompleted
 import dk.queuecumber.core.storage.markUnplayed
 import dk.queuecumber.core.storage.playStates
@@ -659,7 +660,11 @@ class AppModel(private val app: QueuecumberApplication) {
                 for (batch in 0 until TAGGING_BATCHES) {
                     val tagged = withContext(Dispatchers.IO) {
                         val job = coroutineContext[Job]
-                        runCatching { tagger.run(TAGGING_BATCH, cancelled = { job?.isActive == false }) }.getOrDefault(0)
+                        val stopped = { job?.isActive == false }
+                        val tagged = runCatching { tagger.run(TAGGING_BATCH, cancelled = stopped) }.getOrDefault(0)
+                        // Every episode has its topics now, so what recurs is known (and synced).
+                        if (tagged < TAGGING_BATCH && !stopped()) runCatching { library.updateConfirmedTopics() }
+                        tagged
                     }
                     if (tagged > 0) reload()
                     if (tagged < TAGGING_BATCH) break

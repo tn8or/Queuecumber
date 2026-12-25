@@ -128,6 +128,7 @@ extension AppModel {
     static let playbackSettingsKey = "playbackSettings"
     static let downloadSettingsKey = "downloadSettings"
     static let syncSettingsKey = "syncSettings"
+    static let groupSyncKey = "groupSync"
     static let searchProviderKey = "searchProvider"
 
     static func load<T: Decodable>(_ type: T.Type, from key: String) -> T? {
@@ -146,6 +147,7 @@ extension AppModel {
 /// policy says.
 struct SyncSettings: Codable, Equatable {
     var enabled = false
-    /// Share Up Next with the other devices that have this on.
+    /// Share Up Next with the other devices that have this on, whether they
+    /// sync through iCloud or as a group.
     var shareQueue = false
 }

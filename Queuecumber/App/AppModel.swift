@@ -82,7 +82,18 @@ final class AppModel {
     /// Running while iCloud sync is on.
     @ObservationIgnored private(set) var cloudSync: CloudSync?
     /// Off in UI tests and previews, which have no iCloud entitlement.
-    @ObservationIgnored private let syncAllowed: Bool
+    @ObservationIgnored let syncAllowed: Bool
+    /// Sync with a group of devices through Queuecumber's server, instead
+    /// of iCloud (AppModel+GroupSync.swift). Saved on this device.
+    var groupSync: GroupSyncState {
+        didSet { if syncAllowed { Self.save(groupSync, as: Self.groupSyncKey) } }
+    }
+    /// Starting or joining a group right now.
+    var groupSyncWorking = false
+    @ObservationIgnored let groupSyncer: GroupSyncer
+    @ObservationIgnored var groupObservation: SyncObservation?
+    @ObservationIgnored var groupSyncSoon: (task: Task<Void, Never>, at: ContinuousClock.Instant)?
+    @ObservationIgnored var groupBackgroundTask = UIBackgroundTaskIdentifier.invalid
     @ObservationIgnored private var remoteChangeHandling: Task<Void, Never>?
 
     @ObservationIgnored private var showTitles: [String: String] = [:]
@@ -110,7 +121,8 @@ final class AppModel {
         search: (any PodcastSearching)? = nil,
         previewFeeds: (any FeedSource)? = nil,
         downloadsEnabled: Bool = true,
-        syncAllowed: Bool = true
+        syncAllowed: Bool = true,
+        groupSyncer: GroupSyncer? = nil
     ) {
         let library = library ?? Self.openLibrary()
         let engine = AVPlayerEngine()
@@ -121,6 +133,8 @@ final class AppModel {
         self.downloadSettings = Self.load(DownloadSettings.self, from: Self.downloadSettingsKey) ?? DownloadSettings()
         self.syncSettings = Self.load(SyncSettings.self, from: Self.syncSettingsKey) ?? SyncSettings()
         self.syncAllowed = syncAllowed
+        self.groupSync = (syncAllowed ? Self.load(GroupSyncState.self, from: Self.groupSyncKey) : nil) ?? GroupSyncState()
+        self.groupSyncer = groupSyncer ?? GroupSyncer(library: library)
         self.searchProvider = Self.load(SearchProvider.self, from: Self.searchProviderKey) ?? .podcastIndex
         // The key is in Info.plist only in builds that were given one
         // (TestFlight, or a local Config/Secrets.xcconfig).
@@ -175,6 +189,7 @@ final class AppModel {
         startTicking()
         runDownloads()
         startSyncIfWanted()
+        watchForGroupChanges()
     }
 
     /// Where the library database lives: Application Support, or on Apple
@@ -336,10 +351,13 @@ final class AppModel {
             let share = syncSettings.shareQueue
             Task { await cloudSync.setShareQueue(share) }
         }
+        if syncSettings.shareQueue != old.shareQueue, groupSync.enabled {
+            Task { await groupQueueSharingChanged() }
+        }
     }
 
     private func startSyncIfWanted() {
-        guard syncAllowed, syncSettings.enabled, cloudSync == nil else { return }
+        guard syncAllowed, syncSettings.enabled, !groupSync.enabled, cloudSync == nil else { return }
         let sync = CloudSync(
             library: library,
             shareQueue: syncSettings.shareQueue,
@@ -362,12 +380,18 @@ final class AppModel {
         cloudSync = nil
     }
 
-    /// Checks iCloud now and sends what's waiting, as the app comes to the
-    /// front, then picks up an episode played on another device meanwhile.
+    /// Checks iCloud or the group now and sends what's waiting, as the app
+    /// comes to the front, then picks up an episode played on another
+    /// device meanwhile.
     func syncNow(restoringPlayer: Bool = true) async {
-        guard let cloudSync else { return }
-        await cloudSync.fetchChanges()
-        await cloudSync.sendChanges()
+        if groupSync.enabled {
+            await syncGroup()
+        } else if let cloudSync {
+            await cloudSync.fetchChanges()
+            await cloudSync.sendChanges()
+        } else {
+            return
+        }
         if restoringPlayer { restoreLastPlayed() }
     }
 
@@ -384,7 +408,7 @@ final class AppModel {
 
     /// Another device changed something: show it, fetch shows that are new
     /// here and re-rank. Changes come in bursts, so wait a moment first.
-    private func remoteChangesArrived() {
+    func remoteChangesArrived() {
         guard remoteChangeHandling == nil else { return }
         remoteChangeHandling = Task { [weak self] in
             try? await Task.sleep(for: .seconds(1))

@@ -68,7 +68,7 @@ struct SettingsSections: View {
         } header: {
             Text("Topics")
         } footer: {
-            Text("Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced.")
+            Text("Topics come from each episode's title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you've played are shared, and they're encrypted.")
         }
 
         Section("Appearance") {
@@ -108,6 +108,10 @@ struct SettingsSections: View {
         Section {
             Toggle("Sync with iCloud", isOn: $model.syncSettings.enabled)
                 .accessibilityIdentifier("settings.icloud")
+                .disabled(model.groupSync.enabled || model.groupSyncWorking)
+            if model.groupSync.enabled {
+                Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
+            }
             if model.syncSettings.enabled {
                 Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
                 if let note = accountNote {
@@ -137,6 +141,8 @@ struct SettingsSections: View {
         } message: {
             Text("Sync turns off on all your devices. What's on each device stays.")
         }
+
+        GroupSyncSection()
 
         Section("About") {
             LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")

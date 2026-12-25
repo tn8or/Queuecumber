@@ -20,6 +20,11 @@ import dk.queuecumber.core.storage.SyncPayload
 import dk.queuecumber.core.storage.SyncRecordType
 import dk.queuecumber.core.storage.SyncedQueueEntry
 import dk.queuecumber.core.storage.SyncedShow
+import dk.queuecumber.core.storage.SyncedTopic
+import dk.queuecumber.core.storage.applyRemote
+import dk.queuecumber.core.storage.confirmedTopicNames
+import dk.queuecumber.core.storage.heardTopics
+import dk.queuecumber.core.feeds.Keys
 import dk.queuecumber.core.storage.applyIfNewer
 import dk.queuecumber.core.storage.listeningEvents
 import dk.queuecumber.core.storage.playState
@@ -99,6 +104,18 @@ class GroupSyncTest {
         // What came in isn't sent straight back, and nothing is read twice.
         assertEquals(GroupSync.Result(0, 0), syncB.sync())
         assertEquals(GroupSync.Result(0, 0), syncA.sync())
+    }
+
+    @Test fun confirmedTopicsReachTheOtherDevice() {
+        val (a, syncA) = device()
+        val (b, syncB) = device()
+        val topic = SyncedTopic(Keys.topicId("Lighthouses"), "Lighthouses")
+        a.applyRemote(SyncPayload.Topic(topic), Instant.now())
+        a.queueEverythingForSync()
+        assertEquals(1, syncA.sync().sent)
+        assertEquals(1, syncB.sync().received)
+        assertEquals(listOf("Lighthouses"), b.confirmedTopicNames())
+        assertEquals(listOf(true), b.heardTopics().map { it.isConfirmed })
     }
 
     @Test fun theLaterChangeWins() {
@@ -416,6 +433,10 @@ class SyncCodecTest {
                 SyncRecordType.SharedQueue, "queue", at("2026-12-15T10:18:00Z"),
                 SyncPayload.Queue(listOf(SyncedQueueEntry("e2", QueueOrigin.Manual, pinned = true), SyncedQueueEntry("e3"))),
             ),
+            SyncRecord(
+                SyncRecordType.ConfirmedTopic, Keys.topicId("Lighthouses"), at("2026-12-15T10:18:30Z"),
+                SyncPayload.Topic(SyncedTopic(Keys.topicId("Lighthouses"), "Lighthouses")),
+            ),
             SyncRecord(SyncRecordType.PlayState, "gone", at("2026-12-15T10:19:00Z"), null),
         )
         val file = Shared.json("sync/changes.json")
@@ -433,6 +454,7 @@ class SyncCodecTest {
                 SyncPayload.Event(ListeningEvent("ID", "e", "p", ListeningEventKind.Finished, at, position = 3.0, queuePosition = 2, timeZone = "Europe/Copenhagen")),
             ),
             SyncRecord(SyncRecordType.SharedQueue, "queue", at, SyncPayload.Queue(listOf(SyncedQueueEntry("e", QueueOrigin.Manual, pinned = true)))),
+            SyncRecord(SyncRecordType.ConfirmedTopic, "t1", at, SyncPayload.Topic(SyncedTopic("t1", "Lighthouses"))),
             SyncRecord(SyncRecordType.PlayState, "gone", at, null),
         )
         assertEquals(records, SyncCodec.decode(SyncCodec.encode(records)))

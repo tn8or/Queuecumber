@@ -63,3 +63,12 @@ DEFINE SCHEMA
         GRANT CREATE TO "_icloud",
         GRANT READ TO "_world"
     );
+
+    RECORD TYPE ConfirmedTopic (
+        "___recordID" REFERENCE QUERYABLE,
+        changedAt ENCRYPTED TIMESTAMP,
+        name ENCRYPTED STRING,
+        GRANT WRITE TO "_creator",
+        GRANT CREATE TO "_icloud",
+        GRANT READ TO "_world"
+    );

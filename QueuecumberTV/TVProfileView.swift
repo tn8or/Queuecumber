@@ -33,15 +33,17 @@ struct TVProfileView: View {
                         HStack {
                             Text(topic.topic)
                             Spacer()
-                            Text(topic.episodeCount, format: .number)
-                                .foregroundStyle(.secondary)
+                            if topic.episodeCount > 0 {
+                                Text(topic.episodeCount, format: .number)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
             } header: {
                 Text("Your Topics")
             } footer: {
-                Text("Found on this device from what you've played, and not synced. Tap one to find episodes and series about it.")
+                Text("Found on this device from what you've played. Tap one to find episodes and series about it.")
             }
 
             TVSettingsSections()

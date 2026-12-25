@@ -35,6 +35,8 @@ struct QueuecumberTVApp: App {
                     await model.syncNow()
                     await model.refresh()
                 }
+            } else if phase == .background {
+                model.syncGroupBeforeSuspension()
             }
         }
     }
