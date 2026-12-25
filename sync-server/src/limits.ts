@@ -18,6 +18,12 @@ export const INLINE_FILE_BYTES = 32 * 1024;
 /** All the contents in one list. */
 export const INLINE_TOTAL_BYTES = 512 * 1024;
 
+/** What one device hands another to let it into the group: a key and a sealed secret, well under this. */
+export const MAX_PAIRING_BYTES = 512;
+
+/** How long it waits to be picked up. */
+export const PAIRING_MS = 10 * 60 * 1000;
+
 /** A group nobody has used for this long is deleted. */
 export const UNUSED_AFTER_MS = 365 * DAY;
 

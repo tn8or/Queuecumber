@@ -6,8 +6,10 @@
 interface Env {
   JURISDICTION: "eu" | "none";
   GROUPS: DurableObjectNamespace<import("./group").Group>;
+  PAIRINGS: DurableObjectNamespace<import("./pairing").Pairing>;
   GROUP_REQUESTS: RateLimit;
   NEW_GROUPS: RateLimit;
+  NEW_PAIRINGS: RateLimit;
 }
 
 declare namespace Cloudflare {
