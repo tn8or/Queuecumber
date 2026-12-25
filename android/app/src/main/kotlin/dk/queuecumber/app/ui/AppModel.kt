@@ -41,6 +41,8 @@ import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.refresh.FeedRefresher
 import dk.queuecumber.core.refresh.asSource
 import dk.queuecumber.core.sync.SyncSecret
+import dk.queuecumber.app.topics.DevicePace
+import dk.queuecumber.core.topics.TaggingPace
 import dk.queuecumber.core.topics.TopicProgress
 import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.storage.DownloadPolicy
@@ -176,6 +178,10 @@ class AppModel(private val app: QueuecumberApplication) {
     var topicProgress by mutableStateOf<TopicProgress?>(null)
         private set
 
+    /** Why finding topics isn't going on for now, if it isn't (Profile). */
+    var topicWait by mutableStateOf<TaggingPace.Reason?>(null)
+        private set
+
     /** True when topics come from the on-device model (Gemini Nano), for Profile. */
     var topicsFromModel by mutableStateOf(false)
         private set
@@ -190,6 +196,8 @@ class AppModel(private val app: QueuecumberApplication) {
         reload()
         readSync()
         watchNetwork()
+        // Goes on once the phone has cooled down or Battery Saver is off.
+        DevicePace.watch(app) { tagTopics() }
         // A refresh or a download finished in the background: show it.
         val work = WorkManager.getInstance(app)
         scope.launch {
@@ -660,7 +668,7 @@ class AppModel(private val app: QueuecumberApplication) {
             try {
                 // Gemini Nano where the phone has it (looked up each time: it may have just downloaded).
                 withContext(Dispatchers.IO) { app.checkTopicModel() }
-                val tagger = TopicTagger(library, app.topicExtractor())
+                val tagger = TopicTagger(library, app.topicExtractor(), pace = { DevicePace.current(app) })
                 topicsFromModel = tagger.usesModel
                 topicProgress = withContext(Dispatchers.IO) { runCatching { tagger.progress() }.getOrNull() }
                 for (batch in 0 until TAGGING_BATCHES) {
@@ -674,6 +682,8 @@ class AppModel(private val app: QueuecumberApplication) {
                         tagged to progress
                     }
                     topicProgress = progress
+                    val pace = DevicePace.current(app)
+                    topicWait = if (progress != null && progress.tagged < progress.total && pace is TaggingPace.Waiting) pace.reason else null
                     if (tagged > 0) reload()
                     if (tagged < TAGGING_BATCH) break
                 }

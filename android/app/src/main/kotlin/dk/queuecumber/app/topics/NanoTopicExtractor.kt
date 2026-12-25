@@ -5,6 +5,7 @@
 package dk.queuecumber.app.topics
 
 import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.common.GenAiException
 import com.google.mlkit.genai.prompt.Generation
 import com.google.mlkit.genai.prompt.GenerativeModel
 import com.google.mlkit.genai.prompt.TextPart
@@ -12,6 +13,7 @@ import com.google.mlkit.genai.prompt.generateContentRequest
 import dk.queuecumber.core.topics.ExtractedTopics
 import dk.queuecumber.core.topics.ModelTopicPrompt
 import dk.queuecumber.core.topics.TopicExtractor
+import dk.queuecumber.core.topics.TopicExtractorBusy
 import dk.queuecumber.core.topics.TopicText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +38,13 @@ class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClie
             maxOutputTokens = 256
         }
         // Bounded, so a busy or restarting AICore can't hold up tagging.
-        val response = withTimeout(ANSWER_TIMEOUT_MILLIS) { model.generateContent(request) }
+        val response = try {
+            withTimeout(ANSWER_TIMEOUT_MILLIS) { model.generateContent(request) }
+        } catch (e: GenAiException) {
+            // Held back by the system, not a problem with this episode: later.
+            if (e.errorCode in heldBack) throw TopicExtractorBusy(e)
+            throw e
+        }
         val answer = response.candidates.firstOrNull()?.text
             ?: throw IllegalStateException("No answer")
         ModelTopicPrompt.read(answer, known, text)
@@ -44,6 +52,11 @@ class NanoTopicExtractor(private val model: GenerativeModel = Generation.getClie
 
     companion object {
         private const val ANSWER_TIMEOUT_MILLIS = 30_000L
+        private val heldBack = setOf(
+            GenAiException.ErrorCode.BUSY,
+            GenAiException.ErrorCode.PER_APP_BATTERY_USE_QUOTA_EXCEEDED,
+            GenAiException.ErrorCode.BACKGROUND_USE_BLOCKED,
+        )
         private val downloads = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         @Volatile private var downloading = false
 

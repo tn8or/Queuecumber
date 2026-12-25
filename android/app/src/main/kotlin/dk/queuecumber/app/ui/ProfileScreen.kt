@@ -5,12 +5,9 @@
 package dk.queuecumber.app.ui
 
 import android.content.Intent
+import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.rememberCoroutineScope
-import dk.queuecumber.core.search.SearchProvider
-import kotlinx.coroutines.launch
-import android.text.format.Formatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -48,12 +46,15 @@ import androidx.core.net.toUri
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.settings.Settings
+import dk.queuecumber.core.search.SearchProvider
 import dk.queuecumber.core.storage.DownloadRecord
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.HeardTopic
 import dk.queuecumber.core.storage.ListeningSource
 import dk.queuecumber.core.storage.PlayState
+import dk.queuecumber.core.topics.TaggingPace
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Topics shown before "All Topics" (ProfileView.swift). */
@@ -290,6 +291,10 @@ private fun LazyListScope.settingsSections(model: AppModel) {
                 Text(text, modifier = Modifier.testTag("taggedEpisodes"))
             },
         )
+        model.topicWait?.let { wait ->
+            val reason = if (wait == TaggingPace.Reason.Warm) R.string.topics_wait_warm else R.string.topics_wait_power_saver
+            ListItem(headlineContent = { Text(stringResource(reason), color = MaterialTheme.colorScheme.onSurfaceVariant) })
+        }
         ListItem(
             modifier = Modifier.testTag("findTopicsAgain").clickableRow { model.retagTopics() },
             headlineContent = { Text(stringResource(R.string.find_topics_again), color = MaterialTheme.colorScheme.primary) },

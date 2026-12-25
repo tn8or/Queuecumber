@@ -21,12 +21,15 @@ import java.time.Instant
  *
  * @param extractor the on-device model where the phone has one, otherwise [WordTopicExtractor].
  * @param fallback used when [extractor] fails on an episode (unsupported
- *   language, a safety filter, the model busy).
+ *   language, a safety filter).
+ * @param pace asked before each episode: how hard it may work now.
  */
 class TopicTagger(
     val library: Library,
     val extractor: TopicExtractor = WordTopicExtractor(),
     val fallback: TopicExtractor = WordTopicExtractor(),
+    private val pace: () -> TaggingPace = { TaggingPace.Full },
+    private val sleep: (Duration) -> Unit = { Thread.sleep(it.toMillis()) },
 ) {
     /** True when topics come from an on-device model. */
     val usesModel: Boolean get() = extractor.name.startsWith("model")
@@ -39,7 +42,8 @@ class TopicTagger(
      * changed, or that another extractor tagged. Most useful episodes first
      * (see [episodesToTag]). Stops early once [cancelled] says so, after
      * the episode it's on; an episode it was stopped halfway through is
-     * left as it was. Returns how many it tagged.
+     * left as it was. Returns how many it tagged: fewer when there are no
+     * more, or the phone needs a rest ([pace]) or the model is held back.
      */
     fun run(limit: Int = 40, now: Instant = Instant.now(), cancelled: () -> Boolean = { false }): Int {
         val episodes = library.episodesToTag(now)
@@ -52,6 +56,7 @@ class TopicTagger(
         val knownKeys = known.mapTo(HashSet(), TopicNames::key)
         val shows = library.subscriptions().associate { it.key to it.title }
         var tagged = 0
+        var lastTook = Duration.ZERO
         for (episode in episodes) {
             if (tagged >= limit || cancelled()) break
             val text = TopicText.of(episode, shows[episode.podcastKey] ?: "")
@@ -60,12 +65,28 @@ class TopicTagger(
             if (existing?.tagger == extractor.name) continue
             val failedBefore = existing?.tagger == retryName
             if (failedBefore && Duration.between(existing!!.taggedAt, now) < RETRY_AFTER) continue
+            when (pace()) {
+                is TaggingPace.Waiting -> return tagged
+                // Resting twice as long as it works lets the phone cool.
+                TaggingPace.Eased -> {
+                    rest(lastTook.multipliedBy(2), cancelled)
+                    if (cancelled()) return tagged
+                }
+                TaggingPace.Full -> Unit
+            }
+            val started = System.nanoTime()
             var tagger = extractor.name
             val found: ExtractedTopics
             if (text.isEmpty) {
                 found = ExtractedTopics(emptyList(), source = EpisodeTopics.Source.Language)
             } else {
-                val result = runCatching { extractor.topics(text, known) }.getOrNull()
+                val result = try {
+                    extractor.topics(text, known)
+                } catch (busy: TopicExtractorBusy) {
+                    return tagged
+                } catch (e: Exception) {
+                    null
+                }
                 if (result != null) {
                     found = result
                 } else {
@@ -76,12 +97,23 @@ class TopicTagger(
                 }
             }
             library.saveTopics(
-                EpisodeTopics(episode.key, found.topics, found.summary, found.source, tagger, hash, now),
+                EpisodeTopics(episode.key, found.topics, null, found.source, tagger, hash, now),
             )
             for (topic in found.topics) if (knownKeys.add(TopicNames.key(topic))) known.add(topic)
             tagged++
+            lastTook = Duration.ofNanos(System.nanoTime() - started)
         }
         return tagged
+    }
+
+    /** Waits [time], in short steps so [cancelled] is heard. */
+    private fun rest(time: Duration, cancelled: () -> Boolean) {
+        var left = time
+        while (!left.isNegative && !left.isZero && !cancelled()) {
+            val step = minOf(left, REST_STEP)
+            sleep(step)
+            left -= step
+        }
     }
 
     /**
@@ -108,6 +140,8 @@ class TopicTagger(
     companion object {
         /** How long a model that failed on an episode waits before it tries that episode again. */
         val RETRY_AFTER: Duration = Duration.ofDays(1)
+
+        private val REST_STEP: Duration = Duration.ofMillis(200)
 
         /**
          * What the extractors are told is known: confirmed topics first, by
@@ -154,3 +188,16 @@ data class TopicProgress(
      */
     val playedAreTagged: Boolean,
 )
+
+/** How hard the tagging may work now: the model keeps the phone busy, and a big library takes a while. */
+sealed interface TaggingPace {
+    enum class Reason { Warm, PowerSaver }
+
+    data object Full : TaggingPace
+
+    /** With rests, as the phone is getting warm. */
+    data object Eased : TaggingPace
+
+    /** Not until [reason] has passed. */
+    data class Waiting(val reason: Reason) : TaggingPace
+}

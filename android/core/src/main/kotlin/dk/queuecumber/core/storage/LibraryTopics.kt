@@ -22,12 +22,15 @@ fun Library.playedEpisodeKeys(): Set<String> = database.read { db ->
 
 /**
  * Episodes worth tagging, most useful first: what's in Up Next, then
- * episodes heard lately (what learning and Your Topics read), then
- * recent episodes of current shows (the queue's candidates).
+ * episodes heard lately (what learning and Your Topics read), then the
+ * newest unplayed ones of each current show. Those are the candidates
+ * for the lists, and nothing reads the topics of the rest: the model
+ * costs too much battery to run it on every episode.
  */
 fun Library.episodesToTag(
     now: Instant = Instant.now(),
     window: Duration = DEFAULT_QUEUE_WINDOW,
+    perShow: Int = 3,
     historyWindow: Duration = Duration.ofDays(180),
 ): List<Episode> = database.read { db ->
     val queued = db.query(
@@ -42,7 +45,9 @@ fun Library.episodesToTag(
         """
         SELECT episode.* FROM episode
         JOIN podcast ON podcast.key = episode.podcastKey
+        LEFT JOIN playState ON playState.episodeKey = episode.key
         WHERE podcast.unsubscribedAt IS NULL
+          AND playState.completedAt IS NULL
           AND COALESCE(episode.publishedAt, episode.firstSeenAt) >= ?
         ORDER BY COALESCE(episode.publishedAt, episode.firstSeenAt) DESC
         """,
@@ -58,7 +63,9 @@ fun Library.episodesToTag(
         now.minus(historyWindow),
         read = Episode::read,
     )
-    (queued + heard + recent).distinctBy { it.key }
+    val count = HashMap<String, Int>()
+    val newest = recent.filter { count.merge(it.podcastKey, 1, Int::plus)!! <= perShow }
+    (queued + heard + newest).distinctBy { it.key }
 }
 
 /** Stored topics, by episode key. */
@@ -134,7 +141,7 @@ fun Library.heardTopics(limit: Int? = null): List<HeardTopic> = database.read { 
     for (record in records.sortedByDescending { lastHeard.getValue(it.episodeKey) }) {
         val at = lastHeard.getValue(record.episodeKey)
         val seen = mutableSetOf<String>()
-        for (topic in record.topics) {
+        for (topic in record.topics.map(EpisodeParts::withoutPart)) {
             val name = topicName(topic)
             if (name.isEmpty() || EpisodeParts.isMarker(name) || !seen.add(name)) continue
             if (!counted.getOrPut(name, ::HashSet).add(whole[record.episodeKey] ?: record.episodeKey)) continue

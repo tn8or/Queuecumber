@@ -35,8 +35,7 @@ object ModelTopicPrompt {
         Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe. 
         When one of the listener's known topics means the same, use it exactly as written, 
         even if it is in another language. 
-        Also give one short sentence, in the episode's own language, saying what the episode is about. 
-        Answer with JSON only, like {"topics": ["...", "..."], "summary": "..."}.
+        Answer with JSON only, like {"topics": ["...", "..."]}.
     """.trimIndent().replace("\n", "")
 
     fun prompt(text: TopicText, known: List<String>): String = buildString {
@@ -61,7 +60,6 @@ object ModelTopicPrompt {
             .mapNotNull { (it as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content }
         val tidy = TopicNames.tidy(topics, known, MAX_TOPICS, TextNames(text.body), text.show)
         require(tidy.isNotEmpty()) { "No topics in the answer" }
-        val summary = (json["summary"] as? JsonPrimitive)?.takeIf(JsonPrimitive::isString)?.content?.trim()
-        return ExtractedTopics(tidy, summary?.takeIf(String::isNotEmpty), EpisodeTopics.Source.Model)
+        return ExtractedTopics(tidy, EpisodeTopics.Source.Model)
     }
 }

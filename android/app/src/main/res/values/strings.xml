@@ -109,6 +109,8 @@
     <string name="topics_model" translatable="false">Gemini Nano</string>
     <string name="episodes_with_topics">Episodes with topics</string>
     <string name="count_of_total">%1$d of %2$d</string>
+    <string name="topics_wait_warm">Goes on when the phone has cooled down.</string>
+    <string name="topics_wait_power_saver">Goes on when Battery Saver is off.</string>
     <string name="find_topics_again">Find Topics Again</string>
     <string name="topics_footer">Topics come from each episode\'s title and show notes, found on this device while the app is open. No audio is used. With sync on, only the names of topics from at least two episodes you\'ve played are shared, and they\'re encrypted.</string>
     <string name="about">About</string>
