@@ -11,7 +11,8 @@ import UIKit
 
 /// Episode topics and the Topics and Suggestions lists beside Up Next
 /// (see "Episode topics" in ARCHITECTURE.md). Topics are found on this
-/// device, only while the app is open, from text the feeds already gave.
+/// device, while the app is open or the device charges, from text the feeds
+/// already gave.
 extension AppModel {
     /// Episodes tagged per run of the tagger, between list updates.
     private static let taggingBatch = 40
@@ -19,10 +20,11 @@ extension AppModel {
     private static let taggingBatches = 10
 
     /// Finds topics for episodes that have none yet (or whose show notes
-    /// changed), in batches, while the app is in front. Does nothing in the
-    /// background: no churning through text while the phone is in a pocket.
-    func tagTopics() {
-        guard topicTagging == nil, UIApplication.shared.applicationState == .active else { return }
+    /// changed), in batches, while the app is in front. In the background it
+    /// takes `whileCharging`: no churning through text while the phone is in
+    /// a pocket.
+    func tagTopics(whileCharging: Bool = false) {
+        guard topicTagging == nil, whileCharging || UIApplication.shared.applicationState == .active else { return }
         let library = library
         let tagger = TopicTagger(library: library)
         let batch = Self.taggingBatch, batches = Self.taggingBatches
@@ -73,6 +75,22 @@ extension AppModel {
     /// episode it's on.
     func stopTaggingTopics() {
         topicTagging?.cancel()
+    }
+
+    /// One run of the tagger while iOS lets the app work in the background
+    /// (`BackgroundTopics`), then a sync, so other devices get what it
+    /// confirmed. Returns whether every episode has its topics.
+    func tagTopicsInBackground() async -> Bool {
+        tagTopics(whileCharging: true)
+        await withTaskCancellationHandler {
+            await topicTagging?.value
+        } onCancel: {
+            Task { @MainActor in self.stopTaggingTopics() }
+        }
+        guard !Task.isCancelled else { return false }
+        await syncNow(restoringPlayer: false)
+        guard let progress = topicProgress else { return false }
+        return progress.tagged == progress.total
     }
 
     /// Forgets every episode's topics and finds them again, once a run in
