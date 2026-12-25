@@ -7,7 +7,7 @@ import SwiftUI
 /// The TV app's tabs: Up Next, Latest, Library, Search and Profile
 /// (topics you've heard, and the settings).
 /// Bigger jobs (imports, feed addresses) are done on the phone and arrive
-/// through iCloud.
+/// through sync.
 struct TVRootView: View {
     @Environment(AppModel.self) private var model
     @State private var showingPlayer = false

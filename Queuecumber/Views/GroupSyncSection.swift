@@ -2,7 +2,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import CoreImage.CIFilterBuiltins
 import SwiftUI
 import Sync
 
@@ -18,11 +17,7 @@ struct GroupSyncSection: View {
     var body: some View {
         @Bindable var model = model
         Section {
-            if let status {
-                status
-                    .foregroundStyle(isSerious ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                    .accessibilityIdentifier("groupSync.status")
-            }
+            GroupSyncStatus()
             if model.groupSync.enabled {
                 Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
                 Button("Connect Another Device") { connecting = true }
@@ -60,28 +55,6 @@ struct GroupSyncSection: View {
             Text("Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
         }
     }
-
-    private var status: Text? {
-        if model.groupSyncWorking { return Text("Connecting…") }
-        switch model.groupSync.problem {
-        case .disconnected:
-            return Text("This device was restored from a backup, which doesn't bring the connection along. Connect it to another of your devices again.")
-        case .removed:
-            return Text("Sync is off because the synced data was deleted. Your library on this device is unchanged.")
-        case .full: return Text("The sync server has no more room for your devices.")
-        case .offline: return Text("Couldn't reach the sync server. It tries again by itself.")
-        case .failed: return Text("Sync ran into a problem. It tries again by itself.")
-        case nil:
-            guard model.groupSync.enabled else { return nil }
-            guard let last = model.groupSync.lastSync else { return Text("Not synced yet") }
-            return Text("Synced \(last, format: .relative(presentation: .named))")
-        }
-    }
-
-    private var isSerious: Bool {
-        guard !model.groupSyncWorking, let problem = model.groupSync.problem else { return false }
-        return problem != .offline
-    }
 }
 
 /// Shows this group's secret, for another device to scan or type.
@@ -89,6 +62,10 @@ private struct ConnectDeviceView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var secret: SyncSecret?
+    @State private var scanning = false
+    @State private var noCamera = false
+    /// Whether the last Apple TV scanned was let in; nil before one is.
+    @State private var tvConnected: Bool?
 
     var body: some View {
         NavigationStack {
@@ -97,13 +74,15 @@ private struct ConnectDeviceView: View {
                     Text("On the other device, open Profile, tap Connect to Another Device and scan this, or type the code. Anyone who has it can read your synced data, so keep it to yourself.")
                         .frame(maxWidth: .infinity, alignment: .leading)
                     if let secret {
-                        QRCodeImage(text: secret.qrText)
+                        QRCodeImage(text: secret.qrText, label: "QR code for connecting another device")
                             .frame(maxWidth: 320)
                         Text(verbatim: secret.code)
                             .font(.title3.monospaced())
                             .textSelection(.enabled)
                             .accessibilityIdentifier("groupSync.code")
                     }
+                    Divider()
+                    appleTV.frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding()
             }
@@ -116,34 +95,38 @@ private struct ConnectDeviceView: View {
             }
         }
         .task { secret = await model.groupSyncer.secret() }
-    }
-}
-
-/// Black on white in dark mode too: not every reader takes it the other way round.
-private struct QRCodeImage: View {
-    let text: String
-
-    var body: some View {
-        if let image = Self.draw(text) {
-            Image(uiImage: image)
-                .interpolation(.none)
-                .resizable()
-                .scaledToFit()
-                // The light edge a QR code needs.
-                .padding(16)
-                .background(.white)
-                .accessibilityLabel("QR code for connecting another device")
+        .fullScreenCover(isPresented: $scanning) {
+            CodeScanner(accepts: { DeviceInvitation(code: $0) != nil }) { scanned in
+                scanning = false
+                Task { tvConnected = await model.letIn(scanned) }
+            }
         }
     }
 
-    /// One pixel per module; the view scales it up.
-    private static func draw(_ text: String) -> UIImage? {
-        let filter = CIFilter.qrCodeGenerator()
-        filter.message = Data(text.utf8)
-        filter.correctionLevel = "M"
-        guard let output = filter.outputImage,
-              let image = CIContext().createCGImage(output, from: output.extent) else { return nil }
-        return UIImage(cgImage: image)
+    /// The other way round, as an Apple TV has no camera.
+    private var appleTV: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("An Apple TV shows a code for you to scan instead: open Profile there and choose Connect to Your Phone.")
+            if noCamera {
+                Text("Queuecumber can't use the camera. Allow it in the Settings app to connect an Apple TV.")
+                    .foregroundStyle(.secondary)
+            } else {
+                Button("Scan Code on Apple TV", systemImage: "qrcode.viewfinder") {
+                    tvConnected = nil
+                    Task {
+                        if await CodeScanner.cameraIsAvailable() { scanning = true } else { noCamera = true }
+                    }
+                }
+                .accessibilityIdentifier("groupSync.scanTV")
+            }
+            switch tvConnected {
+            case true?: Text("The Apple TV connects in a moment.").foregroundStyle(.secondary)
+            case false?:
+                Text("Couldn't connect the Apple TV. Choose Connect to Your Phone on it again, and scan the new code.")
+                    .foregroundStyle(.red)
+            case nil: EmptyView()
+            }
+        }
     }
 }
 
@@ -203,7 +186,7 @@ private struct JoinDeviceView: View {
             }
         }
         .fullScreenCover(isPresented: $scanning) {
-            CodeScanner { scanned in
+            CodeScanner(accepts: { SyncSecret(code: $0) != nil }) { scanned in
                 scanning = false
                 join(scanned)
             }

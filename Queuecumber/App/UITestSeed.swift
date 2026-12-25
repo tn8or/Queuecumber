@@ -83,7 +83,7 @@ enum UITestSeed {
             previewFeeds: StubPreviewFeeds(),
             downloadsEnabled: false,
             syncAllowed: false,
-            groupSyncer: GroupSyncer(library: library, secrets: StubSecretStore()) { [folder = StubSyncFolder()] _ in folder }
+            groupSyncer: GroupSyncer(library: library, secrets: StubSecretStore(), pairings: StubPairings()) { [folder = StubSyncFolder()] _ in folder }
         )
     }
 }
@@ -102,6 +102,12 @@ actor StubSyncFolder: RemoteFolder {
     func create(_ name: String, _ data: Data) { files.append((name, data)) }
     func delete(_ name: String) { files.removeAll { $0.name == name } }
     func deleteEverything() { files = [] }
+}
+
+/// Where nobody ever answers a waiting Apple TV.
+struct StubPairings: PairingServer {
+    func leave(_ message: Data, for id: String) {}
+    func message(for id: String) -> Data? { nil }
 }
 
 /// Keeps the group's secret in memory, away from the simulator's keychain.

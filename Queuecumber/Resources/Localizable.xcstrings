@@ -307,6 +307,16 @@
         }
       }
     },
+    "An Apple TV shows a code for you to scan instead: open Profile there and choose Connect to Your Phone." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et Apple TV viser i stedet en kode, som du scanner: Åbn Profil på det, og vælg Forbind til din telefon."
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "da" : {
@@ -459,6 +469,16 @@
         }
       }
     },
+    "Connect to Your Phone" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forbind til din telefon"
+          }
+        }
+      }
+    },
     "Connecting…" : {
       "localizations" : {
         "da" : {
@@ -475,6 +495,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serien kunne ikke tilføjes."
+          }
+        }
+      }
+    },
+    "Couldn't connect the Apple TV. Choose Connect to Your Phone on it again, and scan the new code." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke forbinde Apple TV. Vælg Forbind til din telefon på det igen, og scan den nye kode."
           }
         }
       }
@@ -555,6 +585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kunne ikke søge i %@ lige nu. Prøv igen om lidt."
+          }
+        }
+      }
+    },
+    "Couldn't turn on sync. Check the connection and scan the new code." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunne ikke slå synkronisering til. Tjek forbindelsen, og scan den nye kode."
           }
         }
       }
@@ -799,6 +839,16 @@
         }
       }
     },
+    "For when you also use Queuecumber on Android. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Til dig, der også bruger Queuecumber på Android. Dine serier, hvad du har afspillet, og din lyttehistorik krypteres på enheden, før de sendes til Queuecumbers synkroniseringsserver, som ikke kan læse dem. Du behøver ingen konto."
+          }
+        }
+      }
+    },
     "Forward %lld seconds" : {
       "localizations" : {
         "da" : {
@@ -1021,6 +1071,16 @@
         }
       }
     },
+    "On your phone, open Queuecumber and go to Profile. Tap Connect Another Device, then Scan Code on Apple TV. If sync is off there, tap Start Sync first." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Åbn Queuecumber på din telefon, og gå til Profil. Tryk på Forbind en enhed mere og derefter Scan koden på Apple TV. Er synkronisering slået fra dér, så tryk først på Start synkronisering."
+          }
+        }
+      }
+    },
     "Only your search words are sent, to %@. You can change where on the Profile tab." : {
       "localizations" : {
         "da" : {
@@ -1071,12 +1131,42 @@
         }
       }
     },
+    "QR code for your phone to scan" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-kode, som din telefon skal scanne"
+          }
+        }
+      }
+    },
+    "Queuecumber can't use the camera. Allow it in the Settings app to connect an Apple TV." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Queuecumber kan ikke bruge kameraet. Giv adgang i appen Indstillinger for at forbinde et Apple TV."
+          }
+        }
+      }
+    },
     "Queuecumber can't use the camera. Type the code instead." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Queuecumber kan ikke bruge kameraet. Skriv koden i stedet."
+          }
+        }
+      }
+    },
+    "Scan Code on Apple TV" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan koden på Apple TV"
           }
         }
       }
@@ -1201,6 +1291,16 @@
         }
       }
     },
+    "The Apple TV connects in a moment." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple TV forbindes om et øjeblik."
+          }
+        }
+      }
+    },
     "The sync server has no more room for your devices." : {
       "localizations" : {
         "da" : {
@@ -1317,6 +1417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slå iCloud-synkronisering til på fanen Profil for at hente dine serier fra din iPhone, eller søg efter en serie at tilføje."
+          }
+        }
+      }
+    },
+    "Waiting for your phone…" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Venter på din telefon…"
           }
         }
       }
@@ -2501,6 +2611,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du er offline. Søgning kræver en forbindelse."
+          }
+        }
+      }
+    },
+    "Your library stays here, and the other devices go on syncing." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bibliotek bliver her, og de andre enheder synkroniserer videre."
           }
         }
       }
