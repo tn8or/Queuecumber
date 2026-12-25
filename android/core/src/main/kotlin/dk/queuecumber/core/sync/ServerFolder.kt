@@ -62,36 +62,47 @@ class ServerFolder(secret: SyncSecret, private val baseUrl: String, private val 
         call("DELETE", "")
     }
 
-    private fun call(method: String, path: String, body: ByteArray? = null): ByteArray {
-        val connection = (URL("$baseUrl/v1/files$path").openConnection() as HttpURLConnection).apply {
-            requestMethod = method
-            connectTimeout = 15_000
-            readTimeout = 60_000
-            // The token is for this server alone.
-            instanceFollowRedirects = false
-            setRequestProperty("Authorization", "Bearer $token")
-            // Android's own names the phone's model.
-            setRequestProperty("User-Agent", "Queuecumber")
-            if (body != null) {
-                doOutput = true
-                setRequestProperty("Content-Type", "application/octet-stream")
-                setFixedLengthStreamingMode(body.size)
-            }
-        }
-        try {
-            if (body != null) connection.outputStream.use { it.write(body) }
-            when (val status = connection.responseCode) {
-                in 200..299 -> return connection.inputStream.use { it.readBytes() }
-                410 -> throw SyncRemovedException()
-                507 -> throw SyncFullException()
-                else -> throw SyncServerException(status, "The sync server answered $status for $method")
-            }
-        } finally {
-            connection.disconnect()
-        }
-    }
+    private fun call(method: String, path: String, body: ByteArray? = null): ByteArray =
+        callSyncServer(method, "$baseUrl/v1/files$path", token, body)
 
     private companion object {
         const val CURSOR = "group.cursor"
+    }
+}
+
+/** The sync server's pairings. It's shown neither the group's token nor the waiting device's key. */
+class SyncServerPairings(private val baseUrl: String) : PairingServer {
+    override fun leave(id: String, message: ByteArray) {
+        callSyncServer("PUT", "$baseUrl/v1/pairings/$id", body = message)
+    }
+}
+
+/** One request to the sync server. */
+private fun callSyncServer(method: String, url: String, token: String? = null, body: ByteArray? = null): ByteArray {
+    val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+        requestMethod = method
+        connectTimeout = 15_000
+        readTimeout = 60_000
+        // The token is for this server alone.
+        instanceFollowRedirects = false
+        if (token != null) setRequestProperty("Authorization", "Bearer $token")
+        // Android's own names the phone's model.
+        setRequestProperty("User-Agent", "Queuecumber")
+        if (body != null) {
+            doOutput = true
+            setRequestProperty("Content-Type", "application/octet-stream")
+            setFixedLengthStreamingMode(body.size)
+        }
+    }
+    try {
+        if (body != null) connection.outputStream.use { it.write(body) }
+        when (val status = connection.responseCode) {
+            in 200..299 -> return connection.inputStream.use { it.readBytes() }
+            410 -> throw SyncRemovedException()
+            507 -> throw SyncFullException()
+            else -> throw SyncServerException(status, "The sync server answered $status for $method")
+        }
+    } finally {
+        connection.disconnect()
     }
 }

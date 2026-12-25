@@ -46,6 +46,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 /** The server's side, played on the device: one folder per group, in memory. */
 class FakeSyncServer {
@@ -98,6 +99,7 @@ class SyncScreenTest {
     private val app = context.applicationContext as QueuecumberApplication
     private val server = FakeSyncServer()
     private val secrets = MemorySecretStore()
+    private val messages = ConcurrentHashMap<String, ByteArray>()
     private val episode = "sync-" + UUID.randomUUID().toString().take(8)
     private var scenario: ActivityScenario<MainActivity>? = null
 
@@ -107,7 +109,7 @@ class SyncScreenTest {
             cancelUniqueWork(Background.SYNC_GROUP).result.get()
             cancelUniqueWork(Background.REFRESH_NOW).result.get()
         }
-        app.syncer = GroupSyncer(app.library, app.settings, secrets, server::folder)
+        app.syncer = GroupSyncer(app.library, app.settings, secrets, { id, message -> messages[id] = message }, server::folder)
         turnOff()
     }
 
@@ -156,6 +158,21 @@ class SyncScreenTest {
         tap("syncConnect")
         compose.waitUntilAtLeastOneExists(hasText(secret.code), 5_000)
         compose.onNodeWithContentDescription(context.getString(R.string.sync_qr)).assertExists()
+    }
+
+    /** The key and code are from shared-tests/sync/pairing.json; the camera itself needs a real phone. */
+    @Test fun anAppleTvIsLetInWithTheCodeItShows() {
+        val code = "QCPAIR1:5ENA2Z419193K62SDDB9SMXQT96VMHHFMB2B0HNY1QT27VP2VYDMRQEXN3QHP3ZSE1Y389YNKTH8FB6149FT77MQ8ASDEJMQDND63BJ12C"
+        assertTrue("not in a group itself", !app.syncer.letIn(code))
+        openProfile()
+        tap("syncStart")
+        waitForSyncOn()
+        tap("syncConnect")
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncScanTv"), 5_000)
+        assertTrue("another kind of code", !app.syncer.letIn(secrets.secret!!.qrText))
+        assertTrue(messages.isEmpty())
+        assertTrue(app.syncer.letIn(code))
+        assertEquals(setOf("ccae3b40d844d7f456fe9f3169e6be0f17e2f52cd6d4ff8f9ab1f5515dfc891f"), messages.keys.toSet())
     }
 
     @Test fun anotherDeviceJoinsWithTheCode() {

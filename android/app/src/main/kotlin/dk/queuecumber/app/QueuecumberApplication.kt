@@ -26,6 +26,7 @@ import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
 import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.sync.ServerFolder
+import dk.queuecumber.core.sync.SyncServerPairings
 import dk.queuecumber.core.topics.TopicExtractor
 import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
@@ -56,7 +57,9 @@ class QueuecumberApplication : Application() {
         }
     @Volatile private var syncerStandIn: GroupSyncer? = null
     private val serverSyncer by lazy {
-        GroupSyncer(library, settings, KeystoreSecretStore(this)) { secret -> ServerFolder(secret, BuildConfig.SYNC_SERVER, library) }
+        GroupSyncer(library, settings, KeystoreSecretStore(this), SyncServerPairings(BuildConfig.SYNC_SERVER)) { secret ->
+            ServerFolder(secret, BuildConfig.SYNC_SERVER, library)
+        }
     }
 
     /** Whether Gemini Nano was ready the last time [checkTopicModel] looked. */
