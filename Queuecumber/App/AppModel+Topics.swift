@@ -89,8 +89,13 @@ extension AppModel {
         }
         guard !Task.isCancelled else { return false }
         await syncNow(restoringPlayer: false)
+        return topicsAreFound
+    }
+
+    /// Whether every episode had its topics when the tagger last ran.
+    var topicsAreFound: Bool {
         guard let progress = topicProgress else { return false }
-        return progress.tagged == progress.total
+        return progress.tagged >= progress.total
     }
 
     /// Forgets every episode's topics and finds them again, once a run in

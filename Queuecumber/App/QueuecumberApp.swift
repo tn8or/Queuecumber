@@ -38,7 +38,7 @@ struct QueuecumberApp: App {
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 Self.scheduleRefresh()
-                BackgroundTopics.schedule()
+                BackgroundTopics.schedule(finished: model.topicsAreFound)
                 model.stopTaggingTopics()
                 model.syncGroupBeforeSuspension()
             }
