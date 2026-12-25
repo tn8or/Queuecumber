@@ -115,7 +115,7 @@ private final class FakeExtractor: TopicExtractor, @unchecked Sendable {
     func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
         lock.withLock { _calls += 1 }
         if fails { throw CancellationError() }
-        return ExtractedTopics(topics: ["Topic of \(text.title)"], summary: "About \(text.title).", source: .model)
+        return ExtractedTopics(topics: ["Topic of \(text.title)"], source: .model)
     }
 }
 
@@ -142,13 +142,12 @@ struct TopicTaggerTests {
     @Test func tagsOnceAndAgainWhenTheTextChanges() async throws {
         let (library, show) = try library()
         let fake = FakeExtractor()
-        let tagger = TopicTagger(library: library, extractor: fake)
+        let tagger = testTagger(library, extractor: fake)
 
         #expect(try await tagger.run(now: now) == 1)
         let key = try #require(try library.episodes(of: show).first?.key)
         let stored = try #require(try library.episodeTopics(keys: [key])[key])
         #expect(stored.topics == ["Topic of One"])
-        #expect(stored.summary == "About One.")
         #expect(stored.source == .model)
         #expect(stored.tagger == "fake-1")
 
@@ -173,13 +172,13 @@ struct TopicTaggerTests {
 
     @Test func anotherExtractorTagsAgain() async throws {
         let (library, _) = try library()
-        try await TopicTagger(library: library, extractor: FakeExtractor(name: "fake-1")).run(now: now)
-        #expect(try await TopicTagger(library: library, extractor: FakeExtractor(name: "fake-2")).run(now: now) == 1)
+        try await testTagger(library, extractor: FakeExtractor(name: "fake-1")).run(now: now)
+        #expect(try await testTagger(library, extractor: FakeExtractor(name: "fake-2")).run(now: now) == 1)
     }
 
     @Test func fallsBackWhenTheMainExtractorFails() async throws {
         let (library, show) = try library()
-        let tagger = TopicTagger(library: library, extractor: FakeExtractor(fails: true), fallback: FakeFallback())
+        let tagger = testTagger(library, extractor: FakeExtractor(fails: true), fallback: FakeFallback())
         #expect(try await tagger.run(now: now) == 1)
         let key = try #require(try library.episodes(of: show).first?.key)
         let stored = try #require(try library.episodeTopics(keys: [key])[key])
@@ -194,16 +193,16 @@ struct TopicTaggerTests {
 
     @Test func theSecondTryUsesTheMainExtractorAgain() async throws {
         let (library, show) = try library()
-        try await TopicTagger(library: library, extractor: FakeExtractor(fails: true), fallback: FakeFallback()).run(now: now)
+        try await testTagger(library, extractor: FakeExtractor(fails: true), fallback: FakeFallback()).run(now: now)
         let later = now.addingTimeInterval(TopicTagger.retryAfter)
-        #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(now: later) == 1)
+        #expect(try await testTagger(library, extractor: FakeExtractor()).run(now: later) == 1)
         let key = try #require(try library.episodes(of: show).first?.key)
         #expect(try library.episodeTopics(keys: [key])[key]?.source == .model)
     }
 
     @Test func stoppedHalfwayStoresNothing() async throws {
         let (library, _) = try library()
-        let tagger = TopicTagger(library: library, extractor: CancellingExtractor(), fallback: FakeFallback())
+        let tagger = testTagger(library, extractor: CancellingExtractor(), fallback: FakeFallback())
         let now = now
         #expect(try await Task { try await tagger.run(now: now) }.value == 0)
         #expect(try library.allEpisodeTopics().isEmpty)
@@ -219,7 +218,7 @@ struct TopicTaggerTests {
     @Test func otherDevicesTopicsAreKnown() async throws {
         let (library, show) = try library()
         _ = try library.applyRemote(.confirmedTopic(SyncedTopic(id: "t", name: "TOPIC of one")), changedAt: now)
-        try await TopicTagger(library: library, extractor: KnownExtractor()).run(now: now)
+        try await testTagger(library, extractor: KnownExtractor()).run(now: now)
         let key = try #require(try library.episodes(of: show).first?.key)
         #expect(try library.episodeTopics(keys: [key])[key]?.topics == ["TOPIC of one"])
     }
@@ -233,7 +232,7 @@ struct TopicTaggerTests {
             episodeKey: old.key, topics: ["noise"], source: .language, tagger: "older-1",
             textHash: TopicText(episode: old).hash, taggedAt: now
         ))
-        let tagger = TopicTagger(library: library, extractor: FakeExtractor())
+        let tagger = testTagger(library, extractor: FakeExtractor())
         #expect(try tagger.progress(now: now) == TopicProgress(tagged: 0, total: episodes.count, playedAreTagged: false))
         // What was played comes first, so it's done before the rest.
         try await tagger.run(limit: 1, now: now)
@@ -242,9 +241,24 @@ struct TopicTaggerTests {
         #expect(try tagger.progress(now: now).tagged == episodes.count)
     }
 
+    @Test func waitsWhileTheDeviceNeedsARest() async throws {
+        let (library, _) = try library()
+        let fake = FakeExtractor()
+        #expect(try await testTagger(library, extractor: fake, pace: { .waiting(.warm) }).run(now: now) == 0)
+        #expect(fake.calls == 0)
+        #expect(try await testTagger(library, extractor: fake, pace: { .eased }).run(now: now) == 1)
+    }
+
+    @Test func aBusyExtractorIsNoFailure() async throws {
+        let (library, _) = try library()
+        let tagger = testTagger(library, extractor: BusyExtractor(), fallback: FakeFallback())
+        #expect(try await tagger.run(now: now) == 0)
+        #expect(try library.allEpisodeTopics().isEmpty)
+    }
+
     @Test func stopsAtTheLimit() async throws {
         let (library, _) = try library()
-        #expect(try await TopicTagger(library: library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
+        #expect(try await testTagger(library, extractor: FakeExtractor()).run(limit: 0, now: now) == 0)
     }
 }
 
@@ -265,9 +279,23 @@ private struct CancellingExtractor: TopicExtractor {
     }
 }
 
+/// Held back by the system.
+private struct BusyExtractor: TopicExtractor {
+    let name = "fake-1"
+    func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics { throw TopicExtractorBusy() }
+}
+
 private struct FakeFallback: TopicExtractor {
     let name = "fallback-1"
     func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
         ExtractedTopics(topics: ["fallback"], source: .language)
     }
+}
+
+/// A tagger that doesn't mind how warm the machine running the tests is.
+private func testTagger(
+    _ library: Library, extractor: any TopicExtractor, fallback: (any TopicExtractor)? = nil,
+    pace: @escaping @Sendable () -> TaggingPace = { .full }
+) -> TopicTagger {
+    TopicTagger(library: library, extractor: extractor, fallback: fallback, pace: pace)
 }

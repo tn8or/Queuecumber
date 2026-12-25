@@ -113,6 +113,8 @@ final class AppModel {
     @ObservationIgnored var topicTagging: Task<Void, Never>?
     /// How many episodes have been through it; nil until first counted.
     var topicProgress: TopicProgress?
+    /// Why it's not going on for now, if it isn't.
+    var topicWait: TaggingPace.Reason?
     /// A pending rebuild of the Topics and Suggestions lists.
     @ObservationIgnored var listsReload: Task<Void, Never>?
     /// "Find Topics Again" was tapped during a run: it starts over when the run ends.
