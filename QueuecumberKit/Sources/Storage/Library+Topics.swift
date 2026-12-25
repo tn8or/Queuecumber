@@ -143,8 +143,7 @@ extension Library {
     public static let missedTopicsKey = "missedTopics"
 
     /// The names of confirmed topics, this device's and the others', newest
-    /// first, for
-    /// the taggers to use again.
+    /// first, for the taggers to use again.
     public func confirmedTopicNames() throws -> [String] {
         try db.read { db in try ConfirmedTopic.order(Column("confirmedAt").desc, Column("id")).fetchAll(db).map(\.name) }
     }
