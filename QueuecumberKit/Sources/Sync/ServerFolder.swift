@@ -34,7 +34,7 @@ public final class ServerFolder: RemoteFolder {
     private let contents = Mutex<[String: Data]>([:])
 
     /// No cookies or cache, and no redirects: the token is for this server alone.
-    private static let session: URLSession = {
+    static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.httpShouldSetCookies = false
         configuration.urlCache = nil
@@ -87,16 +87,23 @@ public final class ServerFolder: RemoteFolder {
     }
 
     private func call(_ method: String, _ url: URL, body: Data? = nil) async throws -> Data {
+        try await session.syncServerCall(method, url, token: token, body: body)
+    }
+}
+
+extension URLSession {
+    /// One request to the sync server: its answer, or a `GroupSyncError`.
+    func syncServerCall(_ method: String, _ url: URL, token: String? = nil, body: Data? = nil) async throws -> Data {
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         // The system's own names the app's build and the iOS version.
         request.setValue("Queuecumber", forHTTPHeaderField: "User-Agent")
         if let body {
             request.httpBody = body
             request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
         }
-        let (data, response) = try await session.data(for: request)
+        let (data, response) = try await data(for: request)
         switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
         case 200...299: return data
         case 410: throw GroupSyncError.removed

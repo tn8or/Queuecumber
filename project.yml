@@ -148,6 +148,8 @@ targets:
       - Queuecumber/App/AppModel+Topics.swift
       - Queuecumber/App/SearchProvider+Name.swift
       - Queuecumber/Views/ArtworkView.swift
+      - Queuecumber/Views/GroupSyncStatus.swift
+      - Queuecumber/Views/QRCodeImage.swift
       - Queuecumber/Views/VideoSurface.swift
       - Queuecumber/App/UITestSeed.swift
       - Queuecumber/Resources/UITest

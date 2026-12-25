@@ -76,4 +76,21 @@ struct ServerFolderTests {
         let folder = folder(try Library.inMemory()) { _ in (status, "{}") }
         await #expect(throws: error) { try await folder.read("c-1.qcsync") }
     }
+
+    @Test func aPairingShowsTheServerNoToken() async throws {
+        FakeServer.answers.withLock { answers in
+            answers[host] = { $0.httpMethod == "PUT" ? (201, "") : $0.url!.path().hasSuffix("none") ? (404, "{}") : (200, "sealed") }
+        }
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [FakeServer.self]
+        let server = SyncServerPairings(address: URL(string: "https://\(host)")!, session: URLSession(configuration: configuration))
+        try await server.leave(Data("sealed".utf8), for: "ab12")
+        #expect(try await server.message(for: "ab12") == Data("sealed".utf8))
+        #expect(try await server.message(for: "none") == nil)
+        #expect(requests == ["PUT /v1/pairings/ab12", "GET /v1/pairings/ab12", "GET /v1/pairings/none"])
+        for request in FakeServer.requests.withLock({ $0[host]! }) {
+            #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+            #expect(request.value(forHTTPHeaderField: "User-Agent") == "Queuecumber")
+        }
+    }
 }

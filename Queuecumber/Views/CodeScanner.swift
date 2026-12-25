@@ -4,11 +4,12 @@
 
 import AVFoundation
 import SwiftUI
-import Sync
 
 /// The camera, looking for the QR code another device shows. Other QR codes
 /// are ignored. Nothing is recorded.
 struct CodeScanner: View {
+    /// Whether a code is the kind looked for.
+    let accepts: (String) -> Bool
     let onCode: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -20,7 +21,7 @@ struct CodeScanner: View {
 
     var body: some View {
         NavigationStack {
-            CameraView(onCode: onCode)
+            CameraView(accepts: accepts, onCode: onCode)
                 .ignoresSafeArea()
                 .overlay(alignment: .bottom) {
                     Text("Point the camera at the QR code on the other device.")
@@ -38,9 +39,10 @@ struct CodeScanner: View {
 }
 
 private struct CameraView: UIViewRepresentable {
+    let accepts: (String) -> Bool
     let onCode: (String) -> Void
 
-    func makeUIView(context: Context) -> CameraPreview { CameraPreview(onCode: onCode) }
+    func makeUIView(context: Context) -> CameraPreview { CameraPreview(accepts: accepts, onCode: onCode) }
     func updateUIView(_ view: CameraPreview, context: Context) {}
     static func dismantleUIView(_ view: CameraPreview, coordinator: ()) { view.stop() }
 }
@@ -53,9 +55,11 @@ private final class CameraPreview: UIView, AVCaptureMetadataOutputObjectsDelegat
     nonisolated(unsafe) private let session = AVCaptureSession()
     private let queue = DispatchQueue(label: "dk.queuecumber.scanner")
     private var rotation: AVCaptureDevice.RotationCoordinator?
+    private let accepts: (String) -> Bool
     private var onCode: ((String) -> Void)?
 
-    init(onCode: @escaping (String) -> Void) {
+    init(accepts: @escaping (String) -> Bool, onCode: @escaping (String) -> Void) {
+        self.accepts = accepts
         self.onCode = onCode
         super.init(frame: .zero)
         backgroundColor = .black
@@ -95,7 +99,7 @@ private final class CameraPreview: UIView, AVCaptureMetadataOutputObjectsDelegat
         let texts = objects.compactMap { ($0 as? AVMetadataMachineReadableCodeObject)?.stringValue }
         // The delegate queue is the main one.
         MainActor.assumeIsolated {
-            guard let code = texts.first(where: { SyncSecret(code: $0) != nil }), let onCode else { return }
+            guard let code = texts.first(where: accepts), let onCode else { return }
             // Once: the camera sees the same code many times a second.
             self.onCode = nil
             onCode(code)
