@@ -67,14 +67,22 @@ class QueuecumberApplication : Application() {
     var topicModelReady = false
         private set
 
-    /** Which Gemini Nano it is, when [topicModelReady]. */
-    @Volatile
-    private var topicModelName: String? = null
+    /**
+     * Which Gemini Nano it is, as last read. Kept across launches, so a lookup
+     * that fails or times out doesn't change the tagger's name and tag every
+     * episode again.
+     */
+    private val topicModelName: String?
+        get() = getSharedPreferences(TOPIC_MODEL_PREFS, MODE_PRIVATE).getString(TOPIC_MODEL_NAME, null)
 
     /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched), and which one. */
     suspend fun checkTopicModel() {
         val ready = NanoTopicExtractor.isReady()
-        topicModelName = if (ready) NanoTopicExtractor.baseModelName() else null
+        if (ready) {
+            NanoTopicExtractor.baseModelName()?.takeIf { it != topicModelName }?.let { name ->
+                getSharedPreferences(TOPIC_MODEL_PREFS, MODE_PRIVATE).edit().putString(TOPIC_MODEL_NAME, name).apply()
+            }
+        }
         topicModelReady = ready
     }
 
@@ -217,3 +225,6 @@ class AppGraph(context: Context, val library: Library) {
         const val NOW_PLAYING_PIXELS = 512
     }
 }
+
+private const val TOPIC_MODEL_PREFS = "topic-model"
+private const val TOPIC_MODEL_NAME = "nano"
