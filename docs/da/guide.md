@@ -49,7 +49,7 @@ Afspiller du fra Emner eller Forslag, tæller det, som om du selv har valgt epis
 
 ## Profil {#profil}
 
-Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed. Med synkronisering slået til følger navnene på emner fra mindst to episoder med til dine andre enheder.
+Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed og bliver ikke synkroniseret.
 
 ## Downloads {#downloads}
 

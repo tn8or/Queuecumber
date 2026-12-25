@@ -48,7 +48,7 @@ Playing from Topics or Suggestions counts as picking the episode yourself. Swipe
 
 ## Profile
 
-The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device. With sync on, the names of topics from at least two episodes follow you to your other devices.
+The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
 
 ## Downloads
 
