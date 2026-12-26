@@ -296,19 +296,21 @@ private fun FullScreenVideo(model: AppModel, onClose: () -> Unit) {
         onDispose { bars?.show(WindowInsetsCompat.Type.systemBars()) }
     }
     Box(
-        Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo")
-            .clickable(interactionSource = null, indication = null) { controls = !controls },
+        Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo"),
         contentAlignment = Alignment.Center,
     ) {
         PlayerSurface(
             player = model.videoPlayer,
             modifier = Modifier.fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
         )
+        // Over the video, which is an Android view and would take the touch itself.
+        Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { controls = true })
         if (controls) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
                 Box(
                     Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
                         .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touched++ } }
+                        .clickable(interactionSource = null, indication = null) { controls = false }
                         .testTag("nowPlaying.videoControls"),
                 ) {
                     IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
