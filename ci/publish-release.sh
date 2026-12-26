@@ -57,7 +57,7 @@ android_only() {
   # set -e is off, and a failed call must not drop a pull request.
   info=$(gh api "$REPO/pulls/$1" --jq '"\(.base.ref) \(.head.ref)"') || exit 1
   read -r base head <<<"$info"
-  [ "$base" != main ] || [ "$head" = android ] && return 0
+  [ "$base" = android ] || [ "$head" = android ] && return 0
   files=""
   while :; do
     page_files=$(gh api "$REPO/pulls/$1/files?per_page=100&page=$page" --jq '.[].filename') || exit 1
