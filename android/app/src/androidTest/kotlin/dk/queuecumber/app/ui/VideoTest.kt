@@ -98,7 +98,7 @@ class VideoTest {
     }
 
     private fun scrub(fraction: Float) {
-        compose.onNodeWithTag("scrubber").performSemanticsAction(SemanticsActions.SetProgress) { it(fraction * 20f) }
+        compose.onNodeWithTag("scrubber").performSemanticsAction(SemanticsActions.SetProgress) { it(fraction) }
     }
 
     private fun elapsedIn(vararg seconds: Int) = SemanticsMatcher("elapsed in ${seconds.toList()}") { node ->
