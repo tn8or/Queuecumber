@@ -149,6 +149,15 @@ class VideoTest {
             var screen = IntArray(2)
             scenario.onActivity { screen = intArrayOf(it.window.decorView.width, it.window.decorView.height) }
             assertTrue("the video should fill the screen: $video of ${screen.toList()}", video.width >= screen[0] * 0.9 && video.height >= screen[1] * 0.9)
+            // A tap brings the controls over the video: pause, and scrub, without turning it upright.
+            compose.onNode(hasTestTag("nowPlaying.videoControls")).assertDoesNotExist()
+            compose.onNodeWithTag("nowPlaying.fullScreenVideo").performClick()
+            compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.videoControls"), 5_000)
+            compose.onNodeWithTag("playPause").performClick()
+            waitUntil(message = "paused from the full-screen controls") { !app.graph.playback.isPlaying }
+            compose.onNodeWithTag("scrubber").assertExists()
+            compose.onNodeWithTag("playPause").performClick()
+            waitUntil(message = "playing again") { app.graph.playback.isPlaying }
         }
         // Back upright, the whole player returns, still playing.
         scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
