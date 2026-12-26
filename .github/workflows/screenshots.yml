@@ -17,6 +17,7 @@ on:
   pull_request:
     paths:
       - Queuecumber/App/ScreenshotSeed.swift
+      - shared-tests/ui/screenshots.json
       - Queuecumber/Resources/Screenshots/**
       - QueuecumberUITests/ScreenshotTests.swift
       - QueuecumberTVUITests/TVScreenshotTests.swift

@@ -12,6 +12,11 @@ Only files that can't change the iPhone, iPad or Apple TV app skip the
 jobs: the Android app and its workflow, the sync server and its workflow,
 and the website (docs/) and its check. Everything else runs them, including shared-tests/ (test data the
 Swift and the Kotlin tests both read), ci/ and any other workflow.
+
+With --same-as-main FILE (paths, one per line, that differ from main), a
+changed path that is the same as on main doesn't count: main's own run
+tested it. That is for branches other than main, such as android, where
+merging main in brings main's iOS changes along.
 """
 
 import sys
@@ -37,6 +42,13 @@ def affects_apple(path: str) -> bool:
 def main() -> None:
     paths = [line.strip() for line in sys.stdin if line.strip()]
     apple = [p for p in paths if affects_apple(p)]
+    if len(sys.argv) == 3 and sys.argv[1] == "--same-as-main":
+        with open(sys.argv[2]) as f:
+            differs = {line.strip() for line in f if line.strip()}
+        as_on_main = [p for p in apple if p not in differs]
+        if as_on_main:
+            print(f"Already tested on main: {len(as_on_main)} file(s).", file=sys.stderr)
+        apple = [p for p in apple if p in differs]
     if not paths:
         print("No changed files found: running everything.", file=sys.stderr)
         result = True
@@ -46,8 +58,8 @@ def main() -> None:
         result = True
     else:
         print(
-            f"All {len(paths)} changed files are Android, sync server or website only: "
-            "skipping the Apple jobs.",
+            f"All {len(paths)} changed files are Android, sync server or website only, "
+            "or as on main: skipping the Apple jobs.",
             file=sys.stderr,
         )
         result = False
