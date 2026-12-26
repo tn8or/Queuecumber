@@ -382,6 +382,34 @@ struct SharedSyncTests {
         }
     }
 
+    @Test func aCodeLooksTheSameWhileTypedOnEveryPlatform() throws {
+        struct Typing: Decodable {
+            struct Case: Decodable { var typed, shown: String }
+            var cases: [Case]
+            struct Delete: Decodable { var from, to: String }
+            var deletes: [Delete]
+        }
+        let typing = try JSONDecoder().decode(Typing.self, from: Data(contentsOf: Self.directory.appendingPathComponent("typing.json")))
+        let cases = typing.cases
+        #expect(!cases.isEmpty)
+        for one in cases {
+            let typed = one.typed.replacingOccurrences(of: "|", with: "")
+            let cursor = try #require(one.typed.firstIndex(of: "|"))
+            var shown = SyncSecret.grouped(typed)
+            // The cursor stays after the character it was after.
+            let offset = SyncSecret.grouped(String(one.typed[..<cursor])).count
+            shown.insert("|", at: shown.index(shown.startIndex, offsetBy: offset))
+            #expect(shown == one.shown)
+            #expect(SyncSecret.grouped(SyncSecret.grouped(typed)) == SyncSecret.grouped(typed))
+        }
+        #expect(!typing.deletes.isEmpty)
+        for one in typing.deletes {
+            let cursor = (one.from as NSString).range(of: "|").location
+            let after = SyncSecret.edited(one.from.replacingOccurrences(of: "|", with: ""), replacing: NSRange(location: cursor - 1, length: 1), with: "")
+            #expect((after.text as NSString).replacingCharacters(in: NSRange(location: after.cursor, length: 0), with: "|") == one.to)
+        }
+    }
+
     @Test func aChangeFileReadsTheSameOnEveryPlatform() throws {
         func date(_ text: String) throws -> Date { try #require(SyncCodec.date(text)) }
         let expected: [VersionedRecord] = [

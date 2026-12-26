@@ -157,11 +157,7 @@ private struct JoinDeviceView: View {
                     }
                 }
                 Section {
-                    TextField("Code", text: $code, axis: .vertical)
-                        .font(.body.monospaced())
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .accessibilityIdentifier("groupSync.codeField")
+                    SyncCodeField(code: $code)
                 } footer: {
                     if let message {
                         message.foregroundStyle(.red).accessibilityIdentifier("groupSync.codeProblem")
