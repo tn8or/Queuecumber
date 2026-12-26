@@ -78,9 +78,11 @@ class ScreenshotTest {
             context.getSystemService(LocaleManager::class.java).applicationLocales =
                 LocaleList.forLanguageTags(if (danish) "da" else "en")
         }
+        // The app's player must be made on the main thread (Media3).
+        onMain { app.model }
         val seed = ScreenshotSeed(instrumentation.context, danish)
         seed.put(app)
-        app.model.searcher = seed.search
+        onMain { app.model.searcher = seed.search }
         app.settings.downloads = app.settings.downloads.copy(autoDownload = false)
         val scenario = ActivityScenario.launch(MainActivity::class.java)
         onMain { app.model.reload() }
