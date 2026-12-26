@@ -73,14 +73,22 @@ jobs:
           [ -f "$f" ] && cat "$f" || find app/build/reports -name 'lint-results*.txt' -exec cat {} +
 
   # The instrumented tests on an Android emulator (KVM-accelerated on the
-  # Linux runner): the oldest and the newest Android the app supports.
+  # Linux runner): the oldest and the newest Android the app supports on a
+  # phone, and the newest on a tablet, as iOS runs on iPad. Not the Pixel
+  # Fold emulator: it has a second (outer) display, the tests' activity
+  # opened there while taps went to the inner one, so every tap was lost.
   emulator:
+    name: emulator (${{ matrix.api-level }}${{ matrix.profile != 'pixel_6' && format(', {0}', matrix.profile) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         api-level: [29, 36]
+        profile: [pixel_6]
+        include:
+          - api-level: 36
+            profile: pixel_tablet
     steps:
       - uses: actions/checkout@v7
 
@@ -131,7 +139,7 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: ${{ matrix.profile }}
           # Without these the AVD gets the emulator's defaults, and Android 10's
           # system_server ran out of its 16 MB heap mid-run ("System has crashed").
           ram-size: 4096M
@@ -140,7 +148,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: android
           # On a failure, the app's crashes and the system's last words go in the log too.
-          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; exit 1; }
+          # A hung run stops after 20 minutes (a run takes about 5, setup about 6),
+          # well before the job's 45-minute limit, so that the
+          # log still says which test was running (TestRunner).
+          # What was on screen when a test failed (FailureReport) goes in the log too.
+          script: timeout 20m ./gradlew connectedDebugAndroidTest || { adb logcat -d -s TestRunner:I | tail -40; adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
 
       - name: Test results in the log
         if: failure()
