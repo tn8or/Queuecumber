@@ -58,6 +58,11 @@ class ScreenshotSeed(private val assets: Context, private val danish: Boolean) {
     fun showTitle(slug: String): String =
         seed.getJSONArray("shows").objects().first { it.getString("slug") == slug }.text("title")
 
+    /** The title of series [slug]'s newest (first) episode. */
+    fun firstEpisodeTitle(slug: String): String =
+        seed.getJSONArray("shows").objects().first { it.getString("slug") == slug }
+            .getJSONArray("episodes").getJSONObject(0).text("title")
+
     fun put(app: QueuecumberApplication) {
         val library = app.library
         val now = Instant.now()

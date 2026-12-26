@@ -124,7 +124,9 @@ class ScreenshotTest {
         shoot("05-library")
         compose.onNodeWithTag("list").performScrollToNode(hasText(quiet))
         compose.onNodeWithText(quiet).performClick()
-        Thread.sleep(1_000)
+        // Its episodes load after the page opens: wait for them, not a fixed time.
+        waitFor(seed.firstEpisodeTitle("engine"))
+        Thread.sleep(1_000) // And for the cover, read from disk.
         shoot("06-series")
         compose.onNodeWithTag("tab:UpNext").performClick()
 
