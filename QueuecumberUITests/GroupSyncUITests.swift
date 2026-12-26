@@ -95,19 +95,16 @@ final class GroupSyncUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
         XCTAssertEqual(field.value as? String, "ABCDE-FG")
 
-        // Correcting a typo further back: the cursor stays where it was. The
-        // arrow keys only move it on iPad; where it goes is also in
-        // shared-tests/sync/typing.json.
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
-        for _ in 0..<3 { field.typeKey(.leftArrow, modifierFlags: []) }
-        field.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertEqual(field.value as? String, "ABCDF-G")
+        // Typing further back: the cursor stays after what was typed. Moved
+        // there with a tap, as arrow keys don't move it on every simulator and
+        // can keep the test waiting. More places are in shared-tests/sync/typing.json.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).tap()
         field.typeText("x")
-        XCTAssertEqual(field.value as? String, "ABCDX-FG")
-        // Right after the dash, delete takes the character before it.
-        field.typeKey(.rightArrow, modifierFlags: [])
+        XCTAssertEqual(field.value as? String, "XABCD-EFG")
+        field.typeText("y")
+        XCTAssertEqual(field.value as? String, "XYABC-DEFG")
         field.typeText(XCUIKeyboardKey.delete.rawValue)
-        XCTAssertEqual(field.value as? String, "ABCDF-G")
+        XCTAssertEqual(field.value as? String, "XABCD-EFG")
     }
 
     /// Opening the app gets what the other devices did meanwhile.
