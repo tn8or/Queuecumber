@@ -27,7 +27,7 @@ The only network traffic is fetching the feeds and episodes you subscribe to, po
 
 ## If it's free, am I the product?
 
-No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. No ads, no subscription, and nobody else can read what you listen to, so there's nothing to sell.
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. No ads, and nobody else can read what you listen to, so there's nothing to sell.
 
 ## Status
 

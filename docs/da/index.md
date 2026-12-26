@@ -133,7 +133,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
     <span class="kicker">Gratis</span>
     <h2>Hvis den er gratis, er jeg så produktet?</h2>
     <p>Nej. Det er bare god, gammeldags open source.</p>
-    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement - og da ingen andre kan læse, hvad du lytter til, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
+    <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer, og da ingen andre kan læse, hvad du lytter til, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
   </section>
 
   <section class="v1">
