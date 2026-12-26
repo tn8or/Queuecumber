@@ -17,7 +17,7 @@ public enum PlainText {
         text = text.replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
         text = decodeEntities(text)
         let lines = text.components(separatedBy: .newlines).map {
-            $0.replacingOccurrences(of: "[ \\t\\u{00A0}]+", with: " ", options: .regularExpression)
+            $0.replacingOccurrences(of: "[ \\t\u{00A0}]+", with: " ", options: .regularExpression)
                 .trimmingCharacters(in: .whitespaces)
         }
         // At most one empty line between paragraphs.

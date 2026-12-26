@@ -1,0 +1,62 @@
+{
+  "title": "Agurketid & Co",
+  "author": null,
+  "artworkUrl": "https://example.dk/rss-image.png",
+  "podcastGuid": null,
+  "websiteUrl": null,
+  "description": "Danske agurker – hver uge.\n\nAnden linje",
+  "episodes": [
+    {
+      "guid": "https://cdn.example.dk/ep3.m4a",
+      "title": "Afsnit 3: Æbler og ørreder",
+      "publishedAt": 1796191200,
+      "duration": 3723,
+      "enclosure": {
+        "url": "https://cdn.example.dk/ep3.m4a",
+        "length": null,
+        "mimeType": "audio/x-m4a"
+      },
+      "summary": "Kort <b>beskrivelse</b>",
+      "artworkUrl": null,
+      "showNotes": null,
+      "keywords": [
+        "æbler",
+        "ørred",
+        "Mad"
+      ],
+      "link": null
+    },
+    {
+      "guid": "https://example.dk/ep2",
+      "title": "Untitled episode",
+      "publishedAt": 1796191200,
+      "duration": null,
+      "enclosure": {
+        "url": "https://cdn.example.dk/ep2.mp3",
+        "length": null,
+        "mimeType": "audio/mpeg"
+      },
+      "summary": null,
+      "artworkUrl": null,
+      "showNotes": null,
+      "keywords": [],
+      "link": null
+    },
+    {
+      "guid": "https://cdn.example.dk/ep1.mp4?x=1&y=2",
+      "title": "Afsnit 1",
+      "publishedAt": null,
+      "duration": 3600.5,
+      "enclosure": {
+        "url": "https://cdn.example.dk/ep1.mp4?x=1&y=2",
+        "length": 99,
+        "mimeType": "Video/MP4"
+      },
+      "summary": null,
+      "artworkUrl": null,
+      "showNotes": null,
+      "keywords": [],
+      "link": "https://example.dk/ep1"
+    }
+  ]
+}

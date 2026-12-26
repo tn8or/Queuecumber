@@ -1,0 +1,159 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# The Android app (android/). Runs on GitHub's Linux runners only: free for
+# a public repository and not limited to the few macOS jobs at a time, so it
+# never queues behind the iOS CI. Tommy has no Android phone at hand, so this
+# is where the app is tested: JVM tests, lint, and the app on an emulator.
+name: Android
+
+on:
+  push:
+    branches: [main, android]
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: android
+
+jobs:
+  # Unit tests of core (plain Kotlin) and app, lint, and the debug build.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # Downloads from Maven repositories and Google's SDK servers sometimes
+      # fail on GitHub's runners for a moment (a whole repository answering
+      # "not found", a truncated zip). Fetch everything first, with retries,
+      # so the steps that test something only fail for real reasons.
+      - name: Fetch dependencies
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace --no-configuration-cache :app:dependencies :core:dependencies > /dev/null && exit 0
+            echo "::warning::Fetching dependencies failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Test, lint and build
+        run: ./gradlew --stacktrace test lint assembleDebug assembleDebugAndroidTest bundleRelease
+
+      # The debug app, to try in Android Studio's emulator or on a phone
+      # (Actions run > Artifacts). Without the Podcast Index key, since
+      # anyone can download a public repository's artifacts: search uses Apple.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: queuecumber-android-debug-${{ github.sha }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
+
+      - name: Lint report in the log
+        if: always()
+        run: |
+          f=app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          [ -f "$f" ] && cat "$f" || find app/build/reports -name 'lint-results*.txt' -exec cat {} +
+
+  # The instrumented tests on an Android emulator (KVM-accelerated on the
+  # Linux runner): the oldest and the newest Android the app supports on a
+  # phone, and the newest on a tablet, as iOS runs on iPad. Not the Pixel
+  # Fold emulator: it has a second (outer) display, the tests' activity
+  # opened there while taps went to the inner one, so every tap was lost.
+  emulator:
+    name: emulator (${{ matrix.api-level }}${{ matrix.profile != 'pixel_6' && format(', {0}', matrix.profile) || '' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [29, 36]
+        profile: [pixel_6]
+        include:
+          - api-level: 36
+            profile: pixel_tablet
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # Downloads from Maven repositories and Google's SDK servers sometimes
+      # fail on GitHub's runners for a moment (a whole repository answering
+      # "not found", a truncated zip). Fetch everything first, with retries,
+      # so the steps that test something only fail for real reasons.
+      - name: Fetch dependencies
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace --no-configuration-cache :app:dependencies :core:dependencies > /dev/null && exit 0
+            echo "::warning::Fetching dependencies failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Emulator and system image
+        working-directory: .
+        run: |
+          image="system-images;android-${{ matrix.api-level }};google_apis;x86_64"
+          for attempt in 1 2 3; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$image" > /dev/null && exit 0
+            echo "::warning::Installing the emulator failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Build the app and its tests
+        run: ./gradlew --stacktrace assembleDebug assembleDebugAndroidTest
+
+      - name: Instrumented tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          # Without these the AVD gets the emulator's defaults, and Android 10's
+          # system_server ran out of its 16 MB heap mid-run ("System has crashed").
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: android
+          # On a failure, the app's crashes and the system's last words go in the log too.
+          # A hung run stops after 20 minutes (a run takes about 5, setup about 6),
+          # well before the job's 45-minute limit, so that the
+          # log still says which test was running (TestRunner).
+          # What was on screen when a test failed (FailureReport) goes in the log too.
+          script: timeout 20m ./gradlew connectedDebugAndroidTest || { adb logcat -d -s TestRunner:I | tail -40; adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
+
+      - name: Test results in the log
+        if: failure()
+        run: find app/build/outputs/androidTest-results -name '*.xml' -exec cat {} + || true

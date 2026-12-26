@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!-- Android 12 and later. What a backup or a new phone gets, as on iOS: the
+   - library (shows, play states, history, queue) and the settings. Never the
+   - downloads (no-backup folder), artwork or other caches. Cloud backup only
+   - where Google can't read it: encrypted on the device with the screen lock.
+   - QueuecumberApplication gives a restored copy a new sync identity. -->
+<data-extraction-rules>
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="database" path="library.sqlite" />
+        <include domain="database" path="library.sqlite-wal" />
+        <include domain="sharedpref" path="settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="database" path="library.sqlite" />
+        <include domain="database" path="library.sqlite-wal" />
+        <include domain="sharedpref" path="settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

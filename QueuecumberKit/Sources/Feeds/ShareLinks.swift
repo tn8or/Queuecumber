@@ -138,7 +138,26 @@ public enum ShareLinks {
         if segments.contains(where: { privateSegments.contains($0) }) { return true }
         // Acast and others put long ids in public feed addresses and say so.
         if segments.contains("public") { return false }
+        if isOmnyPlaylist(host: components.host, segments: segments, query: components.query) { return false }
         return segments.contains(where: looksLikeToken)
+    }
+
+    /// Omny Studio's public feed: three ids (network, program, playlist) and
+    /// podcast.rss, nothing more. Its members-only addresses add an access
+    /// token to that, so anything else on Omny stays private.
+    private static func isOmnyPlaylist(host: String?, segments: [String], query: String?) -> Bool {
+        guard let host = host?.lowercased(), host == "omnycontent.com" || host.hasSuffix(".omnycontent.com"),
+              query == nil, segments.count == 6,
+              segments[0] == "d", segments[1] == "playlist", segments[5] == "podcast.rss"
+        else { return false }
+        return segments[2..<5].allSatisfy(isUUID)
+    }
+
+    /// 8-4-4-4-12 hex digits.
+    private static func isUUID(_ segment: String) -> Bool {
+        let groups = segment.split(separator: "-", omittingEmptySubsequences: false)
+        return groups.map(\.count) == [8, 4, 4, 4, 12]
+            && groups.allSatisfy { $0.allSatisfy { "0123456789abcdef".contains($0) } }
     }
 
     /// A long run of letters and digits, as in a secret feed token. Show
