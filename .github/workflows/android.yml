@@ -11,9 +11,9 @@ name: Android
 on:
   push:
     branches: [main, android]
-    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml", "ci/android-*"]
   pull_request:
-    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml"]
+    paths: ["android/**", "shared-tests/**", ".github/workflows/android.yml", "ci/android-*"]
 
 permissions:
   contents: read
@@ -147,12 +147,11 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: android
-          # On a failure, the app's crashes and the system's last words go in the log too.
-          # A hung run stops after 20 minutes (a run takes about 5, setup about 6),
-          # well before the job's 45-minute limit, so that the
-          # log still says which test was running (TestRunner).
-          # What was on screen when a test failed (FailureReport) goes in the log too.
-          script: timeout 20m ./gradlew connectedDebugAndroidTest || { adb logcat -d -s TestRunner:I | tail -40; adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
+          # On a failure, ci/android-test-dump.sh logs what the emulator can still
+          # tell (see there). A hung run stops after 20 minutes (a run takes about
+          # 5, setup about 6), well before the job's 45-minute limit, so that the
+          # dump still runs and shows the stuck threads.
+          script: timeout 20m ./gradlew connectedDebugAndroidTest || ../ci/android-test-dump.sh
 
       - name: Test results in the log
         if: failure()
