@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -51,6 +52,9 @@ import java.util.UUID
 class VideoTest {
     @get:Rule
     val compose = createEmptyComposeRule()
+
+    @get:Rule
+    val report = FailureReport(compose)
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
@@ -109,7 +113,7 @@ class VideoTest {
     @Test fun scrubbingLandsWhereReleased() {
         openThePlayer()
         // Paused, so the time only moves when we move it.
-        compose.onNodeWithTag("playPause").performClick()
+        compose.onNodeWithTag("playPause").performScrollTo().performClick()
         waitUntil(message = "paused") { !app.graph.playback.isPlaying }
         compose.waitUntilAtLeastOneExists(hasTestTag("playPause") and hasContentDescription(context.getString(R.string.play)), 5_000)
 
@@ -122,7 +126,7 @@ class VideoTest {
         compose.onNode(hasTestTag("elapsed") and elapsedIn(14, 15, 16)).assertExists()
 
         // Playing, a scrub back to 0:05 plays on from there.
-        compose.onNodeWithTag("playPause").performClick()
+        compose.onNodeWithTag("playPause").performScrollTo().performClick()
         waitUntil(message = "playing again") { app.graph.playback.isPlaying }
         scrub(0.25f)
         compose.waitUntilAtLeastOneExists(hasTestTag("elapsed") and elapsedIn(4, 5, 6, 7, 8), 10_000)

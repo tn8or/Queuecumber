@@ -175,7 +175,8 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             }
             Spacer(Modifier.height(8.dp))
             if (episode.isVideo) {
-                Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+                // As wide as a phone allows, but on a tablet no wider than leaves room for the buttons.
+                Box(Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
                     PlayerSurface(player = model.videoPlayer, modifier = Modifier.fillMaxSize())
                 }
             } else {

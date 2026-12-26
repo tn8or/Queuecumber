@@ -149,7 +149,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: android
           # On a failure, the app's crashes and the system's last words go in the log too.
-          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; exit 1; }
+          # What was on screen when a test failed (FailureReport) goes in the log too.
+          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
 
       - name: Test results in the log
         if: failure()

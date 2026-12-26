@@ -51,6 +51,9 @@ class ProfileTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val report = FailureReport(compose)
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as QueuecumberApplication
     private val run = UUID.randomUUID().toString().take(8)

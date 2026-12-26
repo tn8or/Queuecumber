@@ -46,6 +46,9 @@ class SearchTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val report = FailureReport(compose)
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as QueuecumberApplication
     private val run = UUID.randomUUID().toString().take(8)
@@ -97,6 +100,7 @@ class SearchTest {
         compose.waitUntilAtLeastOneExists(hasTestTag("seriesPreview"), 10_000)
         compose.waitUntilAtLeastOneExists(hasText("A series found in a test."), 10_000)
         compose.waitUntilAtLeastOneExists(hasTestTag("preview.subscribe"), 5_000)
-        compose.waitUntilAtLeastOneExists(hasText("Test Preview Episode"), 10_000)
+        // Below the description, which on a short screen can be below the fold.
+        compose.onNode(hasTestTag("seriesPreview.list")).performScrollToNode(hasText("Test Preview Episode"))
     }
 }

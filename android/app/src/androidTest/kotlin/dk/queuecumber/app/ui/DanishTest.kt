@@ -39,6 +39,9 @@ class DanishTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val report = FailureReport(compose)
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private var scenario: ActivityScenario<MainActivity>? = null
