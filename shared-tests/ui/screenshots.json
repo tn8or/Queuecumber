@@ -1,0 +1,790 @@
+{
+  "_about": "A made-up library for the store screenshots on both platforms (iOS ScreenshotSeed.swift, Android ScreenshotSeed.kt). Never a real subscription list. Artwork: Queuecumber/Resources/Screenshots/<art>.png. Times are hours before now.",
+  "shows": [
+    {
+      "slug": "commute",
+      "title": {
+        "en": "The Long Commute",
+        "da": "Vejen på arbejde"
+      },
+      "author": "Ida Holm",
+      "art": "art-commute",
+      "topics": {
+        "en": [
+          "Cities",
+          "Transport"
+        ],
+        "da": [
+          "Byer",
+          "Transport"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Why every city has the same traffic jam",
+            "da": "Hvorfor alle byer har den samme kø"
+          },
+          "hoursAgo": 5.0,
+          "minutes": 47.0
+        },
+        {
+          "title": {
+            "en": "The bridge that took forty years",
+            "da": "Broen, der tog fyrre år"
+          },
+          "hoursAgo": 29.0,
+          "minutes": 52.0
+        },
+        {
+          "title": {
+            "en": "Night buses, explained",
+            "da": "Natbusser, forklaret"
+          },
+          "hoursAgo": 53.0,
+          "minutes": 44.0
+        }
+      ]
+    },
+    {
+      "slug": "saltmarsh",
+      "title": {
+        "en": "Saltmarsh Stories",
+        "da": "Historier fra marsken"
+      },
+      "author": "Kystlyd",
+      "art": "art-saltmarsh",
+      "topics": {
+        "en": [
+          "Nature",
+          "Coast"
+        ],
+        "da": [
+          "Natur",
+          "Kyst"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "The lighthouse keeper's last winter",
+            "da": "Fyrpasserens sidste vinter"
+          },
+          "hoursAgo": 9.0,
+          "minutes": 38.0
+        },
+        {
+          "title": {
+            "en": "Low tide at Fanø",
+            "da": "Lavvande på Fanø"
+          },
+          "hoursAgo": 177.0,
+          "minutes": 41.0
+        }
+      ]
+    },
+    {
+      "slug": "engine",
+      "title": {
+        "en": "The Quiet Engine",
+        "da": "Den stille motor"
+      },
+      "author": "M. Okafor & J. Lind",
+      "art": "art-engine",
+      "topics": {
+        "en": [
+          "Technology"
+        ],
+        "da": [
+          "Teknologi"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Meet Queuecumber, the podcast app that keeps your listening to yourself",
+            "da": "Mød Queuecumber, podcastappen der holder din lytning for dig selv"
+          },
+          "hoursAgo": 2.0,
+          "minutes": 38.0
+        },
+        {
+          "title": {
+            "en": "Who owns your listening history?",
+            "da": "Hvem ejer din lyttehistorik?"
+          },
+          "hoursAgo": 4.0,
+          "minutes": 44.0
+        },
+        {
+          "title": {
+            "en": "How batteries got cheap",
+            "da": "Sådan blev batterier billige"
+          },
+          "hoursAgo": 14.0,
+          "minutes": 61.0
+        },
+        {
+          "title": {
+            "en": "The repair café movement",
+            "da": "Reparationscaféerne"
+          },
+          "hoursAgo": 182.0,
+          "minutes": 55.0
+        },
+        {
+          "title": {
+            "en": "Cookies, explained",
+            "da": "Cookies, forklaret"
+          },
+          "hoursAgo": 300.0,
+          "minutes": 41.0
+        }
+      ]
+    },
+    {
+      "slug": "ledger",
+      "title": {
+        "en": "Morning Ledger",
+        "da": "Morgenregnskabet"
+      },
+      "author": "Morgenregnskabet",
+      "art": "art-ledger",
+      "topics": {
+        "en": [
+          "Economy",
+          "Money"
+        ],
+        "da": [
+          "Økonomi",
+          "Penge"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Rates, rent and your grocery bill",
+            "da": "Renter, husleje og din indkøbskurv"
+          },
+          "hoursAgo": 3.0,
+          "minutes": 18.0
+        },
+        {
+          "title": {
+            "en": "What is your data worth?",
+            "da": "Hvad er dine data værd?"
+          },
+          "hoursAgo": 8.0,
+          "minutes": 22.0
+        },
+        {
+          "title": {
+            "en": "What a strong krone means for you",
+            "da": "Hvad en stærk krone betyder for dig"
+          },
+          "hoursAgo": 27.0,
+          "minutes": 21.0
+        },
+        {
+          "title": {
+            "en": "Should you pay off the mortgage early?",
+            "da": "Skal du betale lånet ud før tid?"
+          },
+          "hoursAgo": 51.0,
+          "minutes": 19.0
+        },
+        {
+          "title": {
+            "en": "Who profits from free apps?",
+            "da": "Hvem tjener på gratis apps?"
+          },
+          "hoursAgo": 320.0,
+          "minutes": 24.0
+        }
+      ]
+    },
+    {
+      "slug": "clay",
+      "title": {
+        "en": "Copper & Clay",
+        "da": "Kobber og ler"
+      },
+      "author": "Studio Halvtag",
+      "art": "art-clay",
+      "topics": {
+        "en": [
+          "Crafts",
+          "Design"
+        ],
+        "da": [
+          "Håndværk",
+          "Design"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Glazes that go wrong on purpose",
+            "da": "Glasurer, der går galt med vilje"
+          },
+          "hoursAgo": 40.0,
+          "minutes": 33.0
+        },
+        {
+          "title": {
+            "en": "A potter's wheel from a washing machine",
+            "da": "En drejeskive af en vaskemaskine"
+          },
+          "hoursAgo": 210.0,
+          "minutes": 36.0
+        }
+      ]
+    },
+    {
+      "slug": "fieldnotes",
+      "title": {
+        "en": "Field Notes from Nowhere",
+        "da": "Noter fra ingensteds"
+      },
+      "author": "Ana Ruiz",
+      "art": "art-fieldnotes",
+      "topics": {
+        "en": [
+          "Travel",
+          "Hiking"
+        ],
+        "da": [
+          "Rejser",
+          "Vandring"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Sleeping in a fire lookout",
+            "da": "En nat i et brandtårn"
+          },
+          "hoursAgo": 70.0,
+          "minutes": 49.0
+        },
+        {
+          "title": {
+            "en": "Lost on purpose in the Faroes",
+            "da": "Faret vild med vilje på Færøerne"
+          },
+          "hoursAgo": 236.0,
+          "minutes": 54.0
+        }
+      ]
+    },
+    {
+      "slug": "halftime",
+      "title": {
+        "en": "Half-Time Talk",
+        "da": "Pausesnak"
+      },
+      "author": "Klumpfod FC",
+      "art": "art-halftime",
+      "topics": {
+        "en": [
+          "Football",
+          "Sport"
+        ],
+        "da": [
+          "Fodbold",
+          "Sport"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "The offside rule nobody understands",
+            "da": "Offsidereglen, ingen forstår"
+          },
+          "hoursAgo": 20.0,
+          "minutes": 58.0
+        },
+        {
+          "title": {
+            "en": "Sunday league, ranked",
+            "da": "Søndagsbold, rangeret"
+          },
+          "hoursAgo": 140.0,
+          "minutes": 62.0
+        }
+      ]
+    },
+    {
+      "slug": "starlight",
+      "title": {
+        "en": "Starlight Hour",
+        "da": "Stjernetimen"
+      },
+      "author": "Planetariet på Bakken",
+      "art": "art-starlight",
+      "topics": {
+        "en": [
+          "Space",
+          "Astronomy"
+        ],
+        "da": [
+          "Rummet",
+          "Astronomi"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "What Saturn's rings are made of",
+            "da": "Hvad Saturns ringe er lavet af"
+          },
+          "hoursAgo": 11.0,
+          "minutes": 42.0
+        },
+        {
+          "title": {
+            "en": "Finding the North Star in a city",
+            "da": "Find Nordstjernen midt i byen"
+          },
+          "hoursAgo": 98.0,
+          "minutes": 37.0
+        }
+      ]
+    },
+    {
+      "slug": "kitchen",
+      "title": {
+        "en": "The Slow Kitchen",
+        "da": "Det langsomme køkken"
+      },
+      "author": "Jonas & Mette",
+      "art": "art-kitchen",
+      "topics": {
+        "en": [
+          "Food",
+          "Cooking"
+        ],
+        "da": [
+          "Mad",
+          "Madlavning"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Sourdough for the impatient",
+            "da": "Surdej for utålmodige"
+          },
+          "hoursAgo": 7.0,
+          "minutes": 34.0
+        },
+        {
+          "title": {
+            "en": "A week of soups",
+            "da": "En uge med suppe"
+          },
+          "hoursAgo": 76.0,
+          "minutes": 29.0
+        },
+        {
+          "title": {
+            "en": "Why tomatoes taste of nothing",
+            "da": "Hvorfor tomater ikke smager af noget"
+          },
+          "hoursAgo": 150.0,
+          "minutes": 31.0
+        }
+      ]
+    },
+    {
+      "slug": "yesterday",
+      "title": {
+        "en": "Yesterday's News",
+        "da": "Gårsdagens nyheder"
+      },
+      "author": "Historiehuset",
+      "art": "art-yesterday",
+      "topics": {
+        "en": [
+          "History",
+          "Media"
+        ],
+        "da": [
+          "Historie",
+          "Medier"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "The first newspaper weather map",
+            "da": "Avisens første vejrkort"
+          },
+          "hoursAgo": 33.0,
+          "minutes": 46.0
+        },
+        {
+          "title": {
+            "en": "1953: the year TV came to Denmark",
+            "da": "1953: året fjernsynet kom til Danmark"
+          },
+          "hoursAgo": 190.0,
+          "minutes": 51.0
+        }
+      ]
+    },
+    {
+      "slug": "mind",
+      "title": {
+        "en": "Head Space",
+        "da": "Hjernerum"
+      },
+      "author": "Dr. Sara Krogh",
+      "art": "art-mind",
+      "topics": {
+        "en": [
+          "Psychology",
+          "Health"
+        ],
+        "da": [
+          "Psykologi",
+          "Sundhed"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Why we put things off",
+            "da": "Hvorfor vi udskyder ting"
+          },
+          "hoursAgo": 17.0,
+          "minutes": 39.0
+        },
+        {
+          "title": {
+            "en": "The science of a good nap",
+            "da": "Videnskaben bag en god lur"
+          },
+          "hoursAgo": 122.0,
+          "minutes": 27.0
+        }
+      ]
+    },
+    {
+      "slug": "books",
+      "title": {
+        "en": "Spines & Stories",
+        "da": "Ryg og roman"
+      },
+      "author": "Bogklubben",
+      "art": "art-books",
+      "topics": {
+        "en": [
+          "Books",
+          "Literature"
+        ],
+        "da": [
+          "Bøger",
+          "Litteratur"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Ten books to read on a train",
+            "da": "Ti bøger til togturen"
+          },
+          "hoursAgo": 23.0,
+          "minutes": 44.0
+        },
+        {
+          "title": {
+            "en": "Translating a crime novel",
+            "da": "At oversætte en krimi"
+          },
+          "hoursAgo": 260.0,
+          "minutes": 48.0
+        }
+      ]
+    },
+    {
+      "slug": "vinyl",
+      "title": {
+        "en": "The Vinyl Hours",
+        "da": "Vinyltimerne"
+      },
+      "author": "Radio Rille",
+      "art": "art-vinyl",
+      "topics": {
+        "en": [
+          "Music",
+          "Jazz"
+        ],
+        "da": [
+          "Musik",
+          "Jazz"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Jazz records for a rainy Sunday",
+            "da": "Jazzplader til en regnvejrssøndag"
+          },
+          "hoursAgo": 45.0,
+          "minutes": 56.0
+        },
+        {
+          "title": {
+            "en": "How a record is pressed",
+            "da": "Sådan presses en plade"
+          },
+          "hoursAgo": 168.0,
+          "minutes": 40.0
+        }
+      ]
+    },
+    {
+      "slug": "run",
+      "title": {
+        "en": "Run Slow",
+        "da": "Løb langsomt"
+      },
+      "author": "Peter Bak",
+      "art": "art-run",
+      "topics": {
+        "en": [
+          "Running",
+          "Fitness"
+        ],
+        "da": [
+          "Løb",
+          "Motion"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Your first 5 km, slowly",
+            "da": "Dine første 5 km, langsomt"
+          },
+          "hoursAgo": 2.0,
+          "minutes": 24.0
+        },
+        {
+          "title": {
+            "en": "Running in the dark",
+            "da": "Løb i mørket"
+          },
+          "hoursAgo": 99.0,
+          "minutes": 26.0
+        }
+      ]
+    },
+    {
+      "slug": "sky",
+      "title": {
+        "en": "Why Is the Sky?",
+        "da": "Hvorfor er himlen?"
+      },
+      "author": "Lille Lab",
+      "art": "art-sky",
+      "topics": {
+        "en": [
+          "Science",
+          "Kids"
+        ],
+        "da": [
+          "Videnskab",
+          "Børn"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Why is the sky blue?",
+            "da": "Hvorfor er himlen blå?"
+          },
+          "hoursAgo": 60.0,
+          "minutes": 15.0
+        },
+        {
+          "title": {
+            "en": "Where does the rain come from?",
+            "da": "Hvor kommer regnen fra?"
+          },
+          "hoursAgo": 130.0,
+          "minutes": 14.0
+        }
+      ]
+    },
+    {
+      "slug": "garden",
+      "title": {
+        "en": "The Garden Gate",
+        "da": "Havelågen"
+      },
+      "author": "Muld & Mos",
+      "art": "art-garden",
+      "topics": {
+        "en": [
+          "Gardening",
+          "Nature"
+        ],
+        "da": [
+          "Have",
+          "Natur"
+        ]
+      },
+      "episodes": [
+        {
+          "title": {
+            "en": "Planting bulbs before the frost",
+            "da": "Løg i jorden før frosten"
+          },
+          "hoursAgo": 26.0,
+          "minutes": 35.0
+        },
+        {
+          "title": {
+            "en": "A meadow in a window box",
+            "da": "En eng i altankassen"
+          },
+          "hoursAgo": 200.0,
+          "minutes": 30.0
+        }
+      ]
+    }
+  ],
+  "started": [
+    {
+      "show": 2,
+      "episode": 1,
+      "fraction": 0.4
+    },
+    {
+      "show": 1,
+      "episode": 0,
+      "fraction": 0.7
+    },
+    {
+      "show": 8,
+      "episode": 0,
+      "fraction": 0.25
+    }
+  ],
+  "finished": [
+    {
+      "show": 2,
+      "episode": 4
+    },
+    {
+      "show": 3,
+      "episode": 4
+    },
+    {
+      "show": 1,
+      "episode": 1
+    },
+    {
+      "show": 15,
+      "episode": 1
+    },
+    {
+      "show": 14,
+      "episode": 1
+    },
+    {
+      "show": 10,
+      "episode": 1
+    }
+  ],
+  "extraTopics": {
+    "engine-0": {
+      "en": [
+        "Privacy"
+      ],
+      "da": [
+        "Privatliv"
+      ]
+    },
+    "engine-1": {
+      "en": [
+        "Privacy"
+      ],
+      "da": [
+        "Privatliv"
+      ]
+    },
+    "engine-4": {
+      "en": [
+        "Privacy"
+      ],
+      "da": [
+        "Privatliv"
+      ]
+    },
+    "ledger-1": {
+      "en": [
+        "Privacy"
+      ],
+      "da": [
+        "Privatliv"
+      ]
+    },
+    "ledger-4": {
+      "en": [
+        "Privacy"
+      ],
+      "da": [
+        "Privatliv"
+      ]
+    },
+    "mind-1": {
+      "en": [
+        "Science"
+      ],
+      "da": [
+        "Videnskab"
+      ]
+    }
+  },
+  "search": {
+    "en": [
+      {
+        "title": "Gardening After Dark",
+        "author": "Moss & Mulch"
+      },
+      {
+        "title": "The Garden Shed Hour",
+        "author": "Allotment Radio"
+      },
+      {
+        "title": "Small Gardens, Big Ideas",
+        "author": "Kirsten Vang"
+      },
+      {
+        "title": "Weeds of the World",
+        "author": "The Botany Club"
+      }
+    ],
+    "da": [
+      {
+        "title": "Haven efter mørke",
+        "author": "Muld & Mos"
+      },
+      {
+        "title": "Timen i redskabsskuret",
+        "author": "Kolonihaveradioen"
+      },
+      {
+        "title": "Små haver, store idéer",
+        "author": "Kirsten Vang"
+      },
+      {
+        "title": "Verdens ukrudt",
+        "author": "Botanikklubben"
+      }
+    ]
+  }
+}

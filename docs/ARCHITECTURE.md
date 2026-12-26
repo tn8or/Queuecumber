@@ -75,7 +75,7 @@ Each listening event also records its context, so later on-device learning can f
 
 Raw events are kept: they're small, and learning needs them. A value a newer app version sends that this one doesn't know is left out, and the event is kept.
 
-Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, autoplay, search provider, sync on/off, shared queue on/off) live in `UserDefaults` and are not synced.
+Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, autoplay, search provider, sync on/off) live in `UserDefaults` and are not synced.
 
 ## Sync (when enabled)
 
@@ -83,16 +83,17 @@ Device settings (Wi-Fi only, auto-download, X, cap, manual-download expiry, auto
 - `CKSyncEngine` against the user's **private** database, in a custom zone `Library`. CloudKit container: `iCloud.dk.queuecumber.app`. Schema: `cloudkit/schema.ckdb`; setup in `docs/icloud.md`.
 - Every field is stored encrypted (`encryptedValues`): paid feed addresses carry their token, and the history is private.
 - **When changes arrive:** CloudKit sends a silent push when another device saves a change (`aps-environment`, `remote-notification` background mode), and the engine fetches it. The app also checks when it comes to the front and in background refresh, as pushes can be delayed or dropped.
-- Record types: `Subscription`, `PlayState`, `ListeningEvent`, `SharedQueue`, `ConfirmedTopic`. Episodes are never uploaded; each device rebuilds them from the feeds.
-- **Queue mode is a per-device switch:**
-  - **Shared queue:** the device joins one queue shared by every device that has it switched on. That queue is a single `SharedQueue` record holding the ordered episode keys, manual edits and pins. Whichever device re-ranks or edits it writes the new order.
-  - **Separate queue** (default): the device keeps its own queue, ranked locally. Listening history still syncs, so the show affinity is learnt from everything you hear, while the order and manual edits stay on this device.
+- Record types: `Subscription`, `PlayState`, `ListeningEvent`, `SharedQueue`, `ConfirmedTopic`, `Setting`. Episodes are never uploaded; each device rebuilds them from the feeds.
+- **Queue mode is one setting for all the devices** (`Library.sharesQueue`, the `Setting` record `shareQueue`). It syncs, so switching it on one device switches it on all.
+  - **Shared queue:** all the devices use one queue. Turning it on makes the queue on that device the shared one; the others replace theirs with it when they hear about the setting. That queue is a single `SharedQueue` record holding the ordered episode keys, manual edits and pins. Whichever device re-ranks or edits it writes the new order.
+  - **Separate queue** (default): each device keeps its own queue, ranked locally. Listening history still syncs, so the show affinity is learnt from everything you hear, while the order and manual edits stay on this device.
 - **Change tracking:** SQLite triggers note every change to a synced row in a `syncChange` table, whichever code made it. Changes that came from iCloud are applied with tracking switched off, so they aren't sent back. Columns that only describe the feed (title, validators, refresh status) don't count as changes.
 - **Conflicts:** the later change wins, per record, by when the change was made on the device. A change waiting to be sent that is newer than the one coming in is kept and sent instead.
   - `PlayState`: in practice the most recent play wins.
   - `Subscription`: the subscription and the user's settings (download policy, max episodes, speed) travel as one record.
   - `ListeningEvent`: append-only, so it cannot conflict.
   - `ConfirmedTopic`: a name, so there is nothing to conflict. A device that no longer confirms a topic itself deletes it; one that still does puts it back.
+  - `Setting`: the later choice wins. A device that joins a group takes the group's settings.
   - `SharedQueue`: last writer wins for the order. A device whose own edit lost keeps its manual places that the shared queue lacks and sends the merged queue back, so a manual change is never silently dropped.
 - **First sync:** everything on the device is queued, dated by when it actually happened (last play, event time), so newer data already in iCloud still wins.
 - Growth: listening events are a few hundred bytes each and are kept whole, locally and in CloudKit, for later on-device learning. The ranking only reads the last 180 days.
@@ -106,7 +107,7 @@ For people with both iPhone and Android devices: the devices form a group and sy
 - **Files, not records.** `GroupSync` appends change files (`SyncCodec`, JSON sealed with AES-256-GCM, the file's name bound to it) and reads the other devices' files in order. When its own pile up it writes one full copy and deletes them. `RemoteFolder` is what it needs from a server; `ServerFolder` is ours.
 - **Conflicts** follow the rules above. As the server can't compare records, each device remembers the version (change time) it has of every record, in `syncRecord`, and ignores older ones (`Library.applyIfNewer`).
 - **When:** no push. It syncs when the app comes to the front or leaves it, 3 seconds after changes (2 minutes while playing; pausing sends the position at once), and with the background refresh (`AppModel+GroupSync.swift`).
-- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file, pairings with a TV and a change file that both apps' tests read. Changing the format means changing both apps.
+- **The same on Android.** `shared-tests/sync` holds keys, codes, a sealed file, pairings with a TV, a change file and cases for sharing Up Next that both apps' tests read. Changing the format means changing both apps.
 - **Apple TV** has no camera, so it shows the code and the phone scans it (`WaitingDevice`, `DeviceInvitation`). The code is a one-time public key, and the phone leaves the group's secret on the server sealed to it, so the secret is never on the TV's screen. A TV can only join a group, not start one. Known limit, as with other codes on a TV screen: someone who sees the code before the owner scans it can put the TV in a group of their own and so read what the TV syncs. A code works once and for ten minutes, and the owner's phone then says it couldn't connect the TV.
 
 ## Feed refresh

@@ -168,10 +168,6 @@ extension Library {
         }
     }
 
-    /// Set until iCloud's topics have been fetched once more, after the
-    /// update that brought them in (see `Schema`).
-    public static let missedTopicsKey = "missedTopics"
-
     /// The names of confirmed topics, this device's and the others', newest
     /// first, for the taggers to use again.
     public func confirmedTopicNames() throws -> [String] {
