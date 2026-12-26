@@ -115,8 +115,25 @@ object ShareLinks {
         if (segments.any { it in privateSegments }) return true
         // Acast and others put long ids in public feed addresses and say so.
         if ("public" in segments) return false
+        if (isOmnyPlaylist(host, segments, parts.rawQuery)) return false
         return segments.any(::looksLikeToken)
     }
+
+    /**
+     * Omny Studio's public feed: three ids (network, program, playlist) and
+     * podcast.rss, nothing more. Its members-only addresses add an access
+     * token to that, so anything else on Omny stays private.
+     */
+    private fun isOmnyPlaylist(host: String?, segments: List<String>, query: String?): Boolean {
+        if (host == null || !(host == "omnycontent.com" || host.endsWith(".omnycontent.com"))) return false
+        if (query != null || segments.size != 6) return false
+        if (segments[0] != "d" || segments[1] != "playlist" || segments[5] != "podcast.rss") return false
+        return segments.subList(2, 5).all(::isUuid)
+    }
+
+    private val uuid = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+    private fun isUuid(segment: String): Boolean = uuid.matches(segment)
 
     /** A long run of letters and digits, as in a secret feed token. */
     private fun looksLikeToken(segment: String): Boolean {
