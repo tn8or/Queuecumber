@@ -4,7 +4,7 @@ ref: guide
 lang: da
 title: Brugerguide
 permalink: /da/guide.html
-description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og iCloud-synkronisering."
+description: "Sådan bruger du Queuecumber: find og abonnér på podcastserier, importér fra Apple Podcasts eller OPML, sådan rangeres Næste, downloads, deling og synkronisering mellem enheder."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -49,7 +49,7 @@ Afspiller du fra Emner eller Forslag, tæller det, som om du selv har valgt epis
 
 ## Profil {#profil}
 
-Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed og bliver ikke synkroniseret.
+Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed. Med synkronisering slået til følger navnene på emner fra mindst to episoder med til dine andre enheder.
 
 ## Downloads {#downloads}
 
@@ -77,11 +77,22 @@ Queuecumber forbinder kun over krypterede forbindelser. Hvis en series feed kun 
 
 ## Synkronisering mellem enheder {#synkronisering}
 
-iCloud-synkronisering er valgfri. Når den er slået til, følger dine abonnementer, lyttepositioner og lyttehistorik med mellem dine enheder. Den bruger din egen private iCloud, som udvikleren ikke kan læse.
+Synkronisering er valgfri, og der er to måder. Hver enhed bruger en af dem.
 
-Hver enhed vælger sin køtilstand:
+**iCloud** er det enkle valg, når alle dine enheder er fra Apple. Når den er slået til, følger dine abonnementer, lyttepositioner og lyttehistorik med mellem dine enheder. Den bruger din egen private iCloud, som udvikleren ikke kan læse.
 
-- **Separat kø** (standard): enheden sorterer sin egen kø. Den lærer stadig af alt, hvad du hører på dine andre enheder.
-- **Fælles kø:** enheden bruger én kø sammen med dine andre enheder, der har den slået til, inklusive dine egne ændringer og fastgjorte episoder.
+**En kode** forbinder iPhone, iPad, Apple TV og Android uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det.
 
-Downloads og indstillinger bliver på hver enhed.
+1. Åbn **Profil** på den første enhed, og tryk på **Start synkronisering** og derefter **Forbind en enhed mere**. Den viser en QR-kode og den samme kode som tekst.
+2. Åbn **Profil** på den anden enhed, tryk på **Forbind til en anden enhed**, og scan QR-koden, eller skriv koden.
+
+De to biblioteker lægges sammen, og ved uenighed vinder den nyeste ændring. Alle, der har koden, kan læse dine synkroniserede data, så hold den for dig selv. Mister du en enhed, så vælg **Slet synkroniserede data**, og begynd forfra med en ny kode. Mister du alle enheder og koden, kan ingen åbne de synkroniserede data.
+
+**Apple TV** har intet kamera, så dér er det omvendt: Åbn **Profil** på tv'et, vælg **Forbind til din telefon**, og tryk så på **Forbind en enhed mere** og **Scan koden på Apple TV** på en telefon, der allerede synkroniserer.
+
+**Del Næste mellem enheder** er ét valg for alle dine enheder:
+
+- **Slået fra** (standard): hver enhed sorterer sin egen kø. Den lærer stadig af alt, hvad du hører på dine andre enheder.
+- **Slået til:** alle dine enheder afspiller fra den samme kø, nemlig den på enheden, hvor du slår det til. Dine egne ændringer og fastgjorte episoder følger med.
+
+Downloads og alle andre indstillinger bliver på hver enhed.

@@ -23,10 +23,10 @@ Queuecumber er lavet af én person i Danmark, så der kan gå et par dage, før 
 Tryk på **+**, og vælg **Importér fra Apple Podcasts**. [Brugerguiden]({{ '/da/guide.html' | relative_url }}#apple-podcasts) gennemgår det.
 
 **Hvis den er gratis, er jeg så produktet?**
-Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement, og intet om det, du lytter til, forlader dine enheder - så der er heller ikke noget at sælge.
+Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer, og ingen andre kan læse, hvad du lytter til - så der er heller ikke noget at sælge.
 
 **Skal jeg have en konto?**
-Nej. Queuecumber har ingen konto og ingen server. iCloud-synkronisering er valgfri og bruger din egen iCloud.
+Nej. Queuecumber har ingen konto. Synkronisering er valgfri: via din egen iCloud, eller ved at forbinde enheder med en kode. Se [Synkronisering mellem enheder]({{ '/da/guide.html' | relative_url }}#synkronisering).
 
 **En serie kan ikke hentes over en sikker forbindelse.**
 Dens feed tilbydes kun over ukrypteret http, som Queuecumber ikke henter. Se [guiden]({{ '/da/guide.html' | relative_url }}#ikke-sikker).
@@ -35,4 +35,4 @@ Dens feed tilbydes kun over ukrypteret http, som Queuecumber ikke henter. Se [gu
 Tjek, at du er logget ind med den samme iCloud-konto på begge enheder, og slå så **Synkroniser med iCloud** til under **Profil** i Queuecumber på hver enhed. Den viser, om iCloud er tilgængelig.
 
 **Hvordan sletter jeg mine data?**
-Det hele ligger på din enhed, så når du sletter appen, forsvinder det. Har du brugt synkronisering, så tryk først på **Fjern iCloud-data** under **Profil**. Se [privatlivspolitikken]({{ '/da/privacy.html' | relative_url }}).
+Det hele ligger på din enhed, så når du sletter appen, forsvinder det. Har du brugt synkronisering, så tryk først på **Fjern iCloud-data** eller **Slet synkroniserede data** under **Profil**. Se [privatlivspolitikken]({{ '/da/privacy.html' | relative_url }}).

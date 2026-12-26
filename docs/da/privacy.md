@@ -5,23 +5,23 @@ lang: da
 title: Privatlivspolitik
 nav_title: Privatliv
 permalink: /da/privacy.html
-description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server. Hvad bliver på din enhed, og hvad sendes hvorhen."
+description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analyse og ingen sporing. Hvad bliver på din enhed, og hvad sendes hvorhen."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Senest opdateret 7. december 2026. Gælder Queuecumber version 1 og senere. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
+*Senest opdateret 24. december 2026. Gælder Queuecumber version 1 og senere. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
 
-**Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse, ingen sporing og ingen Queuecumber-server.
+**Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse og ingen sporing. Dit bibliotek bliver på dine enheder, medmindre du slår synkronisering til. Forbinder du enheder med en kode, går det gennem en Queuecumber-server, som ikke kan læse det.
 
 ## Det, der bliver på din enhed
 
-Dine abonnementer, lyttehistorik, afspilningspositioner, kø, downloads og indstillinger gemmes på din enhed. Udvikleren modtager dem aldrig.
+Dine abonnementer, lyttehistorik, afspilningspositioner, kø, downloads og indstillinger gemmes på din enhed. Udvikleren kan aldrig læse dem.
 
 Køen sorteres på din enhed ud fra din egen lyttehistorik. Intet om det, du lytter til, bliver sendt nogen steder hen for at gøre det. Historikken noterer, hvad du gjorde med hver episode, og i hvilken sammenhæng, fx hvor langt du var nået, tidspunktet på dagen, og om du lyttede på højttaleren, i hovedtelefoner eller i bilen, så sorteringen kan lære af det på din enhed.
 
-**Episodernes emner** findes på din enhed ud fra hver episodes titel og shownoter, som seriens feed allerede har sendt. På enheder med Apple Intelligence gør Apples model på enheden det, ellers systemets indbyggede sproganalyse. Der bruges ikke lyd, intet bliver sendt nogen steder hen, og emnerne bliver ikke synkroniseret.
+**Episodernes emner** findes på din enhed ud fra hver episodes titel og shownoter, som seriens feed allerede har sendt. På enheder med Apple Intelligence gør Apples model på enheden det, ellers systemets indbyggede sproganalyse. Der bruges ikke lyd, og intet bliver sendt nogen steder hen for at finde dem. Slår du synkronisering til, deles navnene på emner, der går igen i mindst to episoder, du har afspillet, krypteret mellem dine egne enheder. Hvilke emner den enkelte episode har, bliver på enheden.
 
-**På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med iCloud-synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud.
+**På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud eller fra dine forbundne enheders krypterede data.
 
 **Import fra Apple Podcasts** kører en genvej på din enhed, som læser dine abonnementer i Apple Podcasts og giver feed-adresserne videre til Queuecumber. iOS beder om din tilladelse først. Intet bliver sendt nogen steder hen undervejs.
 
@@ -38,6 +38,9 @@ Queuecumber forbinder kun til følgende, og kun for at gøre det, du har bedt om
 
    En søgning sendes først, når du trykker søg, ikke mens du skriver. Der sendes ingen identifikator, cookie eller konto med: Podcast Index modtager også Queuecumbers API-nøgle, som er den samme i alle kopier af appen og ikke siger noget om dig. Søgeresultaterne viser ingen billeder, så ingen anden server bliver kontaktet, før du trykker på et resultat eller abonnerer på det. Trykker du på et resultat, hentes seriens feed og billeder fra udgiveren, ligesom når du abonnerer, for at vise beskrivelsen og de nyeste episoder. Private feed-adresser bliver aldrig søgt efter eller sendt til en søgetjeneste.
 3. **iCloud (valgfrit).** Slår du synkronisering til, gemmes dit bibliotek i din egen private iCloud-database. Apples privatlivspolitik gælder. Udvikleren kan ikke læse den.
+4. **Forbundne enheder (valgfrit).** Forbinder du enheder med en kode, krypteres dit bibliotek på din enhed og gemmes på en Queuecumber-server, der kører hos Cloudflare i EU. Nøglen ligger i koden og sendes aldrig til serveren, så hverken udvikleren eller Cloudflare kan læse indholdet. Serveren gemmer et tilfældigt gruppe-id, tilfældige enheds-id'er, filstørrelser og tidspunkter. Cloudflare behandler din IP-adresse for at besvare kaldet og begrænse misbrug, men Queuecumber gemmer den ikke. Data slettes, når du vælger **Slet synkroniserede data**, eller efter 12 måneder uden brug.
+
+   Kameraet bruges kun til at scanne koden fra din anden enhed. Intet billede gemmes eller sendes, og du kan skrive koden i stedet.
 
 **Deling.** Et link, du deler, peger på delesiden på queuecumber.dk. Seriens navn og feed-adresse står i den del af linket, der kommer efter `#`, og den sender en browser aldrig til websitet: siden læser dem på modtagerens enhed. Sitet ligger hos GitHub Pages bag Cloudflare. Ligesom ved ethvert website kan de se, at siden blev åbnet og fra hvilken IP-adresse, men ikke hvad der blev delt. Private feed-adresser bliver aldrig delt.
 
@@ -48,9 +51,10 @@ Alle forbindelser er krypterede (https). Feeds, der kun findes ukrypteret (http)
 ## Din kontrol
 
 - Slå synkronisering fra når som helst, og fjern dine iCloud-data med **Fjern iCloud-data** i indstillingerne. Du kan også slette dem i iOS under **Indstillinger › [dit navn] › iCloud › Administrer lagerplads**.
-- Sletter du appen, fjernes alt, hvad der er gemt på enheden.
+- Har du forbundet enheder med en kode, sletter **Slet synkroniserede data** under **Profil** dataene fra serveren og stopper synkroniseringen på dem alle. Dit bibliotek bliver på hver enhed.
+- Sletter du appen, fjernes dit bibliotek fra enheden. Det sletter ikke data på synkroniseringsserveren: vælg **Slet synkroniserede data** først, ellers slettes de efter 12 måneder uden brug.
 
-Fordi udvikleren ikke har nogen data om dig, er der ikke noget at anmode om, eksportere eller slette hos udvikleren.
+Udvikleren har ingen data, der kan knyttes til dig. Synkroniserede data på serveren er krypterede og har hverken navn eller adresse på, så udvikleren kan ikke finde eller åbne dine: kun dine egne enheder kan læse eller slette dem.
 
 ## Børn
 

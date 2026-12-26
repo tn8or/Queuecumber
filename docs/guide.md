@@ -3,7 +3,7 @@ layout: page
 ref: guide
 title: User guide
 permalink: /guide.html
-description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and iCloud sync."
+description: "How to use Queuecumber: find and subscribe to podcast series, import from Apple Podcasts or OPML, how Up Next is ranked, downloads, sharing and sync between devices."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
@@ -48,7 +48,7 @@ Playing from Topics or Suggestions counts as picking the episode yourself. Swipe
 
 ## Profile
 
-The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
+The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device. With sync on, the names of topics from at least two episodes follow you to your other devices.
 
 ## Downloads
 
@@ -76,11 +76,22 @@ Queuecumber only connects over encrypted connections. If a series' feed is only 
 
 ## Sync between devices
 
-iCloud sync is optional. When it's on, your subscriptions, listening positions and listening history follow you between your devices. It uses your own private iCloud storage, which the developer cannot read.
+Sync is optional, and there are two ways. Each device uses one of them.
 
-Each device chooses its queue mode:
+**iCloud** is the simple choice when all your devices are from Apple. When it's on, your subscriptions, listening positions and listening history follow you between your devices. It uses your own private iCloud storage, which the developer cannot read.
 
-- **Separate queue** (default): the device ranks its own queue. It still learns from everything you hear on your other devices.
-- **Shared queue:** the device joins one queue shared with your other devices that have it on, including your manual changes and pins.
+**A code** connects iPhone, iPad, Apple TV and Android, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it.
 
-Downloads and settings stay on each device.
+1. On the first device, open **Profile** and tap **Start Sync**, then **Connect Another Device**. It shows a QR code and the same code as text.
+2. On the other device, open **Profile**, tap **Connect to Another Device**, and scan the QR code or type the code.
+
+The two libraries are combined; where they differ, the newest change wins. Anyone with the code can read your synced data, so keep it to yourself. If you lose a device, choose **Delete Synced Data** and start again with a new code. Lose every device and the code, and nobody can open the synced data.
+
+**Apple TV** has no camera, so there it's the other way round: open **Profile** on the TV, choose **Connect to Your Phone**, and on a phone that already syncs tap **Connect Another Device**, then **Scan Code on Apple TV**.
+
+**Share Up Next between devices** is one choice for all your devices:
+
+- **Off** (default): each device ranks its own queue. It still learns from everything you hear on your other devices.
+- **On:** all your devices play from one queue, the one on the device where you turn it on. It includes your manual changes and pins.
+
+Downloads and all other settings stay on each device.

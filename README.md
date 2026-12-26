@@ -9,7 +9,7 @@ A podcast player for iPhone, iPad and Apple TV that guesses what you want to hea
 - **Builds your queue by itself.** New episodes are ranked by what you actually listen to: series you finish move up, series you skip early move down, and one spot goes to a series you haven't heard lately so the queue doesn't only feed itself. Reorder or skip anything, and the ranking learns from that too.
 - **Finds episodes about what you like, across series.** Topics are worked out on your device from each episode's title and show notes. Up Next › Topics lists new episodes about topics you like, from any series.
 - **Has it ready in the car.** The top of the queue downloads by itself, so CarPlay can play it without signal. CarPlay has Up Next, Topics, Latest and Library.
-- **Picks up where you left off.** With iCloud sync on, pause on your phone and carry on on the iPad or Apple TV.
+- **Picks up where you left off.** With sync on, pause on your phone and carry on on the iPad or Apple TV.
 - **Brings your series along.** Import from Apple Podcasts with a Shortcut, or from any app with OPML, and export OPML whenever you like.
 - **Looks at home on iOS.** A native SwiftUI interface in English and Danish, with audio and video podcasts, speed per series and a sleep timer.
 
@@ -19,15 +19,15 @@ All of the above happens on your device.
 
 - **No telemetry.** No analytics, no crash-reporting SDKs, no third-party SDKs at all.
 - **Your history stays yours.** Listening history and ranking live on your device.
-- **Sync is optional.** Turn on iCloud sync to share your library across your devices. It uses your own private iCloud database, which the developer cannot read. Turn it off and everything stays on the phone.
+- **Sync is optional.** Turn on iCloud sync to share your library across your devices. It uses your own private iCloud database, which the developer cannot read. Or connect devices with a code, Android too: everything is encrypted on the device, and the [sync server](sync-server/README.md) can't read it. Turn sync off and everything stays on the phone.
 - **Wi-Fi only, if you want.** A single switch keeps sync and downloads off mobile data.
 - **Open source**, so you can check all of the above.
 
-The only network traffic is fetching the feeds and episodes you subscribe to, podcast search, and (if enabled) iCloud sync.
+The only network traffic is fetching the feeds and episodes you subscribe to, podcast search, and (if enabled) sync, through iCloud or the encrypted sync server.
 
 ## If it's free, am I the product?
 
-No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. No ads, no subscription, and nothing about what you listen to leaves your devices, so there's nothing to sell.
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. No ads, and nobody else can read what you listen to, so there's nothing to sell.
 
 ## Status
 
