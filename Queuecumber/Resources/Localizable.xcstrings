@@ -981,12 +981,12 @@
         }
       }
     },
-    "Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
+    "Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holder dine serier, hvad du har afspillet, og din lyttehistorik ens på dine enheder, også Android, uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Når Næste er delt, afspiller alle enheder, der deler den, fra den samme liste."
+            "value" : "Holder dine serier, hvad du har afspillet, og din lyttehistorik ens på dine enheder, også Android, uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Deling af Næste gælder for alle dine enheder. De afspiller så fra den samme liste, nemlig den på enheden, hvor du slår det til."
           }
         }
       }
@@ -2675,12 +2675,12 @@
         }
       }
     },
-    "Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list." : {
+    "Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dine serier, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Downloads bliver på hver enhed. Når Næste er delt, afspiller alle enheder, der deler den, fra den samme liste."
+            "value" : "Dine serier, hvad du har afspillet, og din lyttehistorik synkroniseres krypteret gennem din egen iCloud-konto. Downloads bliver på hver enhed. Deling af Næste gælder for alle dine enheder. De afspiller så fra den samme liste, nemlig den på enheden, hvor du slår det til."
           }
         }
       }

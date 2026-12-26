@@ -30,7 +30,6 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         var inFlight: [CKRecord.ID: SyncChange] = [:]
         /// Records CloudKit refused for good; not retried until next launch.
         var refused: Set<CKRecord.ID> = []
-        var shareQueue: Bool
         var lastError: String?
         /// A look at the library's pending changes is already on its way.
         var scheduleQueued = false
@@ -55,19 +54,17 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
     private let log = Logger(subsystem: "dk.queuecumber.app", category: "sync")
 
     /// - Parameters:
-    ///   - shareQueue: whether this device shares its queue with the others.
     ///   - onRemoteChange: called after changes from another device were
     ///     applied, on no particular thread.
     ///   - onStop: called when sync turned itself off.
     public init(
         library: Library,
-        shareQueue: Bool,
         onRemoteChange: @escaping @Sendable () -> Void,
         onStop: @escaping @Sendable (StopReason) -> Void
     ) {
         self.library = library
         self.container = CKContainer(identifier: Self.containerIdentifier)
-        self.state = Mutex(State(shareQueue: shareQueue))
+        self.state = Mutex(State())
         self.onRemoteChange = onRemoteChange
         self.onStop = onStop
     }
@@ -97,14 +94,14 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         let observation = library.observeSyncChanges { [weak self] in self?.requestSchedule() }
         state.withLock { $0.observation = observation }
         schedulePending()
-        Task { [weak self] in await self?.fetchMissedTopics() }
+        Task { [weak self] in await self?.fetchMissedRecords() }
     }
 
-    /// Fetches the confirmed topics other devices sent while this one ran
+    /// Fetches the topics and settings other devices sent while this one ran
     /// a version that skipped them; the engine doesn't fetch those again.
     /// Once, after that update; tried again at the next start if it fails.
-    private func fetchMissedTopics() async {
-        guard (try? library.syncValue(Library.missedTopicsKey)) != nil else { return }
+    private func fetchMissedRecords() async {
+        guard (try? library.syncValue(Library.missedRecordsKey)) != nil else { return }
         do {
             var token: CKServerChangeToken?
             var more = true
@@ -115,16 +112,16 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
                 )
                 guard state.withLock({ !$0.stopped }) else { return }
                 for case let .success(modification) in page.modificationResultsByID.values
-                where CloudRecords.parse(modification.record.recordID)?.type == .confirmedTopic {
+                where [.confirmedTopic, .setting].contains(CloudRecords.parse(modification.record.recordID)?.type) {
                     changed = apply(modification.record) || changed
                 }
                 token = page.changeToken
                 more = page.moreComing
             }
-            try library.setSyncValue(nil, for: Library.missedTopicsKey)
+            try library.setSyncValue(nil, for: Library.missedRecordsKey)
             if changed { onRemoteChange() }
         } catch {
-            log.notice("Couldn't fetch topics from iCloud yet: \(error.localizedDescription, privacy: .public)")
+            log.notice("Couldn't fetch what an older version skipped yet: \(error.localizedDescription, privacy: .public)")
         }
     }
 
@@ -154,36 +151,29 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
         try? await engine.sendChanges()
     }
 
-    public func setShareQueue(_ on: Bool) async {
-        let engine = state.withLock { state -> CKSyncEngine? in
-            state.shareQueue = on
-            return state.engine
-        }
-        guard on else {
-            // Anything of the queue already handed to the engine stays here.
-            let id = CloudRecords.recordID(.sharedQueue, SyncRecordType.sharedQueueID)
-            engine?.state.remove(pendingRecordZoneChanges: [.saveRecord(id), .deleteRecord(id)])
-            return
-        }
-        // Join the shared queue if there is one; otherwise this device's
-        // queue becomes it.
+    /// Whether the user's devices share Up Next; the setting syncs too.
+    private var sharesQueue: Bool { (try? library.sharesQueue()) ?? false }
+
+    /// Another device turned sharing on: gets the queue it shares, which
+    /// this one has skipped until now.
+    private func joinSharedQueue() async {
+        try? library.forgetQueueChange()
         let id = CloudRecords.recordID(.sharedQueue, SyncRecordType.sharedQueueID)
         for attempt in 0..<5 {
+            guard state.withLock({ !$0.stopped }), sharesQueue else { return }
             do {
                 let record = try await container.privateCloudDatabase.record(for: id)
-                apply(record)
-                onRemoteChange()
+                if apply(record) { onRemoteChange() }
                 return
             } catch let error as CKError where error.code == .unknownItem || error.code == .zoneNotFound {
-                // No shared queue yet: this device's becomes it. It's dated
-                // long ago, so one that turns up meanwhile still wins.
+                // It had nothing in its queue, so this one will do. Dated
+                // long ago: one that turns up meanwhile still wins.
                 try? library.queueSharedQueueForSync()
                 return
             } catch {
                 // Offline or iCloud busy: don't guess, try again.
                 state.withLock { $0.lastError = error.localizedDescription }
                 try? await Task.sleep(for: .seconds(10 << attempt))
-                guard state.withLock({ $0.shareQueue && $0.engine != nil }) else { return }
             }
         }
     }
@@ -234,7 +224,7 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
     /// Tells the engine about every change the library has waiting.
     private func schedulePending() {
         guard let engine = state.withLock({ $0.engine }) else { return }
-        let shareQueue = state.withLock { $0.shareQueue }
+        let shareQueue = sharesQueue
         let changes = (try? library.pendingChanges(limit: 1000)) ?? []
         var saves: [CKSyncEngine.PendingRecordZoneChange] = []
         var deletes: [CKSyncEngine.PendingRecordZoneChange] = []
@@ -278,7 +268,7 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
     /// for it any more (the engine then drops it).
     private func record(for recordID: CKRecord.ID) -> CKRecord? {
         guard let (type, id) = CloudRecords.parse(recordID),
-              type != .sharedQueue || state.withLock({ $0.shareQueue }),
+              type != .sharedQueue || sharesQueue,
               let change = try? library.pendingChange(type, id),
               let payload = try? library.payload(for: change)
         else { return nil }
@@ -384,12 +374,17 @@ public final class CloudSync: CKSyncEngineDelegate, @unchecked Sendable {
     private func apply(_ record: CKRecord) -> Bool {
         guard let (type, id) = CloudRecords.parse(record.recordID) else { return false }
         try? library.setSystemFields(CloudRecords.systemFields(of: record), type, id)
-        if type == .sharedQueue && !state.withLock({ $0.shareQueue }) { return false }
+        let shared = sharesQueue
+        if type == .sharedQueue && !shared { return false }
         guard let (payload, changedAt) = CloudRecords.payload(from: record) else {
             log.notice("Skipped a record this version can't read: \(record.recordType, privacy: .public)")
             return false
         }
-        return (try? library.applyRemote(payload, changedAt: changedAt)) ?? false
+        let applied = (try? library.applyRemote(payload, changedAt: changedAt)) ?? false
+        if type == .setting, !shared, sharesQueue {
+            Task { [weak self] in await self?.joinSharedQueue() }
+        }
+        return applied
     }
 
     /// Returns whether the failure brought in a newer version from iCloud.
