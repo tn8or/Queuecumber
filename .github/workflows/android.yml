@@ -74,8 +74,9 @@ jobs:
 
   # The instrumented tests on an Android emulator (KVM-accelerated on the
   # Linux runner): the oldest and the newest Android the app supports on a
-  # phone, and the newest on a tablet and an unfolded foldable, as iOS runs
-  # on iPad and iPhone Duo.
+  # phone, and the newest on a tablet, as iOS runs on iPad. Not the Pixel
+  # Fold emulator: it has a second (outer) display, the tests' activity
+  # opened there while taps went to the inner one, so every tap was lost.
   emulator:
     name: emulator (${{ matrix.api-level }}${{ matrix.profile != 'pixel_6' && format(', {0}', matrix.profile) || '' }})
     runs-on: ubuntu-latest
@@ -88,8 +89,6 @@ jobs:
         include:
           - api-level: 36
             profile: pixel_tablet
-          - api-level: 36
-            profile: pixel_fold
     steps:
       - uses: actions/checkout@v7
 
