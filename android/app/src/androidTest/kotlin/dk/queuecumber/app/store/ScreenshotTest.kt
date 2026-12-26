@@ -105,8 +105,8 @@ class ScreenshotTest {
         waitUntil(timeoutMillis = 30_000, message = "playing") { app.graph.playback.isPlaying }
         compose.onNodeWithTag("playPause").performClick()
         waitUntil(message = "paused") { !app.graph.playback.isPlaying }
-        val length = first.duration ?: 2820.0
-        compose.onNodeWithTag("scrubber").performSemanticsAction(SemanticsActions.SetProgress) { it((length * 0.37).toFloat()) }
+        // The scrubber's value is the share of the episode heard.
+        compose.onNodeWithTag("scrubber").performSemanticsAction(SemanticsActions.SetProgress) { it(0.37f) }
         shoot("03-now-playing")
         compose.onNode(hasContentDescription(context.getString(R.string.close))).performClick()
         compose.waitUntilDoesNotExist(hasTestTag("nowPlaying"), 10_000)
