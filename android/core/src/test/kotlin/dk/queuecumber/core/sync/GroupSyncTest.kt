@@ -531,6 +531,13 @@ class SyncSecretTest {
             assertEquals(case.str("shown"), shown.replaceRange(cursor, cursor, "|"))
             assertEquals(shown, SyncSecret.grouped(shown))
         }
+        for (case in Shared.json("sync/typing.json").obj.getValue("deletes").arr.map { it.obj }) {
+            val (before, after) = case.str("from")!!.split("|")
+            // The dashes aren't in the field's text, so delete always meets a character.
+            val left = SyncSecret.ungrouped(before).dropLast(1)
+            val cursor = SyncSecret.grouped(left).length
+            assertEquals(case.str("to"), SyncSecret.grouped(left + after).replaceRange(cursor, cursor, "|"))
+        }
     }
 
     @Test fun aCodeTypedOrScannedGivesBackTheSecret() {
