@@ -184,6 +184,14 @@ internal object Schema {
                 "DELETE FROM syncState WHERE key LIKE 'group.read.%'",
             ),
         ),
+        Migration(
+            "v11-synced-settings",
+            listOf(
+                "CREATE TABLE syncedSetting (id TEXT PRIMARY KEY NOT NULL, isOn BOOLEAN NOT NULL)",
+                // As for confirmed topics: read again what the version before this one skipped.
+                "DELETE FROM syncState WHERE key LIKE 'group.read.%'",
+            ),
+        ),
     )
 
     /** Runs the migrations not yet applied, up to and including [upTo] when given. */

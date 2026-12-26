@@ -8,6 +8,7 @@ import dk.queuecumber.app.settings.Settings
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.storage.resetSync
+import dk.queuecumber.core.storage.resetSyncToJoin
 import dk.queuecumber.core.sync.DeviceInvitation
 import dk.queuecumber.core.sync.GroupSync
 import dk.queuecumber.core.sync.PairingServer
@@ -52,7 +53,7 @@ class GroupSyncer(
     private val folder: (SyncSecret) -> RemoteFolder,
 ) {
     private fun engine(secret: SyncSecret) =
-        GroupSync(library, folder(secret), SyncCrypto(secret.encryptionKey), shareQueue = { settings.syncShareQueue })
+        GroupSync(library, folder(secret), SyncCrypto(secret.encryptionKey))
 
     /** One sync, if it's on. Returns how many records came in, or null when it didn't run. */
     @Synchronized
@@ -110,7 +111,7 @@ class GroupSyncer(
             secrets.save(secret)
             // Everything here is sent, dated by when it happened, so newer
             // data from the other devices still wins.
-            library.resetSync()
+            library.resetSyncToJoin()
             turnedOn()
             sync()
             SyncSetup.Ready
@@ -135,15 +136,6 @@ class GroupSyncer(
         // A new id next time, so the server can't tell that two groups had the same device.
         library.forgetSyncIdentity()
         library.resetSync()
-    }
-
-    /** Turning Up Next sharing on joins the queue the others share. */
-    @Synchronized
-    fun shareQueue(on: Boolean) {
-        settings.syncShareQueue = on
-        if (!on || !settings.syncEnabled) return
-        val secret = runCatching { secrets.load() }.getOrNull() ?: return
-        engine(secret).joinSharedQueue()
     }
 
     /** What another device needs to join, when sync is on. */

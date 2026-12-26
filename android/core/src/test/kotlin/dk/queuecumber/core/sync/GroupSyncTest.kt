@@ -19,6 +19,7 @@ import dk.queuecumber.core.storage.QueueOrigin
 import dk.queuecumber.core.storage.SyncPayload
 import dk.queuecumber.core.storage.SyncRecordType
 import dk.queuecumber.core.storage.SyncedQueueEntry
+import dk.queuecumber.core.storage.SyncedSetting
 import dk.queuecumber.core.storage.SyncedShow
 import dk.queuecumber.core.storage.SyncedTopic
 import dk.queuecumber.core.storage.applyRemote
@@ -31,13 +32,20 @@ import dk.queuecumber.core.storage.playState
 import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.queueEverythingForSync
 import dk.queuecumber.core.storage.record
+import dk.queuecumber.core.storage.keepSharingQueue
 import dk.queuecumber.core.storage.resetSync
+import dk.queuecumber.core.storage.resetSyncToJoin
+import dk.queuecumber.core.storage.setSharesQueue
+import dk.queuecumber.core.storage.sharesQueue
 import dk.queuecumber.core.storage.forgetSyncIdentity
 import dk.queuecumber.core.storage.knownVersions
 import dk.queuecumber.core.storage.savePosition
 import dk.queuecumber.core.storage.setQueue
 import dk.queuecumber.core.str
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -75,8 +83,10 @@ class GroupSyncTest {
     private val folder = MemoryFolder()
     private val key = SyncSecret.random().encryptionKey
 
-    private fun device(compactAfter: Int = 100): Pair<Library, GroupSync> {
+    private fun device(compactAfter: Int = 100, sharing: Boolean = true): Pair<Library, GroupSync> {
         val library = Library.inMemory()
+        // As if it was chosen long ago, so there's nothing about it to send.
+        if (sharing) library.applyRemote(SyncPayload.Setting(SyncedSetting(SyncedSetting.SHARE_QUEUE, true)), Instant.EPOCH)
         return library to GroupSync(library, folder, SyncCrypto(key), compactAfter)
     }
 
@@ -107,8 +117,8 @@ class GroupSyncTest {
     }
 
     @Test fun confirmedTopicsReachTheOtherDevice() {
-        val (a, syncA) = device()
-        val (b, syncB) = device()
+        val (a, syncA) = device(sharing = false)
+        val (b, syncB) = device(sharing = false)
         val topic = SyncedTopic(Keys.topicId("Lighthouses"), "Lighthouses")
         a.applyRemote(SyncPayload.Topic(topic), Instant.now())
         a.queueEverythingForSync()
@@ -223,34 +233,32 @@ class GroupSyncTest {
         assertEquals(1.0, b.playState("e")!!.position, 0.0)
     }
 
-    @Test fun upNextIsOnlySharedWhenWanted() {
-        var sharing = false
-        val a = Library.inMemory()
-        val b = Library.inMemory()
-        val syncA = GroupSync(a, folder, SyncCrypto(key)) { true }
-        val syncB = GroupSync(b, folder, SyncCrypto(key)) { sharing }
-        a.setQueue(listOf("one", "two"))
-        b.setQueue(listOf("mine"))
-        syncA.sync()
-        syncB.sync()
-        assertEquals(listOf("mine"), b.queue().map { it.episodeKey })
-        syncA.sync()
-        assertEquals("B's queue wasn't sent", listOf("one", "two"), a.queue().map { it.episodeKey })
-        // Turning it on joins the queue the others share.
-        sharing = true
-        assertTrue(syncB.joinSharedQueue())
-        assertEquals(listOf("one", "two"), b.queue().map { it.episodeKey })
-    }
-
-    @Test fun theFirstToShareOffersItsOwnQueue() {
-        val (a, syncA) = device()
-        val (b, syncB) = device()
-        a.setQueue(listOf("one"))
-        a.resetSync()
-        assertTrue(!syncA.joinSharedQueue())
-        syncA.sync()
-        syncB.sync()
-        assertEquals(listOf("one"), b.queue().map { it.episodeKey })
+    /** The shared cases (shared-tests/sync), which iOS's tests run too. */
+    @Test fun sharingUpNextIsOneSettingForAllDevices() {
+        for (case in Shared.json("sync/share-queue.json").obj.getValue("cases").arr.map { it.obj }) {
+            folder.files.clear()
+            val devices = HashMap<String, Pair<Library, GroupSync>>()
+            case.getValue("steps").arr.map { it.obj }.forEachIndexed { index, step ->
+                val (library, sync) = devices.getOrPut(step.str("on")!!) {
+                    device(case["compactAfter"]?.jsonPrimitive?.int ?: 100, sharing = false)
+                }
+                val message = "${case.str("name")}, step ${index + 1}"
+                fun episodes(key: String) = step.getValue(key).arr.map { it.jsonPrimitive.content }
+                tick()
+                when (val action = step.str("do")) {
+                    "queue" -> library.setQueue(episodes("episodes"))
+                    "share" -> library.setSharesQueue(step.getValue("value").jsonPrimitive.boolean)
+                    "hadItOn" -> library.keepSharingQueue()
+                    "join" -> library.resetSyncToJoin()
+                    "sync" -> sync.sync()
+                    "expect" -> {
+                        assertEquals(message, step.getValue("shares").jsonPrimitive.boolean, library.sharesQueue())
+                        assertEquals(message, episodes("upNext"), library.queue().map { it.episodeKey })
+                    }
+                    else -> fail("Unknown step $action")
+                }
+            }
+        }
     }
 
     @Test fun aGroupExistsOnceADeviceHasSynced() {
@@ -305,20 +313,20 @@ class GroupSyncTest {
     }
 
     @Test fun nothingIsBiggerThanTheServerTakes() {
-        val (a, _) = device()
+        val (a, _) = device(sharing = false)
         val small = GroupSync(a, folder, SyncCrypto(key), compactAfter = 3, maxFileBytes = 2_000)
         repeat(60) { a.savePosition(it.toDouble(), "episode-$it") }
         small.sync()
         assertTrue(folder.names().toString(), folder.names().count { it.startsWith("s-") } > 1)
         assertTrue(folder.names().none { it.startsWith("c-") })
         assertTrue(folder.files.values.all { it.size <= 2_000 })
-        val (b, syncB) = device()
+        val (b, syncB) = device(sharing = false)
         assertEquals(60, syncB.sync().received)
         assertEquals(59.0, b.playState("episode-59")!!.position, 0.0)
     }
 
     @Test fun aCopyThatIsntCompleteIsLeftAloneAndWrittenAgain() {
-        val (a, _) = device()
+        val (a, _) = device(sharing = false)
         repeat(60) { a.savePosition(it.toDouble(), "episode-$it") }
         var room = 1
         val failing = object : RemoteFolder by folder {
@@ -333,13 +341,13 @@ class GroupSyncTest {
         } catch (_: IOException) {
         }
         assertEquals(1, folder.names().count { it.startsWith("s-") })
-        val (b, syncB) = device()
+        val (b, syncB) = device(sharing = false)
         assertEquals("read from the change files", 60, syncB.sync().received)
         assertEquals(59.0, b.playState("episode-59")!!.position, 0.0)
 
         GroupSync(a, folder, SyncCrypto(key), compactAfter = 3, maxFileBytes = 2_000).sync()
         assertTrue(folder.names().none { it.startsWith("c-") })
-        val (_, syncC) = device()
+        val (_, syncC) = device(sharing = false)
         assertEquals(60, syncC.sync().received)
     }
 
@@ -436,6 +444,10 @@ class SyncCodecTest {
             SyncRecord(
                 SyncRecordType.ConfirmedTopic, Keys.topicId("Lighthouses"), at("2026-12-15T10:18:30Z"),
                 SyncPayload.Topic(SyncedTopic(Keys.topicId("Lighthouses"), "Lighthouses")),
+            ),
+            SyncRecord(
+                SyncRecordType.Setting, "shareQueue", at("2026-12-15T10:18:45Z"),
+                SyncPayload.Setting(SyncedSetting("shareQueue", isOn = true)),
             ),
             SyncRecord(SyncRecordType.PlayState, "gone", at("2026-12-15T10:19:00Z"), null),
         )
