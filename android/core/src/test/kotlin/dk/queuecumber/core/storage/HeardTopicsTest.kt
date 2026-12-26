@@ -139,18 +139,33 @@ class HeardTopicsTest {
         for (item in shared.getValue("markers").arr.map { it.obj }) {
             assertEquals(item.str("topic"), item.bool("marker"), EpisodeParts.isMarker(item.str("topic")!!))
         }
+        for (item in shared.getValue("topics").arr.map { it.obj }) {
+            assertEquals(item.str("topic"), item.str("without"), EpisodeParts.withoutPart(item.str("topic")!!))
+        }
         for (item in shared.getValue("titles").arr.map { it.obj }) {
             val titles = item.getValue("titles").arr.map { it.strOrNull()!! }
             val episodes = item.getValue("episodes").doubleOrNull()!!.toInt()
             assertEquals(titles.toString(), episodes, titles.map(EpisodeParts::title).toSet().size)
             val f = fixture(titles)
             for (key in f.keys) {
-                f.tag(key, listOf("Boats", "pt1"))
+                f.tag(key, listOf("Boats", "pt1", "Boats pt1"))
                 f.played(key, ListeningEventKind.Started)
             }
             assertEquals(listOf("Boats"), f.library.heardTopics().map { it.topic })
             assertEquals(titles.toString(), listOf(episodes), f.library.heardTopics().map { it.episodeCount })
         }
+    }
+
+    @Test fun onlyTheNewestUnplayedOfAShowAreTagged() {
+        val f = fixture(listOf("A", "B", "C", "D", "E", "F"))
+        assertEquals(f.keys.subList(0, 3), f.library.episodesToTag(now).map { it.key })
+        // Played: still tagged, as heard, and the next one takes its place.
+        f.played(f.keys[1], ListeningEventKind.Started)
+        assertTrue(f.library.applyRemote(SyncPayload.Played(PlayState(f.keys[1], 0.0, now, now)), now))
+        assertEquals(f.keys.subList(0, 4).toSet(), f.library.episodesToTag(now).map { it.key }.toSet())
+        // Heard long ago in the list: tagged too.
+        f.played(f.keys[5], ListeningEventKind.Started)
+        assertEquals((f.keys.subList(0, 4) + f.keys[5]).toSet(), f.library.episodesToTag(now).map { it.key }.toSet())
     }
 
     @Test fun skippingOrRemovingDoesNotCountAsHeard() {
@@ -193,6 +208,7 @@ class HeardTopicsTest {
     @Test fun episodesToTagPutTheQueueFirst() {
         val f = fixture()
         f.library.setQueue(listOf(f.keys[2]))
-        assertEquals(listOf(f.keys[2], f.keys[0], f.keys[1], f.keys[3]), f.library.episodesToTag(now).map { it.key })
+        // Then the show's three newest.
+        assertEquals(listOf(f.keys[2], f.keys[0], f.keys[1]), f.library.episodesToTag(now).map { it.key })
     }
 }

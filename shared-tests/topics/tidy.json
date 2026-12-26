@@ -233,5 +233,41 @@
     "expected": [
       "Harbours"
     ]
+  },
+  {
+    "name": "The part at the end of a topic goes",
+    "topics": [
+      "Harbours pt1",
+      "Harbours",
+      "Boats (del 2)"
+    ],
+    "known": [],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Harbours",
+      "Boats"
+    ]
+  },
+  {
+    "name": "With and without a hyphen is one topic, as the known one is spelled",
+    "topics": [
+      "Lighthouse-keeping",
+      "Lighthousekeeping",
+      "Drift-wood"
+    ],
+    "known": [
+      "driftwood"
+    ],
+    "limit": 5,
+    "body": "",
+    "people": [],
+    "show": "",
+    "expected": [
+      "Lighthouse-keeping",
+      "driftwood"
+    ]
   }
 ]

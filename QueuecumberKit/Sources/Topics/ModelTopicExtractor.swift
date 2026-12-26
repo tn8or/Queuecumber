@@ -14,9 +14,6 @@ struct GeneratedTopics {
         .maximumCount(5)
     )
     var topics: [String]
-
-    @Guide(description: "One short sentence, in the episode's own language, saying what the episode is about")
-    var summary: String
 }
 
 /// Topics with Apple Intelligence (Foundation Models), on devices that have
@@ -62,15 +59,19 @@ public struct ModelTopicExtractor: TopicExtractor {
         }
         // A fresh session per episode, so one episode doesn't colour the next.
         let session = LanguageModelSession(instructions: Self.instructions)
-        let response = try await session.respond(to: prompt, generating: GeneratedTopics.self)
-        let summary = response.content.summary.trimmingCharacters(in: .whitespacesAndNewlines)
+        let topics: [String]
+        do {
+            topics = try await session.respond(to: prompt, generating: GeneratedTopics.self).content.topics
+        } catch where String(describing: error).contains("rateLimited") {
+            // By name, as the type of this error depends on the iOS version.
+            throw TopicExtractorBusy()
+        }
         let people = LanguageTopicExtractor.taggedNames(in: text.body).filter(\.isPerson).map(\.name)
         return ExtractedTopics(
             topics: TopicNames.tidy(
-                response.content.topics, known: known, limit: maxTopics,
+                topics, known: known, limit: maxTopics,
                 names: TextNames(body: text.body, people: people), show: text.show
             ),
-            summary: summary.isEmpty ? nil : summary,
             source: .model
         )
     }

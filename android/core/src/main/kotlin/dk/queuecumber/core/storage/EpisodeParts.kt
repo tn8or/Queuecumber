@@ -15,9 +15,16 @@ object EpisodeParts {
     private val marker = Regex("(pt|part|del|ep|eps|episode|afsnit|kapitel|chapter|season|sæson)[ .:#-]*[0-9]+( *(/|of|af) *[0-9]+)?")
     private val part = Regex("(^|[^\\p{L}\\p{N}])((pt|part|del)[ .:#-]*[0-9]+( *(/|of|af) *[0-9]+)?|[0-9]+ */ *[0-9]+)(?![\\p{L}\\p{N}])")
     private val separators = Regex("[^\\p{L}\\p{N}]+")
+    private val trailingPart = Regex(
+        "[^\\p{L}\\p{N}]+(pt|part|del)[ .:#-]*[0-9]+( *(/|of|af) *[0-9]+)?[^\\p{L}\\p{N}]*$",
+        setOf(RegexOption.IGNORE_CASE),
+    )
 
     /** True for a topic that only says which part or episode it is, such as "pt1", "Del 2" or "Episode 12". */
     fun isMarker(topic: String): Boolean = marker.matches(topic.trim().lowercase(Locale.ROOT))
+
+    /** A topic without the part at its end: "Harbours pt1" is "Harbours". */
+    fun withoutPart(topic: String): String = topic.replace(trailingPart, "")
 
     /**
      * The title without its part, in lower case and without punctuation:

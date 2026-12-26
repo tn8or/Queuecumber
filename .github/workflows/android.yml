@@ -132,6 +132,10 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          # Without these the AVD gets the emulator's defaults, and Android 10's
+          # system_server ran out of its 16 MB heap mid-run ("System has crashed").
+          ram-size: 4096M
+          heap-size: 512M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: android

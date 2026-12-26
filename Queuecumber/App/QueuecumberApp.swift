@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BackgroundTasks
+import Combine
 import SwiftUI
 
 @main
@@ -22,15 +23,22 @@ struct QueuecumberApp: App {
                 .tint(accent.color)
                 .onAppear { accent.applyToWindows() }
                 .onChange(of: accent) { _, choice in choice.applyToWindows() }
-                // At launch too, when the scene phase can turn active before
-                // the app does, or not change at all.
+                // At launch too, when the scene phase turns active before
+                // the app does.
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                     model.tagTopics()
                 }
+                // Goes on once the device has cooled down or Low Power Mode is off.
+                .onReceive(
+                    NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification)
+                        .merge(with: NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange))
+                        .receive(on: DispatchQueue.main)
+                ) { _ in model.tagTopics() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background {
                 Self.scheduleRefresh()
+                BackgroundTopics.schedule()
                 model.stopTaggingTopics()
                 model.syncGroupBeforeSuspension()
             }

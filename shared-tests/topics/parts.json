@@ -15,6 +15,14 @@
     { "topic": "Part of Denmark", "marker": false },
     { "topic": "5G", "marker": false }
   ],
+  "topics": [
+    { "topic": "Harbours pt1", "without": "Harbours" },
+    { "topic": "Harbour-life Pt. 2", "without": "Harbour-life" },
+    { "topic": "Havne (del 1 af 2)", "without": "Havne" },
+    { "topic": "Harbours", "without": "Harbours" },
+    { "topic": "Party 2", "without": "Party 2" },
+    { "topic": "Model 3", "without": "Model 3" }
+  ],
   "titles": [
     { "titles": ["Harbours pt1", "Harbours pt2", "Harbours, Pt. 3"], "episodes": 1 },
     { "titles": ["Harbours (1/2)", "Harbours (2/2)"], "episodes": 1 },

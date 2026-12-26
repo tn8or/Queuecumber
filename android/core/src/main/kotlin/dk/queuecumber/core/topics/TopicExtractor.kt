@@ -13,9 +13,14 @@ import dk.queuecumber.core.storage.EpisodeTopics
 /** What an extractor found in one episode's text. */
 data class ExtractedTopics(
     val topics: List<String>,
-    val summary: String? = null,
     val source: EpisodeTopics.Source,
 )
+
+/**
+ * The extractor is held back by the system for now (busy, or its battery
+ * quota used up): nothing is wrong with the episode, so it's left for later.
+ */
+class TopicExtractorBusy(cause: Throwable? = null) : Exception(cause)
 
 /** Finds an episode's topics on this device. Blocking: call it off the main thread. */
 interface TopicExtractor {
@@ -40,10 +45,13 @@ object TopicNames {
     /** How topics are compared: case and surrounding space don't matter. */
     fun key(topic: String): String = topic.trim().lowercase()
 
+    /** As [key], but "Jule-show" and "Juleshow" are one. */
+    private fun looseKey(topic: String): String = key(topic).replace("-", "")
+
     /**
      * What's worth showing of [topics], from any extractor, at most
      * [limit]: trimmed and without "#", empty ones and repeats. Out go
-     * words that say nothing on their own, "pt1" and the like, the show's own name, and a word
+     * words that say nothing on their own, "pt1" and the like (also at the end of a topic), the show's own name, and a word
      * that is part of another topic ("generative" beside "generative AI").
      * Half a name becomes the whole one when [names] has it. A topic that
      * matches a known one takes its spelling. As on iOS (TopicNames.tidy);
@@ -57,17 +65,17 @@ object TopicNames {
         show: String = "",
     ): List<String> {
         val knownByKey = LinkedHashMap<String, String>()
-        for (topic in known) knownByKey.putIfAbsent(key(topic), topic)
+        for (topic in known) knownByKey.putIfAbsent(looseKey(topic), topic)
         val showKey = key(show)
         val seen = HashSet<String>()
         val result = ArrayList<String>()
         for (raw in topics) {
-            var topic = raw.replace(edges, "").trimStart('#')
+            var topic = EpisodeParts.withoutPart(raw.replace(edges, "").trimStart('#'))
             if (' ' !in topic) names?.fullName(topic)?.let { topic = it }
             val topicKey = key(topic)
             if (topic.length !in 2..40 || topic.none(Char::isLetter)) continue
-            if (topicKey in topicStopwords || EpisodeParts.isMarker(topicKey) || topicKey == showKey || !seen.add(topicKey)) continue
-            result.add(knownByKey[topicKey] ?: topic)
+            if (topicKey in topicStopwords || EpisodeParts.isMarker(topicKey) || topicKey == showKey || !seen.add(looseKey(topic))) continue
+            result.add(knownByKey[looseKey(topic)] ?: topic)
         }
         // Only words in lower case: "AI" and "Google" stand on their own.
         val phraseWords = result.filter { ' ' in it }.flatMap { key(it).split(' ').filter(String::isNotEmpty) }.toSet()

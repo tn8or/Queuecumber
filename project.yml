@@ -79,9 +79,11 @@ targets:
         UIBackgroundModes:
           - audio
           - fetch
+          - processing
           - remote-notification
         BGTaskSchedulerPermittedIdentifiers:
           - dk.queuecumber.refresh
+          - dk.queuecumber.topics
         # iPhone: landscape is only allowed while a video plays
         # (OrientationLock.swift); the app is otherwise portrait.
         UISupportedInterfaceOrientations:

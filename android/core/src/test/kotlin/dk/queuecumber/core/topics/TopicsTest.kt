@@ -154,8 +154,14 @@ private class FakeExtractor(override val name: String = "fake-1", val fails: Boo
         calls++
         knownSeen.add(known.toList())
         if (fails) throw IllegalStateException("model busy")
-        return ExtractedTopics(listOf("Topic of ${text.title}"), "About ${text.title}.", EpisodeTopics.Source.Model)
+        return ExtractedTopics(listOf("Topic of ${text.title}"), EpisodeTopics.Source.Model)
     }
+}
+
+/** Held back by the system. */
+private class BusyExtractor : TopicExtractor {
+    override val name = "fake-1"
+    override fun topics(text: TopicText, known: List<String>): ExtractedTopics = throw TopicExtractorBusy()
 }
 
 private class FakeFallback : TopicExtractor {
@@ -181,6 +187,23 @@ class TopicTaggerTest {
         ),
     )
 
+    @Test fun waitsWhileThePhoneNeedsARest() {
+        val (library, _) = library()
+        val fake = FakeExtractor()
+        assertEquals(0, TopicTagger(library, fake, pace = { TaggingPace.Waiting(TaggingPace.Reason.Warm) }).run(now = now))
+        assertEquals(0, fake.calls)
+        val rests = ArrayList<java.time.Duration>()
+        assertEquals(1, TopicTagger(library, fake, pace = { TaggingPace.Eased }, sleep = { rests.add(it) }).run(now = now))
+        // Nothing to rest after before the first episode.
+        assertTrue(rests.isEmpty())
+    }
+
+    @Test fun aBusyExtractorIsNoFailure() {
+        val (library, _) = library()
+        assertEquals(0, TopicTagger(library, BusyExtractor(), FakeFallback()).run(now = now))
+        assertTrue(library.allEpisodeTopics().isEmpty())
+    }
+
     @Test fun tagsOnceAndAgainWhenTheTextChanges() {
         val (library, show) = library()
         val fake = FakeExtractor()
@@ -190,7 +213,7 @@ class TopicTaggerTest {
         val key = library.episodes(show).first().key
         val stored = library.episodeTopics(listOf(key)).getValue(key)
         assertEquals(listOf("Topic of One"), stored.topics)
-        assertEquals("About One.", stored.summary)
+        assertEquals(null, stored.summary)
         assertEquals(EpisodeTopics.Source.Model, stored.source)
         assertEquals("fake-1", stored.tagger)
 
@@ -326,10 +349,9 @@ class ModelTopicPromptTest {
     }
 
     @Test fun readsTheJsonEvenWithTextAround() {
-        val answer = "Sure! ```json\n{\"topics\": [\"#Mars \", \"nasa\", \"Rockets\"], \"summary\": \" About Mars. \"}\n```"
+        val answer = "Sure! ```json\n{\"topics\": [\"#Mars \", \"nasa\", \"Rockets\"]}\n```"
         val found = ModelTopicPrompt.read(answer, known = listOf("NASA"))
         assertEquals(listOf("Mars", "NASA", "Rockets"), found.topics)
-        assertEquals("About Mars.", found.summary)
         assertEquals(EpisodeTopics.Source.Model, found.source)
     }
 
