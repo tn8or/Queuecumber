@@ -95,7 +95,10 @@ final class GroupSyncUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
         XCTAssertEqual(field.value as? String, "ABCDE-FG")
 
-        // Correcting a typo further back: the cursor stays where it was.
+        // Correcting a typo further back: the cursor stays where it was. The
+        // arrow keys only move it on iPad; where it goes is also in
+        // shared-tests/sync/typing.json.
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
         for _ in 0..<3 { field.typeKey(.leftArrow, modifierFlags: []) }
         field.typeText(XCUIKeyboardKey.delete.rawValue)
         XCTAssertEqual(field.value as? String, "ABCDF-G")
