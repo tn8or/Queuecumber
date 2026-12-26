@@ -34,7 +34,7 @@ extension AppModel {
         groupSyncWorking = true
         defer { groupSyncWorking = false }
         do {
-            try await groupSyncer.start(shareQueue: syncSettings.shareQueue)
+            try await groupSyncer.start()
             groupSyncStarted(lastSync: Date())
         } catch {
             problem = String(localized: "Couldn't turn on sync. Check the connection and try again.")
@@ -93,19 +93,12 @@ extension AppModel {
         }
     }
 
-    /// "Share Up Next between devices" was switched: on, this device joins
-    /// the queue the others share.
-    func groupQueueSharingChanged() async {
-        if syncSettings.shareQueue, await groupSyncer.joinSharedQueue() { remoteChangesArrived() }
-        await syncGroup()
-    }
-
     // MARK: Syncing
 
     /// One sync with the group, if this device is in one.
     func syncGroup() async {
         guard groupSync.enabled else { return }
-        let outcome = await groupSyncer.sync(shareQueue: syncSettings.shareQueue)
+        let outcome = await groupSyncer.sync()
         // Left the group meanwhile.
         guard groupSync.enabled else { return }
         switch outcome {
@@ -172,6 +165,8 @@ extension AppModel {
     private func groupSyncStarted(lastSync: Date?) {
         groupSync = GroupSyncState(enabled: true, lastSync: lastSync)
         watchForGroupChanges()
+        // Joining takes over the group's settings.
+        reloadQueue()
     }
 
     private func groupSyncEnded(_ problem: GroupSyncProblem?) {

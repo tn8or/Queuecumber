@@ -19,7 +19,7 @@ struct GroupSyncSection: View {
         Section {
             GroupSyncStatus()
             if model.groupSync.enabled {
-                Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
+                Toggle("Share Up Next between devices", isOn: $model.sharesQueue)
                 Button("Connect Another Device") { connecting = true }
                     .accessibilityIdentifier("groupSync.connect")
                     .sheet(isPresented: $connecting) { ConnectDeviceView() }
@@ -52,7 +52,7 @@ struct GroupSyncSection: View {
         } header: {
             Text("Sync Between Devices")
         } footer: {
-            Text("Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
+            Text("Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.")
         }
     }
 }

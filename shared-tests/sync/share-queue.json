@@ -1,0 +1,164 @@
+{
+  "about": "Sharing Up Next is one setting for all devices. Each case is a group of devices (a, b) and steps in order; sync is one sync with the group, join is joining it, hadItOn is updating from a version where each device had its own setting.",
+  "cases": [
+    {
+      "name": "Turned on somewhere, it is on everywhere, with the list of the device it was turned on at",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one", "two"]},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": false, "upNext": ["mine"]},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one", "two"]},
+        {"on": "b", "do": "queue", "episodes": ["two", "three"]},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": true, "upNext": ["two", "three"]}
+      ]
+    },
+    {
+      "name": "Turned off somewhere, it is off everywhere, and each device keeps its list",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one"]},
+        {"on": "b", "do": "share", "value": false},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": false, "upNext": ["one"]},
+        {"on": "a", "do": "queue", "episodes": ["two"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": false, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "Turned on again after the lists drifted apart",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "share", "value": false},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "queue", "episodes": ["newer"]},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one"]},
+        {"on": "a", "do": "expect", "shares": true, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "A change made before hearing that it was turned on doesn't replace the shared list",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": true, "upNext": ["one"]},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "The later choice wins",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "b", "do": "share", "value": true},
+        {"on": "b", "do": "share", "value": false},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": false, "upNext": ["one"]},
+        {"on": "b", "do": "expect", "shares": false, "upNext": ["mine"]}
+      ]
+    },
+    {
+      "name": "A device that joins takes the group's choice: on",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "b", "do": "join"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one"]},
+        {"on": "a", "do": "expect", "shares": true, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "A device that joins takes the group's choice: off",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "b", "do": "share", "value": true},
+        {"on": "b", "do": "join"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": false, "upNext": ["mine"]},
+        {"on": "a", "do": "expect", "shares": false, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "A device that joins late reads it from the full copy",
+      "compactAfter": 1,
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "a", "do": "share", "value": true},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "queue", "episodes": ["two"]},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "queue", "episodes": ["three"]},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "join"},
+        {"on": "b", "do": "sync"},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["three"]}
+      ]
+    },
+    {
+      "name": "Turned on in a version where it was each device's own choice, it is on everywhere",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "a", "do": "hadItOn"},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": true, "upNext": ["one"]},
+        {"on": "b", "do": "expect", "shares": true, "upNext": ["one"]}
+      ]
+    },
+    {
+      "name": "A choice made since wins over one from such a version",
+      "steps": [
+        {"on": "a", "do": "queue", "episodes": ["one"]},
+        {"on": "b", "do": "queue", "episodes": ["mine"]},
+        {"on": "b", "do": "share", "value": true},
+        {"on": "b", "do": "share", "value": false},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "hadItOn"},
+        {"on": "a", "do": "sync"},
+        {"on": "b", "do": "sync"},
+        {"on": "a", "do": "expect", "shares": false, "upNext": ["one"]},
+        {"on": "b", "do": "expect", "shares": false, "upNext": ["mine"]}
+      ]
+    }
+  ]
+}

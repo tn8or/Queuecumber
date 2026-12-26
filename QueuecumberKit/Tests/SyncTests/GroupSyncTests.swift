@@ -61,7 +61,9 @@ struct GroupSyncTests {
         _ library: Library? = nil, shareQueue: Bool = true, compactAfter: Int = 100, maxFileBytes: Int = 1024 * 1024
     ) throws -> (Library, GroupSync) {
         let library = try library ?? Library.inMemory()
-        var sync = GroupSync(library: library, folder: folder, crypto: SyncCrypto(key: secret.encryptionKey), shareQueue: shareQueue)
+        // As if it was chosen long ago, so there's nothing about it to send.
+        if shareQueue { _ = try library.applyRemote(.setting(SyncedSetting(id: SyncedSetting.shareQueue, isOn: true)), changedAt: .distantPast) }
+        var sync = GroupSync(library: library, folder: folder, crypto: SyncCrypto(key: secret.encryptionKey))
         sync.compactAfter = compactAfter
         sync.maxFileBytes = maxFileBytes
         return (library, sync)
@@ -97,8 +99,8 @@ struct GroupSyncTests {
     }
 
     @Test func confirmedTopicsReachTheOtherDevice() async throws {
-        let (a, syncA) = try device()
-        let (b, syncB) = try device()
+        let (a, syncA) = try device(shareQueue: false)
+        let (b, syncB) = try device(shareQueue: false)
         let topic = SyncedTopic(id: Feeds.Keys.topicID("Lighthouses"), name: "Lighthouses")
         _ = try a.applyRemote(.confirmedTopic(topic), changedAt: Date())
         try a.queueEverythingForSync()
@@ -142,19 +144,46 @@ struct GroupSyncTests {
         #expect(try !apply(50, at: newer))
     }
 
-    @Test func upNextIsOnlySharedWhenWanted() async throws {
-        let (a, syncA) = try device()
-        let (b, syncB) = try device(shareQueue: false)
-        try a.setQueue(["one", "two"])
-        try b.setQueue(["mine"])
-        _ = try await syncA.sync()
-        _ = try await syncB.sync()
-        #expect(try b.queue().map(\.episodeKey) == ["mine"])
-        _ = try await syncA.sync()
-        #expect(try a.queue().map(\.episodeKey) == ["one", "two"])
-        // Turning it on joins the queue the others share.
-        #expect(try device(b).1.joinSharedQueue())
-        #expect(try b.queue().map(\.episodeKey) == ["one", "two"])
+    private struct ShareCases: Decodable {
+        struct Case: Decodable {
+            var name: String
+            var compactAfter: Int?
+            var steps: [Step]
+        }
+        struct Step: Decodable {
+            var on: String
+            var `do`: String
+            var episodes: [String]?
+            var value: Bool?
+            var shares: Bool?
+            var upNext: [String]?
+        }
+        var cases: [Case]
+    }
+
+    /// The shared cases (shared-tests/sync), which Android's tests run too.
+    @Test func sharingUpNextIsOneSettingForAllDevices() async throws {
+        let data = try Data(contentsOf: SharedSyncTests.directory.appendingPathComponent("share-queue.json"))
+        for one in try JSONDecoder().decode(ShareCases.self, from: data).cases {
+            folder.files = []
+            var devices: [String: (Library, GroupSync)] = [:]
+            for (number, step) in one.steps.enumerated() {
+                let (library, sync) = try devices[step.on] ?? device(shareQueue: false, compactAfter: one.compactAfter ?? 100)
+                devices[step.on] = (library, sync)
+                try await tick()
+                switch step.do {
+                case "queue": try library.setQueue(try #require(step.episodes))
+                case "share": try library.setSharesQueue(try #require(step.value))
+                case "hadItOn": try library.keepSharingQueue()
+                case "join": try library.resetSyncToJoin()
+                case "sync": _ = try await sync.sync()
+                case "expect":
+                    #expect(try library.sharesQueue() == step.shares, "\(one.name), step \(number + 1)")
+                    #expect(try library.queue().map(\.episodeKey) == step.upNext, "\(one.name), step \(number + 1)")
+                default: Issue.record("Unknown step \(step.do)")
+                }
+            }
+        }
     }
 
     @Test func aNewDeviceReadsTheCopyOnceOldFilesAreGone() async throws {
@@ -200,19 +229,19 @@ struct GroupSyncTests {
     }
 
     @Test func nothingIsBiggerThanTheServerTakes() async throws {
-        let (a, syncA) = try device(compactAfter: 3, maxFileBytes: 2000)
+        let (a, syncA) = try device(shareQueue: false, compactAfter: 3, maxFileBytes: 2000)
         for number in 0..<60 { try a.savePosition(Double(number + 1), for: "episode-\(number)", at: Date()) }
         _ = try await syncA.sync()
         #expect(folder.names("s").count > 1)
         #expect(folder.names("c").isEmpty)
         #expect(folder.files.allSatisfy { $0.data.count <= 2000 })
-        let (b, syncB) = try device()
+        let (b, syncB) = try device(shareQueue: false)
         #expect(try await syncB.sync().received == 60)
         #expect(try position(b, "episode-59") == 60)
     }
 
     @Test func aCopyThatIsntWholeIsLeftAloneAndWrittenAgain() async throws {
-        let (a, syncA) = try device(compactAfter: 3, maxFileBytes: 2000)
+        let (a, syncA) = try device(shareQueue: false, compactAfter: 3, maxFileBytes: 2000)
         for number in 0..<60 { try a.savePosition(Double(number + 1), for: "episode-\(number)", at: Date()) }
         folder.before = { [folder] operation, name in
             if operation == "create", name.hasPrefix("s-"), !folder.names("s").isEmpty { throw URLError(.networkConnectionLost) }
@@ -220,11 +249,11 @@ struct GroupSyncTests {
         await #expect(throws: URLError.self) { try await syncA.sync() }
         folder.before = { _, _ in }
         #expect(folder.names("s").count == 1)
-        #expect(try await device().1.sync().received == 60)
+        #expect(try await device(shareQueue: false).1.sync().received == 60)
 
         _ = try await syncA.sync()
         #expect(folder.names("c").isEmpty)
-        #expect(try await device().1.sync().received == 60)
+        #expect(try await device(shareQueue: false).1.sync().received == 60)
     }
 
     @Test func aCompactionThatFailedHalfWayLosesNothing() async throws {
@@ -311,7 +340,7 @@ struct GroupSyncTests {
     @Test func anotherKeyStopsTheSync() async throws {
         _ = try await device().1.sync()
         let other = GroupSync(
-            library: try Library.inMemory(), folder: folder, crypto: SyncCrypto(key: SyncSecret.random().encryptionKey), shareQueue: true
+            library: try Library.inMemory(), folder: folder, crypto: SyncCrypto(key: SyncSecret.random().encryptionKey)
         )
         await #expect(throws: GroupSyncError.self) { try await other.sync() }
     }
@@ -376,6 +405,10 @@ struct SharedSyncTests {
                 type: .confirmedTopic, id: Feeds.Keys.topicID("Lighthouses"), changedAt: try date("2026-12-15T10:18:30Z"),
                 payload: .confirmedTopic(SyncedTopic(id: Feeds.Keys.topicID("Lighthouses"), name: "Lighthouses"))
             ),
+            VersionedRecord(
+                type: .setting, id: "shareQueue", changedAt: try date("2026-12-15T10:18:45Z"),
+                payload: .setting(SyncedSetting(id: "shareQueue", isOn: true))
+            ),
             VersionedRecord(type: .playState, id: "gone", changedAt: try date("2026-12-15T10:19:00Z"), payload: nil),
         ]
         let records = try SyncCodec.decode(Data(contentsOf: Self.directory.appendingPathComponent("changes.json")))
@@ -438,7 +471,7 @@ struct GroupSyncerTests {
     @Test func aSecondDeviceJoinsWithTheCode() async throws {
         let a = try Library.inMemory()
         try a.savePosition(75, for: "e", at: Date())
-        try await syncer(a, secrets).start(shareQueue: false)
+        try await syncer(a, secrets).start()
         let code = try #require(secrets.secret).code
 
         let b = try Library.inMemory()
@@ -447,7 +480,7 @@ struct GroupSyncerTests {
         await #expect(throws: JoinProblem.badCode) { try await joining.join("ABCDE") }
         #expect(theirs.secret == nil)
         try await joining.join(code.lowercased())
-        #expect(await joining.sync(shareQueue: false) == .synced(received: 1))
+        #expect(await joining.sync() == .synced(received: 1))
         #expect(try b.playState("e")?.position == 75)
         #expect(theirs.secret == secrets.secret)
     }
@@ -461,41 +494,41 @@ struct GroupSyncerTests {
     @Test func aStartWithoutConnectionLeavesNothingBehind() async throws {
         folder.before = { _, _ in throw URLError(.notConnectedToInternet) }
         let syncer = syncer(try Library.inMemory(), secrets)
-        await #expect(throws: URLError.self) { try await syncer.start(shareQueue: false) }
+        await #expect(throws: URLError.self) { try await syncer.start() }
         #expect(secrets.secret == nil)
         folder.before = { _, _ in }
-        try await syncer.start(shareQueue: false)
+        try await syncer.start()
         #expect(!folder.files.isEmpty)
     }
 
     @Test func problemsAreToldApart() async throws {
         let syncer = syncer(try Library.inMemory(), secrets)
-        #expect(await syncer.sync(shareQueue: false) == .problem(.disconnected))
-        try await syncer.start(shareQueue: false)
+        #expect(await syncer.sync() == .problem(.disconnected))
+        try await syncer.start()
         for (error, problem) in [
             (URLError(.timedOut) as any Error, GroupSyncProblem.offline), (GroupSyncError.server(status: 503), .offline),
             (GroupSyncError.full, .full), (GroupSyncError.unreadable("c"), .failed),
         ] {
             folder.before = { _, _ in throw error }
-            #expect(await syncer.sync(shareQueue: false) == .problem(problem))
+            #expect(await syncer.sync() == .problem(problem))
             #expect(secrets.secret != nil)
         }
         folder.before = { _, _ in }
-        #expect(await syncer.sync(shareQueue: false) == .synced(received: 0))
+        #expect(await syncer.sync() == .synced(received: 0))
     }
 
     @Test func aDeletedGroupIsLeft() async throws {
         let syncer = syncer(try Library.inMemory(), secrets)
-        try await syncer.start(shareQueue: false)
+        try await syncer.start()
         try await folder.deleteEverything()
-        #expect(await syncer.sync(shareQueue: false) == .problem(.removed))
+        #expect(await syncer.sync() == .problem(.removed))
         #expect(secrets.secret == nil)
     }
 
     @Test func leavingKeepsTheGroupAndForgetsWhoThisWas() async throws {
         let library = try Library.inMemory()
         let syncer = syncer(library, secrets)
-        try await syncer.start(shareQueue: false)
+        try await syncer.start()
         await syncer.leave()
         #expect(secrets.secret == nil)
         #expect(!folder.files.isEmpty)
@@ -504,7 +537,7 @@ struct GroupSyncerTests {
 
     @Test func deletingTheDataEmptiesTheFolder() async throws {
         let syncer = syncer(try Library.inMemory(), secrets)
-        try await syncer.start(shareQueue: false)
+        try await syncer.start()
         try await syncer.removeEverything()
         #expect(folder.files.isEmpty)
         #expect(secrets.secret == nil)
@@ -513,11 +546,11 @@ struct GroupSyncerTests {
     @Test func syncsAskedForAtOnceRunOneAtATime() async throws {
         let library = try Library.inMemory()
         let syncer = syncer(library, secrets)
-        try await syncer.start(shareQueue: false)
+        try await syncer.start()
         for number in 0..<5 { try library.savePosition(Double(number + 1), for: "e\(number)", at: Date()) }
         let before = folder.names("c").count
         await withTaskGroup(of: Void.self) { group in
-            for _ in 0..<5 { group.addTask { _ = await syncer.sync(shareQueue: false) } }
+            for _ in 0..<5 { group.addTask { _ = await syncer.sync() } }
         }
         #expect(folder.names("c").count == before + 1)
     }
