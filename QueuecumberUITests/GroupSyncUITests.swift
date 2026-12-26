@@ -30,6 +30,16 @@ final class GroupSyncUITests: XCTestCase {
         XCTFail(message, file: file, line: line)
     }
 
+    /// Taps the field, and says so if that doesn't give it the keyboard.
+    private func startTyping(in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        field.tap()
+        let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
+        guard XCTWaiter().wait(for: [focused], timeout: 10) != .completed else { return }
+        print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
+        screenshot("failure")
+        XCTFail("A tap on the field didn't give it the keyboard", file: file, line: line)
+    }
+
     private var status: XCUIElement { app.staticTexts["groupSync.status"] }
 
     func testStartingConnectingAndTurningOff() {
@@ -60,9 +70,9 @@ final class GroupSyncUITests: XCTestCase {
         let join = app.buttons["groupSync.join"]
         expect(join, "Sync didn't turn off")
         app.scrolledTo(join).tap()
-        let field = app.descendants(matching: .any)["groupSync.codeField"].firstMatch
+        let field = app.textViews["groupSync.codeField"]
         expect(field, "No field for the code")
-        field.tap()
+        startTyping(in: field)
         field.typeText(String(code.dropLast()))
         app.buttons["groupSync.useCode"].tap()
         expect(app.staticTexts["groupSync.codeProblem"], "Half a code was taken")
@@ -71,6 +81,30 @@ final class GroupSyncUITests: XCTestCase {
         field.typeText(String(code.suffix(1)))
         app.buttons["groupSync.useCode"].tap()
         expect(connect, "The code didn't bring the device back")
+    }
+
+    func testDashesComeByThemselvesWhileTypingACode() {
+        app.tab("Profile").tap()
+        app.scrolledTo(app.buttons["groupSync.join"]).tap()
+        let field = app.textViews["groupSync.codeField"]
+        expect(field, "No field for the code")
+        startTyping(in: field)
+        field.typeText("abcdefghjkm")
+        XCTAssertEqual(field.value as? String, "ABCDE-FGHJK-M")
+        screenshot("33 Code with dashes")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
+        XCTAssertEqual(field.value as? String, "ABCDE-FG")
+
+        // Typing further back: the cursor stays after what was typed. Moved
+        // there with a tap, as arrow keys don't move it on every simulator and
+        // can keep the test waiting. More places are in shared-tests/sync/typing.json.
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).tap()
+        field.typeText("x")
+        XCTAssertEqual(field.value as? String, "XABCD-EFG")
+        field.typeText("y")
+        XCTAssertEqual(field.value as? String, "XYABC-DEFG")
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(field.value as? String, "XABCD-EFG")
     }
 
     /// Opening the app gets what the other devices did meanwhile.

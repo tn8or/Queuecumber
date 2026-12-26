@@ -82,11 +82,11 @@ struct DevicePairingTests {
         let scanned = try #require(DeviceInvitation(code: waiting.qrText))
         await #expect(throws: GroupSyncError.self, "not in a group itself") { try await phone.invite(scanned) }
 
-        try await phone.start(shareQueue: false)
+        try await phone.start()
         try await phone.invite(scanned)
         let secret = try #require(try await tv.invitation(for: waiting))
         try await tv.join(secret.code)
-        #expect(await tv.sync(shareQueue: false) == .synced(received: 1))
+        #expect(await tv.sync() == .synced(received: 1))
         #expect(try tvLibrary.playState("e")?.position == 75)
     }
 }

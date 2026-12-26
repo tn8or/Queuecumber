@@ -45,6 +45,8 @@ struct CloudRecordsTests {
             )),
             .sharedQueue([SyncedQueueEntry(episodeKey: "a", origin: .manual, pinned: true), SyncedQueueEntry(episodeKey: "b")]),
             .confirmedTopic(SyncedTopic(id: "t1", name: "Lighthouses")),
+            .setting(SyncedSetting(id: SyncedSetting.shareQueue, isOn: true)),
+            .setting(SyncedSetting(id: SyncedSetting.shareQueue, isOn: false)),
         ]
         for payload in payloads {
             let (back, changedAt) = try roundTrip(payload)

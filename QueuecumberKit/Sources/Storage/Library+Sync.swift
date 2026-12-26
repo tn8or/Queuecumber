@@ -69,6 +69,11 @@ extension Library {
             if try QueueEntry.fetchCount(db) > 0 {
                 try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: origin)
             }
+            // Off is what a device without the setting has, so only on is offered.
+            try SyncedSetting.filter(Column("isOn") == false).deleteAll(db)
+            for id in try String.fetchAll(db, sql: "SELECT id FROM syncedSetting") {
+                try Self.note(db, .setting, id, at: origin)
+            }
         }
     }
 
@@ -77,6 +82,53 @@ extension Library {
     public func queueSharedQueueForSync() throws {
         try db.write { db in
             try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: Date(timeIntervalSince1970: 0))
+        }
+    }
+
+    // MARK: Sharing Up Next
+
+    /// Whether the user's devices share one Up Next: the same on all of them.
+    public func sharesQueue() throws -> Bool {
+        try db.read { db in try SyncedSetting.fetchOne(db, key: SyncedSetting.shareQueue)?.isOn ?? false }
+    }
+
+    /// Turns sharing Up Next on or off for all the devices. Turned on, this
+    /// device's queue becomes the one they share.
+    public func setSharesQueue(_ on: Bool) throws {
+        try db.write { db in
+            let now = Date()
+            // First, so the others have the queue when they hear about the setting.
+            if on, try QueueEntry.fetchCount(db) > 0 {
+                try Self.note(db, .sharedQueue, SyncRecordType.sharedQueueID, at: now)
+            }
+            try SyncedSetting(id: SyncedSetting.shareQueue, isOn: on).save(db)
+            try Self.note(db, .setting, SyncedSetting.shareQueue, at: now)
+        }
+    }
+
+    /// Brings over that sharing was on when each device had its own setting.
+    /// Dated long ago, so any choice made since wins.
+    public func keepSharingQueue() throws {
+        try db.write { db in
+            guard try SyncedSetting.fetchOne(db, key: SyncedSetting.shareQueue) == nil else { return }
+            try SyncedSetting(id: SyncedSetting.shareQueue, isOn: true).insert(db)
+            try Self.note(db, .setting, SyncedSetting.shareQueue, at: Date(timeIntervalSince1970: 0))
+        }
+    }
+
+    /// Another device turned sharing on: forgets this one's changes to its
+    /// own queue, as the shared one replaces it.
+    public func forgetQueueChange() throws {
+        try db.write { db in try Self.forget(db, .sharedQueue, SyncRecordType.sharedQueueID) }
+    }
+
+    /// Replaces this device's queue with the shared one, whatever it had
+    /// before, for when sharing was turned on.
+    public func joinSharedQueue(_ payload: SyncPayload, changedAt: Date) throws {
+        try db.write { db in
+            try Self.forget(db, .sharedQueue, SyncRecordType.sharedQueueID)
+            _ = try Self.applyRemote(db, payload, changedAt: changedAt)
+            try Self.setVersion(db, .sharedQueue, SyncRecordType.sharedQueueID, Self.version(changedAt))
         }
     }
 
@@ -148,6 +200,7 @@ extension Library {
             payloads += try PlayState.fetchAll(db).map { .playState($0) }
             payloads += try ListeningEvent.order(Column("at")).fetchAll(db).map { .listeningEvent($0) }
             payloads += try ConfirmedTopic.fetchAll(db).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
+            payloads += try SyncedSetting.fetchAll(db).map { .setting($0) }
             if try QueueEntry.fetchCount(db) > 0, let queue = try Self.payload(db, .sharedQueue, SyncRecordType.sharedQueueID) {
                 payloads.append(queue)
             }
@@ -165,6 +218,10 @@ extension Library {
     }
 
     // MARK: Sync bookkeeping
+
+    /// Set until iCloud's records have been fetched once more, after an
+    /// update that brought in a kind the version before skipped (see `Schema`).
+    public static let missedRecordsKey = "missedTopics"
 
     /// CloudKit's saved fields for a record (its change tag).
     public func systemFields(_ type: SyncRecordType, _ recordID: String) throws -> Data? {
@@ -226,6 +283,16 @@ extension Library {
         }
         try queueEverythingForSync()
     }
+
+    /// `resetSync` for joining a group, whose settings this device takes
+    /// over rather than bring its own.
+    public func resetSyncToJoin() throws {
+        try db.write { db in
+            _ = try SyncedSetting.deleteAll(db)
+            try db.execute(sql: "DELETE FROM syncChange WHERE recordType = ?", arguments: [SyncRecordType.setting])
+        }
+        try resetSync()
+    }
 }
 
 // MARK: Helpers
@@ -249,6 +316,7 @@ extension Library {
                     ?? ConfirmedTopic(id: topic.id, name: topic.name, confirmedAt: changedAt, here: false)
                 row.name = topic.name
                 try row.save(db)
+            case let .setting(setting): try setting.save(db)
             }
         }
         if mergedLocalEdits {
@@ -282,6 +350,8 @@ extension Library {
                 // If this device's history confirms it too, the next
                 // `updateConfirmedTopics` puts it back.
                 _ = try ConfirmedTopic.deleteOne(db, key: recordID)
+            case .setting:
+                _ = try SyncedSetting.deleteOne(db, key: recordID)
             }
         }
         try db.execute(
@@ -365,6 +435,8 @@ extension Library {
             return .sharedQueue(entries.map { SyncedQueueEntry(episodeKey: $0.episodeKey, origin: $0.origin, pinned: $0.pinned) })
         case .confirmedTopic:
             return try ConfirmedTopic.fetchOne(db, key: recordID).map { .confirmedTopic(SyncedTopic(id: $0.id, name: $0.name)) }
+        case .setting:
+            return try SyncedSetting.fetchOne(db, key: recordID).map { .setting($0) }
         }
     }
 
