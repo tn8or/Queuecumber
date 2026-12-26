@@ -55,9 +55,10 @@ public enum GroupSyncError: Error, Equatable {
 /// data, and each device remembers the id it joined: one whose marker is
 /// gone knows the data was deleted and stops.
 ///
-/// Up Next is synced only while `shareQueue` is on. Meanwhile the newest
-/// shared queue from the others is kept aside, so turning it on joins that
-/// queue (`joinSharedQueue`).
+/// Up Next is synced only while the devices share it (`Library.sharesQueue`,
+/// a setting that syncs too). Meanwhile the newest shared queue from the
+/// others is kept aside, so this device has it when it hears that sharing
+/// was turned on.
 ///
 /// One at a time per library: `GroupSyncer` sees to that.
 public struct GroupSync: Sendable {
@@ -78,16 +79,14 @@ public struct GroupSync: Sendable {
     let library: Library
     let folder: any RemoteFolder
     let crypto: SyncCrypto
-    let shareQueue: Bool
     var compactAfter = 100
     /// What the server takes (sync-server/src/limits.ts).
     var maxFileBytes = 1024 * 1024
 
-    public init(library: Library, folder: any RemoteFolder, crypto: SyncCrypto, shareQueue: Bool) {
+    public init(library: Library, folder: any RemoteFolder, crypto: SyncCrypto) {
         self.library = library
         self.folder = folder
         self.crypto = crypto
-        self.shareQueue = shareQueue
     }
 
     /// Reads what the other devices wrote, then sends what changed here.
@@ -103,19 +102,6 @@ public struct GroupSync: Sendable {
     /// Whether there is a group to join: some device has started it, and nobody deleted it.
     public func groupExists() async throws -> Bool {
         try await folder.list().contains { Marker($0) != nil }
-    }
-
-    /// Turning `shareQueue` on: takes the newest shared queue seen from the
-    /// others, or, when there is none, offers this device's queue as it.
-    @discardableResult
-    public func joinSharedQueue() throws -> Bool {
-        let kept = try library.syncValue(Self.keptQueueKey).flatMap { try SyncCodec.decode($0).first }
-        try library.setSyncValue(nil, for: Self.keptQueueKey)
-        guard let kept else {
-            try library.queueSharedQueueForSync()
-            return false
-        }
-        return try library.applyIfNewer(kept.type, kept.id, changedAt: kept.changedAt, payload: kept.payload)
     }
 
     private func syncOnce() async throws -> Result {
@@ -203,13 +189,28 @@ public struct GroupSync: Sendable {
     private func apply(_ file: FileName) async throws -> Int {
         var applied = 0
         for record in try SyncCodec.decode(try await open(file.name)) {
-            if record.type == .sharedQueue, !shareQueue {
+            let shared = try library.sharesQueue()
+            if record.type == .sharedQueue, !shared {
                 try keepQueue(record)
             } else if try library.applyIfNewer(record.type, record.id, changedAt: record.changedAt, payload: record.payload) {
                 applied += 1
+                if try !shared && library.sharesQueue() { try joinSharedQueue() }
             }
         }
         return applied
+    }
+
+    /// Another device turned sharing on: takes the queue it shares.
+    private func joinSharedQueue() throws {
+        let kept = try library.syncValue(Self.keptQueueKey).flatMap { try SyncCodec.decode($0).first }
+        try library.setSyncValue(nil, for: Self.keptQueueKey)
+        if let kept, let queue = kept.payload {
+            try library.joinSharedQueue(queue, changedAt: kept.changedAt)
+        } else {
+            // It had nothing in its queue, so this one will do.
+            try library.forgetQueueChange()
+            try library.queueSharedQueueForSync()
+        }
     }
 
     /// The newest shared queue from the others, kept for when this device starts sharing.
@@ -221,6 +222,7 @@ public struct GroupSync: Sendable {
     // MARK: Writing
 
     private func send(as me: String, written: inout [FileName]) async throws -> Int {
+        let shareQueue = try library.sharesQueue()
         var sent = 0
         while true {
             let pending = try library.pendingChanges(limit: Self.batch)
@@ -263,6 +265,7 @@ public struct GroupSync: Sendable {
         let existing = Self.copies(own)[sequence] ?? []
         if existing.isEmpty || !Self.isWhole(existing) {
             for part in existing { try await folder.delete(part.name) }
+            let shareQueue = try library.sharesQueue()
             let everything = try library.everythingForGroup().filter { $0.type != .sharedQueue || shareQueue }
             let parts = try split(everything, encode: SyncCodec.encode)
             for (index, part) in parts.enumerated() {

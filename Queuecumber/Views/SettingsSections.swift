@@ -119,7 +119,7 @@ struct SettingsSections: View {
                 Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
             }
             if model.syncSettings.enabled {
-                Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
+                Toggle("Share Up Next between devices", isOn: $model.sharesQueue)
                 if let note = accountNote {
                     Text(note).foregroundStyle(.secondary)
                 }
@@ -131,7 +131,7 @@ struct SettingsSections: View {
         } header: {
             Text("iCloud")
         } footer: {
-            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
+            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.")
         }
         .task(id: model.syncSettings.enabled) {
             accountStatus = await model.cloudSync?.accountStatus()

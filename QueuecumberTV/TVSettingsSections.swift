@@ -23,7 +23,7 @@ struct TVSettingsSections: View {
                 Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
             }
             if model.syncSettings.enabled {
-                Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
+                Toggle("Share Up Next between devices", isOn: $model.sharesQueue)
                 if let note = accountNote {
                     Text(note).foregroundStyle(.secondary)
                 }

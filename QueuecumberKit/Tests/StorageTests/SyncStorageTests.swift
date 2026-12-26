@@ -228,12 +228,13 @@ struct SyncStorageTests {
         #expect(try library.applyRemote(.playState(newer), changedAt: now.addingTimeInterval(60)))
     }
 
-    /// The version before confirmed topics skipped them but counted them as
-    /// read, so the update looks again.
-    @Test func updatingToConfirmedTopicsReadsWhatWasSkippedAgain() throws {
+    /// The versions before confirmed topics and synced settings skipped them
+    /// but counted them as read, so the update looks again.
+    @Test(arguments: ["v9-share-links", "v10-confirmed-topics"])
+    func updatingReadsWhatWasSkippedAgain(from version: String) throws {
         func values(cloud: Bool) throws -> Set<String> {
             let db = try DatabaseQueue()
-            try Schema.migrator.migrate(db, upTo: "v9-share-links")
+            try Schema.migrator.migrate(db, upTo: version)
             try db.write { db in
                 for key in ["group.read.other-device", "group.device"] + (cloud ? ["engineState"] : []) {
                     try db.execute(sql: "INSERT INTO syncState (key, value) VALUES (?, X'31')", arguments: [key])
@@ -243,7 +244,7 @@ struct SyncStorageTests {
             return try db.read { try Set(String.fetchAll($0, sql: "SELECT key FROM syncState")) }
         }
         #expect(try values(cloud: false) == ["group.device"])
-        #expect(try values(cloud: true) == ["group.device", "engineState", Library.missedTopicsKey])
+        #expect(try values(cloud: true) == ["group.device", "engineState", Library.missedRecordsKey])
     }
 
     @Test func bookkeepingIsStoredAndReset() throws {
