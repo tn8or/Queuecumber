@@ -510,6 +510,17 @@ class SyncSecretTest {
         }
     }
 
+    @Test fun aCodeLooksTheSameWhileTypedOnEveryPlatform() {
+        for (case in Shared.json("sync/typing.json").obj.getValue("cases").arr.map { it.obj }) {
+            val typed = case.str("typed")!!
+            val shown = SyncSecret.grouped(typed.replace("|", ""))
+            // The cursor stays after the character it was after.
+            val cursor = SyncSecret.grouped(typed.substringBefore("|")).length
+            assertEquals(case.str("shown"), shown.replaceRange(cursor, cursor, "|"))
+            assertEquals(shown, SyncSecret.grouped(shown))
+        }
+    }
+
     @Test fun aCodeTypedOrScannedGivesBackTheSecret() {
         val secret = SyncSecret.random()
         assertEquals(secret, SyncSecret.parse(secret.code))

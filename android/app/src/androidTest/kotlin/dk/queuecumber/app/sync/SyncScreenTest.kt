@@ -184,12 +184,12 @@ class SyncScreenTest {
         openProfile()
         tap("syncJoin")
         compose.waitUntilAtLeastOneExists(hasTestTag("syncCode"), 10_000)
-        compose.onNodeWithTag("syncCode").performTextInput("ABCDE")
+        compose.onNodeWithTag("syncCode").performTextInput("abcdefg")
         compose.onNodeWithTag("syncCodeOk").performClick()
         compose.waitUntilAtLeastOneExists(hasText(context.getString(R.string.sync_code_bad)), 5_000)
 
-        // What was typed is still there to correct.
-        compose.onNodeWithTag("syncCode").assertTextContains("ABCDE")
+        // What was typed is still there to correct, with the dash put in.
+        compose.onNodeWithTag("syncCode").assertTextContains("ABCDE-FG")
 
         // A whole code, but nobody syncs with it.
         compose.onNodeWithTag("syncCode").performTextReplacement(SyncSecret.random().code)

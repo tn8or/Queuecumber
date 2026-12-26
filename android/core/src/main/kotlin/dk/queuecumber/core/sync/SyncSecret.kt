@@ -33,7 +33,7 @@ class SyncSecret(bytes: ByteArray) {
      * The secret as a code to type. Crockford's base32, so it has no I, L, O
      * or U to mix up, in groups of five; two check bytes at the end catch a typo.
      */
-    val code: String get() = CheckedCode.encode(secret).chunked(5).joinToString("-")
+    val code: String get() = grouped(CheckedCode.encode(secret))
 
     /** For a QR code. Plain text, not a link, so an ordinary camera app doesn't send it to a website. */
     val qrText: String get() = QR_PREFIX + code.replace("-", "")
@@ -46,6 +46,20 @@ class SyncSecret(bytes: ByteArray) {
     companion object {
         const val BYTES = 32
         private const val QR_PREFIX = "QCSYNC1:"
+
+        /**
+         * A code as far as it's typed, in groups like [code]. A dash only comes
+         * once the next group has begun, so delete always takes a character away.
+         */
+        fun grouped(typed: String): String =
+            // One capital for each letter, so nothing moves in the field it's typed in.
+            ungrouped(typed).map(Char::uppercaseChar).chunked(5) { it.joinToString("") }.joinToString("-")
+
+        /** What was typed without what [grouped] puts in, or a pasted code's prefix. */
+        fun ungrouped(typed: String): String {
+            val text = typed.filterNot { it.isWhitespace() || it == '-' }
+            return if (text.startsWith(QR_PREFIX, ignoreCase = true)) text.drop(QR_PREFIX.length) else text
+        }
 
         fun random() = SyncSecret(ByteArray(BYTES).also(SecureRandom()::nextBytes))
 

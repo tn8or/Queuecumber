@@ -36,8 +36,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import dk.queuecumber.app.R
 import dk.queuecumber.app.sync.QrCode
@@ -192,7 +196,7 @@ private const val QUIET_MODULES = 4
 /** Asks for the code shown on another device: scanned with the camera, or typed. */
 @Composable
 private fun JoinDialog(step: SyncStep.Join, onCode: (String) -> Unit, onCancel: () -> Unit) {
-    var code by rememberSaveable { mutableStateOf(step.code) }
+    var code by rememberSaveable { mutableStateOf(SyncSecret.ungrouped(step.code)) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var noCamera by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
@@ -208,7 +212,8 @@ private fun JoinDialog(step: SyncStep.Join, onCode: (String) -> Unit, onCancel: 
                 }
                 OutlinedTextField(
                     value = code,
-                    onValueChange = { code = it },
+                    onValueChange = { code = SyncSecret.ungrouped(it) },
+                    visualTransformation = CodeInGroups,
                     label = { Text(stringResource(R.string.sync_code_field)) },
                     isError = step.error != null,
                     supportingText = when (step.error) {
@@ -241,6 +246,17 @@ private fun JoinDialog(step: SyncStep.Join, onCode: (String) -> Unit, onCancel: 
             },
             onClose = { scanning = false },
         )
+    }
+}
+
+/** Shows a code with its dashes while it's typed. They're only shown, not in the text, so the keyboard isn't disturbed. */
+internal object CodeInGroups : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val shown = SyncSecret.grouped(text.text)
+        return TransformedText(AnnotatedString(shown), object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = SyncSecret.grouped(text.text.take(offset)).length
+            override fun transformedToOriginal(offset: Int) = SyncSecret.ungrouped(shown.take(offset)).length
+        })
     }
 }
 
