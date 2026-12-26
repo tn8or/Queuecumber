@@ -66,8 +66,11 @@ class Settings(context: Context) {
         get() = prefs.getBoolean(SYNC_ENABLED, false)
         set(value) = prefs.edit { putBoolean(SYNC_ENABLED, value) }
 
-    /** Share Up Next with the other devices that have this on. Off by default, as on iOS. */
-    var syncShareQueue: Boolean
+    /**
+     * Whether this device shared Up Next before that became one setting for
+     * all the devices, kept in the library ([dk.queuecumber.core.storage.sharesQueue]).
+     */
+    var oldSyncShareQueue: Boolean
         get() = prefs.getBoolean(SYNC_SHARE_QUEUE, false)
         set(value) = prefs.edit { putBoolean(SYNC_SHARE_QUEUE, value) }
 

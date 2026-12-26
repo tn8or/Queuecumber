@@ -62,7 +62,7 @@ internal fun SyncSection(model: AppModel) {
     SyncStatus(state)
     when {
         state.enabled -> {
-            SwitchRow(stringResource(R.string.sync_share_queue), state.shareQueue, "setting:syncShareQueue", model::shareQueueInSync)
+            SwitchRow(stringResource(R.string.sync_share_queue), model.snapshot.sharesQueue, "setting:syncShareQueue", model::shareQueueInSync)
             ActionRow(stringResource(R.string.sync_connect), "syncConnect") { dialog = SyncDialog.Connect }
             ActionRow(stringResource(R.string.sync_leave), "syncLeave") { dialog = SyncDialog.Leave }
             ActionRow(stringResource(R.string.sync_remove), "syncRemove", MaterialTheme.colorScheme.error) { dialog = SyncDialog.Remove }

@@ -125,6 +125,9 @@ enum class SyncRecordType(override val raw: String) : DbEnum {
 
     /** A topic of several episodes you've played: only its name. */
     ConfirmedTopic("confirmedTopic"),
+
+    /** A choice that holds for all the devices, such as sharing Up Next. */
+    Setting("setting"),
     ;
 
     companion object {

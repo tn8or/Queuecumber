@@ -69,6 +69,8 @@ import dk.queuecumber.core.storage.playStates
 import dk.queuecumber.core.storage.queue
 import dk.queuecumber.core.storage.removeFromQueue
 import dk.queuecumber.core.storage.requestDownload
+import dk.queuecumber.core.storage.setSharesQueue
+import dk.queuecumber.core.storage.sharesQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -101,6 +103,8 @@ data class LibrarySnapshot(
     val heardTopics: List<HeardTopic> = emptyList(),
     /** How many episodes have their topics found (Profile). */
     val taggedEpisodes: Int = 0,
+    /** Whether the user's devices share one Up Next: a setting that syncs, so another device can change it. */
+    val sharesQueue: Boolean = false,
     /** Shown before the first read finishes, so empty lists don't flash "nothing here". */
     val loaded: Boolean = false,
 ) {
@@ -121,7 +125,6 @@ data class PlayerState(
 /** Sync with the other devices as Profile shows it. */
 data class SyncState(
     val enabled: Boolean = false,
-    val shareQueue: Boolean = false,
     val lastSync: Instant? = null,
     val problem: SyncProblem? = null,
 )
@@ -284,6 +287,7 @@ class AppModel(private val app: QueuecumberApplication) {
             playStates = library.playStates(keys),
             heardTopics = library.heardTopics(),
             taggedEpisodes = library.allEpisodeTopics().size,
+            sharesQueue = library.sharesQueue(),
             loaded = true,
         )
     }
@@ -573,7 +577,7 @@ class AppModel(private val app: QueuecumberApplication) {
 
     private fun readSync() {
         val settings = app.settings
-        sync = SyncState(settings.syncEnabled, settings.syncShareQueue, settings.syncLast, settings.syncProblem)
+        sync = SyncState(settings.syncEnabled, settings.syncLast, settings.syncProblem)
     }
 
     /** Syncs shortly, once for a burst of changes. */
@@ -637,8 +641,7 @@ class AppModel(private val app: QueuecumberApplication) {
 
     fun shareQueueInSync(on: Boolean) {
         scope.launch {
-            withContext(Dispatchers.IO) { app.syncer.shareQueue(on) }
-            readSync()
+            withContext(Dispatchers.IO) { library.setSharesQueue(on) }
             reload()
             Background.syncGroup(app)
         }

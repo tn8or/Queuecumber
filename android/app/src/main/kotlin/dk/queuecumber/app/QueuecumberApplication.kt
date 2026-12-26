@@ -25,6 +25,7 @@ import dk.queuecumber.core.downloads.DownloadRules
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.downloadedFile
 import dk.queuecumber.core.storage.forgetSyncIdentity
+import dk.queuecumber.core.storage.keepSharingQueue
 import dk.queuecumber.core.sync.ServerFolder
 import dk.queuecumber.core.sync.SyncServerPairings
 import dk.queuecumber.core.topics.TopicExtractor
@@ -35,6 +36,7 @@ class QueuecumberApplication : Application() {
     /** The library, for every part of the app; opened once, on first use, from any thread. */
     val library: Library by lazy {
         Library.open(getDatabasePath(DATABASE).apply { parentFile?.mkdirs() }.path).also(::forgetRestoredSyncIdentity)
+            .also(::keepOldQueueSharing)
     }
 
     /** Playback: built on first use, on the main thread. */
@@ -113,6 +115,15 @@ class QueuecumberApplication : Application() {
         runCatching {
             library.forgetSyncIdentity()
             marker.createNewFile()
+        }
+    }
+
+    /** Sharing Up Next was each device's own setting before it synced. */
+    private fun keepOldQueueSharing(library: Library) {
+        if (!settings.oldSyncShareQueue) return
+        runCatching {
+            library.keepSharingQueue()
+            settings.oldSyncShareQueue = false
         }
     }
 
