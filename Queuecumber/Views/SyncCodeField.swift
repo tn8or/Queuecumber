@@ -9,27 +9,11 @@ import UIKit
 /// Where a sync code is typed. The dashes come by themselves. A `TextField`
 /// can only put them in after the fact, and then a key pressed meanwhile
 /// lands in the wrong place; here each key is handled before it shows.
-struct SyncCodeField: View {
+struct SyncCodeField: UIViewRepresentable {
     @Binding var code: String
 
-    var body: some View {
-        CodeTextView(code: $code)
-            .overlay(alignment: .topLeading) {
-                if code.isEmpty {
-                    Text("Code")
-                        .foregroundStyle(.tertiary)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-    }
-}
-
-private struct CodeTextView: UIViewRepresentable {
-    @Binding var code: String
-
-    func makeUIView(context: Context) -> UITextView {
-        let view = UITextView()
+    func makeUIView(context: Context) -> CodeTextView {
+        let view = CodeTextView()
         view.delegate = context.coordinator
         let size = UIFont.preferredFont(forTextStyle: .body, compatibleWith: UITraitCollection(preferredContentSizeCategory: .large)).pointSize
         view.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .monospacedSystemFont(ofSize: size, weight: .regular))
@@ -44,18 +28,23 @@ private struct CodeTextView: UIViewRepresentable {
         view.spellCheckingType = .no
         view.smartDashesType = .no
         view.smartInsertDeleteType = .no
-        view.accessibilityLabel = String(localized: "Code")
-        // Set here, not on the SwiftUI view: there the placeholder gets it too.
+        // In a form's row the text view's own tap doesn't start editing.
+        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.startEditing))
+        tap.cancelsTouchesInView = false
+        tap.delegate = context.coordinator
+        view.addGestureRecognizer(tap)
+        view.placeholder = String(localized: "Code")
+        view.accessibilityLabel = view.placeholder
         view.accessibilityIdentifier = "groupSync.codeField"
         return view
     }
 
-    func updateUIView(_ view: UITextView, context: Context) {
+    func updateUIView(_ view: CodeTextView, context: Context) {
         context.coordinator.code = $code
         if view.text != code { view.text = code }
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: CodeTextView, context: Context) -> CGSize? {
         guard let width = proposal.width, width.isFinite else { return nil }
         return CGSize(width: width, height: uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height)
     }
@@ -63,10 +52,17 @@ private struct CodeTextView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(code: $code) }
 
     @MainActor
-    final class Coordinator: NSObject, UITextViewDelegate {
+    final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
         var code: Binding<String>
 
         init(code: Binding<String>) { self.code = code }
+
+        @objc func startEditing(_ tap: UITapGestureRecognizer) {
+            guard let view = tap.view, !view.isFirstResponder else { return }
+            view.becomeFirstResponder()
+        }
+
+        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
             let old = (view.text ?? "") as NSString
@@ -79,4 +75,38 @@ private struct CodeTextView: UIViewRepresentable {
             return false
         }
     }
+}
+
+/// A text view with a placeholder.
+final class CodeTextView: UITextView {
+    private let hint = UILabel()
+
+    var placeholder: String? {
+        get { hint.text }
+        set { hint.text = newValue }
+    }
+
+    override var font: UIFont? {
+        didSet { hint.font = font }
+    }
+
+    override var text: String! {
+        didSet { hint.isHidden = !text.isEmpty }
+    }
+
+    init() {
+        super.init(frame: .zero, textContainer: nil)
+        hint.textColor = .placeholderText
+        hint.adjustsFontForContentSizeCategory = true
+        hint.isAccessibilityElement = false
+        hint.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(hint)
+        NSLayoutConstraint.activate([
+            hint.topAnchor.constraint(equalTo: topAnchor),
+            hint.leadingAnchor.constraint(equalTo: leadingAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 }
