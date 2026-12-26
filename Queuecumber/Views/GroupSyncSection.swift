@@ -158,7 +158,6 @@ private struct JoinDeviceView: View {
                 }
                 Section {
                     SyncCodeField(code: $code)
-                        .accessibilityIdentifier("groupSync.codeField")
                 } footer: {
                     if let message {
                         message.foregroundStyle(.red).accessibilityIdentifier("groupSync.codeProblem")

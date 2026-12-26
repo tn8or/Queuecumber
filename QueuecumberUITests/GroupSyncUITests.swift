@@ -60,7 +60,7 @@ final class GroupSyncUITests: XCTestCase {
         let join = app.buttons["groupSync.join"]
         expect(join, "Sync didn't turn off")
         app.scrolledTo(join).tap()
-        let field = app.descendants(matching: .any)["groupSync.codeField"].firstMatch
+        let field = app.textViews["groupSync.codeField"]
         expect(field, "No field for the code")
         field.tap()
         field.typeText(String(code.dropLast()))
@@ -76,7 +76,7 @@ final class GroupSyncUITests: XCTestCase {
     func testDashesComeByThemselvesWhileTypingACode() {
         app.tab("Profile").tap()
         app.scrolledTo(app.buttons["groupSync.join"]).tap()
-        let field = app.descendants(matching: .any)["groupSync.codeField"].firstMatch
+        let field = app.textViews["groupSync.codeField"]
         expect(field, "No field for the code")
         field.tap()
         field.typeText("abcdefghjkm")

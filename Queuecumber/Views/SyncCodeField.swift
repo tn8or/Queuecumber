@@ -45,6 +45,8 @@ private struct CodeTextView: UIViewRepresentable {
         view.smartDashesType = .no
         view.smartInsertDeleteType = .no
         view.accessibilityLabel = String(localized: "Code")
+        // Set here, not on the SwiftUI view: there the placeholder gets it too.
+        view.accessibilityIdentifier = "groupSync.codeField"
         return view
     }
 
