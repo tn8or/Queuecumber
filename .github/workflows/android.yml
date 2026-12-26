@@ -148,8 +148,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: android
           # On a failure, the app's crashes and the system's last words go in the log too.
+          # A hung run stops after 30 minutes, before the job's limit, so that the
+          # log still says which test was running (TestRunner).
           # What was on screen when a test failed (FailureReport) goes in the log too.
-          script: ./gradlew connectedDebugAndroidTest || { adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
+          script: timeout 30m ./gradlew connectedDebugAndroidTest || { adb logcat -d -s TestRunner:I | tail -40; adb logcat -d -b crash | tail -200; adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in|Fatal signal' | tail -300; adb logcat -d -v raw -s UITREE:I; exit 1; }
 
       - name: Test results in the log
         if: failure()
