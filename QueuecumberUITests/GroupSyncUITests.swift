@@ -73,6 +73,26 @@ final class GroupSyncUITests: XCTestCase {
         expect(connect, "The code didn't bring the device back")
     }
 
+    func testDashesComeByThemselvesWhileTypingACode() {
+        app.tab("Profile").tap()
+        app.scrolledTo(app.buttons["groupSync.join"]).tap()
+        let field = app.descendants(matching: .any)["groupSync.codeField"].firstMatch
+        expect(field, "No field for the code")
+        field.tap()
+        field.typeText("abcdefghjkm")
+        XCTAssertEqual(field.value as? String, "ABCDE-FGHJK-M")
+        screenshot("33 Code with dashes")
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4))
+        XCTAssertEqual(field.value as? String, "ABCDE-FG")
+
+        // Correcting a typo further back: the cursor stays where it was.
+        for _ in 0..<3 { field.typeKey(.leftArrow, modifierFlags: []) }
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(field.value as? String, "ABCDF-G")
+        field.typeText("x")
+        XCTAssertEqual(field.value as? String, "ABCDX-FG")
+    }
+
     /// Opening the app gets what the other devices did meanwhile.
     func testSyncsWhenTheAppOpens() {
         app.terminate()

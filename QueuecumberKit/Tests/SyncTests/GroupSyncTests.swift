@@ -353,6 +353,25 @@ struct SharedSyncTests {
         }
     }
 
+    @Test func aCodeLooksTheSameWhileTypedOnEveryPlatform() throws {
+        struct Typing: Decodable {
+            struct Case: Decodable { var typed, shown: String }
+            var cases: [Case]
+        }
+        let cases = try JSONDecoder().decode(Typing.self, from: Data(contentsOf: Self.directory.appendingPathComponent("typing.json"))).cases
+        #expect(!cases.isEmpty)
+        for one in cases {
+            let typed = one.typed.replacingOccurrences(of: "|", with: "")
+            let cursor = try #require(one.typed.firstIndex(of: "|"))
+            var shown = SyncSecret.grouped(typed)
+            // The cursor stays after the character it was after.
+            let offset = SyncSecret.grouped(String(one.typed[..<cursor])).count
+            shown.insert("|", at: shown.index(shown.startIndex, offsetBy: offset))
+            #expect(shown == one.shown)
+            #expect(SyncSecret.grouped(SyncSecret.grouped(typed)) == SyncSecret.grouped(typed))
+        }
+    }
+
     @Test func aChangeFileReadsTheSameOnEveryPlatform() throws {
         func date(_ text: String) throws -> Date { try #require(SyncCodec.date(text)) }
         let expected: [VersionedRecord] = [

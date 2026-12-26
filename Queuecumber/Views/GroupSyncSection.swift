@@ -135,6 +135,7 @@ private struct JoinDeviceView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var code = ""
+    @State private var selection: TextSelection?
     @State private var problem: JoinProblem?
     @State private var scanning = false
     @State private var noCamera = false
@@ -157,10 +158,11 @@ private struct JoinDeviceView: View {
                     }
                 }
                 Section {
-                    TextField("Code", text: $code, axis: .vertical)
+                    TextField("Code", text: $code, selection: $selection, axis: .vertical)
                         .font(.body.monospaced())
                         .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
+                        .onChange(of: code) { groupCode() }
                         .accessibilityIdentifier("groupSync.codeField")
                 } footer: {
                     if let message {
@@ -191,6 +193,19 @@ private struct JoinDeviceView: View {
                 join(scanned)
             }
         }
+    }
+
+    /// Puts the dashes in as the code is typed, with the cursor still after
+    /// the same character.
+    private func groupCode() {
+        let grouped = SyncSecret.grouped(code)
+        guard grouped != code else { return }
+        var cursor = grouped.count
+        if case let .selection(range) = selection?.indices, range.upperBound <= code.endIndex {
+            cursor = SyncSecret.grouped(String(code[..<range.upperBound])).count
+        }
+        code = grouped
+        selection = TextSelection(insertionPoint: grouped.index(grouped.startIndex, offsetBy: cursor))
     }
 
     private var message: Text? {
