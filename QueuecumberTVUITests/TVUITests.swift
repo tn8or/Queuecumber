@@ -114,6 +114,8 @@ final class TVUITests: XCTestCase {
         )
         let connect = app.descendants(matching: .any)["tvSync.connect"].firstMatch
         let cell = app.cells.containing(.any, identifier: "tvSync.connect").firstMatch
+        // The tab has focus before its screen is up. Down before then goes into Up Next, and stays there.
+        check(connect.waitForExistence(timeout: 10), "Profile didn't show Connect to Your Phone")
         for _ in 0..<15 where !((connect.exists && connect.hasFocus) || (cell.exists && cell.hasFocus)) { remote.press(.down) }
         check((connect.exists && connect.hasFocus) || (cell.exists && cell.hasFocus), "Couldn't reach Connect to Your Phone")
         screenshot("sync-between-devices")
