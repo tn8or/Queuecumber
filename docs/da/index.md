@@ -116,7 +116,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
   <section class="devices">
     <span class="kicker">iPad og Apple TV</span>
     <h2>Fortsæt, hvor du slap</h2>
-    <p>Queuecumber kører også på iPad og Apple TV. Med synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Hver enhed kan dele én kø eller have sin egen.</p>
+    <p>Queuecumber kører også på iPad og Apple TV. Med synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Lad dem alle dele én kø, eller lad hver have sin egen.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Næste på iPad" width="525" height="700" loading="lazy"></div>
@@ -148,7 +148,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
         <li>iPhone, iPad og Apple TV</li>
         <li>Lyd- og videopodcasts med afspilningshastighed for hver serie og en sleep-timer</li>
         <li>Importér dine serier fra Apple Podcasts på én gang</li>
-        <li>Valgfri synkronisering mellem dine enheder, via iCloud eller med en kode, med fælles eller separat kø for hver enhed</li>
+        <li>Valgfri synkronisering mellem dine enheder, via iCloud eller med en kode, med én fælles kø eller en kø til hver enhed</li>
         <li>Downloads, der rydder op efter sig selv, og en kontakt til kun at downloade på Wi-Fi</li>
       </ul>
     </div>

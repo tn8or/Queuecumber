@@ -256,4 +256,4 @@ iPhone and iPad ask for an App Store rating with Apple's own prompt (StoreKit's 
 ## Decided in review
 
 1. **Cleartext:** `http://` feeds are tried over https, otherwise reported as broken. No ATS exception.
-2. **Queue order across devices:** a per-device switch between a shared queue and a separate one (see Sync).
+2. **Queue order across devices:** one choice for all devices, a shared queue or one each (see Sync).

@@ -89,9 +89,9 @@ The two libraries are combined; where they differ, the newest change wins. Anyon
 
 **Apple TV** has no camera, so there it's the other way round: open **Profile** on the TV, choose **Connect to Your Phone**, and on a phone that already syncs tap **Connect Another Device**, then **Scan Code on Apple TV**.
 
-Each device chooses its queue mode:
+**Share Up Next between devices** is one choice for all your devices:
 
-- **Separate queue** (default): the device ranks its own queue. It still learns from everything you hear on your other devices.
-- **Shared queue:** the device joins one queue shared with your other devices that have it on, including your manual changes and pins.
+- **Off** (default): each device ranks its own queue. It still learns from everything you hear on your other devices.
+- **On:** all your devices play from one queue, the one on the device where you turn it on. It includes your manual changes and pins.
 
-Downloads and settings stay on each device.
+Downloads and all other settings stay on each device.

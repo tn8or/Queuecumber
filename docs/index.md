@@ -114,7 +114,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
   <section class="devices">
     <span class="kicker">iPad and Apple TV</span>
     <h2>Pick up where you left off</h2>
-    <p>Queuecumber runs on iPad and Apple TV too. With sync on, pause on your phone and carry on on the TV, from the same spot. Each device can share one queue or keep its own.</p>
+    <p>Queuecumber runs on iPad and Apple TV too. With sync on, pause on your phone and carry on on the TV, from the same spot. Share one queue between them all, or let each keep its own.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Up Next on iPad" width="525" height="700" loading="lazy"></div>
@@ -146,7 +146,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
         <li>iPhone, iPad and Apple TV</li>
         <li>Audio and video podcasts, with playback speed per series and a sleep timer</li>
         <li>Import your series from Apple Podcasts in one go</li>
-        <li>Optional sync between your devices, through iCloud or with a code, with a shared or separate queue per device</li>
+        <li>Optional sync between your devices, through iCloud or with a code, with one shared queue or one for each device</li>
         <li>Downloads that clean up after themselves, and a Wi-Fi-only switch</li>
       </ul>
     </div>

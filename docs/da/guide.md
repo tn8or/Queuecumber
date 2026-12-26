@@ -90,9 +90,9 @@ De to biblioteker lægges sammen, og ved uenighed vinder den nyeste ændring. Al
 
 **Apple TV** har intet kamera, så dér er det omvendt: Åbn **Profil** på tv'et, vælg **Forbind til din telefon**, og tryk så på **Forbind en enhed mere** og **Scan koden på Apple TV** på en telefon, der allerede synkroniserer.
 
-Hver enhed vælger sin køtilstand:
+**Del Næste mellem enheder** er ét valg for alle dine enheder:
 
-- **Separat kø** (standard): enheden sorterer sin egen kø. Den lærer stadig af alt, hvad du hører på dine andre enheder.
-- **Fælles kø:** enheden bruger én kø sammen med dine andre enheder, der har den slået til, inklusive dine egne ændringer og fastgjorte episoder.
+- **Slået fra** (standard): hver enhed sorterer sin egen kø. Den lærer stadig af alt, hvad du hører på dine andre enheder.
+- **Slået til:** alle dine enheder afspiller fra den samme kø, nemlig den på enheden, hvor du slår det til. Dine egne ændringer og fastgjorte episoder følger med.
 
-Downloads og indstillinger bliver på hver enhed.
+Downloads og alle andre indstillinger bliver på hver enhed.
