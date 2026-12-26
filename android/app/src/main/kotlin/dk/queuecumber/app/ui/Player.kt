@@ -4,6 +4,8 @@
 
 package dk.queuecumber.app.ui
 
+import android.app.Activity
+import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +38,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -56,6 +62,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.ui.compose.PlayerSurface
 import dk.queuecumber.app.R
 import dk.queuecumber.core.playback.SleepTimer
@@ -145,6 +154,15 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
     val episode = state.current
     LaunchedEffect(episode == null) { if (episode == null) onClose() }
     if (episode == null) return
+    // A video turned sideways on a phone fills the screen, as on iPhone. A
+    // tablet keeps the whole player, video included, as an iPad does.
+    val configuration = LocalConfiguration.current
+    if (episode.isVideo && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+        configuration.smallestScreenWidthDp < LARGE_SCREEN_DP
+    ) {
+        FullScreenVideo(model)
+        return
+    }
     val (position, duration) = rememberProgress(model)
     var dragging by remember { mutableStateOf<Float?>(null) }
     Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
@@ -166,7 +184,7 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             Spacer(Modifier.height(24.dp))
             Text(
                 episode.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
-                maxLines = 3, overflow = TextOverflow.Ellipsis,
+                maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
             )
             Text(
                 model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyLarge,
@@ -186,9 +204,12 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
                 modifier = Modifier.testTag("scrubber"),
             )
             Row(Modifier.fillMaxWidth()) {
-                Text(Format.clock(shown), style = MaterialTheme.typography.labelMedium)
+                Text(Format.clock(shown), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("elapsed"))
                 Spacer(Modifier.weight(1f))
-                Text(total?.let { "-" + Format.clock(it - shown) } ?: "", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    total?.let { "-" + Format.clock(it - shown) } ?: "", style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("remaining"),
+                )
             }
             Spacer(Modifier.height(16.dp))
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -225,6 +246,32 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             }
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/** Screens at least this wide both ways are tablets (and unfolded foldables): they keep the whole player in landscape. */
+private const val LARGE_SCREEN_DP = 600
+
+/** The video alone, on black, with the status and navigation bars hidden until it's turned upright again. */
+@OptIn(UnstableApi::class) // PlayerSurface
+@Composable
+private fun FullScreenVideo(model: AppModel) {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.context as? Activity)?.window
+        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
+        bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        bars?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { bars?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    Box(
+        Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo"),
+        contentAlignment = Alignment.Center,
+    ) {
+        PlayerSurface(
+            player = model.videoPlayer,
+            modifier = Modifier.fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
+        )
     }
 }
 

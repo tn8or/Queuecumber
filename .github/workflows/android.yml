@@ -73,14 +73,23 @@ jobs:
           [ -f "$f" ] && cat "$f" || find app/build/reports -name 'lint-results*.txt' -exec cat {} +
 
   # The instrumented tests on an Android emulator (KVM-accelerated on the
-  # Linux runner): the oldest and the newest Android the app supports.
+  # Linux runner): the oldest and the newest Android the app supports on a
+  # phone, and the newest on a tablet and an unfolded foldable, as iOS runs
+  # on iPad and iPhone Duo.
   emulator:
+    name: emulator (${{ matrix.api-level }}${{ matrix.profile != 'pixel_6' && format(', {0}', matrix.profile) || '' }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         api-level: [29, 36]
+        profile: [pixel_6]
+        include:
+          - api-level: 36
+            profile: pixel_tablet
+          - api-level: 36
+            profile: pixel_fold
     steps:
       - uses: actions/checkout@v7
 
@@ -131,7 +140,7 @@ jobs:
           api-level: ${{ matrix.api-level }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: ${{ matrix.profile }}
           # Without these the AVD gets the emulator's defaults, and Android 10's
           # system_server ran out of its 16 MB heap mid-run ("System has crashed").
           ram-size: 4096M

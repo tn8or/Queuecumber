@@ -74,6 +74,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
+    // The instrumented tests read the shared test data (the Danish labels,
+    // the screenshot library) and the iOS UI tests' clips and artwork.
+    sourceSets["androidTest"].assets.srcDirs(
+        "../../shared-tests/ui",
+        "../../Queuecumber/Resources/UITest",
+        "../../Queuecumber/Resources/Screenshots",
+    )
+
     buildFeatures {
         compose = true
         buildConfig = true

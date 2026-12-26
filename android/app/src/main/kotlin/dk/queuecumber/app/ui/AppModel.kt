@@ -29,6 +29,7 @@ import dk.queuecumber.core.feeds.ParsedFeed
 import dk.queuecumber.core.feeds.ShareLinks
 import dk.queuecumber.core.search.PodcastIndexCredentials
 import dk.queuecumber.core.search.PodcastSearch
+import dk.queuecumber.core.search.PodcastSearching
 import dk.queuecumber.core.search.SearchProvider
 import dk.queuecumber.core.search.SearchResult
 import dk.queuecumber.core.net.UrlConnectionTransport
@@ -304,13 +305,12 @@ class AppModel(private val app: QueuecumberApplication) {
 
     // Search and import
 
-    private val searcher by lazy {
-        PodcastSearch(
-            app.appVersion,
-            PodcastIndexCredentials.of(BuildConfig.PODCASTINDEX_API_KEY, BuildConfig.PODCASTINDEX_API_SECRET),
-            UrlConnectionTransport(),
-        )
-    }
+    /** Podcast Index or Apple. Tests put a stand-in here, as iOS's UI tests do. */
+    var searcher: PodcastSearching = PodcastSearch(
+        app.appVersion,
+        PodcastIndexCredentials.of(BuildConfig.PODCASTINDEX_API_KEY, BuildConfig.PODCASTINDEX_API_SECRET),
+        UrlConnectionTransport(),
+    )
 
     var searchProvider by mutableStateOf(app.settings.searchProvider)
         private set
