@@ -45,6 +45,21 @@ data class SyncedTopic(
     val name: String,
 )
 
+/** A setting that's the same on all the devices. */
+data class SyncedSetting(val id: String, val isOn: Boolean) {
+    internal fun save(db: Db) = db.execute("INSERT OR REPLACE INTO syncedSetting (id, isOn) VALUES (?, ?)", id, isOn)
+
+    companion object {
+        /** Whether the devices share one Up Next. Off until it's turned on. */
+        const val SHARE_QUEUE = "shareQueue"
+
+        internal fun fetchAll(db: Db): List<SyncedSetting> =
+            db.query("SELECT * FROM syncedSetting ORDER BY id") { SyncedSetting(it.text("id"), it.bool("isOn")) }
+
+        internal fun fetch(db: Db, id: String): SyncedSetting? = fetchAll(db).firstOrNull { it.id == id }
+    }
+}
+
 /** The contents of one synced record. */
 sealed interface SyncPayload {
     val recordType: SyncRecordType
@@ -73,6 +88,11 @@ sealed interface SyncPayload {
     data class Topic(val topic: SyncedTopic) : SyncPayload {
         override val recordType get() = SyncRecordType.ConfirmedTopic
         override val recordId get() = topic.id
+    }
+
+    data class Setting(val setting: SyncedSetting) : SyncPayload {
+        override val recordType get() = SyncRecordType.Setting
+        override val recordId get() = setting.id
     }
 }
 
@@ -121,16 +141,14 @@ fun Library.queueEverythingForSync() = database.write { db ->
     if (db.count("SELECT COUNT(*) FROM queueEntry") > 0) {
         note(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, origin)
     }
-}
-
-/** Queues the queue for sending as the shared one, dated long ago so a shared queue already there wins over it. */
-fun Library.queueSharedQueueForSync() = database.write { db ->
-    note(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, Instant.EPOCH)
+    // Off is what a device without the setting has, so only on is offered.
+    db.execute("DELETE FROM syncedSetting WHERE isOn = 0")
+    for (setting in SyncedSetting.fetchAll(db)) note(db, SyncRecordType.Setting, setting.id, origin)
 }
 
 /**
  * Every synced record as it is now, for a full copy: shows, play states,
- * the history, confirmed topics and the queue (when there is one).
+ * the history, confirmed topics, settings and the queue (when there is one).
  */
 fun Library.allSyncPayloads(): List<SyncPayload> = database.read { db ->
     val shows = db.query("SELECT * FROM podcast", read = Podcast::read).map { SyncPayload.Show(SyncedShow(it)) }
@@ -138,7 +156,52 @@ fun Library.allSyncPayloads(): List<SyncPayload> = database.read { db ->
     val events = db.query("SELECT * FROM listeningEvent ORDER BY at", read = ListeningEvent::read).map(SyncPayload::Event)
     val queue = QueueEntry.fetchAll(db).map { SyncedQueueEntry(it.episodeKey, it.origin, it.pinned) }
     val topics = ConfirmedTopic.fetchAll(db).map { SyncPayload.Topic(SyncedTopic(it.id, it.name)) }
-    shows + states + events + topics + listOfNotNull(queue.takeIf { it.isNotEmpty() }?.let(SyncPayload::Queue))
+    val settings = SyncedSetting.fetchAll(db).map(SyncPayload::Setting)
+    shows + states + events + topics + settings + listOfNotNull(queue.takeIf { it.isNotEmpty() }?.let(SyncPayload::Queue))
+}
+
+// Sharing Up Next
+
+/** Whether the user's devices share one Up Next: the same on all of them. */
+fun Library.sharesQueue(): Boolean = database.read { db -> SyncedSetting.fetch(db, SyncedSetting.SHARE_QUEUE)?.isOn ?: false }
+
+/**
+ * Turns sharing Up Next on or off for all the devices. Turned on, this
+ * device's queue becomes the one they share.
+ */
+fun Library.setSharesQueue(on: Boolean, now: Instant = Instant.now()) = database.write { db ->
+    // First, so the others have the queue when they hear about the setting.
+    if (on && db.count("SELECT COUNT(*) FROM queueEntry") > 0) {
+        note(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, now)
+    }
+    SyncedSetting(SyncedSetting.SHARE_QUEUE, on).save(db)
+    note(db, SyncRecordType.Setting, SyncedSetting.SHARE_QUEUE, now)
+}
+
+/**
+ * Brings over that sharing was on when each device had its own setting.
+ * Dated long ago, so any choice made since wins.
+ */
+fun Library.keepSharingQueue() = database.write { db ->
+    if (SyncedSetting.fetch(db, SyncedSetting.SHARE_QUEUE) == null) {
+        SyncedSetting(SyncedSetting.SHARE_QUEUE, true).save(db)
+        note(db, SyncRecordType.Setting, SyncedSetting.SHARE_QUEUE, Instant.EPOCH)
+    }
+}
+
+/**
+ * Another device turned sharing on: replaces this one's queue with the
+ * shared one, whatever it had before. Null when that device had nothing in
+ * its queue: then this one is offered.
+ */
+fun Library.joinSharedQueue(payload: SyncPayload?, changedAt: Instant, now: Instant = Instant.now()) = database.write { db ->
+    forget(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID)
+    if (payload != null) {
+        applyRemote(db, payload, changedAt, now)
+        setKnownVersion(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, changedAt)
+    } else {
+        note(db, SyncRecordType.SharedQueue, SyncRecordType.SHARED_QUEUE_ID, Instant.EPOCH)
+    }
 }
 
 // Receiving
@@ -173,6 +236,7 @@ private fun applyRemote(db: Db, payload: SyncPayload, changedAt: Instant, now: I
                     db.execute("UPDATE confirmedTopic SET name = ? WHERE id = ?", payload.topic.name, payload.topic.id)
                 }
             }
+            is SyncPayload.Setting -> payload.setting.save(db)
         }
     }
     if (mergedLocalEdits) {
@@ -203,6 +267,7 @@ private fun applyRemoteDeletion(db: Db, type: SyncRecordType, recordId: String, 
             // If this device's history confirms it too, the next
             // updateConfirmedTopics puts it back.
             SyncRecordType.ConfirmedTopic -> db.execute("DELETE FROM confirmedTopic WHERE id = ?", recordId)
+            SyncRecordType.Setting -> db.execute("DELETE FROM syncedSetting WHERE id = ?", recordId)
         }
     }
     db.execute("DELETE FROM syncRecord WHERE recordType = ? AND recordID = ?", type, recordId)
@@ -291,6 +356,15 @@ fun Library.resetSync() {
     queueEverythingForSync()
 }
 
+/** [resetSync] for joining a group, whose settings this device takes over rather than bring its own. */
+fun Library.resetSyncToJoin() {
+    database.write { db ->
+        db.execute("DELETE FROM syncedSetting")
+        db.execute("DELETE FROM syncChange WHERE recordType = ?", SyncRecordType.Setting)
+    }
+    resetSync()
+}
+
 /**
  * Forgets this device's identity in the sync folder (its id, file numbers
  * and read positions), for a library restored from a backup onto another
@@ -343,6 +417,7 @@ private fun payload(db: Db, type: SyncRecordType, recordId: String): SyncPayload
         db.queryOne("SELECT * FROM listeningEvent WHERE id = ?", recordId, read = ListeningEvent::read)?.let(SyncPayload::Event)
     SyncRecordType.SharedQueue -> SyncPayload.Queue(QueueEntry.fetchAll(db).map { SyncedQueueEntry(it.episodeKey, it.origin, it.pinned) })
     SyncRecordType.ConfirmedTopic -> ConfirmedTopic.fetch(db, recordId)?.let { SyncPayload.Topic(SyncedTopic(it.id, it.name)) }
+    SyncRecordType.Setting -> SyncedSetting.fetch(db, recordId)?.let(SyncPayload::Setting)
 }
 
 private fun apply(db: Db, show: SyncedShow) {

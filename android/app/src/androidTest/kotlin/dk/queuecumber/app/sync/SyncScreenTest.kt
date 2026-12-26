@@ -28,6 +28,8 @@ import dk.queuecumber.app.playback.waitUntil
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.playState
 import dk.queuecumber.core.storage.savePosition
+import dk.queuecumber.core.storage.setSharesQueue
+import dk.queuecumber.core.storage.sharesQueue
 import dk.queuecumber.core.sync.GroupSync
 import dk.queuecumber.core.sync.RemoteFileMissingException
 import dk.queuecumber.core.sync.RemoteFolder
@@ -202,6 +204,28 @@ class SyncScreenTest {
         waitForSyncOn()
         assertEquals(75.0, app.library.playState(episode)!!.position, 0.0)
         assertEquals(secret, secrets.secret)
+    }
+
+    /** What it does to the queues is in the core's tests (shared-tests/sync/share-queue.json). */
+    @Test fun sharingUpNextIsSwitchedOnEveryDevice() {
+        app.library.setSharesQueue(false)
+        openProfile()
+        tap("syncStart")
+        waitForSyncOn()
+        val secret = secrets.secret!!
+        val other = Library.inMemory()
+
+        tap("setting:syncShareQueue")
+        waitUntil(timeoutMillis = 30_000, message = "sharing sent to the other device") {
+            server.sync(other, secret)
+            other.sharesQueue()
+        }
+
+        other.setSharesQueue(false)
+        server.sync(other, secret)
+        app.syncer.sync()
+        onMain { app.model.reload() }
+        waitUntil(message = "sharing off here too") { !app.model.snapshot.sharesQueue }
     }
 
     @Test fun deletingTheDataStopsEveryDevice() {
