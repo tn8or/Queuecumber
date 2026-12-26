@@ -16,5 +16,13 @@
     { "typed": "  000G4-0R40M\n|", "shown": "000G4-0R40M|" },
     { "typed": "QCSYNC1:000G40R40M30E20|", "shown": "000G4-0R40M-30E20|" },
     { "typed": "ABC?EF|", "shown": "ABC?E-F|" }
+  ],
+  "aboutDeletes": "What delete leaves. Right after a dash it takes the character before the dash, as the dash itself would only come back.",
+  "deletes": [
+    { "from": "ABCDE-F|", "to": "ABCDE|" },
+    { "from": "ABCDE-|FG", "to": "ABCD|F-G" },
+    { "from": "ABCDE-FGHJK-|M", "to": "ABCDE-FGHJ|M" },
+    { "from": "ABCDE|-FG", "to": "ABCD|F-G" },
+    { "from": "ABCDE-F|G", "to": "ABCDE|-G" }
   ]
 }

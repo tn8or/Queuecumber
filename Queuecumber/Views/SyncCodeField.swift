@@ -74,13 +74,10 @@ private struct CodeEditor: UIViewRepresentable {
         init(code: Binding<String>) { self.code = code }
 
         func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-            let old = (view.text ?? "") as NSString
-            // The cursor stays after the same character.
-            let before = SyncSecret.grouped(old.substring(to: range.location) + text)
-            let grouped = SyncSecret.grouped(old.replacingCharacters(in: range, with: text))
-            view.text = grouped
-            view.selectedRange = NSRange(location: before.utf16.count, length: 0)
-            code.wrappedValue = grouped
+            let after = SyncSecret.edited(view.text ?? "", replacing: range, with: text)
+            view.text = after.text
+            view.selectedRange = NSRange(location: after.cursor, length: 0)
+            code.wrappedValue = after.text
             return false
         }
     }

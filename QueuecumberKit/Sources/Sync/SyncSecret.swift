@@ -54,6 +54,18 @@ public struct SyncSecret: Equatable, Sendable, CustomStringConvertible {
         return inGroups(text)
     }
 
+    /// What a code in a text field becomes when `typed` replaces `range`, and
+    /// where the cursor goes: after the character it was after. In UTF-16, like UIKit.
+    public static func edited(_ shown: String, replacing range: NSRange, with typed: String) -> (text: String, cursor: Int) {
+        let old = shown as NSString
+        var range = range
+        // Deleting just a dash would put it straight back, so take the character before it.
+        if typed.isEmpty, range.location > 0, old.substring(with: range) == "-" {
+            range = NSRange(location: range.location - 1, length: 2)
+        }
+        return (grouped(old.replacingCharacters(in: range, with: typed)), grouped(old.substring(to: range.location) + typed).utf16.count)
+    }
+
     private static func inGroups(_ code: String) -> String {
         let text = Array(code)
         return stride(from: 0, to: text.count, by: 5).map { String(text[$0..<min($0 + 5, text.count)]) }.joined(separator: "-")

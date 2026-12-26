@@ -104,6 +104,10 @@ final class GroupSyncUITests: XCTestCase {
         XCTAssertEqual(field.value as? String, "ABCDF-G")
         field.typeText("x")
         XCTAssertEqual(field.value as? String, "ABCDX-FG")
+        // Right after the dash, delete takes the character before it.
+        field.typeKey(.rightArrow, modifierFlags: [])
+        field.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertEqual(field.value as? String, "ABCDF-G")
     }
 
     /// Opening the app gets what the other devices did meanwhile.
