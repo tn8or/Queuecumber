@@ -52,11 +52,21 @@ done
 # Is pull request $1 about the Android app alone? Merged into the android
 # branch, the android branch itself, or every file it changes Android's.
 android_only() {
-  local base head files
-  read -r base head < <(gh api "$REPO/pulls/$1" --jq '"\(.base.ref) \(.head.ref)"')
+  local info base head files page_files page=1
+  # Plain assignments with || exit: this function runs in an && list, where
+  # set -e is off, and a failed call must not drop a pull request.
+  info=$(gh api "$REPO/pulls/$1" --jq '"\(.base.ref) \(.head.ref)"') || exit 1
+  read -r base head <<<"$info"
   [ "$base" != main ] || [ "$head" = android ] && return 0
-  files=$(gh api "$REPO/pulls/$1/files?per_page=100" --jq '.[].filename')
-  [ -n "$files" ] && ! grep -v -E '^(android/|\.github/workflows/android[^/]*\.yml$|ci/android-)' <<<"$files" > /dev/null
+  files=""
+  while :; do
+    page_files=$(gh api "$REPO/pulls/$1/files?per_page=100&page=$page" --jq '.[].filename') || exit 1
+    [ -n "$page_files" ] || break
+    files+="$page_files"$'\n'
+    page=$((page + 1))
+    [ "$page" -gt 30 ] && break # GitHub lists at most 3,000 files.
+  done
+  [ -n "$files" ] && ! grep -v -E '^(android/|\.github/workflows/android[^/]*\.yml$|ci/android-)' <<<"${files%$'\n'}" > /dev/null
 }
 CHANGES=""
 for n in $PRS; do
