@@ -5,7 +5,13 @@
   {%- assign home_url = '/da/' -%}
 {%- else -%}
   {%- assign nav_refs = "guide,privacy,support,developers" | split: "," -%}
-  {%- assign home_url = '/' -%}
+  {%- comment -%}
+    #en keeps the home page in English (_includes/language.html). The share
+    page and the 404 page (both noindex) meet visitors in any language, so
+    from there the home page chooses.
+  {%- endcomment -%}
+  {%- assign home_url = '/#en' -%}
+  {%- if page.noindex -%}{%- assign home_url = '/' -%}{%- endif -%}
 {%- endif -%}
 <header class="site-header">
   <div class="wrapper header-row">
@@ -28,7 +34,7 @@
         {%- for candidate in site.pages -%}
           {%- assign clang = candidate.lang | default: site.lang -%}
           {%- if candidate.ref == page.ref and clang != lang -%}
-            <a class="lang-switch" href="{{ candidate.url | relative_url }}" hreflang="{{ clang }}" lang="{{ clang }}">{% if clang == 'da' %}Dansk{% else %}English{% endif %}</a>
+            <a class="lang-switch" href="{{ candidate.url | relative_url }}{% if candidate.url == '/' %}#en{% endif %}" hreflang="{{ clang }}" lang="{{ clang }}">{% if clang == 'da' %}Dansk{% else %}English{% endif %}</a>
           {%- endif -%}
         {%- endfor -%}
       {%- endif -%}
