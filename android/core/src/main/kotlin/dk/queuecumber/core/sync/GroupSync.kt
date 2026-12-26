@@ -12,7 +12,8 @@ import dk.queuecumber.core.storage.applyIfNewer
 import dk.queuecumber.core.storage.knownVersions
 import dk.queuecumber.core.storage.markSent
 import dk.queuecumber.core.storage.payload
-import dk.queuecumber.core.storage.queueSharedQueueForSync
+import dk.queuecumber.core.storage.joinSharedQueue
+import dk.queuecumber.core.storage.sharesQueue
 import dk.queuecumber.core.storage.resetSync
 import dk.queuecumber.core.storage.pendingChanges
 import dk.queuecumber.core.storage.setSyncValue
@@ -77,9 +78,9 @@ class SyncFullException : Exception("The group's folder is full")
  * and each device remembers the id it joined: one whose marker is gone
  * knows the data was deleted and stops.
  *
- * Up Next is synced only while [shareQueue] says so, as on iOS. Meanwhile
- * the newest shared queue from the others is kept aside, so turning it on
- * joins that queue ([joinSharedQueue]).
+ * Up Next is synced only while the devices share it ([sharesQueue], a
+ * setting that syncs too). Meanwhile the newest shared queue from the others
+ * is kept aside, so this device has it when it hears that sharing was turned on.
  */
 class GroupSync(
     private val library: Library,
@@ -87,7 +88,6 @@ class GroupSync(
     private val crypto: SyncCrypto,
     private val compactAfter: Int = 100,
     private val maxFileBytes: Int = MAX_FILE_BYTES,
-    private val shareQueue: () -> Boolean = { true },
 ) {
     /** This device's id in the folder; made once, kept in the library. */
     val deviceId: String
@@ -135,21 +135,6 @@ class GroupSync(
     fun removeEverything() {
         folder.deleteEverything()
         library.resetSync()
-    }
-
-    /**
-     * Turning [shareQueue] on: takes the newest shared queue seen from the
-     * others, or, when there is none, offers this device's queue as it.
-     */
-    fun joinSharedQueue(now: Instant = Instant.now()): Boolean {
-        val kept = library.syncValue(KEPT_QUEUE)
-        library.setSyncValue(null, KEPT_QUEUE)
-        val record = kept?.let { SyncCodec.decode(it).singleOrNull() }
-        if (record == null) {
-            library.queueSharedQueueForSync()
-            return false
-        }
-        return library.applyIfNewer(record.type, record.id, record.changedAt, record.payload, now)
     }
 
     private fun joinFolder(listing: List<String>) {
@@ -206,15 +191,24 @@ class GroupSync(
     private fun isWhole(parts: List<Name>) = parts.size == parts.first().part!!.of
 
     private fun apply(file: Name, now: Instant): Int {
-        val sharing = shareQueue()
         return SyncCodec.decode(open(file.toString())).count { record ->
-            if (record.type == SyncRecordType.SharedQueue && !sharing) {
+            val shared = library.sharesQueue()
+            if (record.type == SyncRecordType.SharedQueue && !shared) {
                 keepQueue(record)
                 false
             } else {
-                library.applyIfNewer(record.type, record.id, record.changedAt, record.payload, now)
+                val applied = library.applyIfNewer(record.type, record.id, record.changedAt, record.payload, now)
+                if (applied && !shared && library.sharesQueue()) joinSharedQueue(now)
+                applied
             }
         }
+    }
+
+    /** Another device turned sharing on: takes the queue it shares. */
+    private fun joinSharedQueue(now: Instant) {
+        val kept = library.syncValue(KEPT_QUEUE)?.let { SyncCodec.decode(it).singleOrNull() }
+        library.setSyncValue(null, KEPT_QUEUE)
+        library.joinSharedQueue(kept?.payload, kept?.changedAt ?: Instant.EPOCH, now)
     }
 
     /** The newest shared queue from the others, kept for when this device starts sharing. */
@@ -225,11 +219,12 @@ class GroupSync(
     }
 
     private fun send(me: String, written: MutableList<Name>): Int {
+        val sharing = library.sharesQueue()
         var sent = 0
         while (true) {
             val pending = library.pendingChanges(BATCH)
             if (pending.isEmpty()) break
-            val (changes, notShared) = pending.partition { it.recordType != SyncRecordType.SharedQueue || shareQueue() }
+            val (changes, notShared) = pending.partition { it.recordType != SyncRecordType.SharedQueue || sharing }
             for (change in notShared) library.markSent(change)
             if (changes.isEmpty()) {
                 if (pending.size < BATCH) break else continue
@@ -283,7 +278,7 @@ class GroupSync(
 
     /** Every record this device has. */
     private fun everything(): List<SyncRecord> {
-        val sharing = shareQueue()
+        val sharing = library.sharesQueue()
         val versions = library.knownVersions().filterKeys { sharing || it.first != SyncRecordType.SharedQueue }
         val current = library.allSyncPayloads().filter { sharing || it.recordType != SyncRecordType.SharedQueue }
         val present = current.map { it.recordType to it.recordId }.toSet()

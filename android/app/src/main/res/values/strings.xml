@@ -199,7 +199,7 @@
     <string name="sync_remove">Delete Synced Data</string>
     <string name="sync_remove_title">Delete the synced data?</string>
     <string name="sync_remove_text">Sync turns off on all your devices. What\'s on each device stays.</string>
-    <string name="sync_footer">Keeps your series, what you\'ve played and your listening history the same on your devices, with no account. Everything is encrypted on the phone before it goes to Queuecumber\'s sync server, which can\'t read it. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.</string>
+    <string name="sync_footer">Keeps your series, what you\'ve played and your listening history the same on your devices, with no account. Everything is encrypted on the phone before it goes to Queuecumber\'s sync server, which can\'t read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.</string>
     <string name="sync_setup_failed">Couldn\'t turn on sync. Check the connection and try again.</string>
     <string name="sync_remove_failed">Couldn\'t delete the synced data. Check the connection and try again.</string>
     <!-- A series' details, before subscribing (SearchResultView.swift) -->

@@ -210,17 +210,19 @@ class LibraryTest {
         assertNull(podcast.websiteUrl)
     }
 
-    /** The version before confirmed topics skipped them but counted them as read, so the update reads again. */
-    @Test fun confirmedTopicsUpgradeReadsWhatWasSkippedAgain() {
-        val database = Database.inMemory()
-        Schema.migrate(database, upTo = "v9-share-links")
-        database.write { db ->
-            for (key in listOf("group.read.other-device", "group.device")) {
-                db.execute("INSERT INTO syncState (key, value) VALUES (?, X'31')", key)
+    /** The versions before confirmed topics and synced settings skipped them but counted them as read, so the update reads again. */
+    @Test fun upgradingReadsWhatWasSkippedAgain() {
+        for (version in listOf("v9-share-links", "v10-confirmed-topics")) {
+            val database = Database.inMemory()
+            Schema.migrate(database, upTo = version)
+            database.write { db ->
+                for (key in listOf("group.read.other-device", "group.device")) {
+                    db.execute("INSERT INTO syncState (key, value) VALUES (?, X'31')", key)
+                }
             }
+            Schema.migrate(database)
+            assertEquals(version, listOf("group.device"), database.read { db -> db.query("SELECT key FROM syncState") { it.text(0) } })
         }
-        Schema.migrate(database)
-        assertEquals(listOf("group.device"), database.read { db -> db.query("SELECT key FROM syncState") { it.text(0) } })
     }
 
     @Test fun datesAreStoredAsGrdbDoes() {

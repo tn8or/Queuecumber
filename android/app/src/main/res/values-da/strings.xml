@@ -165,7 +165,7 @@
     <string name="sync_start">Start synkronisering</string>
     <string name="sync_join">Forbind til en anden enhed</string>
     <string name="sync_connecting">Forbinder…</string>
-    <string name="sync_share_queue">Del Up Next mellem enheder</string>
+    <string name="sync_share_queue">Del Næste mellem enheder</string>
     <string name="sync_last">Synkroniseret %1$s</string>
     <string name="sync_not_synced">Ikke synkroniseret endnu</string>
     <string name="sync_problem_disconnected">Telefonen er gendannet fra en backup, og forbindelsen følger ikke med. Forbind den til en af dine andre enheder igen.</string>
@@ -196,7 +196,7 @@
     <string name="sync_remove">Slet synkroniserede data</string>
     <string name="sync_remove_title">Slet de synkroniserede data?</string>
     <string name="sync_remove_text">Synkronisering slås fra på alle dine enheder. Det, der er på hver enhed, bliver.</string>
-    <string name="sync_footer">Holder dine serier, hvad du har hørt, og din lyttehistorik ens på dine enheder, uden konto. Alt krypteres på telefonen, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Med delt Up Next afspiller alle enheder, der deler den, fra samme liste.</string>
+    <string name="sync_footer">Holder dine serier, hvad du har hørt, og din lyttehistorik ens på dine enheder, uden konto. Alt krypteres på telefonen, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Deling af Næste gælder for alle dine enheder. De afspiller så fra den samme liste, nemlig den på enheden, hvor du slår det til.</string>
     <string name="sync_setup_failed">Kunne ikke slå synkronisering til. Tjek forbindelsen, og prøv igen.</string>
     <string name="sync_remove_failed">Kunne ikke slette de synkroniserede data. Tjek forbindelsen, og prøv igen.</string>
     <string name="done">Færdig</string>

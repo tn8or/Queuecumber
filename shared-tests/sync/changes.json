@@ -31,6 +31,7 @@
       "type": "confirmedTopic", "id": "5190a233ec64d388ab055ad8a4d2cff7fb383675198085e544f2c5b807b3e9c0", "changedAt": "2026-12-15T10:18:30Z",
       "topic": { "name": "Lighthouses" }
     },
+    { "type": "setting", "id": "shareQueue", "changedAt": "2026-12-15T10:18:45Z", "setting": { "isOn": true } },
     { "type": "playState", "id": "gone", "changedAt": "2026-12-15T10:19:00Z", "deleted": true }
   ]
 }
