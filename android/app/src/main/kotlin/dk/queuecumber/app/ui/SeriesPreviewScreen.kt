@@ -89,7 +89,7 @@ fun SeriesPreviewScreen(model: AppModel, result: SearchResult, onClose: () -> Un
                 title = { Text(result.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 actions = { TextButton(onClick = onClose) { Text(stringResource(R.string.done)) } },
             )
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize().testTag("seriesPreview.list")) {
                 item {
                     Column(
                         Modifier.fillMaxWidth().padding(16.dp),
