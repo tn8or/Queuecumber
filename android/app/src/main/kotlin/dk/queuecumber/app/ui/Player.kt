@@ -9,6 +9,11 @@ import android.content.res.Configuration
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -160,11 +165,9 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
     if (episode.isVideo && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
         configuration.smallestScreenWidthDp < LARGE_SCREEN_DP
     ) {
-        FullScreenVideo(model)
+        FullScreenVideo(model, onClose)
         return
     }
-    val (position, duration) = rememberProgress(model)
-    var dragging by remember { mutableStateOf<Float?>(null) }
     Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -192,36 +195,9 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
                 color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
-            val total = duration?.takeIf { it > 0 }
-            val shown = dragging?.toDouble() ?: position
-            Slider(
-                value = total?.let { (shown / it).toFloat().coerceIn(0f, 1f) } ?: 0f,
-                onValueChange = { dragging = it * (total ?: 0.0).toFloat() },
-                onValueChangeFinished = {
-                    dragging?.let { model.seek(it.toDouble()) }
-                    dragging = null
-                },
-                enabled = total != null,
-                modifier = Modifier.testTag("scrubber"),
-            )
-            Row(Modifier.fillMaxWidth()) {
-                Text(Format.clock(shown), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("elapsed"))
-                Spacer(Modifier.weight(1f))
-                Text(
-                    total?.let { "-" + Format.clock(it - shown) } ?: "", style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.testTag("remaining"),
-                )
-            }
+            Scrubber(model)
             Spacer(Modifier.height(16.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                SkipButton(R.drawable.ic_replay, model.skipBackSeconds, pluralStringResource(R.plurals.skip_back, model.skipBackSeconds, model.skipBackSeconds), mirrored = false, big = true) {
-                    model.skipBack()
-                }
-                PlayPauseButton(model, big = true)
-                SkipButton(R.drawable.ic_replay, model.skipForwardSeconds, pluralStringResource(R.plurals.skip_forward, model.skipForwardSeconds, model.skipForwardSeconds), mirrored = true, big = true) {
-                    model.skipForward()
-                }
-            }
+            BigControls(model)
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SpeedMenu(state.speed, model::setSpeed)
@@ -250,13 +226,67 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
     }
 }
 
+/** The position slider, with the time played and the time left under it. */
+@Composable
+private fun Scrubber(model: AppModel) {
+    val (position, duration) = rememberProgress(model)
+    var dragging by remember { mutableStateOf<Float?>(null) }
+    val total = duration?.takeIf { it > 0 }
+    val shown = dragging?.toDouble() ?: position
+    Slider(
+        value = total?.let { (shown / it).toFloat().coerceIn(0f, 1f) } ?: 0f,
+        onValueChange = { dragging = it * (total ?: 0.0).toFloat() },
+        onValueChangeFinished = {
+            dragging?.let { model.seek(it.toDouble()) }
+            dragging = null
+        },
+        enabled = total != null,
+        modifier = Modifier.testTag("scrubber"),
+    )
+    Row(Modifier.fillMaxWidth()) {
+        Text(Format.clock(shown), style = MaterialTheme.typography.labelMedium, modifier = Modifier.testTag("elapsed"))
+        Spacer(Modifier.weight(1f))
+        Text(
+            total?.let { "-" + Format.clock(it - shown) } ?: "", style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.testTag("remaining"),
+        )
+    }
+}
+
+/** Back, play or pause, and forward. */
+@Composable
+private fun BigControls(model: AppModel) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+        SkipButton(R.drawable.ic_replay, model.skipBackSeconds, pluralStringResource(R.plurals.skip_back, model.skipBackSeconds, model.skipBackSeconds), mirrored = false, big = true) {
+            model.skipBack()
+        }
+        PlayPauseButton(model, big = true)
+        SkipButton(R.drawable.ic_replay, model.skipForwardSeconds, pluralStringResource(R.plurals.skip_forward, model.skipForwardSeconds, model.skipForwardSeconds), mirrored = true, big = true) {
+            model.skipForward()
+        }
+    }
+}
+
 /** Screens at least this wide both ways are tablets (and unfolded foldables): they keep the whole player in landscape. */
 private const val LARGE_SCREEN_DP = 600
 
-/** The video alone, on black, with the status and navigation bars hidden until it's turned upright again. */
+/**
+ * The video alone, on black, with the status and navigation bars hidden until it's
+ * turned upright again. A tap shows the controls over it, as on iPhone; they go
+ * again a few seconds after the last touch while it plays.
+ */
 @OptIn(UnstableApi::class) // PlayerSurface
 @Composable
-private fun FullScreenVideo(model: AppModel) {
+private fun FullScreenVideo(model: AppModel, onClose: () -> Unit) {
+    var controls by remember { mutableStateOf(false) }
+    var touched by remember { mutableStateOf(0) }
+    val playing = model.player.isPlaying
+    LaunchedEffect(controls, touched, playing) {
+        if (controls && playing) {
+            delay(CONTROLS_SECONDS * 1_000L)
+            controls = false
+        }
+    }
     val view = LocalView.current
     DisposableEffect(view) {
         val window = (view.context as? Activity)?.window
@@ -266,15 +296,39 @@ private fun FullScreenVideo(model: AppModel) {
         onDispose { bars?.show(WindowInsetsCompat.Type.systemBars()) }
     }
     Box(
-        Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo"),
+        Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo")
+            .clickable(interactionSource = null, indication = null) { controls = !controls },
         contentAlignment = Alignment.Center,
     ) {
         PlayerSurface(
             player = model.videoPlayer,
             modifier = Modifier.fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
         )
+        if (controls) {
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
+                Box(
+                    Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))
+                        .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false); touched++ } }
+                        .testTag("nowPlaying.videoControls"),
+                ) {
+                    IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopStart).padding(8.dp)) {
+                        Icon(painterResource(R.drawable.ic_keyboard_arrow_down), stringResource(R.string.close))
+                    }
+                    Column(
+                        Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 48.dp, vertical = 16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        BigControls(model)
+                        Scrubber(model)
+                    }
+                }
+            }
+        }
     }
 }
+
+/** How long the controls stay over a playing full-screen video after the last touch. */
+private const val CONTROLS_SECONDS = 4
 
 @Composable
 private fun SleepMenu(timer: SleepTimer?, onPick: (SleepTimer?) -> Unit) {
