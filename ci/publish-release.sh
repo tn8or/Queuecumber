@@ -5,7 +5,9 @@
 
 # Publishes the GitHub release for an uploaded build: creates tag $TAG at
 # $SHA, named "Queuecumber $VERSION", with $NOTES, the build number and the
-# pull requests merged between $BASE and $SHA (Renovate's left out).
+# pull requests merged between $BASE and $SHA (Renovate's left out, and the
+# Android app's: those merged into the android branch, and ones that change
+# only Android files).
 #
 # Used by the TestFlight workflow after the uploads, and by the GitHub
 # release workflow to publish one by hand for a build already uploaded.
@@ -47,8 +49,18 @@ while :; do
   page=$((page + 1))
   [ "$page" -gt 10 ] && break
 done
+# Is pull request $1 about the Android app alone? Merged into the android
+# branch, the android branch itself, or every file it changes Android's.
+android_only() {
+  local base head files
+  read -r base head < <(gh api "$REPO/pulls/$1" --jq '"\(.base.ref) \(.head.ref)"')
+  [ "$base" != main ] || [ "$head" = android ] && return 0
+  files=$(gh api "$REPO/pulls/$1/files?per_page=100" --jq '.[].filename')
+  [ -n "$files" ] && ! grep -v -E '^(android/|\.github/workflows/android[^/]*\.yml$|ci/android-)' <<<"$files" > /dev/null
+}
 CHANGES=""
 for n in $PRS; do
+  android_only "$n" && continue
   title=$(gh api "$REPO/pulls/$n" --jq .title)
   CHANGES+="* $title (#$n)"$'\n'
 done
