@@ -21,6 +21,17 @@ object ModelTopicPrompt {
     const val NAME = "model-2"
     const val MAX_TOPICS = 5
 
+    /**
+     * The tagger's name with the model's own: a new model (a Nano update)
+     * can answer the same prompt differently, so its name tags again.
+     */
+    fun name(model: String?): String {
+        val clean = model?.trim()?.replace(Regex("[^A-Za-z0-9._-]+"), "-")?.trim('-')?.take(MODEL_NAME_LENGTH)
+        return if (clean.isNullOrEmpty()) NAME else "$NAME/$clean"
+    }
+
+    private const val MODEL_NAME_LENGTH = 64
+
     /** How much of the show notes the model reads; its context is small. */
     const val MAX_BODY_LENGTH = 1_500
 

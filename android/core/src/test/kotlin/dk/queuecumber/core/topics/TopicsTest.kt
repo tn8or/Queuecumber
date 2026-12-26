@@ -348,6 +348,14 @@ class ModelTopicPromptTest {
         assertTrue(prompt.endsWith("x".repeat(ModelTopicPrompt.MAX_BODY_LENGTH) + "\n"))
     }
 
+    @Test fun theTaggerNameHasTheModelSoAnUpdateTagsAgain() {
+        assertEquals("model-2", ModelTopicPrompt.name(null))
+        assertEquals("model-2", ModelTopicPrompt.name(" "))
+        assertEquals("model-2/gemini-nano-v3.1", ModelTopicPrompt.name("gemini-nano-v3.1"))
+        assertEquals("model-2/Nano-4-2026", ModelTopicPrompt.name("Nano 4 (2026)"))
+        assertNotEquals(ModelTopicPrompt.name("nano-v3"), ModelTopicPrompt.name("nano-v4"))
+    }
+
     @Test fun readsTheJsonEvenWithTextAround() {
         val answer = "Sure! ```json\n{\"topics\": [\"#Mars \", \"nasa\", \"Rockets\"]}\n```"
         val found = ModelTopicPrompt.read(answer, known = listOf("NASA"))

@@ -67,13 +67,28 @@ class QueuecumberApplication : Application() {
     var topicModelReady = false
         private set
 
-    /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched). */
+    /**
+     * Which Gemini Nano it is, as last read. Kept across launches, so a lookup
+     * that fails or times out doesn't change the tagger's name and tag every
+     * episode again.
+     */
+    private val topicModelName: String?
+        get() = getSharedPreferences(TOPIC_MODEL_PREFS, MODE_PRIVATE).getString(TOPIC_MODEL_NAME, null)
+
+    /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched), and which one. */
     suspend fun checkTopicModel() {
-        topicModelReady = NanoTopicExtractor.isReady()
+        val ready = NanoTopicExtractor.isReady()
+        if (ready) {
+            NanoTopicExtractor.baseModelName()?.takeIf { it != topicModelName }?.let { name ->
+                getSharedPreferences(TOPIC_MODEL_PREFS, MODE_PRIVATE).edit().putString(TOPIC_MODEL_NAME, name).apply()
+            }
+        }
+        topicModelReady = ready
     }
 
     /** How episode topics are found: Gemini Nano where the phone has it, words from the text otherwise. */
-    fun topicExtractor(): TopicExtractor = if (topicModelReady) NanoTopicExtractor() else WordTopicExtractor()
+    fun topicExtractor(): TopicExtractor =
+        if (topicModelReady) NanoTopicExtractor(topicModelName) else WordTopicExtractor()
 
     /** What the screens show and do. Main thread only, like the graph. */
     val model: AppModel by lazy { AppModel(this).also { it.start() } }
@@ -210,3 +225,6 @@ class AppGraph(context: Context, val library: Library) {
         const val NOW_PLAYING_PIXELS = 512
     }
 }
+
+private const val TOPIC_MODEL_PREFS = "topic-model"
+private const val TOPIC_MODEL_NAME = "nano"
