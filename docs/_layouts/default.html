@@ -3,6 +3,7 @@
 <html lang="{{ page.lang | default: site.lang | default: "en" }}">
   <head>
     <meta charset="utf-8">
+    {%- if page.url == '/' %}{% include language.html %}{% endif %}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f6f8f3" media="(prefers-color-scheme: light)">
