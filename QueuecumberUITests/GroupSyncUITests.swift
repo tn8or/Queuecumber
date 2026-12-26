@@ -30,6 +30,16 @@ final class GroupSyncUITests: XCTestCase {
         XCTFail(message, file: file, line: line)
     }
 
+    /// Taps the field, and says so if that doesn't give it the keyboard.
+    private func startTyping(in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        field.tap()
+        let focused = expectation(for: NSPredicate(format: "hasKeyboardFocus == true"), evaluatedWith: field)
+        guard XCTWaiter().wait(for: [focused], timeout: 10) != .completed else { return }
+        print("UI-TREE-BEGIN\n\(app.debugDescription)\nUI-TREE-END")
+        screenshot("failure")
+        XCTFail("A tap on the field didn't give it the keyboard", file: file, line: line)
+    }
+
     private var status: XCUIElement { app.staticTexts["groupSync.status"] }
 
     func testStartingConnectingAndTurningOff() {
@@ -62,7 +72,7 @@ final class GroupSyncUITests: XCTestCase {
         app.scrolledTo(join).tap()
         let field = app.textViews["groupSync.codeField"]
         expect(field, "No field for the code")
-        field.tap()
+        startTyping(in: field)
         field.typeText(String(code.dropLast()))
         app.buttons["groupSync.useCode"].tap()
         expect(app.staticTexts["groupSync.codeProblem"], "Half a code was taken")
@@ -78,7 +88,7 @@ final class GroupSyncUITests: XCTestCase {
         app.scrolledTo(app.buttons["groupSync.join"]).tap()
         let field = app.textViews["groupSync.codeField"]
         expect(field, "No field for the code")
-        field.tap()
+        startTyping(in: field)
         field.typeText("abcdefghjkm")
         XCTAssertEqual(field.value as? String, "ABCDE-FGHJK-M")
         screenshot("33 Code with dashes")

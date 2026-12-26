@@ -9,8 +9,23 @@ import UIKit
 /// Where a sync code is typed. The dashes come by themselves. A `TextField`
 /// can only put them in after the fact, and then a key pressed meanwhile
 /// lands in the wrong place; here each key is handled before it shows.
-struct SyncCodeField: UIViewRepresentable {
+struct SyncCodeField: View {
     @Binding var code: String
+    @State private var taps = 0
+
+    var body: some View {
+        // The text view's own tap doesn't start editing on every device when
+        // it's in a form's row, so SwiftUI looks for the tap too.
+        CodeEditor(code: $code, taps: taps)
+            .contentShape(.rect)
+            .simultaneousGesture(TapGesture().onEnded { taps += 1 })
+    }
+}
+
+private struct CodeEditor: UIViewRepresentable {
+    @Binding var code: String
+    /// Editing starts each time this changes.
+    var taps: Int
 
     func makeUIView(context: Context) -> CodeTextView {
         let view = CodeTextView()
@@ -28,11 +43,6 @@ struct SyncCodeField: UIViewRepresentable {
         view.spellCheckingType = .no
         view.smartDashesType = .no
         view.smartInsertDeleteType = .no
-        // In a form's row the text view's own tap doesn't start editing.
-        let tap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.startEditing))
-        tap.cancelsTouchesInView = false
-        tap.delegate = context.coordinator
-        view.addGestureRecognizer(tap)
         view.placeholder = String(localized: "Code")
         view.accessibilityLabel = view.placeholder
         view.accessibilityIdentifier = "groupSync.codeField"
@@ -42,6 +52,11 @@ struct SyncCodeField: UIViewRepresentable {
     func updateUIView(_ view: CodeTextView, context: Context) {
         context.coordinator.code = $code
         if view.text != code { view.text = code }
+        if context.coordinator.taps != taps {
+            context.coordinator.taps = taps
+            // Not during the update: getting the keyboard updates views itself.
+            Task { if !view.isFirstResponder { view.becomeFirstResponder() } }
+        }
     }
 
     func sizeThatFits(_ proposal: ProposedViewSize, uiView: CodeTextView, context: Context) -> CGSize? {
@@ -52,17 +67,11 @@ struct SyncCodeField: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(code: $code) }
 
     @MainActor
-    final class Coordinator: NSObject, UITextViewDelegate, UIGestureRecognizerDelegate {
+    final class Coordinator: NSObject, UITextViewDelegate {
         var code: Binding<String>
+        var taps = 0
 
         init(code: Binding<String>) { self.code = code }
-
-        @objc func startEditing(_ tap: UITapGestureRecognizer) {
-            guard let view = tap.view, !view.isFirstResponder else { return }
-            view.becomeFirstResponder()
-        }
-
-        func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
         func textView(_ view: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
             let old = (view.text ?? "") as NSString
@@ -78,7 +87,7 @@ struct SyncCodeField: UIViewRepresentable {
 }
 
 /// A text view with a placeholder.
-final class CodeTextView: UITextView {
+private final class CodeTextView: UITextView {
     private let hint = UILabel()
 
     var placeholder: String? {
