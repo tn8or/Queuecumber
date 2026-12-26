@@ -10,7 +10,8 @@ original (the size App Store Connect takes).
     python3 ci/frame-screenshots.py IN_DIR OUT_DIR
 
 IN_DIR holds the Screenshots workflow's PNGs, named
-<device>-<language>-<NN-screen>.png (iphone-63-en-01-up-next.png).
+<device>-<language>-<NN-screen>.png (iphone-63-en-01-up-next.png), or
+the Android screenshot workflow's (phone-android-en-01-up-next.png).
 Captions and colours are below, one per screen; a screenshot with no
 caption is left out, so a new screen fails loudly instead of shipping
 without one. Needs Pillow and the Inter font (Debian/Ubuntu: fonts-inter).
@@ -54,6 +55,15 @@ SCREENS = {
     },
 }
 SCREENS["ipad"] = SCREENS["iphone"]
+# Google Play (android-screenshots.yml): phone-android-en-01-up-next.png and
+# tablet-android-…, framed like iPhone and iPad. Android has no Apple
+# Podcasts import, so its search screen says what it does there.
+SCREENS["phone"] = dict(SCREENS["iphone"], **{
+    "07-search": ("Find any podcast and follow it", "Find enhver podcast og følg den", AMBER),
+})
+SCREENS["tablet"] = SCREENS["phone"]
+# Which outline each device gets.
+STYLE = {"phone": "iphone", "tablet": "ipad"}
 
 
 def hexrgb(h):
@@ -100,6 +110,7 @@ def balanced(draw, text, font, width):
 
 
 def frame(shot, caption, colours, device):
+    device = STYLE.get(device, device)
     W, H = shot.size
     out = gradient(shot.size, *colours).convert("RGBA")
     draw = ImageDraw.Draw(out)
@@ -153,7 +164,7 @@ def main(src, dst):
         device, size_or_lang, rest = name[:-4].split("-", 2)
         if device == "tv":
             language, screen = size_or_lang, rest
-        else:  # iphone-63-en-01-up-next, ipad-13-da-…
+        else:  # iphone-63-en-01-up-next, ipad-13-da-…, phone-android-en-…
             language, screen = rest.split("-", 1)
         entry = SCREENS.get(device, {}).get(screen)
         if not entry:
