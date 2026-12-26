@@ -14,9 +14,12 @@ import vm from "node:vm";
 
 const site = process.env.SITE ?? "_site";
 const read = (page) => readFileSync(join(site, page), "utf8");
+/** The language script in one of our own pages, or undefined. */
 const script = (html) =>
-  [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
-    .map((match) => match[1])
+  html
+    .split("<script>")
+    .slice(1)
+    .map((rest) => rest.split("</script>")[0])
     .find((code) => code.includes("location.replace"));
 
 /** Where the home page sends this browser, or null if it stays. */
