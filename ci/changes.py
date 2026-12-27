@@ -25,6 +25,9 @@ import sys
 NOT_APPLE = (
     "android/",
     ".github/workflows/android.yml",
+    ".github/workflows/android-screenshots.yml",
+    "ci/android-screenshots.sh",
+    "ci/android-test-dump.sh",
     "sync-server/",
     ".github/workflows/sync-server.yml",
     "docs/",
