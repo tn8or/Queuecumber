@@ -1,0 +1,50 @@
+{
+  "podcastIndex": {
+    "key": "KEY",
+    "secret": "SECRET",
+    "date": "1796191200",
+    "authorization": "b22f7d8355f92c925f66d6440333f6713e3f472f",
+    "urls": [
+      [
+        "hygge",
+        "https://api.podcastindex.org/api/1.0/search/byterm?q=hygge&max=30"
+      ],
+      [
+        "Tom & Jerry+1 æ/?=",
+        "https://api.podcastindex.org/api/1.0/search/byterm?q=Tom%20%26%20Jerry%2B1%20%C3%A6/?%3D&max=30"
+      ]
+    ]
+  },
+  "apple": [
+    [
+      "hygge",
+      "https://itunes.apple.com/search?term=hygge&media=podcast&entity=podcast&limit=30"
+    ],
+    [
+      "Tom & Jerry+1 æ/?=",
+      "https://itunes.apple.com/search?term=Tom%20%26%20Jerry%2B1%20%C3%A6/?%3D&media=podcast&entity=podcast&limit=30"
+    ]
+  ],
+  "credentials": [
+    [
+      " KEY ",
+      "SECRET",
+      true
+    ],
+    [
+      "",
+      "SECRET",
+      false
+    ],
+    [
+      "KEY",
+      null,
+      false
+    ],
+    [
+      "$(PODCASTINDEX_API_KEY)",
+      "SECRET",
+      false
+    ]
+  ]
+}

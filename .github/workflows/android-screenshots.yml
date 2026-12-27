@@ -1,0 +1,185 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Google Play screenshots, the Android twin of screenshots.yml: the same
+# made-up library (shared-tests/ui/screenshots.json, never a real
+# subscription list) and the same scenes, on an emulator on GitHub's Linux
+# runners. Run it by hand from the Actions tab; the full-size PNGs come out
+# as one artifact per device and language, and the same set framed for the
+# store (ci/frame-screenshots.py) as one more artifact.
+
+name: Android screenshots
+
+on:
+  workflow_dispatch:
+  # Also on PRs that change what the screenshots are made from, so a broken
+  # seed or test shows up before the day the screenshots are needed.
+  pull_request:
+    paths:
+      - android/app/src/androidTest/kotlin/dk/queuecumber/app/store/**
+      - shared-tests/ui/screenshots.json
+      - Queuecumber/Resources/Screenshots/**
+      - ci/android-screenshots.sh
+      - ci/frame-screenshots.py
+      - .github/workflows/android-screenshots.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        # Google Play takes phone screenshots and, for the tablet listing,
+        # 7" and 10" tablet screenshots; the Pixel Tablet is a 10" one.
+        device: [phone, tablet]
+        # English for every store listing but Danish, Danish for that one.
+        language: [en, da]
+        include:
+          - device: phone
+            profile: pixel_6
+          - device: tablet
+            profile: pixel_tablet
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Enable KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator and system image
+        working-directory: .
+        run: |
+          image="system-images;android-36;google_apis;x86_64"
+          for attempt in 1 2 3; do
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install emulator "$image" > /dev/null && exit 0
+            echo "::warning::Installing the emulator failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Build the app and its tests
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew --stacktrace assembleDebug assembleDebugAndroidTest && exit 0
+            echo "::warning::Building failed (attempt $attempt), retrying"
+            sleep $((attempt * 20))
+          done
+          exit 1
+
+      - name: Take the screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          ram-size: 4096M
+          heap-size: 512M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          working-directory: android
+          script: ../ci/android-screenshots.sh ${{ matrix.device }} ${{ matrix.language }} ../google-play || { adb logcat -d | grep -E -A25 'FATAL EXCEPTION|ANR in' | tail -200; exit 1; }
+
+      - name: Small copies in the log
+        working-directory: .
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends python3-pil
+          # For reading where artifact storage isn't reachable.
+          python3 - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for name in sorted(os.listdir("google-play")):
+              im = Image.open(f"google-play/{name}")
+              print(f"{name}: {im.size[0]}x{im.size[1]}")
+              im = im.convert("RGB")
+              im.thumbnail((700, 700))
+              buf = io.BytesIO()
+              im.save(buf, "JPEG", quality=45)
+              data = base64.b64encode(buf.getvalue()).decode()
+              print(f"SCREENSHOT-BEGIN {name[:-4]}")
+              for i in range(0, len(data), 1000):
+                  print(data[i:i + 1000])
+              print("SCREENSHOT-END")
+          PY
+
+      - name: Upload the screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: google-play-screenshots-${{ matrix.device }}-${{ matrix.language }}
+          path: google-play
+          if-no-files-found: error
+          retention-days: 30
+
+  # The set for the store, framed and captioned as the App Store's are.
+  frame:
+    needs: screenshots
+    if: ${{ !cancelled() && needs.screenshots.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: ci/frame-screenshots.py
+          sparse-checkout-cone-mode: false
+
+      - name: Install Pillow and the Inter font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends python3-pil fonts-inter
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: google-play-screenshots-*
+          path: raw
+          merge-multiple: true
+
+      - name: Frame the screenshots
+        run: |
+          python3 ci/frame-screenshots.py raw framed
+          python3 - <<'PY'
+          import base64, io, os
+          from PIL import Image
+          for name in sorted(os.listdir("framed")):
+              im = Image.open(f"framed/{name}").convert("RGB")
+              im.thumbnail((700, 700))
+              buf = io.BytesIO()
+              im.save(buf, "JPEG", quality=60)
+              data = base64.b64encode(buf.getvalue()).decode()
+              print(f"SCREENSHOT-BEGIN framed-{name[:-4]}")
+              for i in range(0, len(data), 1000):
+                  print(data[i:i + 1000])
+              print("SCREENSHOT-END")
+          PY
+
+      - name: Upload the framed screenshots
+        uses: actions/upload-artifact@v7
+        with:
+          name: google-play-screenshots-framed
+          path: framed
+          if-no-files-found: error
+          retention-days: 30

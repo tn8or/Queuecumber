@@ -1,0 +1,14 @@
+{
+  "created": 1796191200,
+  "shows": [
+    {
+      "title": "Agurk & Co <dansk>",
+      "feedUrl": "https://example.dk/feed?a=1&b=2"
+    },
+    {
+      "title": "Tab\there \"q\" 'a'\u0001",
+      "feedUrl": "https://user:pw@example.com/p"
+    }
+  ],
+  "document": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<opml version=\"2.0\">\n  <head>\n    <title>Queuecumber Subscriptions</title>\n    <dateCreated>Wed, 02 Dec 2026 06:00:00 GMT</dateCreated>\n  </head>\n  <body>\n    <outline type=\"rss\" text=\"Agurk &amp; Co &lt;dansk&gt;\" title=\"Agurk &amp; Co &lt;dansk&gt;\" xmlUrl=\"https://example.dk/feed?a=1&amp;b=2\"/>\n    <outline type=\"rss\" text=\"Tab here &quot;q&quot; &apos;a&apos;\" title=\"Tab here &quot;q&quot; &apos;a&apos;\" xmlUrl=\"https://user:pw@example.com/p\"/>\n  </body>\n</opml>\n"
+}
