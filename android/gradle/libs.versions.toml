@@ -17,7 +17,7 @@ androidx-sqlite = "2.7.1"
 media3 = "1.11.1"
 mlkit-genai-prompt = "1.0.0"
 camera = "1.7.0"
-zxing = "3.5.4"
+zxing = "3.6.0"
 play-review = "2.0.2"
 work = "2.11.2"
 
