@@ -55,6 +55,11 @@ class Settings(context: Context) {
             putInt(KEEP_MANUAL_DAYS, value.keepManualDays ?: 0)
         }
 
+    /** Whether the notification permission was asked for (once, at the first manual download). */
+    var notificationsAsked: Boolean
+        get() = prefs.getBoolean(NOTIFICATIONS_ASKED, false)
+        set(value) = prefs.edit { putBoolean(NOTIFICATIONS_ASKED, value) }
+
     /** Where a search goes. Podcast Index by default, as on iOS. */
     var searchProvider: SearchProvider
         get() = prefs.getString(SEARCH_PROVIDER, null)?.let { name -> SearchProvider.entries.firstOrNull { it.name == name } }
@@ -104,6 +109,7 @@ class Settings(context: Context) {
         private const val WIFI_ONLY = "downloads.wifiOnly"
         private const val CAP_BYTES = "downloads.capBytes"
         private const val KEEP_MANUAL_DAYS = "downloads.keepManualDays"
+        private const val NOTIFICATIONS_ASKED = "notifications.asked"
         private const val SEARCH_PROVIDER = "search.provider"
         private const val SYNC_ENABLED = "sync.enabled"
         private const val SYNC_SHARE_QUEUE = "sync.shareQueue"

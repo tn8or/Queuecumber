@@ -486,7 +486,22 @@ class AppModel(private val app: QueuecumberApplication) {
 
     // Downloads
 
-    fun download(episodeKey: String) = write { library.requestDownload(episodeKey) }
+    /**
+     * Shows Android's notification permission prompt (set by MainActivity while it is open).
+     * Asked the first time the user downloads an episode themselves, so that the
+     * download's progress shows outside the app; downloads work without it.
+     */
+    var askForNotifications: (() -> Unit)? = null
+
+    fun download(episodeKey: String) {
+        if (!app.settings.notificationsAsked) {
+            askForNotifications?.let { ask ->
+                app.settings.notificationsAsked = true
+                ask()
+            }
+        }
+        write { library.requestDownload(episodeKey) }
+    }
 
     fun deleteDownload(episodeKey: String) = write {
         library.deleteDownload(episodeKey)?.let { File(app.downloadsFolder, it).delete() }

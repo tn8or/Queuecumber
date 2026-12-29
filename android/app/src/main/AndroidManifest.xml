@@ -12,6 +12,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Downloading episodes in the background (DownloadWorker). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Android 13+: without it a download's progress notification is hidden. Asked once, the first
+         time the user downloads an episode themselves; downloads work either way. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Scanning the code that connects two devices; asked for then. Typing it works too. -->
