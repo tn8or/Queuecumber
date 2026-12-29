@@ -80,6 +80,12 @@
           "operatingSystem": "iOS 26, iPadOS 26, tvOS 26",
           "installUrl": {{ t.app_store_url | jsonify }},
           "downloadUrl": {{ t.app_store_url | jsonify }},
+          "author": {
+            "@type": "Person",
+            "@id": "https://tommyeriksen.dk/#person",
+            "name": "Tommy Eriksen",
+            "url": "https://tommyeriksen.dk/"
+          },
           "license": "https://mozilla.org/MPL/2.0/",
           "isAccessibleForFree": true,
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "{{ t.currency }}" },

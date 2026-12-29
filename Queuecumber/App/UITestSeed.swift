@@ -27,6 +27,9 @@ enum UITestSeed {
     /// instead.
     static var videoOnly: Bool { ProcessInfo.processInfo.arguments.contains("-UITestVideo") }
 
+    /// With `-UITestInGroup` as well, the device is in a group of devices from the start.
+    static var inGroup: Bool { ProcessInfo.processInfo.arguments.contains("-UITestInGroup") }
+
     static func makeModel() -> AppModel {
         let library = try! Library.inMemory()
         let now = Date()
@@ -76,15 +79,24 @@ enum UITestSeed {
         try! QueueMaintainer().rebuild(library: library, now: now)
         let artworkCache = FileManager.default.temporaryDirectory
             .appendingPathComponent("uitest-artwork-\(UUID().uuidString)", isDirectory: true)
-        return AppModel(
+        let secrets = StubSecretStore()
+        let model = AppModel(
             library: library,
             artwork: ArtworkStore(directory: artworkCache, source: BundledArtwork()),
             search: StubSearch(),
             previewFeeds: StubPreviewFeeds(),
             downloadsEnabled: false,
             syncAllowed: false,
-            groupSyncer: GroupSyncer(library: library, secrets: StubSecretStore(), pairings: StubPairings()) { [folder = StubSyncFolder()] _ in folder }
+            groupSyncer: GroupSyncer(library: library, secrets: secrets, pairings: StubPairings()) { [folder = StubSyncFolder()] _ in folder }
         )
+        if inGroup {
+            // As if it had been in one since an earlier launch. It doesn't
+            // follow changes, so only opening the app can start a sync.
+            try! library.resetSync()
+            secrets.save(.random())
+            model.groupSync = GroupSyncState(enabled: true)
+        }
+        return model
     }
 }
 

@@ -16,7 +16,7 @@ struct TVGroupSyncSection: View {
         Section {
             GroupSyncStatus()
             if model.groupSync.enabled {
-                Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
+                Toggle("Share Up Next between devices", isOn: $model.sharesQueue)
                 Button("Turn Off Sync on This Device") { confirmingLeave = true }
                     .confirmationDialog("Turn off sync on this device?", isPresented: $confirmingLeave, titleVisibility: .visible) {
                         Button("Turn Off", role: .destructive) { Task { await model.leaveGroup() } }

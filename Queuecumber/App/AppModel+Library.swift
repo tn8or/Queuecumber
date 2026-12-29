@@ -147,7 +147,6 @@ extension AppModel {
 /// policy says.
 struct SyncSettings: Codable, Equatable {
     var enabled = false
-    /// Share Up Next with the other devices that have this on, whether they
-    /// sync through iCloud or as a group.
+    /// Only read from what older versions saved; `AppModel.sharesQueue` now.
     var shareQueue = false
 }

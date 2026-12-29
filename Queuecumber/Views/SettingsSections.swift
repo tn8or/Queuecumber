@@ -63,12 +63,18 @@ struct SettingsSections: View {
 
         Section {
             LabeledContent("Found with", value: model.topicsMethod)
-            LabeledContent("Episodes with topics", value: "\(model.taggedEpisodeCount())")
+            LabeledContent("Episodes with topics", value: model.topicProgressText)
+                // Counted as the tagging starts, if it hasn't been yet.
+                .task { if model.topicProgress == nil { model.tagTopics() } }
+            if let wait = model.topicWait {
+                Text(wait == .warm ? "Goes on when the device has cooled down." : "Goes on when Low Power Mode is off.")
+                    .foregroundStyle(.secondary)
+            }
             Button("Find Topics Again") { model.retagTopics() }
         } header: {
             Text("Topics")
         } footer: {
-            Text("Topics come from each episode's title and show notes, found on this device while the app is open. Nothing is sent anywhere, no audio is used, and topics aren't synced.")
+            Text("Topics come from each episode's title and show notes, found on this device while the app is open or the device is charging. No audio is used. With sync on, only the names of topics from at least two episodes you've played are shared, and they're encrypted.")
         }
 
         Section("Appearance") {
@@ -113,7 +119,7 @@ struct SettingsSections: View {
                 Text("Off while this device uses Sync Between Devices.").foregroundStyle(.secondary)
             }
             if model.syncSettings.enabled {
-                Toggle("Share Up Next between devices", isOn: $model.syncSettings.shareQueue)
+                Toggle("Share Up Next between devices", isOn: $model.sharesQueue)
                 if let note = accountNote {
                     Text(note).foregroundStyle(.secondary)
                 }
@@ -125,7 +131,7 @@ struct SettingsSections: View {
         } header: {
             Text("iCloud")
         } footer: {
-            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. With Up Next shared, every device that shares it plays from the same list.")
+            Text("Your series, what you've played and your listening history sync through your own iCloud account, encrypted. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.")
         }
         .task(id: model.syncSettings.enabled) {
             accountStatus = await model.cloudSync?.accountStatus()

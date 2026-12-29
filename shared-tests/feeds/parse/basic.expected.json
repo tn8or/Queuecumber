@@ -1,0 +1,47 @@
+{
+  "title": "Pickled Thoughts",
+  "author": "Example Studio",
+  "artworkUrl": "https://example.com/art.jpg",
+  "podcastGuid": "917393e3-1b1e-5cef-ace4-edaa54e1f810",
+  "websiteUrl": "https://example.com/pickled",
+  "description": "A show about & for cucumbers.",
+  "episodes": [
+    {
+      "guid": "ep-2",
+      "title": "Episode 2: Brine",
+      "publishedAt": 1796191200,
+      "duration": 3723,
+      "enclosure": {
+        "url": "https://cdn.example.com/ep2.mp3",
+        "length": 12345678,
+        "mimeType": "audio/mpeg"
+      },
+      "summary": "<p>All about <b>brine</b>.</p>",
+      "artworkUrl": "https://example.com/ep2.jpg",
+      "showNotes": "<p>All about <b>brine</b>: salt, dill and time.</p>",
+      "keywords": [
+        "brine",
+        "fermentation",
+        "Dill",
+        "Food"
+      ],
+      "link": "https://example.com/pickled/brine"
+    },
+    {
+      "guid": "https://cdn.example.com/ep1.mp4",
+      "title": "Episode 1: Slicing",
+      "publishedAt": 1796106600,
+      "duration": 1800,
+      "enclosure": {
+        "url": "https://cdn.example.com/ep1.mp4",
+        "length": null,
+        "mimeType": "video/mp4"
+      },
+      "summary": "How thin is too thin?",
+      "artworkUrl": null,
+      "showNotes": null,
+      "keywords": [],
+      "link": null
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "feeds": [
+    {
+      "title": 42,
+      "url": "https://feeds.example.dk/x"
+    }
+  ]
+}

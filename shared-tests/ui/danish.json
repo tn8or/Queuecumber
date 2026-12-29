@@ -1,0 +1,8 @@
+{
+  "_about": "What the app shows in Danish (iOS DanishUITests, Android DanishTest): the four tabs, the Add Series button and its Cancel, the Your Topics section and the autoplay switch on Profile.",
+  "tabs": ["Næste", "Nyeste", "Bibliotek", "Profil"],
+  "addSeries": "Tilføj serier",
+  "cancel": "Annuller",
+  "yourTopics": "Dine emner",
+  "autoplay": "Afspil næste episode automatisk"
+}

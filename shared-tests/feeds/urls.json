@@ -1,0 +1,209 @@
+{
+  "normalise": [
+    {
+      "input": "https://Example.COM/feed.xml",
+      "normalised": "https://example.com/feed.xml",
+      "upgraded": false,
+      "podcastKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c"
+    },
+    {
+      "input": "HTTPS://EXAMPLE.com/Path/Feed",
+      "normalised": "https://example.com/Path/Feed",
+      "upgraded": false,
+      "podcastKey": "bf8d0ea736c6fc781dcbf8ff593c32a825b3d478717eb1d8de05a81f97b6c648"
+    },
+    {
+      "input": "http://example.com/feed",
+      "normalised": "https://example.com/feed",
+      "upgraded": true,
+      "podcastKey": "92236c4e4c1108e7c39ad52278919a1a54d079a9b76133b0ede5c7a2467e4a26"
+    },
+    {
+      "input": "feed://example.com/rss",
+      "normalised": "https://example.com/rss",
+      "upgraded": true,
+      "podcastKey": "157a72a2d301d759331e8b7400231102d3db9ccf9cec89047c73f63594524a01"
+    },
+    {
+      "input": "feed:https://example.com/rss",
+      "normalised": "https://example.com/rss",
+      "upgraded": false,
+      "podcastKey": "157a72a2d301d759331e8b7400231102d3db9ccf9cec89047c73f63594524a01"
+    },
+    {
+      "input": "pcast:http://example.com/rss",
+      "normalised": "https://example.com/rss",
+      "upgraded": true,
+      "podcastKey": "157a72a2d301d759331e8b7400231102d3db9ccf9cec89047c73f63594524a01"
+    },
+    {
+      "input": "itpc://example.com/rss",
+      "normalised": "https://example.com/rss",
+      "upgraded": true,
+      "podcastKey": "157a72a2d301d759331e8b7400231102d3db9ccf9cec89047c73f63594524a01"
+    },
+    {
+      "input": "https://example.com",
+      "normalised": "https://example.com/",
+      "upgraded": false,
+      "podcastKey": "0f115db062b7c0dd030b16878c99dea5c354b49dc37b38eb8846179c7783e9d7"
+    },
+    {
+      "input": "https://example.com?id=1",
+      "normalised": "https://example.com/?id=1",
+      "upgraded": false,
+      "podcastKey": "8278b28ee2815bec074e85bee76ab063e481510f0989eee7d05a66a632f08cb7"
+    },
+    {
+      "input": "https://example.com:443/a",
+      "normalised": "https://example.com/a",
+      "upgraded": false,
+      "podcastKey": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac"
+    },
+    {
+      "input": "http://example.com:80/a",
+      "normalised": "https://example.com/a",
+      "upgraded": true,
+      "podcastKey": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac"
+    },
+    {
+      "input": "https://example.com:8443/a",
+      "normalised": "https://example.com:8443/a",
+      "upgraded": false,
+      "podcastKey": "be01f593553344991b58f8c4c408bb6cb9e5a4c0ea6efe0606b17e90f67e7f8c"
+    },
+    {
+      "input": "https://example.com/a#part",
+      "normalised": "https://example.com/a",
+      "upgraded": false,
+      "podcastKey": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac"
+    },
+    {
+      "input": "https://example.com/a?b=1&c=two",
+      "normalised": "https://example.com/a?b=1&c=two",
+      "upgraded": false,
+      "podcastKey": "6ccadbd81d71da5909737cb29e4449ce32cc1ebb61fe13e0bbb8b0365d268b81"
+    },
+    {
+      "input": "  https://example.com/a \n",
+      "normalised": "https://example.com/a",
+      "upgraded": false,
+      "podcastKey": "2dce0a4c50441bfccfa9caf4b58c3cba6e06c420505dd829f0436de1aa44baac"
+    },
+    {
+      "input": "https://user:p%40ss@Members.Example.com/private",
+      "normalised": "https://user:p%40ss@members.example.com/private",
+      "upgraded": false,
+      "podcastKey": "1d8207d208cc4d3edc186f64dc5f2ff6bd24beb8be5e408ff772ae37389e45ff"
+    },
+    {
+      "input": "https://example.com/a b",
+      "normalised": "https://example.com/a%20b",
+      "upgraded": false,
+      "podcastKey": "f785dc530cf18312e8580c7674cbed6a1a35d5fb0888aa649c7194d5df6e67ae"
+    },
+    {
+      "input": "https://example.com/agurk/ø",
+      "normalised": "https://example.com/agurk/%C3%B8",
+      "upgraded": false,
+      "podcastKey": "aa59fd60231a195e4156a608cd59f574da74ebed9d0d9eb4329e3c00534f3303"
+    },
+    {
+      "input": "ftp://example.com/x",
+      "error": "unsupportedScheme:ftp"
+    },
+    {
+      "input": "not a url",
+      "error": "invalid"
+    },
+    {
+      "input": "https://",
+      "error": "invalid"
+    },
+    {
+      "input": "/relative/path",
+      "error": "invalid"
+    },
+    {
+      "input": "",
+      "error": "invalid"
+    }
+  ],
+  "episodeKeys": [
+    {
+      "podcastKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c",
+      "guid": "ep-2",
+      "episodeKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c:7e98dcc838c170ef655efe8d724a325bbc35e832cfb20e05e7ac63edd200c046"
+    },
+    {
+      "podcastKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c",
+      "guid": "https://cdn.example.com/ep1.mp4",
+      "episodeKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c:f341bf11d5548052b51f891085c27d54f9fdbb316f3d3b6ef914eb28b6c28162"
+    },
+    {
+      "podcastKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c",
+      "guid": "æble-ørred 🥒",
+      "episodeKey": "7a775db75c1d6d17181c9905dcb7bfdc05c44d0d733030eeddf0a24278180e6c:9d20552b9302bc4432549843e39cbb9b5011a9e4dda0b10c21ebfc931bb98e47"
+    }
+  ],
+  "credentials": [
+    {
+      "url": "https://user:p%40ss@example.com/x",
+      "user": "user",
+      "password": "p@ss",
+      "withoutCredentials": "https://example.com/x",
+      "redacted": "https://example.com/…"
+    },
+    {
+      "url": "https://token@example.com/x?y=1",
+      "user": "token",
+      "password": "",
+      "withoutCredentials": "https://example.com/x?y=1",
+      "redacted": "https://example.com/…"
+    },
+    {
+      "url": "https://example.com/secret/abc?key=1",
+      "user": null,
+      "password": null,
+      "withoutCredentials": "https://example.com/secret/abc?key=1",
+      "redacted": "https://example.com/…"
+    }
+  ],
+  "redirects": [
+    {
+      "target": "https://cdn.example.com/a",
+      "credentialHost": null,
+      "url": "https://cdn.example.com/a",
+      "keepsAuthorization": true
+    },
+    {
+      "target": "http://cdn.example.com:80/a?b=1",
+      "credentialHost": null,
+      "url": "https://cdn.example.com/a?b=1",
+      "keepsAuthorization": true
+    },
+    {
+      "target": "http://cdn.example.com:8080/a",
+      "credentialHost": null,
+      "url": "https://cdn.example.com:8080/a",
+      "keepsAuthorization": true
+    },
+    {
+      "target": "ftp://cdn.example.com/a",
+      "credentialHost": null,
+      "url": null
+    },
+    {
+      "target": "https://Members.Example.com/feed2",
+      "credentialHost": "members.example.com",
+      "url": "https://Members.Example.com/feed2",
+      "keepsAuthorization": true
+    },
+    {
+      "target": "https://cdn.example.com/feed2",
+      "credentialHost": "members.example.com",
+      "url": "https://cdn.example.com/feed2",
+      "keepsAuthorization": false
+    }
+  ]
+}

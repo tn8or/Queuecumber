@@ -19,6 +19,8 @@ public enum CloudRecords {
         case .playState: "PlayState"
         case .listeningEvent: "ListeningEvent"
         case .sharedQueue: "SharedQueue"
+        case .confirmedTopic: "ConfirmedTopic"
+        case .setting: "Setting"
         }
     }
 
@@ -92,6 +94,10 @@ public enum CloudRecords {
             values["skippedForward"] = event.skippedForward
         case let .sharedQueue(entries):
             values["entries"] = try? JSONEncoder().encode(entries)
+        case let .confirmedTopic(topic):
+            values["name"] = topic.name
+        case let .setting(setting):
+            values["isOn"] = setting.isOn ? 1 : 0
         }
     }
 
@@ -150,6 +156,12 @@ public enum CloudRecords {
                   let entries = try? JSONDecoder().decode([SyncedQueueEntry].self, from: data)
             else { return nil }
             payload = .sharedQueue(entries)
+        case .confirmedTopic:
+            guard let name: String = values["name"] else { return nil }
+            payload = .confirmedTopic(SyncedTopic(id: id, name: name))
+        case .setting:
+            guard let isOn: Int = values["isOn"] else { return nil }
+            payload = .setting(SyncedSetting(id: id, isOn: isOn != 0))
         }
         return (payload, changedAt)
     }

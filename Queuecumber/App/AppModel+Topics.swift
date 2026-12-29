@@ -11,7 +11,8 @@ import UIKit
 
 /// Episode topics and the Topics and Suggestions lists beside Up Next
 /// (see "Episode topics" in ARCHITECTURE.md). Topics are found on this
-/// device, only while the app is open, from text the feeds already gave.
+/// device, while the app is open or the device charges, from text the feeds
+/// already gave.
 extension AppModel {
     /// Episodes tagged per run of the tagger, between list updates.
     private static let taggingBatch = 40
@@ -19,23 +20,37 @@ extension AppModel {
     private static let taggingBatches = 10
 
     /// Finds topics for episodes that have none yet (or whose show notes
-    /// changed), in batches, while the app is in front. Does nothing in the
-    /// background: no churning through text while the phone is in a pocket.
-    func tagTopics() {
-        guard topicTagging == nil, UIApplication.shared.applicationState == .active else { return }
+    /// changed), in batches, while the app is in front. In the background it
+    /// takes `whileCharging`: no churning through text while the phone is in
+    /// a pocket.
+    func tagTopics(whileCharging: Bool = false) {
+        guard topicTagging == nil, whileCharging || UIApplication.shared.applicationState == .active else { return }
+        let library = library
         let tagger = TopicTagger(library: library)
         let batch = Self.taggingBatch, batches = Self.taggingBatches
         topicTagging = Task { [weak self] in
+            let start = await Task.detached(priority: .utility) { try? tagger.progress() }.value
+            self?.topicProgress = start
             for _ in 0..<batches {
                 // Off the main thread: the model takes a moment per episode.
                 // A detached task doesn't inherit cancellation, so pass it on.
                 let work = Task.detached(priority: .utility) {
-                    (try? await tagger.run(limit: batch)) ?? 0
+                    let tagged = (try? await tagger.run(limit: batch)) ?? 0
+                    let progress = try? tagger.progress()
+                    // What recurs is known, and synced, without waiting for the rest.
+                    if progress?.playedAreTagged == true { try? library.updateConfirmedTopics() }
+                    return (tagged, progress)
                 }
-                let tagged = await withTaskCancellationHandler {
+                let (tagged, progress) = await withTaskCancellationHandler {
                     await work.value
                 } onCancel: {
                     work.cancel()
+                }
+                self?.topicProgress = progress
+                if let progress, progress.tagged < progress.total, case let .waiting(reason) = TaggingPace.current {
+                    self?.topicWait = reason
+                } else {
+                    self?.topicWait = nil
                 }
                 guard let self, !Task.isCancelled else { break }
                 if tagged > 0 { self.reloadLists() }
@@ -60,6 +75,27 @@ extension AppModel {
     /// episode it's on.
     func stopTaggingTopics() {
         topicTagging?.cancel()
+    }
+
+    /// One run of the tagger while iOS lets the app work in the background
+    /// (`BackgroundTopics`), then a sync, so other devices get what it
+    /// confirmed. Returns whether every episode has its topics.
+    func tagTopicsInBackground() async -> Bool {
+        tagTopics(whileCharging: true)
+        await withTaskCancellationHandler {
+            await topicTagging?.value
+        } onCancel: {
+            Task { @MainActor in self.stopTaggingTopics() }
+        }
+        guard !Task.isCancelled else { return false }
+        await syncNow(restoringPlayer: false)
+        return topicsAreFound
+    }
+
+    /// Whether every episode had its topics when the tagger last ran.
+    var topicsAreFound: Bool {
+        guard let progress = topicProgress else { return false }
+        return progress.tagged >= progress.total
     }
 
     /// Forgets every episode's topics and finds them again, once a run in
@@ -120,8 +156,8 @@ extension AppModel {
             : String(localized: "Language analysis")
     }
 
-    /// Topics of episodes you've played, most recently heard first, for
-    /// the Profile tab. Found on this device and never synced.
+    /// Topics of episodes you've played, most recently heard first, then
+    /// those only your other devices know, for the Profile tab.
     func heardTopics() -> [HeardTopic] {
         _ = revision
         return (try? library.heardTopics()) ?? []
@@ -134,10 +170,13 @@ extension AppModel {
         return (try? library.episodes(matchingTopic: topic)) ?? []
     }
 
-    /// How many episodes have topics, for Settings.
-    func taggedEpisodeCount() -> Int {
-        _ = revision
-        return (try? library.allEpisodeTopics().count) ?? 0
+    /// How many episodes have been through the tagger, for Settings:
+    /// "312 of 1197" until it's all of them.
+    var topicProgressText: String {
+        guard let progress = topicProgress else { return "–" }
+        return progress.tagged < progress.total
+            ? String(localized: "\(progress.tagged) of \(progress.total)")
+            : "\(progress.total)"
     }
 }
 

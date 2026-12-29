@@ -39,6 +39,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          # The branch the change lands on: the PR's base, or the pushed branch.
+          TARGET: ${{ github.base_ref || github.ref_name }}
         run: |
           if [ "$EVENT" = pull_request ]; then
             # The PR's merge commit: its first parent is the base branch,
@@ -55,7 +57,14 @@ jobs:
             echo "No commit to compare with: running everything."
             : > /tmp/changed.txt
           fi
-          python3 ci/changes.py < /tmp/changed.txt >> "$GITHUB_OUTPUT"
+          if [ -n "$BASE" ] && [ "$TARGET" != main ] && git rev-parse -q --verify origin/main >/dev/null; then
+            # Not main (android, a stacked PR): what is as on main was
+            # tested there, such as main's iOS changes merged in.
+            git diff --name-only origin/main HEAD > /tmp/vs-main.txt
+            python3 ci/changes.py --same-as-main /tmp/vs-main.txt < /tmp/changed.txt >> "$GITHUB_OUTPUT"
+          else
+            python3 ci/changes.py < /tmp/changed.txt >> "$GITHUB_OUTPUT"
+          fi
 
   # The package's own tests on macOS. It has no UI, so it runs once, in a
   # job of its own beside the simulator jobs.

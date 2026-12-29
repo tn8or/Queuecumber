@@ -166,7 +166,7 @@ public struct EpisodeTopics: Codable, Equatable, Sendable, FetchableRecord, Pers
     public var episodeKey: String
     /// Short topics, most telling first, as shown to the user.
     public var topics: [String]
-    /// A one-sentence summary, when the model made one.
+    /// A one-sentence summary, from versions that had the model make one.
     public var summary: String?
     public var source: Source
     /// The tagger that ran (its kind and version); a different one tags again.
@@ -187,6 +187,18 @@ public struct EpisodeTopics: Codable, Equatable, Sendable, FetchableRecord, Pers
         self.textHash = textHash
         self.taggedAt = taggedAt
     }
+}
+
+/// A topic of several episodes you've played, on this device or another
+/// (see "Your Topics" in ARCHITECTURE.md). Only `id` and `name` sync.
+struct ConfirmedTopic: Codable, Equatable, Sendable, FetchableRecord, PersistableRecord {
+    static let databaseTableName = "confirmedTopic"
+
+    var id: String
+    var name: String
+    var confirmedAt: Date
+    /// Whether this device's own history confirms it.
+    var here: Bool
 }
 
 /// Why an episode was downloaded. Decides which cleanup rules apply

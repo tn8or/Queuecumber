@@ -27,9 +27,7 @@ struct TVOnboardingView: View {
                 .foregroundStyle(.secondary)
             HStack(spacing: 40) {
                 Button("Turn On iCloud Sync") {
-                    // Up Next is shared by default on TV: it's the same
-                    // listening, picked up on the big screen.
-                    model.syncSettings = SyncSettings(enabled: true, shareQueue: true)
+                    model.syncSettings.enabled = true
                     shown = true
                     dismiss()
                 }

@@ -4,13 +4,15 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 """Puts each App Store screenshot in a device outline on a coloured
-background, with a short caption above it, at the same size as the
-original (the size App Store Connect takes).
+background, with a short caption above it. App Store screenshots keep the
+size of the original (the size App Store Connect takes); Google Play takes
+only 9:16 and 16:9, so there the background is widened to that shape.
 
     python3 ci/frame-screenshots.py IN_DIR OUT_DIR
 
 IN_DIR holds the Screenshots workflow's PNGs, named
-<device>-<language>-<NN-screen>.png (iphone-63-en-01-up-next.png).
+<device>-<language>-<NN-screen>.png (iphone-63-en-01-up-next.png), or
+the Android screenshot workflow's (phone-android-en-01-up-next.png).
 Captions and colours are below, one per screen; a screenshot with no
 caption is left out, so a new screen fails loudly instead of shipping
 without one. Needs Pillow and the Inter font (Debian/Ubuntu: fonts-inter).
@@ -54,6 +56,17 @@ SCREENS = {
     },
 }
 SCREENS["ipad"] = SCREENS["iphone"]
+# Google Play (android-screenshots.yml): phone-android-en-01-up-next.png and
+# tablet-android-…, framed like iPhone and iPad. Android has no Apple
+# Podcasts import, so its search screen says what it does there.
+SCREENS["phone"] = dict(SCREENS["iphone"], **{
+    "07-search": ("Find any podcast and follow it", "Find enhver podcast og følg den", AMBER),
+})
+SCREENS["tablet"] = SCREENS["phone"]
+# Which outline each device gets.
+STYLE = {"phone": "iphone", "tablet": "ipad"}
+# The shape of the finished picture, where the store asks for one.
+SHAPE = {"phone": (9, 16), "tablet": (16, 9)}
 
 
 def hexrgb(h):
@@ -99,9 +112,20 @@ def balanced(draw, text, font, width):
     return wrap(draw, text, font, found)
 
 
+def canvas(shot_size, device):
+    """The smallest picture of the store's shape that the screenshot fits in."""
+    if device not in SHAPE:
+        return shot_size
+    w, h = SHAPE[device]
+    times = max(-(-shot_size[0] // w), -(-shot_size[1] // h))
+    return w * times, h * times
+
+
 def frame(shot, caption, colours, device):
-    W, H = shot.size
-    out = gradient(shot.size, *colours).convert("RGBA")
+    W, H = canvas(shot.size, device)
+    device = STYLE.get(device, device)
+    shot_w, shot_h = shot.size
+    out = gradient((W, H), *colours).convert("RGBA")
     draw = ImageDraw.Draw(out)
     landscape = W > H
 
@@ -121,8 +145,8 @@ def frame(shot, caption, colours, device):
     corner_share = {"iphone": 0.13, "ipad": 0.035, "tv": 0.0}[device]
     y = caption_bottom + gap
     room_w, room_h = W * 0.9, H - y - gap
-    scale = min(room_w / (W * (1 + 2 * bezel_share)), room_h / (H + 2 * W * bezel_share))
-    sw, sh = round(W * scale), round(H * scale)
+    scale = min(room_w / (shot_w * (1 + 2 * bezel_share)), room_h / (shot_h + 2 * shot_w * bezel_share))
+    sw, sh = round(shot_w * scale), round(shot_h * scale)
     bezel = round(sw * bezel_share)
     screen = shot.convert("RGB").resize((sw, sh), Image.LANCZOS)
     radius = round(sw * corner_share)
@@ -153,7 +177,7 @@ def main(src, dst):
         device, size_or_lang, rest = name[:-4].split("-", 2)
         if device == "tv":
             language, screen = size_or_lang, rest
-        else:  # iphone-63-en-01-up-next, ipad-13-da-…
+        else:  # iphone-63-en-01-up-next, ipad-13-da-…, phone-android-en-…
             language, screen = rest.split("-", 1)
         entry = SCREENS.get(device, {}).get(screen)
         if not entry:
@@ -163,7 +187,7 @@ def main(src, dst):
         caption = danish if language == "da" else english
         with Image.open(os.path.join(src, name)) as shot:
             framed = frame(shot, caption, colours, device)
-            assert framed.size == shot.size
+            assert framed.size == canvas(shot.size, device)
             framed.save(os.path.join(dst, name))
         count += 1
         print(f"{name}: {caption}")

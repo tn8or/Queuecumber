@@ -41,3 +41,5 @@ jobs:
           if grep -rlE '<script[^>]+src=' _site --include=*.html; then echo "External or script files are not allowed on the site"; exit 1; fi
           python3 -m json.tool _site/.well-known/apple-app-site-association > /dev/null || { echo "apple-app-site-association isn't valid JSON"; exit 1; }
           ls -R _site | head -40
+      - name: Test the automatic language choice
+        run: SITE=_site node --test docs/_tests/language.test.mjs

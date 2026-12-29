@@ -12,6 +12,10 @@ public enum SyncRecordType: String, CaseIterable, Codable, Sendable {
     case listeningEvent
     /// The queue of devices set to share it, as one record.
     case sharedQueue
+    /// A topic of several episodes you've played: only its name.
+    case confirmedTopic
+    /// A choice that holds for all the devices, such as sharing Up Next.
+    case setting
 
     /// The record ID of the shared queue; there is only one.
     public static let sharedQueueID = "queue"
@@ -104,12 +108,41 @@ public struct SyncedQueueEntry: Codable, Equatable, Sendable {
     }
 }
 
+/// A confirmed topic as it syncs: its name, not which episodes have it.
+public struct SyncedTopic: Codable, Equatable, Sendable {
+    /// See `Keys.topicID`.
+    public var id: String
+    public var name: String
+
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+/// A setting that's the same on all the devices.
+public struct SyncedSetting: Codable, Equatable, Sendable, FetchableRecord, PersistableRecord {
+    public static let databaseTableName = "syncedSetting"
+    /// Whether the devices share one Up Next. Off until it's turned on.
+    public static let shareQueue = "shareQueue"
+
+    public var id: String
+    public var isOn: Bool
+
+    public init(id: String, isOn: Bool) {
+        self.id = id
+        self.isOn = isOn
+    }
+}
+
 /// The contents of one synced record.
 public enum SyncPayload: Equatable, Sendable {
     case podcast(SyncedShow)
     case playState(PlayState)
     case listeningEvent(ListeningEvent)
     case sharedQueue([SyncedQueueEntry])
+    case confirmedTopic(SyncedTopic)
+    case setting(SyncedSetting)
 
     public var recordType: SyncRecordType {
         switch self {
@@ -117,6 +150,8 @@ public enum SyncPayload: Equatable, Sendable {
         case .playState: .playState
         case .listeningEvent: .listeningEvent
         case .sharedQueue: .sharedQueue
+        case .confirmedTopic: .confirmedTopic
+        case .setting: .setting
         }
     }
 
@@ -126,6 +161,8 @@ public enum SyncPayload: Equatable, Sendable {
         case let .playState(state): state.episodeKey
         case let .listeningEvent(event): event.id
         case .sharedQueue: SyncRecordType.sharedQueueID
+        case let .confirmedTopic(topic): topic.id
+        case let .setting(setting): setting.id
         }
     }
 }

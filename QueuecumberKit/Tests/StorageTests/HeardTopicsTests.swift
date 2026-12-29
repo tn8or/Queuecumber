@@ -89,6 +89,130 @@ struct HeardTopicsTests {
         #expect(heard == shared.heard)
     }
 
+    /// The shared rules for episodes in parts (shared-tests/topics).
+    @Test func partsOfAnEpisode() throws {
+        struct Shared: Decodable {
+            struct Marker: Decodable {
+                var topic: String
+                var marker: Bool
+            }
+            struct Titles: Decodable {
+                var titles: [String]
+                var episodes: Int
+            }
+            struct Topic: Decodable {
+                var topic: String
+                var without: String
+            }
+            var markers: [Marker]
+            var topics: [Topic]
+            var titles: [Titles]
+        }
+        let root = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("shared-tests/topics/parts.json"))
+        let shared = try JSONDecoder().decode(Shared.self, from: data)
+        for item in shared.markers { #expect(EpisodeParts.isMarker(item.topic) == item.marker, "\(item.topic)") }
+        for item in shared.topics { #expect(EpisodeParts.withoutPart(item.topic) == item.without, "\(item.topic)") }
+        for item in shared.titles {
+            #expect(Set(item.titles.map(EpisodeParts.title)).count == item.episodes, "\(item.titles)")
+            let (library, show, keys) = try library(titles: item.titles)
+            for key in keys {
+                try tag(library, key, ["Boats", "pt1", "Boats pt1"])
+                try play(library, show, key)
+            }
+            #expect(try library.heardTopics().map(\.topic) == ["Boats"])
+            #expect(try library.heardTopics().map(\.episodeCount) == [item.episodes], "\(item.titles)")
+        }
+    }
+
+    private func play(_ library: Library, _ show: String, _ key: String) throws {
+        try library.record(ListeningEvent(episodeKey: key, podcastKey: show, kind: .started, at: now))
+    }
+
+    private func pendingTopics(_ library: Library) throws -> [String] {
+        try library.pendingChanges().filter { $0.recordType == .confirmedTopic }.map(\.recordID)
+    }
+
+    private func markAllSent(_ library: Library) throws {
+        for change in try library.pendingChanges() { try library.markSent(change) }
+    }
+
+    @Test func confirmedTopicsAreStoredAndQueuedForSync() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine", "Salt"])
+        try tag(library, keys[1], ["Brine"])
+        try play(library, show, keys[0])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames().isEmpty)
+
+        try play(library, show, keys[1])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames() == ["Brine"])
+        #expect(try pendingTopics(library) == [Keys.topicID("brine")])
+
+        // Nothing new: nothing to send.
+        try markAllSent(library)
+        try library.updateConfirmedTopics()
+        #expect(try pendingTopics(library).isEmpty)
+
+        // No longer confirmed here: gone, on the other devices too.
+        try tag(library, keys[1], ["Knives"])
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames().isEmpty)
+        #expect(try pendingTopics(library) == [Keys.topicID("brine")])
+    }
+
+    @Test func anotherDevicesTopicIsShownAndLeftAlone() throws {
+        let (library, show, keys) = try library()
+        try tag(library, keys[0], ["Brine"])
+        try play(library, show, keys[0])
+        for name in ["Lighthouses", "brine"] {
+            let topic = SyncedTopic(id: Keys.topicID(name), name: name)
+            #expect(try library.applyRemote(.confirmedTopic(topic), changedAt: now))
+        }
+        try library.updateConfirmedTopics()
+        #expect(try pendingTopics(library).isEmpty)
+
+        let heard = try library.heardTopics()
+        #expect(heard.map(\.topic) == ["Brine", "Lighthouses"])
+        #expect(heard.map(\.episodeCount) == [1, 0])
+        #expect(heard.map(\.isConfirmed) == [true, true])
+        #expect(heard.last?.lastHeard == nil)
+
+        #expect(try library.applyRemoteDeletion(.confirmedTopic, Keys.topicID("lighthouses")))
+        #expect(try library.heardTopics().map(\.topic) == ["Brine"])
+    }
+
+    @Test func aTopicConfirmedHereComesBackAfterAnotherDeviceDropsIt() throws {
+        let (library, show, keys) = try library()
+        for key in keys.prefix(2) {
+            try tag(library, key, ["Brine"])
+            try play(library, show, key)
+        }
+        try library.updateConfirmedTopics()
+        try markAllSent(library)
+        #expect(try library.applyRemoteDeletion(.confirmedTopic, Keys.topicID("Brine")))
+        try library.updateConfirmedTopics()
+        #expect(try library.confirmedTopicNames() == ["Brine"])
+        #expect(try pendingTopics(library) == [Keys.topicID("Brine")])
+    }
+
+    @Test func onlyTheNewestUnplayedOfAShowAreTagged() throws {
+        let (library, show, keys) = try library(titles: ["A", "B", "C", "D", "E", "F"])
+        #expect(try library.episodesToTag(now: now).map(\.key) == Array(keys[0...2]))
+        // Played: still tagged, as heard, and the next one takes its place.
+        try play(library, show, keys[1])
+        _ = try library.applyRemote(
+            .playState(PlayState(episodeKey: keys[1], position: 0, completedAt: now, lastPlayedAt: now)), changedAt: now
+        )
+        #expect(try Set(library.episodesToTag(now: now).map(\.key)) == Set(keys[0...3]))
+        // Heard long ago in the list: tagged too.
+        try play(library, show, keys[5])
+        #expect(try Set(library.episodesToTag(now: now).map(\.key)) == Set(keys[0...3] + [keys[5]]))
+    }
+
     @Test func skippingOrRemovingDoesNotCountAsHeard() throws {
         let (library, show, keys) = try library()
         try tag(library, keys[0], ["Brine"])

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Feeds
 import Foundation
 import Testing
 @testable import Topics
@@ -59,6 +60,14 @@ struct SharedTopicsTests {
                 #expect(names.spelling(of: word.word) == word.spelling, "\(item.name): \(word.word)")
             }
         }
+    }
+
+    @Test func ids() throws {
+        struct Case: Decodable {
+            var topic: String
+            var id: String
+        }
+        for item in try Self.load("ids", as: [Case].self) { #expect(Keys.topicID(item.topic) == item.id, "\(item.topic)") }
     }
 
     @Test func stopwords() throws {

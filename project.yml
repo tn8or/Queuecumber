@@ -41,6 +41,9 @@ targets:
     platform: iOS
     sources:
       - Queuecumber
+      # The made-up library for the store screenshots, shared with Android.
+      - path: shared-tests/ui/screenshots.json
+        buildPhase: resources
     dependencies:
       - package: QueuecumberKit
         product: Feeds
@@ -79,9 +82,11 @@ targets:
         UIBackgroundModes:
           - audio
           - fetch
+          - processing
           - remote-notification
         BGTaskSchedulerPermittedIdentifiers:
           - dk.queuecumber.refresh
+          - dk.queuecumber.topics
         # iPhone: landscape is only allowed while a video plays
         # (OrientationLock.swift); the app is otherwise portrait.
         UISupportedInterfaceOrientations:
@@ -155,6 +160,8 @@ targets:
       - Queuecumber/Resources/UITest
       - Queuecumber/App/ScreenshotSeed.swift
       - Queuecumber/Resources/Screenshots
+      - path: shared-tests/ui/screenshots.json
+        buildPhase: resources
       - Queuecumber/Downloads/DownloadExecutor.swift
       - Queuecumber/Downloads/NetworkWatch.swift
       - Queuecumber/Playback

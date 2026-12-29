@@ -51,6 +51,16 @@ enum SyncSchema {
         }
     }
 
+    /// Confirmed topics, added after the rest.
+    static func createConfirmedTopicTriggers(_ db: Database) throws {
+        for trigger in [
+            trigger("sync_confirmedTopic_insert", "INSERT", on: "confirmedTopic", note(.confirmedTopic, id: "NEW.id")),
+            trigger("sync_confirmedTopic_delete", "DELETE", on: "confirmedTopic", note(.confirmedTopic, id: "OLD.id")),
+        ] {
+            try db.execute(sql: trigger)
+        }
+    }
+
     /// Notes a change to one record. `id` is an SQL expression.
     private static func note(_ type: SyncRecordType, id: String) -> String {
         """

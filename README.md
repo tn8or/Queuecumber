@@ -35,6 +35,8 @@ Version 1 is out: get it free [on the App Store](https://apps.apple.com/app/id68
 
 An Android version is in development on the [`android`](https://github.com/tn8or/QueueCumber/tree/android) branch. It isn't released yet.
 
+**Want to test it?** Google needs at least 12 testers for 14 days in a row before the Android version can go on Google Play. If you have a phone with Android 10 or newer and listen to podcasts, email me at [t@tommyeriksen.dk](mailto:t@tommyeriksen.dk?subject=Android%20tester) with the Google account you'd test with, and I'll add you when the test starts. There's no start date yet.
+
 ## Building
 
 Requires Xcode with the iOS 26 SDK or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).

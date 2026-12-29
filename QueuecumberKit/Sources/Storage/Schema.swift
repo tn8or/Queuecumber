@@ -170,6 +170,41 @@ enum Schema {
             try db.execute(sql: "UPDATE podcast SET etag = NULL, lastModified = NULL")
         }
 
+        migrator.registerMigration("v10-confirmed-topics") { db in
+            try db.create(table: "confirmedTopic") { t in
+                // Keys.topicID, the same on every device.
+                t.primaryKey("id", .text)
+                t.column("name", .text).notNull()
+                t.column("confirmedAt", .datetime).notNull()
+                // Whether this device's own history confirms it; device-local.
+                t.column("here", .boolean).notNull()
+            }
+            try SyncSchema.createConfirmedTopicTriggers(db)
+            // The version before this one skipped other devices' topics but
+            // counted them as read. A group's files are read again (older
+            // versions of a record never win); iCloud's are fetched
+            // once more (CloudSync).
+            try db.execute(sql: "DELETE FROM syncState WHERE key LIKE 'group.read.%'")
+            try db.execute(sql: """
+                INSERT INTO syncState (key, value)
+                SELECT '\(Library.missedRecordsKey)', X'01' WHERE EXISTS (SELECT 1 FROM syncState WHERE key = 'engineState')
+                """)
+        }
+
+        migrator.registerMigration("v11-synced-settings") { db in
+            try db.create(table: SyncedSetting.databaseTableName) { t in
+                t.primaryKey("id", .text)
+                t.column("isOn", .boolean).notNull()
+            }
+            // As for confirmed topics: read again what the version before
+            // this one skipped.
+            try db.execute(sql: "DELETE FROM syncState WHERE key LIKE 'group.read.%'")
+            try db.execute(sql: """
+                INSERT OR IGNORE INTO syncState (key, value)
+                SELECT '\(Library.missedRecordsKey)', X'01' WHERE EXISTS (SELECT 1 FROM syncState WHERE key = 'engineState')
+                """)
+        }
+
         return migrator
     }
 }

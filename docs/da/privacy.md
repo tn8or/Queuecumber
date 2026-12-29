@@ -9,7 +9,7 @@ description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analys
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Senest opdateret 24. december 2026. Gælder Queuecumber version 1 og senere. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
+*Senest opdateret 29. december 2026. Gælder Queuecumber version 1 og senere og testversionen til Android. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
 
 **Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse og ingen sporing. Dit bibliotek bliver på dine enheder, medmindre du slår synkronisering til. Forbinder du enheder med en kode, går det gennem en Queuecumber-server, som ikke kan læse det.
 
@@ -29,7 +29,7 @@ Køen sorteres på din enhed ud fra din egen lyttehistorik. Intet om det, du lyt
 
 Queuecumber forbinder kun til følgende, og kun for at gøre det, du har bedt om:
 
-1. **Podcastværter.** For at tjekke for nye episoder, downloade dem og vise deres billeder kontakter din enhed de servere, der udgiver de serier, du abonnerer på, og de servere, hvor de har deres billeder. Ligesom ethvert website ser de din IP-adresse, og hvilket feed, hvilken episode eller hvilket billede der hentes, sammen med appens navn og version (`Queuecumber/1.0`). Der sendes ingen cookies eller identifikatorer. Deres egne privatlivspolitikker gælder.
+1. **Podcastværter.** For at tjekke for nye episoder, downloade dem og vise deres billeder kontakter din enhed de servere, der udgiver de serier, du abonnerer på, og de servere, hvor de har deres billeder. Ligesom ethvert website ser de din IP-adresse, og hvilket feed, hvilken episode eller hvilket billede der hentes, sammen med appens navn og version (fx `Queuecumber/1.0`). Der sendes ingen cookies eller identifikatorer. Deres egne privatlivspolitikker gælder.
 
    **Betalte feeds**, som du tilføjer via adresse (fx fra Patreon eller Supporting Cast), virker på samme måde. Deres private adresse, og et eventuelt login i den, sendes kun til det feeds egen vært.
 2. **Podcastsøgning.** Når du søger efter en serie, sendes dine søgeord til den søgetjeneste, du har valgt i indstillingerne:
@@ -44,9 +44,19 @@ Queuecumber forbinder kun til følgende, og kun for at gøre det, du har bedt om
 
 **Deling.** Et link, du deler, peger på delesiden på queuecumber.dk. Seriens navn og feed-adresse står i den del af linket, der kommer efter `#`, og den sender en browser aldrig til websitet: siden læser dem på modtagerens enhed. Sitet ligger hos GitHub Pages bag Cloudflare. Ligesom ved ethvert website kan de se, at siden blev åbnet og fra hvilken IP-adresse, men ikke hvad der blev delt. Private feed-adresser bliver aldrig delt.
 
-Alle forbindelser er krypterede (https). Feeds, der kun findes ukrypteret (http), bliver ikke hentet. Queuecumber indeholder ingen tredjeparts-SDK'er.
+Alle forbindelser er krypterede (https). Feeds, der kun findes ukrypteret (http), bliver ikke hentet. Queuecumber indeholder ingen SDK'er til analyse, reklamer eller sporing.
 
 **Nedbrudsrapporter.** Hvis du i iOS' indstillinger har valgt at dele analysedata med app-udviklere, kan Apple sende udvikleren anonyme nedbrudsrapporter og brugsstatistik. Det er Apples tilvalg, som du styrer under **Indstillinger › Anonymitet & sikkerhed › Analyse & forbedringer**. Queuecumber lægger ikke noget til.
+
+**På Android** virker appen på samme måde, med disse forskelle:
+
+- **Synkronisering.** iCloud findes ikke på Android. Forbind i stedet dine enheder med en kode, som beskrevet ovenfor.
+- **Episodernes emner** findes med ordanalyse på telefonen eller af Googles model Gemini Nano, hvis telefonen har den. Modellen kører på telefonen. Er den der ikke endnu, beder Queuecumber Android om at hente den fra Google. Intet om dine episoder eller emner bliver sendt for at gøre det.
+- **Googles biblioteker.** Appen bruger Googles egne Android-biblioteker. Biblioteket til Gemini Nano rapporterer normalt sin brug til Google, men Queuecumber har udeladt den del, der sender rapporterne.
+- **Backup.** Bruger du Androids backup, kommer dit bibliotek og dine indstillinger kun med, når backuppen er krypteret med din skærmlås, så Google ikke kan læse den. Downloads kommer aldrig med.
+- **Bedømmelser.** Queuecumber kan bede Google Play om at vise sit vindue til bedømmelser. Google Play viser det og modtager din bedømmelse, og Googles privatlivspolitik gælder.
+- **Nedbrudsrapporter.** Har du i Android valgt at dele brugs- og diagnosticeringsdata med Google, kan Google vise udvikleren anonyme nedbrudsrapporter. Queuecumber lægger ikke noget til.
+- **Import fra Apple Podcasts** findes ikke på Android.
 
 ## Din kontrol
 
@@ -54,7 +64,7 @@ Alle forbindelser er krypterede (https). Feeds, der kun findes ukrypteret (http)
 - Har du forbundet enheder med en kode, sletter **Slet synkroniserede data** under **Profil** dataene fra serveren og stopper synkroniseringen på dem alle. Dit bibliotek bliver på hver enhed.
 - Sletter du appen, fjernes dit bibliotek fra enheden. Det sletter ikke data på synkroniseringsserveren: vælg **Slet synkroniserede data** først, ellers slettes de efter 12 måneder uden brug.
 
-Udvikleren har ingen data, der kan knyttes til dig. Synkroniserede data på serveren er krypterede og har hverken navn eller adresse på, så udvikleren kan ikke finde eller åbne dine: kun dine egne enheder kan læse eller slette dem.
+Udvikleren har ingen data, der kan knyttes til dig. Synkroniserede data på serveren er krypterede og har hverken navn eller adresse på, så kun dine egne enheder kan læse eller slette dem.
 
 ## Børn
 

@@ -1,0 +1,45 @@
+{
+  "status": "true",
+  "feeds": [
+    {
+      "id": 1,
+      "title": " Agurketid ",
+      "author": "  ",
+      "url": "https://feeds.example.dk/agurk.xml",
+      "image": "https://example.dk/img.jpg",
+      "artwork": ""
+    },
+    {
+      "id": 2,
+      "title": "No feed",
+      "author": "A",
+      "url": null
+    },
+    {
+      "id": 3,
+      "title": "",
+      "url": "https://feeds.example.dk/untitled.xml"
+    },
+    {
+      "id": 4,
+      "title": "FTP",
+      "url": "ftp://feeds.example.dk/x"
+    },
+    {
+      "id": 5,
+      "title": "Duplicate",
+      "author": "B",
+      "url": "https://FEEDS.example.dk/agurk.xml",
+      "artwork": "https://example.dk/art.png"
+    },
+    {
+      "id": 6,
+      "title": "Second",
+      "author": "C",
+      "url": " http://feeds.example.dk/second ",
+      "artwork": "https://example.dk/second.png",
+      "image": "https://example.dk/ignored.png"
+    }
+  ],
+  "count": 6
+}

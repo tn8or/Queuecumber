@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+  Synthetic test feed. Not a real show.
+-->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>  Agurketid &amp; Co  </title>
+    <link>ftp://example.dk/agurk</link>
+    <itunes:summary><![CDATA[<p>Danske <i>agurker</i>&nbsp;&#8211; hver uge.</p><p></p><p>Anden linje</p>]]></itunes:summary>
+    <image>
+      <url>https://example.dk/rss-image.png</url>
+    </image>
+
+    <item>
+      <title>Afsnit 3: Æbler og ørreder</title>
+      <guid>  </guid>
+      <pubDate>02 Dec 2026 06:00:00 GMT</pubDate>
+      <itunes:duration>62:03</itunes:duration>
+      <description>Kort &lt;b&gt;beskrivelse&lt;/b&gt;</description>
+      <itunes:summary>Not used when there is a description</itunes:summary>
+      <itunes:keywords> æbler ,ørred,, Æbler </itunes:keywords>
+      <category>Mad</category>
+      <category>mad</category>
+      <enclosure url=" https://cdn.example.dk/ep3.m4a " type="audio/x-m4a"/>
+    </item>
+
+    <item>
+      <title></title>
+      <guid isPermaLink="true">https://example.dk/ep2</guid>
+      <pubDate>Wed, 02 Dec 2026 01:00 -0500</pubDate>
+      <itunes:duration>abc</itunes:duration>
+      <enclosure url="https://cdn.example.dk/ep2.mp3" length="-5" type="audio/mpeg"/>
+    </item>
+
+    <item>
+      <title>Afsnit 1</title>
+      <pubDate>Tue, 01 Dec 2026 01:00:00 EST</pubDate>
+      <pubDate>not a date</pubDate>
+      <itunes:duration>3600.5</itunes:duration>
+      <enclosure url="https://cdn.example.dk/ep1.mp4?x=1&amp;y=2" length="99" type="Video/MP4"/>
+      <link>https://example.dk/ep1</link>
+    </item>
+  </channel>
+</rss>

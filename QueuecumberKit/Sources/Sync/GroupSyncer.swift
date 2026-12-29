@@ -65,13 +65,13 @@ public actor GroupSyncer {
 
     /// Starts a group with this device in it. It only counts once the
     /// server has the group, so the code never points at nothing.
-    public func start(shareQueue: Bool) async throws {
+    public func start() async throws {
         try await inOrder { [self] in
             let secret = SyncSecret.random()
             do {
                 try library.resetSync()
                 try secrets.save(secret)
-                _ = try await engine(secret, shareQueue).sync()
+                _ = try await engine(secret).sync()
             } catch {
                 forgetGroup()
                 throw error
@@ -85,10 +85,10 @@ public actor GroupSyncer {
         guard let secret = SyncSecret(code: code) else { throw .badCode }
         do {
             try await inOrder { [self] in
-                guard try await engine(secret, false).groupExists() else { throw JoinProblem.noGroup }
+                guard try await engine(secret).groupExists() else { throw JoinProblem.noGroup }
                 // Everything here is sent, dated by when it happened, so newer
                 // data from the other devices still wins.
-                try library.resetSync()
+                try library.resetSyncToJoin()
                 try secrets.save(secret)
             }
         } catch {
@@ -109,11 +109,11 @@ public actor GroupSyncer {
     }
 
     /// One sync with the group.
-    public func sync(shareQueue: Bool) async -> Outcome {
+    public func sync() async -> Outcome {
         let outcome = try? await inOrder { [self] () -> Outcome in
             do {
                 guard let secret = try secrets.load() else { return .problem(.disconnected) }
-                return .synced(received: try await engine(secret, shareQueue).sync().received)
+                return .synced(received: try await engine(secret).sync().received)
             } catch GroupSyncError.removed {
                 forgetGroup()
                 return .problem(.removed)
@@ -130,16 +130,6 @@ public actor GroupSyncer {
         return outcome ?? .problem(.failed)
     }
 
-    /// Up Next sharing was turned on: joins the queue the others share.
-    /// Returns whether there was one.
-    public func joinSharedQueue() async -> Bool {
-        let joined = try? await inOrder { [self] in
-            guard let secret = try secrets.load() else { return false }
-            return try engine(secret, true).joinSharedQueue()
-        }
-        return joined ?? false
-    }
-
     /// Takes this device out of the group. The others go on, and what's on this one stays.
     public func leave() async {
         try? await inOrder { [self] in forgetGroup() }
@@ -154,8 +144,8 @@ public actor GroupSyncer {
         }
     }
 
-    private nonisolated func engine(_ secret: SyncSecret, _ shareQueue: Bool) -> GroupSync {
-        GroupSync(library: library, folder: folder(secret), crypto: SyncCrypto(key: secret.encryptionKey), shareQueue: shareQueue)
+    private nonisolated func engine(_ secret: SyncSecret) -> GroupSync {
+        GroupSync(library: library, folder: folder(secret), crypto: SyncCrypto(key: secret.encryptionKey))
     }
 
     /// This device gets a new id in its next group, so the server can't tell that two had the same device.

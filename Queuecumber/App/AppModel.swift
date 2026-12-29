@@ -13,6 +13,7 @@ import Refresh
 import Search
 import Storage
 import Sync
+import Topics
 import UIKit
 
 /// The app's state: the library, the player and the queue on screen.
@@ -71,6 +72,22 @@ final class AppModel {
         didSet { applySyncSettings(from: oldValue) }
     }
 
+    /// Whether the user's devices share one Up Next: a setting that syncs,
+    /// so it's kept in the library and follows a change on another device.
+    var sharesQueue = false {
+        didSet {
+            guard sharesQueue != (try? library.sharesQueue()) else { return }
+            do {
+                try library.setSharesQueue(sharesQueue)
+            } catch {
+                sharesQueue = oldValue
+                return
+            }
+            // iCloud sends it by itself.
+            if groupSync.enabled { Task { await syncGroup() } }
+        }
+    }
+
     /// Where show searches go, saved on this device.
     var searchProvider: SearchProvider {
         didSet { Self.save(searchProvider, as: Self.searchProviderKey) }
@@ -110,6 +127,10 @@ final class AppModel {
     private(set) var onWiFi = true
     /// Running while episode topics are being found (AppModel+Topics.swift).
     @ObservationIgnored var topicTagging: Task<Void, Never>?
+    /// How many episodes have been through it; nil until first counted.
+    var topicProgress: TopicProgress?
+    /// Why it's not going on for now, if it isn't.
+    var topicWait: TaggingPace.Reason?
     /// A pending rebuild of the Topics and Suggestions lists.
     @ObservationIgnored var listsReload: Task<Void, Never>?
     /// "Find Topics Again" was tapped during a run: it starts over when the run ends.
@@ -183,6 +204,7 @@ final class AppModel {
             }
         }
         Self.current = self
+        keepOldQueueSharing()
         reloadQueue()
         tagTopics()
         restoreLastPlayed()
@@ -240,6 +262,7 @@ final class AppModel {
         revision += 1
         let entries = (try? library.queue()) ?? []
         queue = entries.compactMap { try? library.episode($0.episodeKey) }
+        if let shares = try? library.sharesQueue(), shares != sharesQueue { sharesQueue = shares }
         reloadLists()
     }
 
@@ -347,20 +370,22 @@ final class AppModel {
         if syncSettings.enabled != old.enabled {
             syncSettings.enabled ? startSyncIfWanted() : stopSync()
         }
-        if syncSettings.shareQueue != old.shareQueue, let cloudSync {
-            let share = syncSettings.shareQueue
-            Task { await cloudSync.setShareQueue(share) }
-        }
-        if syncSettings.shareQueue != old.shareQueue, groupSync.enabled {
-            Task { await groupQueueSharingChanged() }
-        }
+    }
+
+    /// Sharing Up Next was each device's own setting before it synced. A TV
+    /// had it on without being asked, so that says nothing.
+    private func keepOldQueueSharing() {
+        guard syncAllowed, syncSettings.shareQueue else { return }
+        #if !os(tvOS)
+        guard (try? library.keepSharingQueue()) != nil else { return }
+        #endif
+        syncSettings.shareQueue = false
     }
 
     private func startSyncIfWanted() {
         guard syncAllowed, syncSettings.enabled, !groupSync.enabled, cloudSync == nil else { return }
         let sync = CloudSync(
             library: library,
-            shareQueue: syncSettings.shareQueue,
             onRemoteChange: { [weak self] in
                 Task { @MainActor in self?.remoteChangesArrived() }
             },

@@ -1,0 +1,28 @@
+{
+  "about": "How a code looks while it is typed, | is the cursor. Dashes are only put between groups, never last, so delete always takes a character away.",
+  "cases": [
+    { "typed": "|", "shown": "|" },
+    { "typed": "abcd|", "shown": "ABCD|" },
+    { "typed": "ABCDE|", "shown": "ABCDE|" },
+    { "typed": "ABCDEF|", "shown": "ABCDE-F|" },
+    { "typed": "ABCDE-F|", "shown": "ABCDE-F|" },
+    { "typed": "ABCDE-|", "shown": "ABCDE|" },
+    { "typed": "ABCDEFGHJK|", "shown": "ABCDE-FGHJK|" },
+    { "typed": "ABCDE-FGHJKM|", "shown": "ABCDE-FGHJK-M|" },
+    { "typed": "abcde fghjk m|", "shown": "ABCDE-FGHJK-M|" },
+    { "typed": "ABCDX|E-FGHJK", "shown": "ABCDX|-EFGHJ-K" },
+    { "typed": "ABC|E-FGHJK", "shown": "ABC|EF-GHJK" },
+    { "typed": "|ABCDE-F", "shown": "|ABCDE-F" },
+    { "typed": "  000G4-0R40M\n|", "shown": "000G4-0R40M|" },
+    { "typed": "QCSYNC1:000G40R40M30E20|", "shown": "000G4-0R40M-30E20|" },
+    { "typed": "ABC?EF|", "shown": "ABC?E-F|" }
+  ],
+  "aboutDeletes": "What delete leaves. Right after a dash it takes the character before the dash, as the dash itself would only come back.",
+  "deletes": [
+    { "from": "ABCDE-F|", "to": "ABCDE|" },
+    { "from": "ABCDE-|FG", "to": "ABCD|F-G" },
+    { "from": "ABCDE-FGHJK-|M", "to": "ABCDE-FGHJ|M" },
+    { "from": "ABCDE|-FG", "to": "ABCD|F-G" },
+    { "from": "ABCDE-F|G", "to": "ABCDE|-G" }
+  ]
+}

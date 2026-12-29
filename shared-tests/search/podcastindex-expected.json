@@ -1,0 +1,14 @@
+[
+  {
+    "title": "Agurketid",
+    "author": null,
+    "feedUrl": "https://feeds.example.dk/agurk.xml",
+    "artworkUrl": "https://example.dk/img.jpg"
+  },
+  {
+    "title": "Second",
+    "author": "C",
+    "feedUrl": "http://feeds.example.dk/second",
+    "artworkUrl": "https://example.dk/second.png"
+  }
+]
