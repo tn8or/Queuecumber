@@ -85,7 +85,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
       <div>
         <span class="glyph" aria-hidden="true">◎</span>
         <h3>No tracking</h3>
-        <p>No analytics, no tracking, no account and no Queuecumber server. Your history never leaves your devices.</p>
+        <p>No analytics, no tracking and no account. Your history stays on your devices unless you turn on sync, and then nobody but you can read it.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">⌂</span>
@@ -131,7 +131,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
     <span class="kicker">Free</span>
     <h2>If it's free, am I the product?</h2>
     <p>No. It's just good old-fashioned open source.</p>
-    <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and since nothing about what you listen to leaves your devices, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
+    <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads, and since nobody else can read what you listen to, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
   </section>
 
   <section class="v1">

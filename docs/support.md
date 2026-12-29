@@ -22,10 +22,10 @@ Queuecumber is made by one person in Denmark, so answers can take a few days.
 Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide.html' | relative_url }}#bringing-your-series-from-apple-podcasts) walks through it.
 
 **If it's free, am I the product?**
-No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads and no subscription, and nothing about what you listen to leaves your devices, so there's nothing to sell.
+No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads, and nobody else can read what you listen to, so there's nothing to sell.
 
 **Do I need an account?**
-No. Queuecumber has no account and no server. iCloud sync is optional and uses your own iCloud.
+No. Queuecumber has no account. iCloud sync is optional and uses your own iCloud. The test version for Android syncs with a code instead.
 
 **A series says "Not available securely".**
 Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).

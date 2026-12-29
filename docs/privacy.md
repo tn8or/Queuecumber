@@ -4,17 +4,17 @@ ref: privacy
 title: Privacy policy
 nav_title: Privacy
 permalink: /privacy.html
-description: "Queuecumber collects no data about you: no account, no analytics, no tracking and no Queuecumber server. What stays on your device and what is sent where."
+description: "Queuecumber collects no data about you: no account, no analytics and no tracking. What stays on your device and what is sent where."
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 7 December 2026. Applies to Queuecumber version 1 and later.*
+*Last updated 29 December 2026. Applies to Queuecumber version 1 and later, and to the test version for Android.*
 
-**In short:** Queuecumber does not collect any data about you. There is no account, no analytics, no tracking and no Queuecumber server.
+**In short:** Queuecumber does not collect any data about you. There is no account, no analytics and no tracking. If you connect devices with a code in the Android app, your library passes through a Queuecumber server that can't read it.
 
 ## What stays on your device
 
-Your subscriptions, listening history, play positions, queue, downloads and settings are stored on your device. The developer never receives them.
+Your subscriptions, listening history, play positions, queue, downloads and settings are stored on your device. The developer can never read them.
 
 The queue is ranked on your device from your own listening history. Nothing about what you listen to is sent anywhere to do it. The history notes what you did with each episode and the context, such as how far in you were, the time of day, and whether you listened on the speaker, headphones or in the car, so the ranking can learn from it on your device.
 
@@ -28,7 +28,7 @@ The queue is ranked on your device from your own listening history. Nothing abou
 
 Queuecumber only connects to the following, and only to do what you asked:
 
-1. **Podcast hosts.** To check for new episodes, download them and show their artwork, your device contacts the servers that publish the shows you subscribe to, and the servers they keep their artwork on. Like any website, they see your IP address and which feed, episode or image is requested, along with the app name and version (`Queuecumber/1.0`). No cookies or identifiers are sent. Their own privacy policies apply.
+1. **Podcast hosts.** To check for new episodes, download them and show their artwork, your device contacts the servers that publish the shows you subscribe to, and the servers they keep their artwork on. Like any website, they see your IP address and which feed, episode or image is requested, along with the app name and version (such as `Queuecumber/1.0`). No cookies or identifiers are sent. Their own privacy policies apply.
 
    **Paid feeds** you add by address (for example from Patreon or Supporting Cast) work the same way. Their private address, and any login it contains, is only sent to that feed's own host.
 2. **Podcast search.** When you search for a series, your search words are sent to the search provider you've chosen in settings:
@@ -40,16 +40,27 @@ Queuecumber only connects to the following, and only to do what you asked:
 
 **Sharing.** A link you share points to the share page on queuecumber.dk. The series' name and feed address are in the part after `#`, which a browser never sends to the website: the page reads them on the recipient's device. The site is hosted by GitHub Pages behind Cloudflare. Like any website, they see that the page was opened and from which IP address, but not what was shared. Private feed addresses are never shared.
 
-All connections are encrypted (https). Feeds that are only available unencrypted (http) are not fetched. Queuecumber contains no third-party SDKs.
+All connections are encrypted (https). Feeds that are only available unencrypted (http) are not fetched. Queuecumber contains no analytics, advertising or tracking SDKs.
 
 **Crash reports.** If you have chosen in iOS settings to share analytics with app developers, Apple may send the developer anonymous crash reports and usage statistics. That is Apple's opt-in, controlled in **Settings › Privacy & Security › Analytics & Improvements**; Queuecumber adds nothing to it.
+
+**On Android** the app works the same way, with these differences:
+
+- **Sync (optional).** iCloud isn't available on Android. Instead you can connect your devices with a code. Your library, and the names of topics that come up in at least two episodes you've played, are then encrypted on your device and stored on a Queuecumber server run on Cloudflare in the EU. The key is in the code and is never sent to the server, so neither the developer nor Cloudflare can read the content. The server stores a random group ID, random device IDs, file sizes and times. Cloudflare processes your IP address to answer the request and limit abuse; Queuecumber doesn't store it. **Delete Synced Data** under **Profile** deletes the data from the server and stops sync on all your devices. Otherwise it is deleted after 12 months without use. Deleting the app doesn't delete it.
+- **Camera.** It is only used to scan the code from your other device. No picture is stored or sent, and you can type the code instead.
+- **Episode topics** are found by word analysis on the phone, or by Google's Gemini Nano model where the phone has it. The model runs on the phone. If it isn't there yet, Queuecumber asks Android to download it from Google. Nothing about your episodes or topics is sent to do this.
+- **Google's libraries.** The app uses Google's own Android libraries. The one for Gemini Nano normally reports its use to Google; Queuecumber leaves out the part that sends those reports.
+- **Backup.** If you use Android's backup, your library and settings are included only where the backup is encrypted with your screen lock, so Google can't read it. Downloads are never included.
+- **Ratings.** Queuecumber may ask Google Play to show its rating window. Google Play shows it and receives your rating, and Google's privacy policy applies.
+- **Crash reports.** If you have chosen in Android to share usage and diagnostics with Google, Google may show the developer anonymous crash reports. Queuecumber adds nothing to them.
+- **Import from Apple Podcasts** isn't available on Android.
 
 ## Your control
 
 - Turn sync off at any time, and remove your iCloud data with **Remove iCloud data** in settings. You can also delete it in iOS under **Settings › [your name] › iCloud › Manage Storage**.
 - Deleting the app removes everything stored on the device.
 
-Because the developer holds no data about you, there is nothing to request, export or delete from the developer's side.
+The developer holds no data that can be linked to you. Synced data on the server is encrypted and has no name or address on it, so only your own devices can read or delete it.
 
 ## Children
 

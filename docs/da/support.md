@@ -23,10 +23,10 @@ Queuecumber er lavet af én person i Danmark, så der kan gå et par dage, før 
 Tryk på **+**, og vælg **Importér fra Apple Podcasts**. [Brugerguiden]({{ '/da/guide.html' | relative_url }}#apple-podcasts) gennemgår det.
 
 **Hvis den er gratis, er jeg så produktet?**
-Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer og intet abonnement, og intet om det, du lytter til, forlader dine enheder - så der er heller ikke noget at sælge.
+Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer, og ingen andre kan læse, hvad du lytter til - så der er heller ikke noget at sælge.
 
 **Skal jeg have en konto?**
-Nej. Queuecumber har ingen konto og ingen server. iCloud-synkronisering er valgfri og bruger din egen iCloud.
+Nej. Queuecumber har ingen konto. iCloud-synkronisering er valgfri og bruger din egen iCloud. Testversionen til Android synkroniserer med en kode i stedet.
 
 **En serie kan ikke hentes over en sikker forbindelse.**
 Dens feed tilbydes kun over ukrypteret http, som Queuecumber ikke henter. Se [guiden]({{ '/da/guide.html' | relative_url }}#ikke-sikker).
