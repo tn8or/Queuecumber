@@ -4,12 +4,16 @@
 
 package dk.queuecumber.app
 
+import android.Manifest
 import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.provider.MediaStore
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.session.MediaController
@@ -22,12 +26,28 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    // Download progress shows outside the app only with this; nothing else depends on the answer.
+    private val notifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val model = (application as QueuecumberApplication).model
+        model.askForNotifications = ::askForNotifications
         setContent { QueuecumberApp(model) }
         if (savedInstanceState == null) handle(intent)
+    }
+
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    override fun onDestroy() {
+        val model = (application as QueuecumberApplication).model
+        if (model.askForNotifications == ::askForNotifications) model.askForNotifications = null
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
