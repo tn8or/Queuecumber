@@ -2,5 +2,23 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "timezone": "Europe/Copenhagen",
+  "schedule": [
+    "* 0-5 * * 1"
+  ],
+  "packageRules": [
+    {
+      "description": "Android: one pull request a week. The updates share the lock files, so separate ones would conflict as soon as the first is merged. Major versions still come one by one.",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "Android dependencies"
+    },
+    {
+      "description": "The sync server's npm packages: one pull request a week (workers-types alone has a release almost every day).",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "sync server dependencies"
+    }
   ]
 }

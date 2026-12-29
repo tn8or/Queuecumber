@@ -13,11 +13,13 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
-        // Google's mirror of Maven Central. Central sometimes answers
-        // GitHub's runners as if an artifact didn't exist (several CI runs
-        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        // Google's mirror of Maven Central, before Central itself. Central
+        // limits how much shared machines may fetch (GitHub's runners, and
+        // Renovate, whose lock file updates all failed on it), and Gradle
+        // gives up on that answer instead of trying the next repository. The
+        // mirror gets new versions a little later; Gradle then asks Central.
         maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        mavenCentral()
         gradlePluginPortal()
     }
 }
@@ -34,11 +36,13 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
-        mavenCentral()
-        // Google's mirror of Maven Central. Central sometimes answers
-        // GitHub's runners as if an artifact didn't exist (several CI runs
-        // failed on "Could not find kotlin-stdlib"); Gradle then looks here.
+        // Google's mirror of Maven Central, before Central itself. Central
+        // limits how much shared machines may fetch (GitHub's runners, and
+        // Renovate, whose lock file updates all failed on it), and Gradle
+        // gives up on that answer instead of trying the next repository. The
+        // mirror gets new versions a little later; Gradle then asks Central.
         maven("https://maven-central.storage-download.googleapis.com/maven2/")
+        mavenCentral()
     }
 }
 
