@@ -85,7 +85,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
       <div>
         <span class="glyph" aria-hidden="true">◎</span>
         <h3>No tracking</h3>
-        <p>No analytics, no tracking, no account and no Queuecumber server. Your history never leaves your devices.</p>
+        <p>No analytics, no tracking and no account. Your history stays on your devices unless you turn on sync, and then nobody but you can read it.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">⌂</span>

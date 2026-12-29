@@ -87,7 +87,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
       <div>
         <span class="glyph" aria-hidden="true">◎</span>
         <h3>Ingen sporing</h3>
-        <p>Ingen analyse, ingen sporing, ingen konto og ingen Queuecumber-server. Din historik forlader aldrig dine enheder.</p>
+        <p>Ingen analyse, ingen sporing og ingen konto. Din historik bliver på dine enheder, medmindre du slår synkronisering til, og så kan kun du læse den.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">⌂</span>
