@@ -29,9 +29,10 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
       <p class="hero-note">Har du Android? <a href="#android">Hjælp mig med at teste</a></p>
     </div>
     <!-- The back phone is hidden on small screens, so they get an empty image instead of the download. -->
-    <div class="hero-shots" aria-hidden="true">
-      <span class="phone front"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" fetchpriority="high" width="322" height="700"></span>
-      <span class="phone back"><picture><source media="(max-width: 860px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" fetchpriority="high" width="322" height="700"></picture></span>
+    <div class="hero-shots">
+      <span class="phone front" aria-hidden="true"><img src="{{ shots }}iphone-01-up-next.jpg" alt="" fetchpriority="high" width="322" height="700"></span>
+      <span class="phone back" aria-hidden="true"><picture><source media="(max-width: 860px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><img src="{{ shots }}iphone-03-now-playing.jpg" alt="" fetchpriority="high" width="322" height="700"></picture></span>
+      <a class="hero-sticker" href="#android"><small>Har du Android?</small> <strong>Hjælp mig</strong> <strong>med at teste</strong></a>
     </div>
   </div>
 </section>
