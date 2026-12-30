@@ -205,6 +205,13 @@ enum Schema {
                 """)
         }
 
+        // The model was shown the topics in use and gave them to episodes
+        // they had nothing to do with. Episodes no longer up for tagging
+        // would keep those, so all of the model's are found again.
+        migrator.registerMigration("v12-forget-copied-topics") { db in
+            try db.execute(sql: "DELETE FROM episodeTopics WHERE tagger LIKE 'model-2%'")
+        }
+
         return migrator
     }
 }

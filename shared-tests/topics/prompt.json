@@ -1,0 +1,39 @@
+[
+  {
+    "name": "title, keywords and notes",
+    "title": "Brine for beginners",
+    "keywords": [
+      "dill",
+      "salt"
+    ],
+    "body": "How to salt a cucumber.\nWith a pickler.",
+    "expected": "Title: Brine for beginners\nFeed keywords: dill, salt\nShow notes:\nHow to salt a cucumber.\nWith a pickler.\n"
+  },
+  {
+    "name": "nothing but a title",
+    "title": "Brine",
+    "keywords": [],
+    "body": "",
+    "expected": "Title: Brine\n"
+  },
+  {
+    "name": "the first 10 keywords",
+    "title": "Jars",
+    "keywords": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h",
+      "i",
+      "j",
+      "k",
+      "l"
+    ],
+    "body": "",
+    "expected": "Title: Jars\nFeed keywords: a, b, c, d, e, f, g, h, i, j\n"
+  }
+]

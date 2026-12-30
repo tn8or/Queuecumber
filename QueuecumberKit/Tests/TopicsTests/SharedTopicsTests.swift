@@ -40,6 +40,22 @@ struct SharedTopicsTests {
         }
     }
 
+    private struct PromptCase: Decodable {
+        var name: String
+        var title: String
+        var keywords: [String]
+        var body: String
+        var expected: String
+    }
+
+    /// The model is told about the episode and nothing else.
+    @Test func prompt() throws {
+        for item in try Self.load("prompt", as: [PromptCase].self) {
+            let text = TopicText(title: item.title, body: item.body, keywords: item.keywords)
+            #expect(text.prompt(maxBodyLength: 1_500) == item.expected, "\(item.name)")
+        }
+    }
+
     private struct NamesCase: Decodable {
         struct Word: Decodable {
             var word: String

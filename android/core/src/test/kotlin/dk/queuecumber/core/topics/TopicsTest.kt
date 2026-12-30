@@ -340,19 +340,18 @@ class TopicTaggerTest {
 }
 
 class ModelTopicPromptTest {
-    @Test fun thePromptHasTheKnownTopicsTitleAndNotes() {
-        val prompt = ModelTopicPrompt.prompt(TopicText("Brine", "x".repeat(3_000), listOf("dill")), known = listOf("Salt"))
-        assertTrue("Known topics: Salt" in prompt)
+    @Test fun thePromptHasTheTitleAndNotes() {
+        val prompt = ModelTopicPrompt.prompt(TopicText("Brine", "x".repeat(3_000), listOf("dill")))
         assertTrue("Title: Brine" in prompt)
         assertTrue("Feed keywords: dill" in prompt)
         assertTrue(prompt.endsWith("x".repeat(ModelTopicPrompt.MAX_BODY_LENGTH) + "\n"))
     }
 
     @Test fun theTaggerNameHasTheModelSoAnUpdateTagsAgain() {
-        assertEquals("model-2", ModelTopicPrompt.name(null))
-        assertEquals("model-2", ModelTopicPrompt.name(" "))
-        assertEquals("model-2/gemini-nano-v3.1", ModelTopicPrompt.name("gemini-nano-v3.1"))
-        assertEquals("model-2/Nano-4-2026", ModelTopicPrompt.name("Nano 4 (2026)"))
+        assertEquals("model-3", ModelTopicPrompt.name(null))
+        assertEquals("model-3", ModelTopicPrompt.name(" "))
+        assertEquals("model-3/gemini-nano-v3.1", ModelTopicPrompt.name("gemini-nano-v3.1"))
+        assertEquals("model-3/Nano-4-2026", ModelTopicPrompt.name("Nano 4 (2026)"))
         assertNotEquals(ModelTopicPrompt.name("nano-v3"), ModelTopicPrompt.name("nano-v4"))
     }
 

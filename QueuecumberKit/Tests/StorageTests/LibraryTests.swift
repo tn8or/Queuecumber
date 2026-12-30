@@ -200,3 +200,29 @@ struct ShareLinksMigrationTests {
         #expect(podcast.websiteURL == nil)
     }
 }
+
+struct CopiedTopicsMigrationTests {
+    /// The model's topics from before v12 may be copied from other
+    /// episodes; those of the language analysis are fine.
+    @Test func upgradeForgetsTheModelsTopics() throws {
+        let db = try DatabaseQueue()
+        try Schema.migrator.migrate(db, upTo: "v11-synced-settings")
+        try db.write { db in
+            for tagger in ["model-2", "model-2-retry", "language-2"] {
+                try db.execute(
+                    sql: """
+                        INSERT INTO podcast (key, feedURL, title, subscribedAt)
+                        VALUES (:key, 'https://example.com/' || :key, 'Pickled', :now);
+                        INSERT INTO episode (key, podcastKey, guid, title, enclosureURL, firstSeenAt)
+                        VALUES (:key, :key, :key, 'Brine', 'https://example.com/a.mp3', :now);
+                        INSERT INTO episodeTopics (episodeKey, topics, source, tagger, textHash, taggedAt)
+                        VALUES (:key, '[]', 'model', :key, 'h', :now);
+                        """,
+                    arguments: ["key": tagger, "now": Date()]
+                )
+            }
+        }
+        try Schema.migrator.migrate(db)
+        #expect(try db.read { try String.fetchAll($0, sql: "SELECT tagger FROM episodeTopics") } == ["language-2"])
+    }
+}

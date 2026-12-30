@@ -225,6 +225,32 @@ class LibraryTest {
         }
     }
 
+    /** The model's topics from before v12 may be copied from other episodes; the word analysis' are fine. */
+    @Test fun upgradingForgetsTheModelsCopiedTopics() {
+        val database = Database.inMemory()
+        Schema.migrate(database, upTo = "v11-synced-settings")
+        val taggers = listOf("model-2", "model-2-retry", "model-2/nano-v3", "words-2")
+        database.write { db ->
+            for (tagger in taggers) {
+                db.execute(
+                    "INSERT INTO podcast (key, feedURL, title, status, upgradedFromHTTP, downloadPolicy, alwaysMaxEpisodes, playbackSpeed, subscribedAt) " +
+                        "VALUES (?, ?, 'Pickled', 'ok', 0, 'followQueue', 3, 1.0, ?)",
+                    tagger, "https://example.com/$tagger", now,
+                )
+                db.execute(
+                    "INSERT INTO episode (key, podcastKey, guid, title, enclosureURL, firstSeenAt) VALUES (?, ?, ?, 'Brine', 'https://example.com/a.mp3', ?)",
+                    tagger, tagger, tagger, now,
+                )
+                db.execute(
+                    "INSERT INTO episodeTopics (episodeKey, topics, source, tagger, textHash, taggedAt) VALUES (?, '[]', 'model', ?, 'h', ?)",
+                    tagger, tagger, now,
+                )
+            }
+        }
+        Schema.migrate(database)
+        assertEquals(listOf("words-2"), database.read { db -> db.query("SELECT tagger FROM episodeTopics") { it.text(0) } })
+    }
+
     @Test fun datesAreStoredAsGrdbDoes() {
         assertEquals("2026-12-02 06:00:00.000", DateColumn.format(now))
         assertEquals(now, DateColumn.parse("2026-12-02 06:00:00"))
