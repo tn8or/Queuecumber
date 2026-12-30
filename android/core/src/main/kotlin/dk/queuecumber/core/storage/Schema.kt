@@ -192,6 +192,15 @@ internal object Schema {
                 "DELETE FROM syncState WHERE key LIKE 'group.read.%'",
             ),
         ),
+        Migration(
+            "v12-forget-copied-topics",
+            listOf(
+                // The model was shown the topics in use and gave them to
+                // episodes they had nothing to do with. Episodes no longer up
+                // for tagging would keep those, so all of the model's are found again.
+                "DELETE FROM episodeTopics WHERE tagger LIKE 'model-2%'",
+            ),
+        ),
     )
 
     /** Runs the migrations not yet applied, up to and including [upTo] when given. */

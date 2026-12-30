@@ -18,7 +18,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * falls back to word analysis.
  */
 object ModelTopicPrompt {
-    const val NAME = "model-2"
+    const val NAME = "model-3"
     const val MAX_TOPICS = 5
 
     /**
@@ -44,14 +44,18 @@ object ModelTopicPrompt {
         Prefer what this episode is specifically about over broad categories like "news" or "society". 
         Give fewer topics rather than vague ones. 
         Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe. 
-        When one of the listener's known topics means the same, use it exactly as written, 
-        even if it is in another language. 
         Answer with JSON only, like {"topics": ["...", "..."]}.
     """.trimIndent().replace("\n", "")
 
-    fun prompt(text: TopicText, known: List<String>): String = buildString {
-        append(instructions).append("\n\n")
-        if (known.isNotEmpty()) append("Known topics: ").append(known.take(40).joinToString(", ")).append("\n\n")
+    fun prompt(text: TopicText): String = instructions + "\n\n" + episode(text)
+
+    /**
+     * What the model is told about the episode: only its own text. Topics of
+     * other episodes must stay out, as the model answers with them: every
+     * episode then gets the same few, which makes them more common still.
+     * [TopicNames.tidy] gives a known topic its spelling afterwards.
+     */
+    internal fun episode(text: TopicText): String = buildString {
         append("Title: ").append(text.title).append('\n')
         if (text.keywords.isNotEmpty()) append("Feed keywords: ").append(text.keywords.take(10).joinToString(", ")).append('\n')
         if (text.body.isNotEmpty()) append("Show notes:\n").append(text.body.take(MAX_BODY_LENGTH)).append('\n')

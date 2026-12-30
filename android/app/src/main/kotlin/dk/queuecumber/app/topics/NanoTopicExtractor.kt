@@ -37,7 +37,7 @@ class NanoTopicExtractor(
     override val name = ModelTopicPrompt.name(modelName)
 
     override fun topics(text: TopicText, known: List<String>): ExtractedTopics = runBlocking {
-        val request = generateContentRequest(TextPart(ModelTopicPrompt.prompt(text, known))) {
+        val request = generateContentRequest(TextPart(ModelTopicPrompt.prompt(text))) {
             temperature = 0.2f
             maxOutputTokens = 256
         }

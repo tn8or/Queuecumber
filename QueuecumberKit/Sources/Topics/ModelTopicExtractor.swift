@@ -20,7 +20,7 @@ struct GeneratedTopics {
 /// it switched on and support the device's language. Runs entirely on the
 /// device; nothing is sent anywhere.
 public struct ModelTopicExtractor: TopicExtractor {
-    public let name = "model-2"
+    public let name = "model-3"
     public var maxTopics = 5
     /// How much of the show notes the model reads; its context is small.
     public var maxBodyLength = 1_500
@@ -40,28 +40,15 @@ public struct ModelTopicExtractor: TopicExtractor {
         no verbs, adjectives or everyday words, and people by their full name. \
         Prefer what this episode is specifically about over broad categories like "news" or "society". \
         Give fewer topics rather than vague ones. \
-        Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe. \
-        When one of the listener's known topics means the same, use it exactly as written, \
-        even if it is in another language.
+        Ignore ads, sponsors, discount codes, links and requests to follow, rate or subscribe.
         """
 
     public func topics(for text: TopicText, known: [String]) async throws -> ExtractedTopics {
-        var prompt = ""
-        if !known.isEmpty {
-            prompt += "Known topics: \(known.prefix(40).joined(separator: ", "))\n\n"
-        }
-        prompt += "Title: \(text.title)\n"
-        if !text.keywords.isEmpty {
-            prompt += "Feed keywords: \(text.keywords.prefix(10).joined(separator: ", "))\n"
-        }
-        if !text.body.isEmpty {
-            prompt += "Show notes:\n\(text.body.prefix(maxBodyLength))\n"
-        }
         // A fresh session per episode, so one episode doesn't colour the next.
         let session = LanguageModelSession(instructions: Self.instructions)
         let topics: [String]
         do {
-            topics = try await session.respond(to: prompt, generating: GeneratedTopics.self).content.topics
+            topics = try await session.respond(to: text.prompt(maxBodyLength: maxBodyLength), generating: GeneratedTopics.self).content.topics
         } catch where String(describing: error).contains("rateLimited") {
             // By name, as the type of this error depends on the iOS version.
             throw TopicExtractorBusy()

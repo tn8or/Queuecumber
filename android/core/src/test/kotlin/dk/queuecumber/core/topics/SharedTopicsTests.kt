@@ -46,6 +46,13 @@ class SharedTopicsTests {
         }
     }
 
+    @Test fun prompt() {
+        for (case in Shared.json("topics/prompt.json").arr.map { it.obj }) {
+            val text = TopicText(case.str("title")!!, case.str("body")!!, case.getValue("keywords").strings())
+            assertEquals(case.str("name"), case.str("expected"), ModelTopicPrompt.episode(text))
+        }
+    }
+
     @Test fun ids() {
         for (case in Shared.json("topics/ids.json").arr.map { it.obj }) {
             assertEquals(case.str("topic"), case.str("id"), Keys.topicId(case.str("topic")!!))

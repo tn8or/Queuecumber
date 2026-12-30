@@ -51,6 +51,17 @@ public struct TopicText: Equatable, Sendable {
 
     public var isEmpty: Bool { title.isEmpty && body.isEmpty && keywords.isEmpty }
 
+    /// What a model is told about the episode: only its own text. Topics of
+    /// other episodes must stay out, as the model answers with them: every
+    /// episode then gets the same few, which makes them more common still.
+    /// `TopicNames.tidy` gives a known topic its spelling afterwards.
+    func prompt(maxBodyLength: Int) -> String {
+        var prompt = "Title: \(title)\n"
+        if !keywords.isEmpty { prompt += "Feed keywords: \(keywords.prefix(10).joined(separator: ", "))\n" }
+        if !body.isEmpty { prompt += "Show notes:\n\(body.prefix(maxBodyLength))\n" }
+        return prompt
+    }
+
     // MARK: Cleaning
 
     /// Lines with any of these are ads, calls to action or credits, not
