@@ -24,6 +24,9 @@ Tap **+** and choose **Import from Apple Podcasts**. The [user guide]({{ '/guide
 **If it's free, am I the product?**
 No. It's just good old-fashioned open source. I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads, and nobody else can read what you listen to, so there's nothing to sell.
 
+**Is there an Android version?**
+Not on Google Play yet, but it's on its way, and testers are very welcome. Join [the test group](https://groups.google.com/g/queuecumber-test/about) with the Google account you use on your phone, and you'll get an email when the test opens.
+
 **Do I need an account?**
 No. Queuecumber has no account. iCloud sync is optional and uses your own iCloud. The test version for Android syncs with a code instead.
 

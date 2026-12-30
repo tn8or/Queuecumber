@@ -24,6 +24,7 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
         <a class="button ghost" href="{{ '/guide.html' | relative_url }}">Read the guide</a>
         <a class="button ghost" href="https://github.com/tn8or/QueueCumber">View the code</a>
       </div>
+      <p class="hero-note">On Android? <a href="#android">Help me test the app</a></p>
     </div>
     <!-- The back phone is hidden on small screens, so they get an empty image instead of the download. -->
     <div class="hero-shots" aria-hidden="true">
@@ -132,6 +133,15 @@ seo_title: "Queuecumber: the podcast app that guesses what you want to hear next
     <h2>If it's free, am I the product?</h2>
     <p>No. It's just good old-fashioned open source.</p>
     <p>I built the podcast app I wanted for myself, and I hope it's useful to others too. There are no ads, and since nobody else can read what you listen to, there's nothing to sell either. The code is <a href="https://github.com/tn8or/QueueCumber">on GitHub</a> under the Mozilla Public License 2.0.</p>
+  </section>
+
+  <section class="free" id="android">
+    <span class="kicker">Android</span>
+    <h2>Got an Android phone? Help me test</h2>
+    <p>Queuecumber is on its way to Android, and I could really use some testers.</p>
+    <p>Google wants at least 12 people testing for 14 days in a row before the app can go on Google Play. All you need is a phone with Android 10 or newer and a few podcasts you like.</p>
+    <p>Join the test group with the Google account you use on your phone. You can't install the app just yet, but I'll email the group a link as soon as Google has approved the test.</p>
+    <p><a class="button" href="https://groups.google.com/g/queuecumber-test/about">Join the test group</a></p>
   </section>
 
   <section class="v1">

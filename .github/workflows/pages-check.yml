@@ -38,6 +38,9 @@ jobs:
           done
           grep -q 'hreflang="da" href="https://queuecumber.dk/da/"' _site/index.html || { echo "Missing hreflang on the home page"; exit 1; }
           grep -q 'queuecumber.dk/da/guide.html' _site/sitemap.xml || { echo "Sitemap lacks the Danish pages"; exit 1; }
+          for page in index.html da/index.html; do
+            grep -q 'groups.google.com/g/queuecumber-test/about' "_site/$page" || { echo "Missing the Android test group link in $page"; exit 1; }
+          done
           if grep -rlE '<script[^>]+src=' _site --include=*.html; then echo "External or script files are not allowed on the site"; exit 1; fi
           python3 -m json.tool _site/.well-known/apple-app-site-association > /dev/null || { echo "apple-app-site-association isn't valid JSON"; exit 1; }
           ls -R _site | head -40

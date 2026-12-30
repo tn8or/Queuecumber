@@ -198,6 +198,12 @@ h1, h2, h3 {
   }
 }
 
+.hero-note {
+  margin: 16px 0 0;
+  color: rgba(238, 247, 240, 0.85);
+  a { color: #fff; }
+}
+
 .button {
   display: inline-block;
   padding: 12px 22px;
@@ -404,6 +410,12 @@ h1, h2, h3 {
   h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 8px 0 12px; }
   p { color: var(--muted); max-width: 56ch; margin: 0 auto 12px; }
   p:first-of-type { color: var(--text); font-weight: 600; }
+  .button {
+    margin: 8px 0 0;
+    background: var(--accent);
+    color: var(--bg);
+    &:hover { background: var(--accent-strong); color: var(--bg); }
+  }
 }
 
 .device-row {

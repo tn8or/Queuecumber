@@ -25,6 +25,9 @@ Tryk på **+**, og vælg **Importér fra Apple Podcasts**. [Brugerguiden]({{ '/d
 **Hvis den er gratis, er jeg så produktet?**
 Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer, og ingen andre kan læse, hvad du lytter til - så der er heller ikke noget at sælge.
 
+**Findes den til Android?**
+Ikke på Google Play endnu, men den er på vej, og testere er meget velkomne. Meld dig ind i [testgruppen](https://groups.google.com/g/queuecumber-test/about) med den Google-konto, du bruger på telefonen, så får du en mail, når testen åbner.
+
 **Skal jeg have en konto?**
 Nej. Queuecumber har ingen konto. iCloud-synkronisering er valgfri og bruger din egen iCloud. Testversionen til Android synkroniserer med en kode i stedet.
 

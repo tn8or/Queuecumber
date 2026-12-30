@@ -26,6 +26,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
         <a class="button ghost" href="{{ '/da/guide.html' | relative_url }}">Læs guiden</a>
         <a class="button ghost" href="https://github.com/tn8or/QueueCumber">Se koden</a>
       </div>
+      <p class="hero-note">Har du Android? <a href="#android">Hjælp mig med at teste</a></p>
     </div>
     <!-- The back phone is hidden on small screens, so they get an empty image instead of the download. -->
     <div class="hero-shots" aria-hidden="true">
@@ -134,6 +135,15 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
     <h2>Hvis den er gratis, er jeg så produktet?</h2>
     <p>Nej. Det er bare god, gammeldags open source.</p>
     <p>Jeg byggede den podcast-app, jeg selv gerne ville have, og håber, at den kan være nyttig for andre også. Der er ingen reklamer, og da ingen andre kan læse, hvad du lytter til, er der heller ikke noget at sælge. Koden ligger <a href="https://github.com/tn8or/QueueCumber">på GitHub</a> under Mozilla Public License 2.0.</p>
+  </section>
+
+  <section class="free" id="android">
+    <span class="kicker">Android</span>
+    <h2>Har du en Android-telefon? Så hjælp mig med at teste</h2>
+    <p>Queuecumber er på vej til Android, og jeg kunne rigtig godt bruge nogle testere.</p>
+    <p>Google kræver, at mindst 12 personer tester i 14 dage i træk, før appen kan komme på Google Play. Du skal bare have en telefon med Android 10 eller nyere og et par podcasts, du godt kan lide.</p>
+    <p>Meld dig ind i testgruppen med den Google-konto, du bruger på telefonen. Du kan ikke installere appen helt endnu, men jeg sender et link til gruppen på mail, så snart Google har godkendt testen.</p>
+    <p><a class="button" href="https://groups.google.com/g/queuecumber-test/about">Gå med i testgruppen</a></p>
   </section>
 
   <section class="v1">
