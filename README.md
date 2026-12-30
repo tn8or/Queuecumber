@@ -33,9 +33,9 @@ No. It's just good old-fashioned open source. I built the podcast app I wanted f
 
 Version 1 is out: get it free [on the App Store](https://apps.apple.com/app/id6842800112) for iPhone, iPad and Apple TV, with CarPlay. More at [queuecumber.dk](https://queuecumber.dk).
 
-An Android version is in development on the [`android`](https://github.com/tn8or/QueueCumber/tree/android) branch. It isn't released yet.
+An Android version is on its way; the code is in [`android/`](android). It isn't on Google Play yet.
 
-**Want to test it?** Google needs at least 12 testers for 14 days in a row before the Android version can go on Google Play. If you have a phone with Android 10 or newer and listen to podcasts, email me at [t@tommyeriksen.dk](mailto:t@tommyeriksen.dk?subject=Android%20tester) with the Google account you'd test with, and I'll add you when the test starts. There's no start date yet.
+**Want to test it?** Google wants at least 12 people testing for 14 days in a row before the app can go on Google Play. If you have a phone with Android 10 or newer and listen to podcasts, join the [test group](https://groups.google.com/g/queuecumber-test/about) with the Google account you use on your phone. I'll email the group a link as soon as Google has approved the test.
 
 ## Building
 

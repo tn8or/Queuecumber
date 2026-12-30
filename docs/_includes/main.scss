@@ -198,6 +198,14 @@ h1, h2, h3 {
   }
 }
 
+// Small screens only: the sticker says the same, but sits further down there.
+.hero-note {
+  display: none;
+  margin: 16px 0 0;
+  color: rgba(238, 247, 240, 0.85);
+  a { color: #fff; }
+}
+
 .button {
   display: inline-block;
   padding: 12px 22px;
@@ -236,6 +244,37 @@ h1, h2, h3 {
   // the right edge of the cards below.
   .phone.front { right: 120px; top: 0; z-index: 2; }
   .phone.back { right: 0; top: 44px; opacity: 0.9; transform: rotate(4deg); transform-origin: top right; }
+}
+
+// A round sticker slapped on top of the phones.
+.hero-sticker {
+  position: absolute;
+  z-index: 3;
+  right: -14px;
+  top: 350px;
+  width: 156px;
+  height: 156px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #ffd84d;
+  color: #1b4332;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.2;
+  transform: rotate(-10deg);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35), inset 0 0 0 5px #ffd84d, inset 0 0 0 7px rgba(27, 67, 50, 0.45);
+  transition: transform 0.15s ease;
+  small { font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+  strong { font-size: 1.15rem; font-weight: 800; }
+  &:hover, &:focus-visible { color: #1b4332; transform: rotate(-4deg) scale(1.05); }
+  &:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-sticker { transition: none; }
 }
 
 // Device frames (pure CSS)
@@ -404,6 +443,12 @@ h1, h2, h3 {
   h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 8px 0 12px; }
   p { color: var(--muted); max-width: 56ch; margin: 0 auto 12px; }
   p:first-of-type { color: var(--text); font-weight: 600; }
+  .button {
+    margin: 8px 0 0;
+    background: var(--accent);
+    color: var(--bg);
+    &:hover { background: var(--accent-strong); color: var(--bg); }
+  }
 }
 
 .device-row {
@@ -536,6 +581,10 @@ h1, h2, h3 {
     .phone { position: static; width: 250px; align-self: flex-start; }
     .phone.back { display: none; }
   }
+  .hero-note { display: block; }
+  // The sticky header is two or three rows tall here.
+  #android { scroll-margin-top: 90px; }
+  .hero-sticker { right: 0; top: 150px; width: 136px; height: 136px; strong { font-size: 1rem; } small { font-size: 0.75rem; } }
   .feature { grid-template-columns: 1fr; gap: 32px; padding: 48px 0; }
   .feature.flip .feature-media { order: 0; }
   .feature .phone { width: 250px; }
