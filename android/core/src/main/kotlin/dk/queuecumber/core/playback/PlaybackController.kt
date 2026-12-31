@@ -227,6 +227,16 @@ class PlaybackController(
         library.queue().firstOrNull()?.let { play(it.episodeKey, source) }
     }
 
+    /**
+     * Plays what the assistant was asked for ([VoiceRequest]). A name that fits
+     * no series plays Up Next: Android's guidance is to play something rather
+     * than nothing. With Up Next empty, the loaded episode goes on.
+     */
+    fun playForVoice(query: String?, source: ListeningSource) {
+        val key = library.episodeForVoice(query) ?: library.queue().firstOrNull()?.episodeKey
+        if (key != null) play(key, source) else resume(source)
+    }
+
     /** @param source where the user pressed play; when null, where the episode was opened from. */
     fun resume(source: ListeningSource? = null) {
         val episode = current ?: return

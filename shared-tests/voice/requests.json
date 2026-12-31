@@ -1,0 +1,60 @@
+{
+  "comment": "What a voice request asks for. 'plays' is a series' key, 'upNext', or null when no series fits.",
+  "series": [
+    { "key": "genstart", "title": "Genstart" },
+    { "key": "fredag", "title": "Fædrelandet & mig" },
+    { "key": "daily", "title": "The Daily Garden" },
+    { "key": "daily-science", "title": "The Daily Garden: Science" },
+    { "key": "cafe", "title": "Café Ålborg" },
+    { "key": "podcast-show", "title": "The Podcast Podcast" },
+    { "key": "ai", "title": "AI" },
+    { "key": "daily-twin", "title": "Genstart" },
+    { "key": "symbols", "title": "???" }
+  ],
+  "requests": [
+    { "name": "nothing said", "query": null, "plays": "upNext" },
+    { "name": "empty", "query": "  ", "plays": "upNext" },
+    { "name": "play podcasts", "query": "podcasts", "plays": "upNext" },
+    { "name": "the whole sentence", "query": "Play podcasts", "plays": "upNext" },
+    { "name": "Danish", "query": "Afspil podcasts", "plays": "upNext" },
+    { "name": "Danish, my podcasts", "query": "mine podcasts", "plays": "upNext" },
+    { "name": "the app's name", "query": "Queuecumber", "plays": "upNext" },
+    { "name": "the app's name as heard", "query": "Cucumber", "plays": "upNext" },
+    { "name": "the app's name in two words", "query": "queue cumber", "plays": "upNext" },
+    { "name": "podcasts in the app", "query": "podcasts på Queuecumber", "plays": "upNext" },
+    { "name": "the queue by name", "query": "Up Next", "plays": "upNext" },
+    { "name": "the queue by its Danish name", "query": "Næste", "plays": "upNext" },
+    { "name": "music, from an assistant that only knows music", "query": "some music", "plays": "upNext" },
+    { "name": "a series", "query": "Genstart", "plays": "genstart" },
+    { "name": "case and spaces", "query": " GENSTART ", "plays": "genstart" },
+    { "name": "a series in the app", "query": "Genstart på Queuecumber", "plays": "genstart" },
+    { "name": "a series, called a podcast", "query": "podcasten Genstart", "plays": "genstart" },
+    { "name": "the whole sentence with a series", "query": "play the podcast Genstart on Queuecumber", "plays": "genstart" },
+    { "name": "signs that aren't spoken", "query": "Fædrelandet mig", "plays": "fredag" },
+    { "name": "without accents", "query": "cafe alborg", "plays": "cafe" },
+    { "name": "an exact title before a longer one", "query": "The Daily Garden", "plays": "daily" },
+    { "name": "part of a title: the shortest", "query": "Daily Garden", "plays": "daily" },
+    { "name": "the longer title", "query": "the daily garden science", "plays": "daily-science" },
+    { "name": "a series made of filler words", "query": "The Podcast Podcast", "plays": "podcast-show" },
+    { "name": "a short title only as a whole word", "query": "AI", "plays": "ai" },
+    { "name": "not inside another word", "query": "Hawaii", "plays": null },
+    { "name": "part of a word isn't a match", "query": "Gen", "plays": null },
+    { "name": "a series they don't follow", "query": "Some Other Show", "plays": null },
+    { "name": "only signs", "query": "!!", "plays": "upNext" }
+  ],
+  "episodes": [
+    {
+      "name": "the series' first episode in Up Next",
+      "upNext": ["x1", "b", "a"], "newestFirst": ["c", "b", "a"], "finished": ["c"], "plays": "b"
+    },
+    {
+      "name": "none in Up Next: the newest not finished",
+      "upNext": ["x1"], "newestFirst": ["c", "b", "a"], "finished": ["c"], "plays": "b"
+    },
+    {
+      "name": "all finished: the newest",
+      "upNext": [], "newestFirst": ["c", "b"], "finished": ["c", "b"], "plays": "c"
+    },
+    { "name": "no episodes", "upNext": ["x1"], "newestFirst": [], "finished": [], "plays": null }
+  ]
+}

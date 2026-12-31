@@ -60,6 +60,23 @@ class PlaybackControllerTest {
         assertEquals(listOf(Started), kinds())
     }
 
+    @Test fun aVoiceRequestPlaysUpNextOrTheSeriesItNames() {
+        library.setQueue(listOf(keys[2], keys[0]))
+        val player = controller()
+        for (query in listOf(null, "podcasts", "Not Followed")) {
+            player.play(keys[1])
+            player.playForVoice(query, ListeningSource.Remote)
+            assertEquals(query, keys[2], player.current?.key)
+        }
+        // Nothing in Up Next: the loaded episode goes on.
+        player.play(keys[1])
+        player.pause()
+        library.setQueue(emptyList())
+        player.playForVoice(null, ListeningSource.Remote)
+        assertEquals(keys[1], player.current?.key)
+        assertTrue(player.isPlaying)
+    }
+
     @Test fun pausingAndResumingRecordsOneStart() {
         val player = controller()
         player.play(keys[0])

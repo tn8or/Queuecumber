@@ -23,6 +23,9 @@ struct QueuecumberApp: App {
                 .tint(accent.color)
                 .onAppear { accent.applyToWindows() }
                 .onChange(of: accent) { _, choice in choice.applyToWindows() }
+                .onChange(of: model.playback.isPlaying) { _, playing in
+                    if playing { SiriAccess.playbackStarted(series: model.subscriptions().count) }
+                }
                 // At launch too, when the scene phase turns active before
                 // the app does.
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in

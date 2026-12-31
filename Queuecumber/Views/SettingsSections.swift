@@ -36,6 +36,8 @@ struct SettingsSections: View {
             Toggle("Next/previous buttons skip episodes", isOn: $model.playbackSettings.buttonsSkipEpisodes)
         }
 
+        SiriSection()
+
         Section {
             Toggle("Download Up Next automatically", isOn: $model.downloadSettings.autoDownload)
             Toggle("Only on Wi-Fi", isOn: $model.downloadSettings.wifiOnly)

@@ -51,6 +51,23 @@ Afspiller du fra Emner eller Forslag, tæller det, som om du selv har valgt epis
 
 Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går igen i mindst to episoder, du har afspillet, de nyeste først, med hvor mange episoder der havde hvert emne. **Alle emner** har også dem fra en enkelt episode. Tryk på et emne for at se dine seriers episoder om det, eller for at søge efter nye serier om det (kun emnet bliver sendt, til den søgetjeneste, du har valgt). Dine emner findes på din enhed og bliver ikke synkroniseret.
 
+## Afspil med stemmen {#stemme}
+
+"Podcasts" alene afspiller den øverste episode i Næste. Nævner du i stedet en af dine serier, afspilles den: dens første episode i Næste eller den nyeste, du ikke har hørt færdig.
+
+**På iPhone, iPad og i CarPlay**
+
+- *"Hej Siri, afspil podcasts i Queuecumber"* eller *"afspil Queuecumber"*.
+- *"Hej Siri, afspil [serie] i Queuecumber"*. Det kræver, at du først trykker på **Lad Siri afspille Queuecumber** under **Profil**.
+- *"Hej Siri, afspil podcasts"* uden appens navn: Siri vælger appen. Den spørger måske, hvilken du mener, og lærer af, hvad du vælger og bruger. Det kan ingen app selv bestemme.
+
+Vælger Siri ved med at tage en anden app, kan du lave din egen sætning: Tryk på **+** i Apples app **Genveje**, tilføj Queuecumbers handling **Afspil Næste**, og kald genvejen det, du vil sige, for eksempel *Afspil podcasts*. Åbner Siri stadig en anden app, så vælg et navn uden "afspil", for eksempel *Podcasttid*.
+
+**På Android og i Android Auto**
+
+- *"Hey Google, afspil podcasts på Queuecumber"* eller *"afspil [serie] på Queuecumber"*.
+- Uden appens navn vælger assistenten mellem de tjenester, den kender. På telefonen tilbyder Gemini måske kun nogle få store, for eksempel Spotify og YouTube Music, også selvom du siger Queuecumber. Sig så *"åbn Queuecumber"*, og tryk på afspil.
+
 ## Downloads {#downloads}
 
 - **Download Næste automatisk** (slået til fra start) holder top 5 i din kø downloadet.

@@ -13,6 +13,7 @@ class BrowserAccessTest {
 
     @Test fun theCarTheSystemAndTheAppMayBrowse() {
         assertTrue(BrowserAccess.mayBrowse("com.google.android.projection.gearhead", trusted = false, ownPackage = own))
+        assertTrue(BrowserAccess.mayBrowse("com.google.android.apps.bard", trusted = false, ownPackage = own))
         assertTrue(BrowserAccess.mayBrowse("com.android.systemui", trusted = false, ownPackage = own))
         assertTrue(BrowserAccess.mayBrowse(own, trusted = false, ownPackage = own))
         assertTrue(BrowserAccess.mayBrowse("com.example.mediacontrols", trusted = true, ownPackage = own))

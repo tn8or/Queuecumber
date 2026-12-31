@@ -2804,6 +2804,86 @@
           }
         }
       }
+    },
+    "Play Up Next" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspil Næste"
+          }
+        }
+      }
+    },
+    "Plays the first episode in Up Next." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afspiller den første episode i Næste."
+          }
+        }
+      }
+    },
+    "There's nothing to play in Up Next." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der er ikke noget at afspille i Næste."
+          }
+        }
+      }
+    },
+    "Siri" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri"
+          }
+        }
+      }
+    },
+    "Siri can play Queuecumber" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri kan afspille Queuecumber"
+          }
+        }
+      }
+    },
+    "Siri is off for Queuecumber. Turn it on in the Settings app, under Queuecumber." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siri er slået fra for Queuecumber. Slå det til i appen Indstillinger under Queuecumber."
+          }
+        }
+      }
+    },
+    "Let Siri Play Queuecumber" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lad Siri afspille Queuecumber"
+          }
+        }
+      }
+    },
+    "Say “Play podcasts in Queuecumber”, or name one of your series. If you just say “Play podcasts”, Siri chooses the app and may ask which one. Siri gets the title of what it plays for you, and how many series you have." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sig “Afspil podcasts i Queuecumber”, eller nævn en af dine serier. Siger du bare “Afspil podcasts”, vælger Siri appen og spørger måske, hvilken du mener. Siri får titlen på det, den afspiller for dig, og antallet af dine serier."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

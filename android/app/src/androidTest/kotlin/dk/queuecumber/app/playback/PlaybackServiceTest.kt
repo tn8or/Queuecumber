@@ -7,6 +7,7 @@ package dk.queuecumber.app.playback
 import android.content.ComponentName
 import android.net.Uri
 import android.os.Bundle
+import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
@@ -126,6 +127,29 @@ class PlaybackServiceTest {
         }
         waitUntil(message = "title of the next episode") { controller.mediaMetadata.title.toString() == "Service episode 1" }
     }
+
+    /** What Android Auto's assistant sends for "Play podcasts": a request with no media id. */
+    @Test fun aVoiceRequestWithoutANamePlaysUpNext() {
+        onMain { controller.setMediaItem(voiceRequest("")) }
+        waitUntil(message = "first of Up Next") { graph.playback.current?.key == keys[0] && graph.playback.isPlaying }
+    }
+
+    @Test fun aVoiceRequestForASeriesPlaysThatSeries() {
+        onMain {
+            // Up Next starts with another series.
+            val other = graph.library.subscribe("https://example.com/${UUID.randomUUID()}.xml")
+            val tone = Uri.fromFile(File(context.cacheDir, "tone-120s.wav")).toString()
+            val episode = ParsedEpisode("other", "Other episode", 1_796_000_000L, 120.0, Enclosure(tone, null, "audio/wav"), null)
+            graph.library.apply(FetchResult.Updated(ParsedFeed("Voice Other", null, null, null, listOf(episode)), Validators(), null), other)
+            graph.library.setQueue(listOf(keys[0]) + graph.library.episodes(other).map { it.key })
+            controller.setMediaItem(voiceRequest("Voice Other"))
+        }
+        waitUntil(message = "the series asked for") { graph.playback.current?.title == "Other episode" }
+    }
+
+    private fun voiceRequest(query: String) = MediaItem.Builder()
+        .setRequestMetadata(MediaItem.RequestMetadata.Builder().setSearchQuery(query).build())
+        .build()
 
     @Test fun skipThisEpisodeButtonMovesOnWithoutHoldingItAgainstTheSeries() {
         onMain { graph.playback.play(keys[0]) }

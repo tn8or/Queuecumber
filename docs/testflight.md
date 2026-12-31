@@ -14,7 +14,7 @@ The **TestFlight** workflow (`.github/workflows/testflight.yml`) is started by h
 
 0. waits, on a GitHub-hosted Linux runner, until CI has finished for the same commit (`ci/wait-for-ci.sh`), and stops if CI did not pass. So it can be started while CI is still running;
 1. builds a Release archive with the build number `100 + run number`, so each upload is higher than the last. It archives unsigned, so no development certificate or profile is needed on the Mac;
-2. puts the app's entitlements (`Queuecumber/Queuecumber.entitlements`: CarPlay audio and iCloud) back with an ad-hoc signature, since an unsigned archive carries none;
+2. puts the app's entitlements (`Queuecumber/Queuecumber.entitlements`: CarPlay audio, Siri and iCloud) back with an ad-hoc signature, since an unsigned archive carries none;
 3. exports it locally with Xcode's cloud signing, using an App Store Connect API key, and checks (`ci/check-entitlements.sh`) that the signed app has every entitlement and its profile allows each one. A capability missing from the App ID stops the run here, before anything is uploaded;
 4. signs it again and uploads it to App Store Connect (`ci/ExportOptions.plist`).
 
@@ -29,7 +29,7 @@ Builds can go to internal and external testers, and the same build can be submit
    - `ASC_ISSUER_ID`: the Issuer ID;
    - `ASC_KEY_P8`: the whole contents of the `.p8` file, including the `BEGIN`/`END` lines;
    - `PODCASTINDEX_API_KEY` and `PODCASTINDEX_API_SECRET`: the app's [Podcast Index](https://api.podcastindex.org) key, for search. The workflow writes them into the built app; they're never in the repository.
-4. **Capabilities.** Every entitlement in `Queuecumber/Queuecumber.entitlements` must be enabled on the App ID `dk.queuecumber.app` (*Certificates, Identifiers & Profiles › Identifiers*). CarPlay audio is a managed capability: Apple has to grant it to the account first, then it can be switched on there.
+4. **Capabilities.** Every entitlement in `Queuecumber/Queuecumber.entitlements` must be enabled on the App ID `dk.queuecumber.app` (*Certificates, Identifiers & Profiles › Identifiers*). Siri is the capability called *SiriKit* there. CarPlay audio is a managed capability: Apple has to grant it to the account first, then it can be switched on there.
 5. **Internal testers.** In App Store Connect › the app › *TestFlight › Internal Testing*, create a group (e.g. `Team`), add yourself, and turn on *Automatic distribution* so new builds arrive without a click.
 
 ## The Apple TV app

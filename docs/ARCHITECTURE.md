@@ -45,6 +45,11 @@ The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple
   - **at launch** the episode played last is loaded again, paused at its position, so play on the lock screen, headphones or in the car continues it. That's the most recently played episode that's started, not finished, of a show still followed, and wasn't left with a skip or taken out of Up Next. With sync on, a newer play from another device replaces what's loaded, while the app is in front or as it comes to the front, if nothing is playing and nothing was done in the player here since. It needs no record of its own: it's read from the synced `playState` (`lastPlayedAt`) and listening events.
 - Audio goes through an audio-processing tap from the start, so silence trimming and volume levelling can be added later without rebuilding the player.
 
+**Playing by voice** (POD-49): one set of rules (`VoiceRequest`, checked on both platforms by `shared-tests/voice/`) turns what was said into Up Next, one of the user's series, or nothing known.
+- iPhone has two routes. The App Shortcut (`PlayUpNextIntent`) works from install, but Apple requires the app's name in its phrases. SiriKit's `INPlayMediaIntent`, handled in the app (`PlayMediaHandler`), is what puts Queuecumber among the apps Siri chooses from for a plain "Play podcasts"; it needs the Siri capability and the user's permission. The newer `.audio` App Intents schema (iOS 27) isn't adopted yet.
+- Android gets a search from the car or the assistant through the media session, or as `MEDIA_PLAY_FROM_SEARCH`. A name that fits no series plays Up Next there, as Android recommends; on iPhone Siri says it can't.
+- Which app is meant when none is named is the assistant's choice on both.
+
 The feed parser is our own, built on Foundation's `XMLParser`, rather than a third-party feed library.
 
 ## Data model
