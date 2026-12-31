@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Alignment
@@ -64,6 +67,8 @@ fun QueuecumberApp(model: AppModel) {
         var addingShow by rememberSaveable { mutableStateOf(false) }
         val snackbar = remember { SnackbarHostState() }
         val resources = LocalResources.current
+        val short = isShortWindow()
+        val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
         LaunchedEffect(model.problem) {
             val problem = model.problem ?: return@LaunchedEffect
@@ -81,7 +86,8 @@ fun QueuecumberApp(model: AppModel) {
                 bottomBar = {
                     Column {
                         MiniPlayer(model) { nowPlaying = true }
-                        NavigationBar {
+                        // In a short window, lower and without the labels.
+                        NavigationBar(if (short) Modifier.height(48.dp + bottomInset) else Modifier) {
                             for (entry in Tab.entries) {
                                 val label = stringResource(entry.label)
                                 NavigationBarItem(
@@ -90,8 +96,8 @@ fun QueuecumberApp(model: AppModel) {
                                         pages = emptyList()
                                         tab = entry
                                     },
-                                    icon = { Icon(painterResource(entry.icon), null) },
-                                    label = { Text(label) },
+                                    icon = { Icon(painterResource(entry.icon), if (short) label else null) },
+                                    label = if (short) null else ({ Text(label) }),
                                     modifier = Modifier.testTag("tab:" + entry.name),
                                 )
                             }
@@ -134,7 +140,7 @@ fun QueuecumberApp(model: AppModel) {
                 SeriesPreviewScreen(model, shared) { model.sharedSeriesClosed() }
             }
             // Above every screen, so a problem shows wherever you are, and above the mini player, so it doesn't take its taps.
-            val above = if (model.player.current != null) 160.dp else 96.dp
+            val above = (if (model.player.current != null) 160.dp else 96.dp) - (if (short) 32.dp else 0.dp)
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = above))
         }
     }

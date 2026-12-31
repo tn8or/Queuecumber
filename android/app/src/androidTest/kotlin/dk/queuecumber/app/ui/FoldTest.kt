@@ -52,7 +52,7 @@ import java.util.UUID
  * and density of a flip phone's cover screen and its main one (`adb shell wm`),
  * which reaches the app as folding does: a new window size and density. The
  * hinge itself (half folded) can't be tried this way. Every size goes to the
- * log as a screenshot ([FailureReport.logScreenshot]).
+ * log as a screenshot (FailureReport.logScreenshot).
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -149,6 +149,12 @@ class FoldTest {
 
     private fun text(id: Int) = context.getString(id)
 
+    private fun shoot(name: String) {
+        compose.waitForIdle()
+        Thread.sleep(1_500) // The emulator draws a new size a moment later.
+        FailureReport.logScreenshot(name)
+    }
+
     private fun play() {
         compose.waitUntilAtLeastOneExists(hasTestTag("episode:" + keys[0]), 10_000)
         compose.onNodeWithTag("episode:" + keys[0]).performClick()
@@ -192,12 +198,12 @@ class FoldTest {
         seed("Audio", null)
         play()
         openThePlayer()
-        FailureReport.logScreenshot("fold-main-player")
+        shoot("fold-main-player")
         assertTheActionsFit()
         for (cover in listOf(Display.WideCover, Display.SmallCover)) {
             show(cover)
             compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.title"), 10_000)
-            FailureReport.logScreenshot("fold-$cover-player")
+            shoot("fold-$cover-player")
             assertThePlayerFits()
             assertTheActionsFit()
         }
@@ -210,7 +216,7 @@ class FoldTest {
         for (cover in listOf(Display.WideCover, Display.SmallCover)) {
             show(cover)
             compose.waitUntilAtLeastOneExists(hasTestTag("list"), 10_000)
-            FailureReport.logScreenshot("fold-$cover-upnext")
+            shoot("fold-$cover-upnext")
             val list = compose.onNodeWithTag("list").fetchSemanticsNode().boundsInRoot
             val screen = compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().size
             assertTrue("the list gets $list of $screen", list.height >= screen.height * 0.4)
@@ -218,7 +224,7 @@ class FoldTest {
         // The labels are gone, not the tabs.
         compose.onNodeWithTag("tab:Library").performClick()
         compose.waitUntilAtLeastOneExists(hasText("The Fold Show $run"), 10_000)
-        FailureReport.logScreenshot("fold-library")
+        shoot("fold-library")
     }
 
     @Test fun aVideoPlaysOnThroughFolding() {
@@ -227,15 +233,16 @@ class FoldTest {
         openThePlayer()
         show(Display.SmallCover)
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.title"), 10_000)
-        FailureReport.logScreenshot("fold-SmallCover-video")
+        shoot("fold-SmallCover-video")
         assertTrue("still playing on the cover screen", app.graph.playback.isPlaying)
         // Wider than high, it counts as sideways: the video alone.
         show(Display.WideCover)
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.fullScreenVideo"), 10_000)
-        FailureReport.logScreenshot("fold-WideCover-video")
+        compose.onNodeWithTag("nowPlaying.fullScreenVideo.picture").assertWhollyVisible("the picture")
+        shoot("fold-WideCover-video")
         show(Display.Main)
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.title"), 10_000)
-        FailureReport.logScreenshot("fold-main-video")
+        shoot("fold-main-video")
         assertTrue("still playing unfolded", app.graph.playback.isPlaying)
         assertEquals(keys[0], onMain { app.graph.playback.current?.key })
     }
@@ -257,7 +264,7 @@ class FoldTest {
         for (display in listOf(Display.WideCover, Display.Main)) {
             show(display)
             compose.waitUntilAtLeastOneExists(hasTestTag("searchField"), 10_000)
-            FailureReport.logScreenshot("fold-$display-search")
+            shoot("fold-$display-search")
             compose.waitUntilAtLeastOneExists(hasTestTag("result:Fold Search Result"), 5_000)
         }
     }

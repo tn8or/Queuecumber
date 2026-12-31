@@ -17,10 +17,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -73,6 +73,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.ui.compose.PlayerSurface
 import dk.queuecumber.app.R
 import dk.queuecumber.core.playback.SleepTimer
+import dk.queuecumber.core.storage.Episode
 import kotlinx.coroutines.delay
 
 /** Where the current episode is, read twice a second while shown. */
@@ -168,6 +169,10 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
         FullScreenVideo(model, onClose)
         return
     }
+    if (isShortWindow()) {
+        ShortNowPlaying(model, episode, onClose, onOpenSeries)
+        return
+    }
     Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
@@ -199,30 +204,80 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             Spacer(Modifier.height(16.dp))
             BigControls(model)
             Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SpeedMenu(state.speed, model::setSpeed)
-                SleepMenu(state.sleepTimer, model::setSleepTimer)
-                val show = model.snapshot.shows[episode.podcastKey]
-                val context = LocalContext.current
-                shareLink(episode, show)?.let { link ->
-                    IconButton(
-                        onClick = { share(context, shareText(episode, show), link) },
-                        colors = IconButtonDefaults.filledTonalIconButtonColors(),
-                        modifier = Modifier.testTag("nowPlaying.share"),
-                    ) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
-                }
-                IconButton(
-                    onClick = { onOpenSeries(episode.podcastKey) },
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(),
-                    modifier = Modifier.testTag("nowPlaying.series"),
-                ) { Icon(painterResource(R.drawable.ic_podcasts), stringResource(R.string.go_to_series)) }
-                IconButton(
-                    onClick = model::skipToNextEpisode,
-                    colors = IconButtonDefaults.filledTonalIconButtonColors(),
-                ) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.next_episode)) }
-            }
+            PlayerActions(model, episode, onOpenSeries)
             Spacer(Modifier.height(24.dp))
         }
+    }
+}
+
+/**
+ * Now Playing where there is little height, such as a flip phone's cover
+ * screen: the artwork small beside the title, so the position and the buttons
+ * are there without scrolling.
+ */
+@OptIn(UnstableApi::class) // PlayerSurface
+@Composable
+private fun ShortNowPlaying(model: AppModel, episode: Episode, onClose: () -> Unit, onOpenSeries: (String) -> Unit) {
+    Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_keyboard_arrow_down), stringResource(R.string.close)) }
+                if (!episode.isVideo) Artwork(model.snapshot.artwork(episode), 48.dp)
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(
+                        episode.title, style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
+                    )
+                    Text(
+                        model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (episode.isVideo) {
+                Box(Modifier.padding(top = 8.dp).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
+                    PlayerSurface(player = model.videoPlayer, modifier = Modifier.fillMaxSize())
+                }
+            }
+            Scrubber(model)
+            BigControls(model)
+            Spacer(Modifier.height(8.dp))
+            PlayerActions(model, episode, onOpenSeries)
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** Speed, sleep timer, share, the series and the next episode: on two lines where one is too narrow. */
+@Composable
+private fun PlayerActions(model: AppModel, episode: Episode, onOpenSeries: (String) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        SpeedMenu(model.player.speed, model::setSpeed)
+        SleepMenu(model.player.sleepTimer, model::setSleepTimer)
+        val show = model.snapshot.shows[episode.podcastKey]
+        val context = LocalContext.current
+        shareLink(episode, show)?.let { link ->
+            IconButton(
+                onClick = { share(context, shareText(episode, show), link) },
+                colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                modifier = Modifier.testTag("nowPlaying.share"),
+            ) { Icon(painterResource(R.drawable.ic_share), stringResource(R.string.share)) }
+        }
+        IconButton(
+            onClick = { onOpenSeries(episode.podcastKey) },
+            colors = IconButtonDefaults.filledTonalIconButtonColors(),
+            modifier = Modifier.testTag("nowPlaying.series"),
+        ) { Icon(painterResource(R.drawable.ic_podcasts), stringResource(R.string.go_to_series)) }
+        IconButton(
+            onClick = model::skipToNextEpisode,
+            colors = IconButtonDefaults.filledTonalIconButtonColors(),
+        ) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.next_episode)) }
     }
 }
 
@@ -301,7 +356,8 @@ private fun FullScreenVideo(model: AppModel, onClose: () -> Unit) {
     ) {
         PlayerSurface(
             player = model.videoPlayer,
-            modifier = Modifier.fillMaxHeight().aspectRatio(16f / 9f, matchHeightConstraintsFirst = true),
+            // As high as the screen, or as wide where that would cut the sides off (a flip phone's cover screen).
+            modifier = Modifier.aspectRatio(16f / 9f, matchHeightConstraintsFirst = true).testTag("nowPlaying.fullScreenVideo.picture"),
         )
         // Over the video, which is an Android view and would take the touch itself.
         Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null) { controls = true })
