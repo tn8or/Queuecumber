@@ -1,0 +1,7 @@
+[
+  { "name": "the model is in use", "model": "ready", "foundWithModel": true, "saysOnItsWay": false },
+  { "name": "being downloaded, word analysis meanwhile", "model": "onItsWay", "foundWithModel": false, "saysOnItsWay": true },
+  { "name": "this device can't have it", "model": "unavailable", "foundWithModel": false, "saysOnItsWay": false },
+  { "name": "just became ready, a run with word analysis is ending", "model": "ready", "foundWithModel": false, "saysOnItsWay": false },
+  { "name": "a new version is being downloaded, the old one is in use", "model": "onItsWay", "foundWithModel": true, "saysOnItsWay": false }
+]

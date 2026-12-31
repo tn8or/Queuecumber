@@ -47,6 +47,7 @@ import dk.queuecumber.core.sync.SyncSecret
 import dk.queuecumber.app.topics.DevicePace
 import dk.queuecumber.core.topics.TaggingPace
 import dk.queuecumber.core.topics.TopicProgress
+import dk.queuecumber.core.topics.TopicModel
 import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.storage.DownloadPolicy
 import dk.queuecumber.core.storage.DownloadRecord
@@ -191,6 +192,11 @@ class AppModel(private val app: QueuecumberApplication) {
     /** True when topics come from the on-device model (Gemini Nano), for Profile. */
     var topicsFromModel by mutableStateOf(false)
         private set
+
+    /** Whether Gemini Nano is ready or on its way, so Profile can say so. */
+    var topicModel by mutableStateOf(TopicModel.Unavailable)
+        private set
+    private var topicModelWatch: Job? = null
 
     /** Starts following the player and the background work. Call once, on the main thread. */
     @OptIn(FlowPreview::class)
@@ -729,6 +735,19 @@ class AppModel(private val app: QueuecumberApplication) {
                     // Cancelled for a retag or a quick trip to the background: start again.
                     tagTopics()
                 }
+            }
+        }
+        followTopicModel()
+    }
+
+    /** Keeps [topicModel] up to date, and starts using the model once its download ends. */
+    private fun followTopicModel() {
+        if (topicModelWatch != null) return
+        topicModelWatch = scope.launch {
+            app.nano.state.collect {
+                topicModel = it
+                // Does nothing during a run: the next one uses it.
+                if (it == TopicModel.Ready && !topicsFromModel) tagTopics()
             }
         }
     }

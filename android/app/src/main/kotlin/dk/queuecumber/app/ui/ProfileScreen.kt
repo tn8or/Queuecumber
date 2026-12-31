@@ -278,6 +278,12 @@ private fun LazyListScope.settingsSections(model: AppModel) {
     item {
         val method = if (model.topicsFromModel) R.string.topics_model else R.string.topics_words
         ListItem(headlineContent = { Text(stringResource(R.string.found_with)) }, trailingContent = { Text(stringResource(method)) })
+        if (model.topicModel.saysOnItsWay(foundWithModel = model.topicsFromModel)) {
+            ListItem(
+                modifier = Modifier.testTag("topicModelOnItsWay"),
+                headlineContent = { Text(stringResource(R.string.topics_model_on_its_way), color = MaterialTheme.colorScheme.onSurfaceVariant) },
+            )
+        }
         ListItem(
             headlineContent = { Text(stringResource(R.string.episodes_with_topics)) },
             trailingContent = {

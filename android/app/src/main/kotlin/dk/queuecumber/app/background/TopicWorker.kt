@@ -9,8 +9,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import dk.queuecumber.app.background.Background.app
 import dk.queuecumber.app.topics.DevicePace
-import dk.queuecumber.app.topics.NanoTopicExtractor
 import dk.queuecumber.core.storage.updateConfirmedTopics
+import dk.queuecumber.core.topics.TopicModel
 import dk.queuecumber.core.topics.TopicTagger
 import dk.queuecumber.core.topics.WordTopicExtractor
 import kotlinx.coroutines.Dispatchers
@@ -24,8 +24,8 @@ import kotlinx.coroutines.withContext
  */
 class TopicWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        if (NanoTopicExtractor.isReady()) return Result.success()
         val app = applicationContext.app
+        if (app.nano.check() == TopicModel.Ready) return Result.success()
         val done = withContext(Dispatchers.IO) {
             val tagger = TopicTagger(app.library, WordTopicExtractor(), pace = { DevicePace.current(app) })
             for (batch in 0 until BATCHES) {

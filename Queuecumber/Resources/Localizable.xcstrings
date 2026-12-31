@@ -347,6 +347,16 @@
         }
       }
     },
+    "Apple Intelligence is on its way. The device gets it ready by itself." : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence er på vej. Enheden gør den klar af sig selv."
+          }
+        }
+      }
+    },
     "Apple Podcasts" : {
       "localizations" : {
         "da" : {

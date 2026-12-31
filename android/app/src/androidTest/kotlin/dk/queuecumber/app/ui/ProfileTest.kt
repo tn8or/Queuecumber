@@ -18,6 +18,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.mlkit.genai.common.FeatureStatus
+import com.google.mlkit.genai.prompt.GenerativeModel
 import dk.queuecumber.app.MainActivity
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
@@ -40,7 +42,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import dk.queuecumber.core.storage.episodeTopics
+import dk.queuecumber.core.topics.TopicModel
 import dk.queuecumber.core.topics.TopicText
+import java.lang.reflect.Proxy
 import java.time.Instant
 import java.util.UUID
 
@@ -149,6 +153,31 @@ class ProfileTest {
         compose.onNodeWithTag("allTopics").performScrollToNode(hasTestTag("topic:$onceTopic"))
         compose.onNodeWithTag("topic:$onceTopic").assertExists()
     }
+
+    @Test fun profileSaysWhenGeminiNanoIsOnItsWay() {
+        val before = app.nano.model
+        try {
+            app.nano.model = { modelBeingDownloaded() }
+            onMain { app.model.retagTopics() }
+            waitUntil(timeoutMillis = 20_000, message = "Nano on its way") { app.model.topicModel == TopicModel.OnItsWay }
+            compose.onNodeWithTag("tab:Profile").performClick()
+            compose.onNodeWithTag("list").performScrollToNode(hasText(context.getString(R.string.topics_model_on_its_way)))
+            compose.onNodeWithText(context.getString(R.string.topics_words)).assertExists()
+        } finally {
+            app.nano.model = before
+        }
+        // This phone's own answer again: the emulator has no Nano.
+        onMain { app.model.retagTopics() }
+        waitUntil(timeoutMillis = 20_000, message = "no Nano") { app.model.topicModel == TopicModel.Unavailable }
+        compose.waitUntilDoesNotExist(hasTestTag("topicModelOnItsWay"), 10_000)
+    }
+
+    /** Stands in for ML Kit's model while the phone is fetching it. */
+    private fun modelBeingDownloaded(): GenerativeModel = Proxy.newProxyInstance(
+        GenerativeModel::class.java.classLoader, arrayOf(GenerativeModel::class.java),
+    ) { _, method, _ ->
+        if (method.name == "checkStatus") FeatureStatus.DOWNLOADING else throw UnsupportedOperationException(method.name)
+    } as GenerativeModel
 
     @Test fun topicsAreFoundWhileTheAppIsOpenAndAgainOnRequest() {
         waitUntil(timeoutMillis = 20_000, message = "topics found") {

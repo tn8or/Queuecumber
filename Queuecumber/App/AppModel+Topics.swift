@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Foundation
+import os
 import Queue
 import Refresh
 import Storage
@@ -19,6 +20,8 @@ extension AppModel {
     /// At most this many batches each time the app comes to the front.
     private static let taggingBatches = 10
 
+    private static let topicsLog = Logger(subsystem: "dk.queuecumber.app", category: "topics")
+
     /// Finds topics for episodes that have none yet (or whose show notes
     /// changed), in batches, while the app is in front. In the background it
     /// takes `whileCharging`: no churning through text while the phone is in
@@ -27,6 +30,9 @@ extension AppModel {
         guard topicTagging == nil, whileCharging || UIApplication.shared.applicationState == .active else { return }
         let library = library
         let tagger = TopicTagger(library: library)
+        if !tagger.usesModel, let reason = TopicModel.current.reason {
+            Self.topicsLog.info("Apple Intelligence not used: \(reason, privacy: .public)")
+        }
         let batch = Self.taggingBatch, batches = Self.taggingBatches
         topicTagging = Task { [weak self] in
             let start = await Task.detached(priority: .utility) { try? tagger.progress() }.value
@@ -154,6 +160,11 @@ extension AppModel {
         TopicTagger(library: library).usesModel
             ? String(localized: "Apple Intelligence")
             : String(localized: "Language analysis")
+    }
+
+    /// Whether Settings says Apple Intelligence is on its way.
+    var topicModelIsOnItsWay: Bool {
+        TopicModel.current.model.saysOnItsWay(foundWithModel: TopicTagger(library: library).usesModel)
     }
 
     /// Topics of episodes you've played, most recently heard first, then
