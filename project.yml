@@ -102,6 +102,16 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # Danish: Queuecumber/Resources/InfoPlist.xcstrings.
         NSCameraUsageDescription: To scan the QR code that connects this device to your other devices.
+        # Siri: "Play podcasts", "Play <series> in Queuecumber" (Voice/).
+        NSSiriUsageDescription: So Siri can play your podcasts in Queuecumber when you ask. Siri gets the title of what it plays for you, and how many series you have.
+        INIntentsSupported:
+          - INPlayMediaIntent
+        INSupportedMediaCategories:
+          - INMediaCategoryPodcasts
+        # The name as it's said.
+        INAlternativeAppNames:
+          - INAlternativeAppName: Queue Cumber
+            INAlternativeAppNamePronunciationHint: cue cumber
         PodcastIndexAPIKey: $(PODCASTINDEX_API_KEY)
         PodcastIndexAPISecret: $(PODCASTINDEX_API_SECRET)
         # The phone's window is SwiftUI's; the scene manifest only adds the
@@ -117,6 +127,7 @@ targets:
       path: Queuecumber/Queuecumber.entitlements
       properties:
         com.apple.developer.carplay-audio: true
+        com.apple.developer.siri: true
         # Share page links (queuecumber.dk/share/) open in the app.
         com.apple.developer.associated-domains:
           - applinks:queuecumber.dk

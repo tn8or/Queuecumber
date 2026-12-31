@@ -1,0 +1,36 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Play ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Afspil ${applicationName}",
+              "Start ${applicationName}",
+              "Afspil podcasts i ${applicationName}",
+              "Afspil podcasts på ${applicationName}",
+              "Afspil mine podcasts i ${applicationName}",
+              "Afspil Næste i ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Play ${applicationName}",
+              "Start ${applicationName}",
+              "Play podcasts in ${applicationName}",
+              "Play my podcasts in ${applicationName}",
+              "Play Up Next in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

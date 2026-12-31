@@ -17,6 +17,23 @@
           }
         }
       }
+    },
+    "NSSiriUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så Siri kan afspille dine podcasts i Queuecumber, når du beder om det. Siri får titlen på det, den afspiller for dig, og antallet af dine serier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So Siri can play your podcasts in Queuecumber when you ask. Siri gets the title of what it plays for you, and how many series you have."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

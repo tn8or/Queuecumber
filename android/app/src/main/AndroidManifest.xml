@@ -21,6 +21,14 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- The assistants and Android Auto. Media3 looks a caller up to see what it's
+       - allowed; one the app can't see counts as unknown (BrowserAccess). -->
+    <queries>
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.google.android.apps.bard" />
+        <package android:name="com.google.android.projection.gearhead" />
+    </queries>
+
     <!-- No cleartext traffic anywhere: http feeds are upgraded to https, as on iOS.
        - Backup: the library and the settings, never downloads or caches, and only
        - where the backup is encrypted end to end (res/xml/data_extraction_rules.xml). -->
@@ -68,7 +76,7 @@
                 <data android:host="queuecumber.dk" />
                 <data android:pathPrefix="/share/" />
             </intent-filter>
-            <!-- "Play … on Queuecumber" from the assistant: plays Up Next. -->
+            <!-- "Play … on Queuecumber" from the assistant: plays Up Next, or the series it names. -->
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />

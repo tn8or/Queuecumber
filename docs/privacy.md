@@ -8,7 +8,7 @@ description: "Queuecumber collects no data about you: no account, no analytics a
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Last updated 29 December 2026. Applies to Queuecumber version 1 and later, and to the test version for Android.*
+*Last updated 31 December 2026. Applies to Queuecumber version 1 and later, and to the test version for Android.*
 
 **In short:** Queuecumber does not collect any data about you. There is no account, no analytics and no tracking. If you connect devices with a code in the Android app, your library passes through a Queuecumber server that can't read it.
 
@@ -23,6 +23,8 @@ The queue is ranked on your device from your own listening history. Nothing abou
 **On Apple TV** the app works the same way, but streams episodes instead of downloading them. tvOS may clear an app's stored data when it needs space; with iCloud sync on, your library comes back from your own iCloud.
 
 **Importing from Apple Podcasts** runs a Shortcut on your device that reads your Apple Podcasts subscriptions and hands the feed addresses to Queuecumber. iOS asks for your permission first. Nothing is sent anywhere in the process.
+
+**Siri (optional).** If you let Siri play Queuecumber, the app tells iOS how many series you have and that you used the app to play, so Siri can choose the right app. When you ask Siri to play something in it, Siri gets the title of the episode and its series. Apple's privacy policy applies to Siri. Nothing is sent to the developer.
 
 ## What leaves your device, and to whom
 

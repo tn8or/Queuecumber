@@ -5,6 +5,7 @@
 package dk.queuecumber.app
 
 import android.Manifest
+import android.app.SearchManager
 import android.content.ComponentName
 import android.content.pm.PackageManager
 import android.os.Build
@@ -55,11 +56,12 @@ class MainActivity : ComponentActivity() {
         handle(intent)
     }
 
-    /** A voice request to play: Up Next, from the top. A share page link: that series, ready to follow. */
+    /** A voice request to play: Up Next, or the series it names. A share page link: that series, ready to follow. */
     private fun handle(intent: Intent?) {
         val app = application as QueuecumberApplication
         when (intent?.action) {
-            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> app.graph.playback.playQueue(ListeningSource.Remote)
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH ->
+                app.graph.playback.playForVoice(intent.getStringExtra(SearchManager.QUERY), ListeningSource.Remote)
             Intent.ACTION_VIEW -> intent.dataString?.let(app.model::openShared)
         }
     }

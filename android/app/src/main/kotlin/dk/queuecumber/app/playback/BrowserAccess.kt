@@ -11,11 +11,12 @@ package dk.queuecumber.app.playback
  * the car, the assistant, the system's own media controls and this app.
  */
 object BrowserAccess {
-    /** Android Auto, the assistant, the system UI and Bluetooth. */
+    /** Android Auto, the assistant (Gemini too), the system UI and Bluetooth. */
     val allowed = setOf(
         "com.google.android.projection.gearhead",
         "com.google.android.carassistant",
         "com.google.android.googlequicksearchbox",
+        "com.google.android.apps.bard",
         "com.android.systemui",
         "com.android.bluetooth",
         "com.google.android.bluetooth",

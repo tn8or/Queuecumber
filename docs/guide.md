@@ -50,6 +50,23 @@ Playing from Topics or Suggestions counts as picking the episode yourself. Swipe
 
 The **Profile** tab has every setting, and **Your Topics**: the topics that came up in at least two episodes you've played, the most recent first, with how many episodes had each. **All Topics** also has those of a single episode. Tap a topic to see the episodes of your series about it, or to search for new series about it (only the topic is sent, to the search provider you chose). Your topics are found on your device and aren't synced.
 
+## Playing by voice
+
+"Podcasts" on its own plays the top of Up Next. Name one of your series instead, and that series plays: its first episode in Up Next, or its newest one you haven't finished.
+
+**On iPhone, iPad and in CarPlay**
+
+- *"Hey Siri, play podcasts in Queuecumber"* or *"play Queuecumber"*.
+- *"Hey Siri, play [series] in Queuecumber"*. For this, first tap **Let Siri Play Queuecumber** in **Profile**.
+- *"Hey Siri, play podcasts"*, without the app's name: Siri chooses the app. It may ask which one, and learns from what you choose and use. No app can decide this itself.
+
+If Siri keeps choosing another app, make your own phrase: in Apple's **Shortcuts** app, tap **+**, add Queuecumber's action **Play Up Next**, and name the shortcut what you want to say, such as *Play podcasts*. If Siri still opens another app, pick a name without "play", such as *Podcast time*.
+
+**On Android and in Android Auto**
+
+- *"Hey Google, play podcasts on Queuecumber"* or *"play [series] on Queuecumber"*.
+- Without the app's name, the assistant chooses among the services it knows. On the phone, Gemini may offer only a few large ones, such as Spotify and YouTube Music, even when you say Queuecumber. Then say *"open Queuecumber"* and tap play.
+
 ## Downloads
 
 - **Auto-download** (on by default) keeps the top 5 of your queue downloaded.

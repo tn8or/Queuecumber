@@ -9,7 +9,7 @@ description: "Queuecumber indsamler ingen data om dig: ingen konto, ingen analys
 ---
 <!-- This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
 
-*Senest opdateret 29. december 2026. Gælder Queuecumber version 1 og senere og testversionen til Android. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
+*Senest opdateret 31. december 2026. Gælder Queuecumber version 1 og senere og testversionen til Android. Ved uoverensstemmelse gælder den [engelske udgave]({{ '/privacy.html' | relative_url }}).*
 
 **Kort fortalt:** Queuecumber indsamler ingen data om dig. Der er ingen konto, ingen analyse og ingen sporing. Forbinder du enheder med en kode i Android-appen, går dit bibliotek gennem en Queuecumber-server, som ikke kan læse det.
 
@@ -24,6 +24,8 @@ Køen sorteres på din enhed ud fra din egen lyttehistorik. Intet om det, du lyt
 **På Apple TV** virker appen på samme måde, men streamer episoderne i stedet for at downloade dem. tvOS kan rydde en apps gemte data, når der mangler plads. Med iCloud-synkronisering slået til kommer dit bibliotek tilbage fra din egen iCloud.
 
 **Import fra Apple Podcasts** kører en genvej på din enhed, som læser dine abonnementer i Apple Podcasts og giver feed-adresserne videre til Queuecumber. iOS beder om din tilladelse først. Intet bliver sendt nogen steder hen undervejs.
+
+**Siri (valgfrit).** Lader du Siri afspille Queuecumber, fortæller appen iOS, hvor mange serier du har, og at du har brugt appen til at afspille, så Siri kan vælge den rigtige app. Når du beder Siri om at afspille noget i den, får Siri titlen på episoden og dens serie. Apples privatlivspolitik gælder for Siri. Intet bliver sendt til udvikleren.
 
 ## Det, der forlader din enhed, og til hvem
 

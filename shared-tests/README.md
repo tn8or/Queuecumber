@@ -13,6 +13,7 @@ Test data that both apps check: the Swift package tests (`QueuecumberKit/Tests`,
 - `sync/changes.json`: a change file with every kind of record. `SyncCodecTest` on Android, `SharedSyncTests` on iOS.
 - `topics/model.json`: when Profile says the device's own model (Apple Intelligence, Gemini Nano) is on its way. `SharedTopicsTests` on both sides.
 - `refresh/problem.json`: when the "couldn't refresh" message appears, stays and goes away. `RefreshEndTests` on iOS, `RefreshEndTest` on Android.
+- `voice/requests.json`: what a voice request asks for (Up Next, one of the series, or neither) and which episode of a series plays. `VoiceRequestTests` on iOS, `VoiceRequestTest` on Android.
 - `queue/ranking.json`: Up Next cases (candidates, listening history, hand-placed entries, pinned shows) and the queue each must give, entry by entry with its reason, plus the Topics and Suggestions lists. Times are hours before `now`. `SharedQueueTests` on both sides.
 - `queue/generator.json`: the seeded random numbers behind the exploration slot, which must be the same bits on both platforms.
 
