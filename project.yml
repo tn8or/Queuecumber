@@ -65,6 +65,10 @@ targets:
         product: Search
       - package: QueuecumberKit
         product: Topics
+      # iOS 27's Siri search (Voice/PlayAudioIntent.swift). Weak: iOS 26
+      # doesn't have it, and the app wouldn't start there otherwise.
+      - sdk: MediaIntents.framework
+        weak: true
     # Podcast Index key for search: empty unless Config/Secrets.xcconfig
     # sets it. TestFlight builds get it from secrets, see testflight.yml.
     configFiles:

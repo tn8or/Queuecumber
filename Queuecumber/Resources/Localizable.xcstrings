@@ -1,6 +1,10 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {
+      "comment" : "A series' or episode's own title.",
+      "shouldTranslate" : false
+    },
     "%@ couldn't search right now. Try again later." : {
       "localizations" : {
         "da" : {
@@ -2821,6 +2825,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Afspil Næste"
+          }
+        }
+      }
+    },
+    "Repeat" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag"
+          }
+        }
+      }
+    },
+    "Shuffle" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bland"
           }
         }
       }

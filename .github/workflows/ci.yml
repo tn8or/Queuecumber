@@ -222,6 +222,12 @@ jobs:
         if: matrix.device == 'iphone'
         run: python3 ci/check-localizations.py "$BUILD_DIR/DerivedData" Queuecumber
 
+      - name: Check the app still starts on iOS 26
+        # A framework that only iOS 27 has must be linked weakly, or the app
+        # crashes at launch on iOS 26, which no simulator here would show.
+        if: matrix.device == 'iphone'
+        run: ci/check-weak-frameworks.sh "$BUILD_DIR/DerivedData/Build/Products/Debug-iphonesimulator/Queuecumber.app" MediaIntents
+
       - name: Export UI test screenshots
         if: always()
         run: |
