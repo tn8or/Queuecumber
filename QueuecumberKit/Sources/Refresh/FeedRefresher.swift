@@ -123,6 +123,8 @@ public struct FeedRefresher: Sendable {
                         summary.updated.append(key)
                     }
                 case let .failure(error):
+                    // An interrupted fetch says nothing about the show's host.
+                    try Task.checkCancellation()
                     try library.recordFailure(error, for: key, now: now())
                     summary.failed[key] = error
                 }

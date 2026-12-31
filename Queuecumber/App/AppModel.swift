@@ -7,6 +7,7 @@ import Downloads
 import Feeds
 import Foundation
 import Observation
+import os
 import Playback
 import Queue
 import Refresh
@@ -326,8 +327,9 @@ final class AppModel {
             )
             failed += summary.failed.count
             try maintainer.rebuild(library: library)
+            refreshEnded(.finished)
         } catch {
-            problem = String(localized: "Couldn't refresh your series.")
+            refreshStopped(by: error)
         }
         showTitles = [:]
         showArtwork = [:]
@@ -345,8 +347,9 @@ final class AppModel {
         do {
             _ = try await refresher.refreshAll(library: library, policy: NetworkPolicy(wifiOnly: false), force: force)
             try maintainer.rebuild(library: library)
+            refreshEnded(.finished)
         } catch {
-            problem = String(localized: "Couldn't refresh your series.")
+            refreshStopped(by: error)
         }
         showTitles = [:]
         showArtwork = [:]
@@ -355,6 +358,24 @@ final class AppModel {
         // Only while the app is in front, never in a background refresh.
         tagTopics()
     }
+
+    private func refreshStopped(by error: any Error) {
+        let end = RefreshEnd(error)
+        if end == .failed {
+            // The kind and code tell errors apart. The description stays
+            // private: it could hold a private feed's address.
+            let cause = error as NSError
+            Self.refreshLog.error("Refresh failed: \(cause.domain, privacy: .public) \(cause.code, privacy: .public) \(cause.localizedDescription, privacy: .private)")
+        }
+        refreshEnded(end)
+    }
+
+    private func refreshEnded(_ end: RefreshEnd) {
+        let message = end.problem(showing: problem, refreshFailed: String(localized: "Couldn't refresh your series."))
+        if message != problem { problem = message }
+    }
+
+    private static let refreshLog = Logger(subsystem: "dk.queuecumber.app", category: "refresh")
 
     /// Re-ranks the queue now (after an unsubscribe, say) instead of at the
     /// next refresh.
