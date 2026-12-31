@@ -20,6 +20,7 @@ camera = "1.7.0"
 zxing = "3.6.0"
 play-review = "2.0.2"
 work = "2.12.0"
+window = "1.5.0"
 
 animalsniffer = "2.0.1"
 android-signature = "10_r5"
@@ -50,6 +51,9 @@ media3-session = { module = "androidx.media3:media3-session", version.ref = "med
 media3-ui-compose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3" }
 work-runtime = { module = "androidx.work:work-runtime", version.ref = "work" }
 work-testing = { module = "androidx.work:work-testing", version.ref = "work" }
+
+window = { module = "androidx.window:window", version.ref = "window" }
+window-testing = { module = "androidx.window:window-testing", version.ref = "window" }
 
 camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
 camera-view = { module = "androidx.camera:camera-view", version.ref = "camera" }

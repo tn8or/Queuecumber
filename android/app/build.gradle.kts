@@ -108,6 +108,9 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.media3.ui.compose)
     implementation(libs.work.runtime)
+    // Tells when a foldable is half folded, and where the fold is. Material
+    // brings it along anyway. It has no code that uses the network.
+    implementation(libs.window)
     // Gemini Nano on the phone, for episode topics (POD-40). Its usage
     // logging to Google is switched off in AndroidManifest.xml (no upload
     // backend) and checked by NoUsageLoggingTest.
@@ -133,5 +136,6 @@ dependencies {
     androidTestImplementation(libs.androidx.test.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.work.testing)
+    androidTestImplementation(libs.window.testing)
     debugImplementation(libs.compose.ui.test.manifest)
 }
