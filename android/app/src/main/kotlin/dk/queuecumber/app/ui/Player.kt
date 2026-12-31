@@ -6,6 +6,7 @@ package dk.queuecumber.app.ui
 
 import android.app.Activity
 import android.content.res.Configuration
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -71,6 +72,8 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.media3.ui.compose.PlayerSurface
+import androidx.media3.ui.compose.SURFACE_TYPE_SURFACE_VIEW
+import androidx.media3.ui.compose.SURFACE_TYPE_TEXTURE_VIEW
 import dk.queuecumber.app.R
 import dk.queuecumber.core.playback.SleepTimer
 import dk.queuecumber.core.storage.Episode
@@ -153,7 +156,6 @@ private fun SkipButton(@DrawableRes icon: Int, seconds: Int, label: String, mirr
 }
 
 /** The full player: artwork or the video, where you are, the buttons, speed and sleep timer. */
-@OptIn(UnstableApi::class) // PlayerSurface
 @Composable
 fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String) -> Unit) {
     val state = model.player
@@ -185,7 +187,7 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
             if (episode.isVideo) {
                 // As wide as a phone allows, but on a tablet no wider than leaves room for the buttons.
                 Box(Modifier.widthIn(max = 640.dp).fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-                    PlayerSurface(player = model.videoPlayer, modifier = Modifier.fillMaxSize())
+                    VideoSurface(model, Modifier.fillMaxSize())
                 }
             } else {
                 Artwork(model.snapshot.artwork(episode), 300.dp, Modifier.widthIn(max = 300.dp))
@@ -215,7 +217,6 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
  * screen: the artwork small beside the title, so the position and the buttons
  * are there without scrolling.
  */
-@OptIn(UnstableApi::class) // PlayerSurface
 @Composable
 private fun ShortNowPlaying(model: AppModel, episode: Episode, onClose: () -> Unit, onOpenSeries: (String) -> Unit) {
     Surface(Modifier.fillMaxSize().testTag("nowPlaying")) {
@@ -239,7 +240,7 @@ private fun ShortNowPlaying(model: AppModel, episode: Episode, onClose: () -> Un
             }
             if (episode.isVideo) {
                 Box(Modifier.padding(top = 8.dp).widthIn(max = 320.dp).fillMaxWidth().aspectRatio(16f / 9f).background(Color.Black)) {
-                    PlayerSurface(player = model.videoPlayer, modifier = Modifier.fillMaxSize())
+                    VideoSurface(model, Modifier.fillMaxSize())
                 }
             }
             Scrubber(model)
@@ -279,6 +280,18 @@ private fun PlayerActions(model: AppModel, episode: Episode, onOpenSeries: (Stri
             colors = IconButtonDefaults.filledTonalIconButtonColors(),
         ) { Icon(painterResource(R.drawable.ic_skip_next), stringResource(R.string.next_episode)) }
     }
+}
+
+/**
+ * The picture. Before Android 14 it's drawn in a texture, as part of the
+ * screen: with a surface of its own, everything around it turned black when the
+ * window changed size (folding, turning) with the video on screen.
+ */
+@OptIn(UnstableApi::class) // PlayerSurface
+@Composable
+private fun VideoSurface(model: AppModel, modifier: Modifier) {
+    val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) SURFACE_TYPE_SURFACE_VIEW else SURFACE_TYPE_TEXTURE_VIEW
+    PlayerSurface(player = model.videoPlayer, modifier = modifier, surfaceType = type)
 }
 
 /** The position slider, with the time played and the time left under it. */
@@ -330,7 +343,6 @@ private const val LARGE_SCREEN_DP = 600
  * turned upright again. A tap shows the controls over it, as on iPhone; they go
  * again a few seconds after the last touch while it plays.
  */
-@OptIn(UnstableApi::class) // PlayerSurface
 @Composable
 private fun FullScreenVideo(model: AppModel, onClose: () -> Unit) {
     var controls by remember { mutableStateOf(false) }
@@ -354,8 +366,8 @@ private fun FullScreenVideo(model: AppModel, onClose: () -> Unit) {
         Modifier.fillMaxSize().background(Color.Black).testTag("nowPlaying.fullScreenVideo"),
         contentAlignment = Alignment.Center,
     ) {
-        PlayerSurface(
-            player = model.videoPlayer,
+        VideoSurface(
+            model,
             // As high as the screen, or as wide where that would cut the sides off (a flip phone's cover screen).
             modifier = Modifier.aspectRatio(16f / 9f, matchHeightConstraintsFirst = true).testTag("nowPlaying.fullScreenVideo.picture"),
         )

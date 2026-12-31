@@ -4,6 +4,9 @@
 
 package dk.queuecumber.app.ui
 
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -137,6 +140,8 @@ class FoldTest {
             app.graph.playback.pause()
             app.model.problemShown()
         }
+        // Android's own "Viewing full screen" note would cover the app.
+        shell("settings put secure immersive_mode_confirmations confirmed")
         scenario = ActivityScenario.launch(MainActivity::class.java)
         show(Display.Main)
     }
@@ -158,6 +163,17 @@ class FoldTest {
         compose.waitForIdle()
         Thread.sleep(1_500) // The emulator draws a new size a moment later.
         FailureReport.logScreenshot(name)
+    }
+
+    /** The screen around the video is there: on Android 10 it turned black after folding. */
+    private fun assertDrawnAroundTheVideo() {
+        val scrubber = compose.onNodeWithTag("scrubber").performScrollTo().fetchSemanticsNode().boundsInRoot
+        compose.waitForIdle()
+        Thread.sleep(500)
+        val shot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val edge = shot.copy(Bitmap.Config.ARGB_8888, false).getPixel(4, scrubber.center.y.toInt())
+        assertTrue("beside the scrubber: ${Integer.toHexString(edge)}", dark || Color.luminance(edge) > 0.5f)
     }
 
     private fun play() {
@@ -248,6 +264,7 @@ class FoldTest {
         show(Display.SmallCover)
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.title"), 10_000)
         shoot("fold-SmallCover-video")
+        assertDrawnAroundTheVideo()
         assertTrue("still playing on the cover screen", app.graph.playback.isPlaying)
         // Wider than high, it counts as sideways: the video alone.
         show(Display.WideCover)
@@ -257,6 +274,7 @@ class FoldTest {
         show(Display.Main)
         compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.title"), 10_000)
         shoot("fold-main-video")
+        assertDrawnAroundTheVideo()
         assertTrue("still playing unfolded", app.graph.playback.isPlaying)
         assertEquals(keys[0], onMain { app.graph.playback.current?.key })
     }
