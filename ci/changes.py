@@ -26,6 +26,7 @@ NOT_APPLE = (
     "android/",
     ".github/workflows/android.yml",
     ".github/workflows/android-screenshots.yml",
+    "ci/android-heap.sh",
     "ci/android-screenshots.sh",
     "ci/android-test-dump.sh",
     "sync-server/",
