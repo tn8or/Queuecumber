@@ -122,6 +122,7 @@ For people with both iPhone and Android devices: the devices form a group and sy
 
   Pull to refresh ignores the backoff. Four feeds are fetched at a time.
 - Triggers: app open, CarPlay connect, `BGAppRefreshTask` (iOS decides the timing), and pull to refresh.
+- A refresh that is cut short shows no error and isn't held against the shows it was fetching. One that fails (a database error, say) shows a message and logs the cause (category `refresh`); the next one that gets through removes the message. The rules are in `RefreshEnd`, on both platforms.
 - **No cleartext.** A plain `http://` feed is upgraded to `https://` and tried there. If the https address can't be reached securely (certificate or connection failure), the show is marked with the status **"Not available securely"**; other errors (such as 404, or a feed that doesn't parse) mark it as broken, as for any feed. There is no App Transport Security exception, for feeds or for episodes.
 - Requests carry no cookies and no identifiers, and use a `Queuecumber/<version>` User-Agent.
 

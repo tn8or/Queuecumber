@@ -1,0 +1,13 @@
+{
+  "cases": [
+    { "name": "nothing showing, refresh succeeds", "showing": null, "end": "finished", "after": null },
+    { "name": "nothing showing, refresh is interrupted", "showing": null, "end": "interrupted", "after": null },
+    { "name": "nothing showing, refresh fails", "showing": null, "end": "failed", "after": "refresh" },
+    { "name": "a success removes an earlier refresh error", "showing": "refresh", "end": "finished", "after": null },
+    { "name": "an interruption says nothing about an earlier refresh error", "showing": "refresh", "end": "interrupted", "after": "refresh" },
+    { "name": "a second failure keeps the error", "showing": "refresh", "end": "failed", "after": "refresh" },
+    { "name": "a success leaves other messages alone", "showing": "other", "end": "finished", "after": "other" },
+    { "name": "an interruption leaves other messages alone", "showing": "other", "end": "interrupted", "after": "other" },
+    { "name": "a failure replaces another message", "showing": "other", "end": "failed", "after": "refresh" }
+  ]
+}
