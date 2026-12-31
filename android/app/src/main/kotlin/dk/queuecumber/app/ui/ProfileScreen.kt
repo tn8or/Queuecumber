@@ -26,7 +26,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +39,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import dk.queuecumber.app.QueuecumberApplication
@@ -67,8 +65,7 @@ private const val SHOWN_TOPICS = 8
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(model: AppModel, onOpenTopic: (String) -> Unit, onAllTopics: () -> Unit) {
-    Column {
-        TopAppBar(title = { Text(stringResource(R.string.profile)) })
+    Screen(stringResource(R.string.profile)) {
         LazyColumn(Modifier.fillMaxSize().testTag("list")) {
             val heard = model.snapshot.heardTopics
             // Only what you come back to: one episode's topics are in All Topics.
@@ -104,8 +101,7 @@ fun ProfileScreen(model: AppModel, onOpenTopic: (String) -> Unit, onAllTopics: (
 @Composable
 fun AllTopicsScreen(model: AppModel, onOpenTopic: (String) -> Unit, onBack: () -> Unit) {
     val (confirmed, once) = model.snapshot.heardTopics.partition { it.isConfirmed }
-    Column {
-        TopAppBar(title = { Text(stringResource(R.string.your_topics)) }, navigationIcon = { BackButton(onBack) })
+    Screen(stringResource(R.string.your_topics), navigationIcon = { BackButton(onBack) }) {
         LazyColumn(Modifier.fillMaxSize().testTag("allTopics")) {
             if (confirmed.isNotEmpty()) {
                 header(R.string.in_several_episodes)
@@ -144,11 +140,7 @@ fun TopicScreen(model: AppModel, topic: String, onBack: () -> Unit) {
     val page by produceState<Triple<List<Episode>, Map<String, DownloadRecord>, Map<String, PlayState>>?>(null, topic, model.snapshot) {
         value = withContext(Dispatchers.IO) { model.topicPage(topic) }
     }
-    Column {
-        TopAppBar(
-            title = { Text(topic, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            navigationIcon = { BackButton(onBack) },
-        )
+    Screen(topic, navigationIcon = { BackButton(onBack) }) {
         val (episodes, downloads, states) = page ?: Triple(emptyList(), emptyMap(), emptyMap())
         RefreshableList(
             model,

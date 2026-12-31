@@ -4,7 +4,6 @@
 
 package dk.queuecumber.app.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -14,7 +13,6 @@ import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dk.queuecumber.app.R
 import dk.queuecumber.core.queue.ListPick
@@ -40,23 +39,27 @@ enum class UpNextMode(val label: Int) {
 @Composable
 fun UpNextScreen(model: AppModel, onAddShow: () -> Unit) {
     var mode by rememberSaveable { mutableStateOf(UpNextMode.Series) }
-    Column {
-        TopAppBar(
-            title = { Text(stringResource(R.string.up_next)) },
-            actions = {
-                IconButton(onClick = onAddShow) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_series)) }
-            },
-        )
+    val picker = @Composable {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
             UpNextMode.entries.forEachIndexed { index, entry ->
                 SegmentedButton(
                     selected = mode == entry,
                     onClick = { mode = entry },
                     shape = SegmentedButtonDefaults.itemShape(index, UpNextMode.entries.size),
-                    label = { Text(stringResource(entry.label)) },
+                    label = { Text(stringResource(entry.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }
+    }
+    Screen(
+        stringResource(R.string.up_next),
+        actions = {
+            IconButton(onClick = onAddShow) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_series)) }
+        },
+    ) {
+        // In a short window it scrolls with the list instead of taking a row's place.
+        val scrolling = picker.takeIf { isShortWindow() }
+        if (scrolling == null) picker()
         val snapshot = model.snapshot
         when (mode) {
             UpNextMode.Series -> RefreshableList(
@@ -64,27 +67,28 @@ fun UpNextScreen(model: AppModel, onAddShow: () -> Unit) {
                 isEmpty = snapshot.queue.isEmpty(),
                 emptyTitle = stringResource(R.string.empty_queue_title),
                 emptyText = stringResource(R.string.empty_queue_text),
+                header = scrolling,
             ) {
                 episodeRows(model, snapshot.queue, ListeningSource.UpNext, inQueue = true)
             }
             UpNextMode.Topics -> PickList(
                 model, snapshot.topics,
-                stringResource(R.string.empty_topics_title), stringResource(R.string.empty_topics_text),
+                stringResource(R.string.empty_topics_title), stringResource(R.string.empty_topics_text), scrolling,
             )
             UpNextMode.Suggestions -> PickList(
                 model, snapshot.suggestions,
-                stringResource(R.string.empty_suggestions_title), stringResource(R.string.empty_suggestions_text),
+                stringResource(R.string.empty_suggestions_title), stringResource(R.string.empty_suggestions_text), scrolling,
             )
         }
     }
 }
 
 @Composable
-private fun PickList(model: AppModel, picks: List<ListPick>, emptyTitle: String, emptyText: String) {
+private fun PickList(model: AppModel, picks: List<ListPick>, emptyTitle: String, emptyText: String, header: (@Composable () -> Unit)?) {
     val snapshot = model.snapshot
     val episodes = picks.mapNotNull { snapshot.listEpisodes[it.episodeKey] }
     val reasons = picks.associateBy { it.episodeKey }
-    RefreshableList(model, isEmpty = episodes.isEmpty(), emptyTitle = emptyTitle, emptyText = emptyText) {
+    RefreshableList(model, isEmpty = episodes.isEmpty(), emptyTitle = emptyTitle, emptyText = emptyText, header = header) {
         episodeRows(model, episodes, ListeningSource.UpNext, inQueue = false, detail = { episode -> reason(reasons[episode.key], episode) })
     }
 }

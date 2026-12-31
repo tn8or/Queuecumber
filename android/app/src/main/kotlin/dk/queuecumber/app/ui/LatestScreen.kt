@@ -4,10 +4,7 @@
 
 package dk.queuecumber.app.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import dk.queuecumber.app.R
@@ -17,8 +14,7 @@ import dk.queuecumber.core.storage.ListeningSource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LatestScreen(model: AppModel) {
-    Column {
-        TopAppBar(title = { Text(stringResource(R.string.latest)) })
+    Screen(stringResource(R.string.latest)) {
         RefreshableList(
             model,
             isEmpty = model.snapshot.latest.isEmpty(),

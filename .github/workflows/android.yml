@@ -150,10 +150,13 @@ jobs:
           # On a failure, ci/android-test-dump.sh logs what the emulator can still
           # tell (see there). A hung run stops after 20 minutes (a run takes about
           # 5, setup about 6), well before the job's 45-minute limit, so that the
-          # dump still runs and shows the stuck threads.
+          # dump still runs and shows the stuck threads. The last line logs
+          # FoldTest's screenshots of the app on a flip phone's cover screen.
           script: |
             ../ci/android-heap.sh
+            adb logcat -G 16M
             timeout 20m ./gradlew connectedDebugAndroidTest || ../ci/android-test-dump.sh
+            adb logcat -d -v raw -s UITREE:I
 
       - name: Test results in the log
         if: failure()

@@ -58,8 +58,12 @@
                 tools:node="remove" />
         </service>
 
+        <!-- Folding, unfolding, turning and resizing change the window, not the
+           - activity: Compose lays the screen out again, and search results, an
+           - open menu and a playing video stay as they were. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|colorMode|touchscreen|keyboard|keyboardHidden|navigation"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

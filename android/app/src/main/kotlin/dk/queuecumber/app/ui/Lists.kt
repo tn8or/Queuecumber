@@ -21,6 +21,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -31,7 +36,7 @@ import dk.queuecumber.app.R
 import dk.queuecumber.core.storage.Episode
 import dk.queuecumber.core.storage.ListeningSource
 
-/** A list you can pull down to check the feeds, with a message when it's empty. */
+/** A list you can pull down to check the feeds, with a message when it's empty. [header] scrolls with it. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RefreshableList(
@@ -40,16 +45,19 @@ fun RefreshableList(
     emptyTitle: String,
     emptyText: String,
     modifier: Modifier = Modifier,
+    header: (@Composable () -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     PullToRefreshBox(isRefreshing = model.isRefreshing, onRefresh = model::refresh, modifier = modifier.fillMaxSize()) {
         if (isEmpty && model.snapshot.loaded) {
             // Scrollable, so pulling down works on an empty list too.
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .then(if (header == null) Modifier.padding(32.dp) else Modifier.padding(bottom = 32.dp)),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = if (header == null) Arrangement.Center else Arrangement.Top,
             ) {
+                header?.invoke()
                 Text(emptyTitle, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Text(
                     emptyText,
@@ -60,7 +68,17 @@ fun RefreshableList(
                 )
             }
         } else {
-            LazyColumn(modifier = Modifier.fillMaxSize().testTag("list"), contentPadding = PaddingValues(bottom = 8.dp), content = content)
+            val state = rememberLazyListState()
+            // The list stays at the row it shows, so a header that comes with folding would be out of sight above the top.
+            var hadHeader by remember { mutableStateOf(header != null) }
+            if (hadHeader != (header != null)) {
+                if (state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0) state.requestScrollToItem(0)
+                hadHeader = header != null
+            }
+            LazyColumn(modifier = Modifier.fillMaxSize().testTag("list"), state = state, contentPadding = PaddingValues(bottom = 8.dp)) {
+                header?.let { item(key = "listHeader") { it() } }
+                content()
+            }
         }
     }
 }
