@@ -51,6 +51,11 @@ struct MiniPlayer: View {
         .padding(.horizontal)
         .contentShape(Rectangle())
         .onTapGesture { if model.playback.current != nil { showingPlayer = true } }
-        .sheet(isPresented: $showingPlayer) { NowPlayingView() }
+        .sheet(isPresented: ProcessInfo.processInfo.arguments.contains("-ProbeCover") ? .constant(false) : $showingPlayer) {
+            if ProcessInfo.processInfo.arguments.contains("-ProbePage") {
+                NowPlayingView().presentationSizing(.page)
+            } else { NowPlayingView() }
+        }
+        .fullScreenCover(isPresented: ProcessInfo.processInfo.arguments.contains("-ProbeCover") ? $showingPlayer : .constant(false)) { NowPlayingView() }
     }
 }
