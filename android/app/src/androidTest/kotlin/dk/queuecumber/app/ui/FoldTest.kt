@@ -7,6 +7,7 @@ package dk.queuecumber.app.ui
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Rect
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -30,6 +31,10 @@ import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.window.layout.FoldingFeature
+import androidx.window.testing.layout.FoldingFeature
+import androidx.window.testing.layout.TestWindowLayoutInfo
+import androidx.window.testing.layout.WindowLayoutInfoPublisherRule
 import dk.queuecumber.app.MainActivity
 import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
@@ -59,7 +64,8 @@ import java.util.UUID
  * Flip phones and other foldables. The emulator's display is given the size
  * and density of a flip phone's cover screen and its main one (`adb shell wm`),
  * which reaches the app as folding does: a new window size and density. The
- * hinge itself (half folded) can't be tried this way. Every size goes to the
+ * emulator's hinge can't be bent, so half folded is a pretend fold, reported
+ * to the app in place of Android's own. Every size goes to the
  * log as a screenshot (FailureReport.logScreenshot).
  */
 @OptIn(ExperimentalTestApi::class)
@@ -71,6 +77,9 @@ class FoldTest {
     @get:Rule
     val report = FailureReport(compose)
 
+    @get:Rule
+    val fold = WindowLayoutInfoPublisherRule()
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val app = context.applicationContext as QueuecumberApplication
@@ -79,11 +88,12 @@ class FoldTest {
     private lateinit var keys: List<String>
     private lateinit var scenario: ActivityScenario<MainActivity>
 
-    /** A screen in pixels and its density. In dp: main 360 x 840, wide cover 349 x 316, small cover 338 x 352. */
+    /** A screen in pixels and its density. In dp: main 360 x 840, wide cover 349 x 316, small cover 338 x 352, a big foldable opened 841 x 701. */
     private enum class Display(val width: Int, val height: Int, val density: Int) {
         Main(1080, 2520, 480),
         WideCover(1048, 948, 480),
         SmallCover(720, 748, 340),
+        Opened(2208, 1840, 420),
     }
 
     private fun shell(command: String) =
@@ -299,5 +309,87 @@ class FoldTest {
             shoot("fold-$display-search")
             compose.waitUntilAtLeastOneExists(hasTestTag("result:Fold Search Result"), 5_000)
         }
+    }
+
+    /** Reports a fold through the middle of [display] and returns where it is, in pixels. */
+    private fun bend(display: Display, state: FoldingFeature.State, orientation: FoldingFeature.Orientation): IntRange {
+        val across = orientation == FoldingFeature.Orientation.HORIZONTAL
+        val feature = FoldingFeature(
+            windowBounds = Rect(0, 0, display.width, display.height),
+            center = (if (across) display.height else display.width) / 2,
+            size = 40,
+            state = state,
+            orientation = orientation,
+        )
+        fold.overrideWindowLayoutInfo(TestWindowLayoutInfo(listOf(feature)))
+        return if (across) feature.bounds.top..feature.bounds.bottom else feature.bounds.left..feature.bounds.right
+    }
+
+    private fun assertTheFoldIsClear(at: IntRange) {
+        val picture = compose.onNodeWithTag("nowPlaying.picture")
+        picture.assertWhollyVisible("the picture")
+        val above = picture.fetchSemanticsNode().boundsInRoot
+        assertTrue("the picture $above ends above the fold $at", above.bottom < at.first && above.height > 200)
+        val below = listOf("nowPlaying.title", "scrubber", "playPause", "nowPlaying.series").associateWith { compose.onNodeWithTag(it) }
+        for ((name, node) in below) {
+            node.assertWhollyVisible(name)
+            val bounds = node.fetchSemanticsNode().boundsInRoot
+            assertTrue("$name $bounds is below the fold $at", bounds.top > at.last)
+        }
+    }
+
+    private fun halfFoldAndBack(name: String) {
+        openThePlayer()
+        for (display in listOf(Display.Main, Display.Opened)) {
+            show(display)
+            val at = bend(display, FoldingFeature.State.HALF_OPENED, FoldingFeature.Orientation.HORIZONTAL)
+            compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.halfFolded"), 10_000)
+            shoot("fold-$display-half-$name")
+            assertTheFoldIsClear(at)
+            assertTrue("still playing half folded", app.graph.playback.isPlaying)
+
+            // Flat again: the usual player.
+            bend(display, FoldingFeature.State.FLAT, FoldingFeature.Orientation.HORIZONTAL)
+            compose.waitUntilDoesNotExist(hasTestTag("nowPlaying.halfFolded"), 10_000)
+            compose.onNodeWithTag("nowPlaying").assertIsDisplayed()
+            assertTrue("still playing flat", app.graph.playback.isPlaying)
+        }
+        assertEquals(keys[0], onMain { app.graph.playback.current?.key })
+    }
+
+    @Test fun halfFoldedTheVideoIsAboveTheFoldAndTheButtonsBelow() {
+        seed("Video", "clip-video.mp4")
+        play()
+        halfFoldAndBack("video")
+    }
+
+    @Test fun halfFoldedTheArtworkIsAboveTheFoldAndTheButtonsBelow() {
+        seed("Audio", null)
+        play()
+        halfFoldAndBack("audio")
+        // The buttons work there, and closing the phone brings the cover screen's player.
+        show(Display.Main)
+        bend(Display.Main, FoldingFeature.State.HALF_OPENED, FoldingFeature.Orientation.HORIZONTAL)
+        compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.halfFolded"), 10_000)
+        compose.onNodeWithTag("playPause").performClick()
+        waitUntil(message = "paused") { !app.graph.playback.isPlaying }
+        compose.onNodeWithTag("playPause").performClick()
+        waitUntil(message = "playing again") { app.graph.playback.isPlaying }
+        fold.overrideWindowLayoutInfo(TestWindowLayoutInfo(emptyList()))
+        show(Display.SmallCover)
+        compose.waitUntilDoesNotExist(hasTestTag("nowPlaying.halfFolded"), 10_000)
+        assertThePlayerFits()
+        assertTrue("still playing closed", app.graph.playback.isPlaying)
+    }
+
+    @Test fun halfFoldedLikeABookKeepsTheUsualPlayer() {
+        seed("Audio", null)
+        play()
+        openThePlayer()
+        bend(Display.Main, FoldingFeature.State.HALF_OPENED, FoldingFeature.Orientation.HORIZONTAL)
+        compose.waitUntilAtLeastOneExists(hasTestTag("nowPlaying.halfFolded"), 10_000)
+        bend(Display.Main, FoldingFeature.State.HALF_OPENED, FoldingFeature.Orientation.VERTICAL)
+        compose.waitUntilDoesNotExist(hasTestTag("nowPlaying.halfFolded"), 10_000)
+        compose.onNodeWithTag("nowPlaying").assertIsDisplayed()
     }
 }

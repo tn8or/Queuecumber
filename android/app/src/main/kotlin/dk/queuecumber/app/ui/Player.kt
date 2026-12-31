@@ -17,18 +17,24 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -162,6 +168,11 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
     val episode = state.current
     LaunchedEffect(episode == null) { if (episode == null) onClose() }
     if (episode == null) return
+    val fold = rememberHalfFold()
+    if (fold != null) {
+        HalfFoldedNowPlaying(model, episode, fold, onClose, onOpenSeries)
+        return
+    }
     // A video turned sideways on a phone fills the screen, as on iPhone. A
     // tablet keeps the whole player, video included, as an iPad does.
     val configuration = LocalConfiguration.current
@@ -251,6 +262,67 @@ private fun ShortNowPlaying(model: AppModel, episode: Episode, onClose: () -> Un
         }
     }
 }
+
+/**
+ * Now Playing on a phone standing half folded: the video or artwork on the
+ * upper half, the title and the buttons on the lower one, and nothing on the
+ * fold. The player covers the window, so the fold's place in the window is its
+ * place here.
+ */
+@Composable
+private fun HalfFoldedNowPlaying(model: AppModel, episode: Episode, fold: Fold, onClose: () -> Unit, onOpenSeries: (String) -> Unit) {
+    Surface(Modifier.fillMaxSize().testTag("nowPlaying.halfFolded")) {
+        Column {
+            Column(
+                Modifier.fillMaxWidth().height(fold.top)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            ) {
+                IconButton(onClick = onClose) { Icon(painterResource(R.drawable.ic_keyboard_arrow_down), stringResource(R.string.close)) }
+                BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(1f).padding(start = 16.dp, end = 16.dp, bottom = BESIDE_FOLD),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (episode.isVideo) {
+                        // As wide as the screen, or as high as the half where that is less.
+                        val wide = maxWidth / maxHeight < 16f / 9f
+                        Box(
+                            Modifier.aspectRatio(16f / 9f, matchHeightConstraintsFirst = !wide).background(Color.Black)
+                                .testTag("nowPlaying.picture"),
+                        ) { VideoSurface(model, Modifier.fillMaxSize()) }
+                    } else {
+                        Artwork(model.snapshot.artwork(episode), minOf(maxWidth, maxHeight), Modifier.testTag("nowPlaying.picture"))
+                    }
+                }
+            }
+            Spacer(Modifier.height(fold.bottom - fold.top))
+            Column(
+                Modifier.fillMaxWidth().weight(1f)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+                    .padding(top = BESIDE_FOLD)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        episode.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
+                        maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
+                    )
+                    Text(
+                        model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Column { Scrubber(model) }
+                BigControls(model)
+                PlayerActions(model, episode, onOpenSeries)
+            }
+        }
+    }
+}
+
+/** Kept clear on both sides of the fold, where the screen bends. */
+private val BESIDE_FOLD = 12.dp
 
 /** Speed, sleep timer, share, the series and the next episode: on two lines where one is too narrow. */
 @Composable
