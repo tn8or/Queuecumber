@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -15,10 +16,14 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -180,6 +185,8 @@ class FoldTest {
     }
 
     private fun assertThePlayerFits() {
+        // From the top: the size before may have been scrolled to its last buttons.
+        compose.onNodeWithTag("nowPlaying.title").performScrollTo()
         compose.onNodeWithTag("nowPlaying.title").assertWhollyVisible("the title")
         compose.onNodeWithTag("scrubber").assertWhollyVisible("the scrubber")
         compose.onNodeWithTag("playPause").assertWhollyVisible("play/pause")
@@ -217,9 +224,16 @@ class FoldTest {
             show(cover)
             compose.waitUntilAtLeastOneExists(hasTestTag("list"), 10_000)
             shoot("fold-$cover-upnext")
+            // Series, Topics and Suggestions are at the top of the list, and scroll away with the title.
+            compose.onNodeWithText(text(R.string.mode_topics)).assertIsDisplayed()
+            compose.onNodeWithTag("list").performTouchInput { swipeUp() }
+            compose.waitForIdle()
             val list = compose.onNodeWithTag("list").fetchSemanticsNode().boundsInRoot
             val screen = compose.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().size
             assertTrue("the list gets $list of $screen", list.height >= screen.height * 0.4)
+            shoot("fold-$cover-upnext-scrolled")
+            compose.onNodeWithTag("list").performTouchInput { swipeDown() }
+            compose.waitForIdle()
         }
         // The labels are gone, not the tabs.
         compose.onNodeWithTag("tab:Library").performClick()
