@@ -93,7 +93,9 @@ class FoldTest {
         Main(1080, 2520, 480),
         WideCover(1048, 948, 480),
         SmallCover(720, 748, 340),
-        Opened(2208, 1840, 420),
+
+        /** Half a real one's pixels and density: Android 10 allows at most twice the emulator's own width. */
+        Opened(1104, 920, 210),
     }
 
     private fun shell(command: String) =
