@@ -19,7 +19,7 @@ import java.io.ByteArrayOutputStream
  * On a failed test, what was on screen goes to the log (tag UITREE): the
  * Compose tree and a small JPEG screenshot, base64 between
  * SCREENSHOT-BEGIN and SCREENSHOT-END, as the iOS UI tests print theirs.
- * android.yml prints these lines when the emulator tests fail.
+ * android.yml prints these lines after the emulator tests.
  */
 class FailureReport(private val compose: ComposeTestRule) : TestWatcher() {
     override fun failed(e: Throwable?, description: Description) {
@@ -30,17 +30,22 @@ class FailureReport(private val compose: ComposeTestRule) : TestWatcher() {
             compose.onRoot().printToString().lines().forEach { Log.i(TAG, it) }
             Log.i(TAG, "UI-TREE-END")
         }
-        runCatching {
-            val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
-            val small = Bitmap.createScaledBitmap(shot, shot.width / 3, shot.height / 3, true)
-            val jpeg = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 50, it) }.toByteArray()
-            Log.i(TAG, "SCREENSHOT-BEGIN $name ${shot.width}x${shot.height}")
-            Base64.encodeToString(jpeg, Base64.NO_WRAP).chunked(1000).forEach { Log.i(TAG, it) }
-            Log.i(TAG, "SCREENSHOT-END")
-        }
+        logScreenshot(name)
     }
 
-    private companion object {
-        const val TAG = "UITREE"
+    companion object {
+        private const val TAG = "UITREE"
+
+        /** What is on screen now, to the log; android.yml prints it. */
+        fun logScreenshot(name: String) {
+            runCatching {
+                val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+                val small = Bitmap.createScaledBitmap(shot, shot.width / 3, shot.height / 3, true)
+                val jpeg = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 50, it) }.toByteArray()
+                Log.i(TAG, "SCREENSHOT-BEGIN $name ${shot.width}x${shot.height}")
+                Base64.encodeToString(jpeg, Base64.NO_WRAP).chunked(1000).forEach { Log.i(TAG, it) }
+                Log.i(TAG, "SCREENSHOT-END")
+            }
+        }
     }
 }
