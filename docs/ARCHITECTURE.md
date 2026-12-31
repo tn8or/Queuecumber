@@ -35,6 +35,7 @@ The app target holds SwiftUI views, the player, and the CarPlay scene. The Apple
 
 **Player:**
 - Built on `AVPlayer`, with Now Playing and remote commands. It plays audio and video episodes; video gets an inline player and Picture in Picture.
+- On an iPhone Duo standing half folded like a small laptop, the player puts the video or artwork above the fold and everything else below it (`Fold.swift`). The system reports the fold as a reserved region from iOS 27.1. Half folded like a book, the system moves the whole player to one half. `FoldUITests` folds the simulator's hinge, which takes Xcode 27.3; with an older one, or on another device, it skips.
 - CarPlay is audio-only by Apple's rules, so a video episode plays its sound in the car.
 - v1: playback speed per show (0.5–3×) and a sleep timer (a set time, or the end of the episode).
 - Playback logic lives in the `Playback` module (`PlaybackController`), behind a small `PlayerEngine` protocol, so it's tested without a device and shared by iPhone, iPad and Apple TV. Defaults:
