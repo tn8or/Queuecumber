@@ -7,6 +7,7 @@ package dk.queuecumber.app.ui
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.util.Log
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,7 @@ import dk.queuecumber.core.playback.SleepTimer
 import dk.queuecumber.core.queue.ListPick
 import dk.queuecumber.core.queue.QueueMaintainer
 import dk.queuecumber.core.refresh.FeedRefresher
+import dk.queuecumber.core.refresh.RefreshEnd
 import dk.queuecumber.core.refresh.asSource
 import dk.queuecumber.core.sync.SyncSecret
 import dk.queuecumber.app.topics.DevicePace
@@ -549,17 +551,24 @@ class AppModel(private val app: QueuecumberApplication) {
         if (isRefreshing) return
         isRefreshing = true
         scope.launch {
-            val ok = withContext(Dispatchers.IO) {
+            val error = withContext(Dispatchers.IO) {
                 runCatching {
                     refresher.refreshAll(library, force = true)
                     maintainer.rebuild(library)
-                }.isSuccess
+                }.exceptionOrNull()
             }
-            if (!ok) problem = R.string.problem_refresh
+            refreshEnded(error)
             isRefreshing = false
             afterWrite()
             tagTopics()
         }
+    }
+
+    /** Shows, keeps or removes the refresh message; [error] is what stopped the refresh, if anything. */
+    private fun refreshEnded(error: Throwable?) {
+        val end = RefreshEnd.of(error)
+        if (error != null && end == RefreshEnd.Failed) Log.e("Refresh", "Refresh failed: ${RefreshEnd.cause(error)}")
+        problem = end.problem(showing = problem, refreshFailed = R.string.problem_refresh)
     }
 
     /** The app came to the front: find topics while it's there, and fetch what the other devices did. */
