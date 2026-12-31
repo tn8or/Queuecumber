@@ -70,7 +70,7 @@ jobs:
   # job of its own beside the simulator jobs.
   package-tests:
     needs: changes
-    if: false && needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 30
     steps:
@@ -123,7 +123,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - device: iphone
+            mac: true
           - device: duo
+            mac: true
+          - device: ipad
             mac: true
     steps:
       - uses: actions/checkout@v7
@@ -206,7 +210,7 @@ jobs:
             -scheme Queuecumber \
             -destination "id=$SIM_UDID" \
             -resultBundlePath TestResults.xcresult \
-            -only-testing:QueuecumberTests -only-testing:QueuecumberUITests/FoldUITests \
+            -skip-testing:QueuecumberUITests/ScreenshotTests \
             -derivedDataPath "$BUILD_DIR/DerivedData" \
             $TEST_FLAGS \
             -clonedSourcePackagesDirPath "$BUILD_DIR/SourcePackages" \
@@ -259,7 +263,7 @@ jobs:
   build-and-test-tvos:
     name: build-and-test (tvos)
     needs: changes
-    if: false && needs.changes.outputs.apple == 'true'
+    if: needs.changes.outputs.apple == 'true'
     runs-on: ${{ fromJSON((vars.CI_RUNNER == 'self-hosted' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","macOS"]' || '"xcode-27"') }}
     timeout-minutes: 60
     steps:
