@@ -99,4 +99,23 @@ final class FoldUITests: XCTestCase {
         XCTAssertLessThan(picture.frame.maxY, middle)
         screenshot("41 Half folded, video")
     }
+
+    /// With the largest text size, half the screen can't show everything at
+    /// once, but every button can be scrolled to.
+    func testLargestTextStillReachesEveryButton() throws {
+        try openPlayer(
+            episode: "episode-uitest-0",
+            arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        )
+        fold(to: 100)
+        waitUntil("the title is below the fold") { self.title.frame.minY > self.middle }
+        screenshot("42 Half folded, largest text")
+        let series = app.buttons["nowPlaying.series"]
+        title.swipeUp()
+        waitUntil("the last row is on screen") {
+            series.isHittable && series.frame.maxY < self.app.windows.firstMatch.frame.maxY
+        }
+        XCTAssertGreaterThan(series.frame.minY, middle)
+        screenshot("43 Half folded, largest text, scrolled")
+    }
 }

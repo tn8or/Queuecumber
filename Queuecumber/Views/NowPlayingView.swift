@@ -75,10 +75,14 @@ struct NowPlayingView: View {
                     .frame(height: fold?.minY)
                 if let fold {
                     Color.clear.frame(height: fold.height)
+                    // Half the screen is too little for a very large text
+                    // size: then it scrolls.
+                    ScrollView { details(of: episode).padding(16) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .defaultScrollAnchor(.center, for: .alignment)
+                } else {
+                    details(of: episode)
                 }
-                details(of: episode)
-                    .padding(fold == nil ? 0 : 16)
-                    .frame(maxHeight: fold == nil ? nil : .infinity)
             } else {
                 ContentUnavailableView("Not Playing", systemImage: "play.slash")
             }
