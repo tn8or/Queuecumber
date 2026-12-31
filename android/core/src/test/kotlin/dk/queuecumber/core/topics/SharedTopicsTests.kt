@@ -53,6 +53,15 @@ class SharedTopicsTests {
         }
     }
 
+    /** When Profile says the phone's own model is on its way. */
+    @Test fun model() {
+        for (case in Shared.json("topics/model.json").arr.map { it.obj }) {
+            val model = TopicModel.entries.single { it.name.equals(case.str("model"), ignoreCase = true) }
+            val says = model.saysOnItsWay(foundWithModel = case.str("foundWithModel").toBoolean())
+            assertEquals(case.str("name"), case.str("saysOnItsWay").toBoolean(), says)
+        }
+    }
+
     @Test fun ids() {
         for (case in Shared.json("topics/ids.json").arr.map { it.obj }) {
             assertEquals(case.str("topic"), case.str("id"), Keys.topicId(case.str("topic")!!))

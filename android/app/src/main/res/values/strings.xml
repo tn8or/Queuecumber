@@ -107,6 +107,7 @@
     <string name="found_with">Found with</string>
     <string name="topics_words">Word analysis</string>
     <string name="topics_model" translatable="false">Gemini Nano</string>
+    <string name="topics_model_on_its_way">Gemini Nano is on its way. The phone downloads it by itself.</string>
     <string name="episodes_with_topics">Episodes with topics</string>
     <string name="count_of_total">%1$d of %2$d</string>
     <string name="topics_wait_warm">Goes on when the phone has cooled down.</string>

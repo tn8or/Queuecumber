@@ -56,6 +56,21 @@ struct SharedTopicsTests {
         }
     }
 
+    private struct ModelCase: Decodable {
+        var name: String
+        var model: String
+        var foundWithModel: Bool
+        var saysOnItsWay: Bool
+    }
+
+    /// When Profile says the device's own model is on its way.
+    @Test func model() throws {
+        for item in try Self.load("model", as: [ModelCase].self) {
+            let model = try #require(TopicModel(rawValue: item.model))
+            #expect(model.saysOnItsWay(foundWithModel: item.foundWithModel) == item.saysOnItsWay, "\(item.name)")
+        }
+    }
+
     private struct NamesCase: Decodable {
         struct Word: Decodable {
             var word: String

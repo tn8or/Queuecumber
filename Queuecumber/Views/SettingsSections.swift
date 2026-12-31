@@ -63,6 +63,10 @@ struct SettingsSections: View {
 
         Section {
             LabeledContent("Found with", value: model.topicsMethod)
+            if model.topicModelIsOnItsWay {
+                Text("Apple Intelligence is on its way. The device gets it ready by itself.")
+                    .foregroundStyle(.secondary)
+            }
             LabeledContent("Episodes with topics", value: model.topicProgressText)
                 // Counted as the tagging starts, if it hasn't been yet.
                 .task { if model.topicProgress == nil { model.tagTopics() } }

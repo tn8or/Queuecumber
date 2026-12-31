@@ -11,6 +11,7 @@ Test data that both apps check: the Swift package tests (`QueuecumberKit/Tests`,
 - `search/`: Podcast Index and Apple search requests, and results read from responses.
 - `sync/keys.json`: the keys, codes and a sealed file that come from a sync group's secret (`sync-server/README.md`, on `main`, describes them). `SyncSecretTest` on Android, `SharedSyncTests` on iOS.
 - `sync/changes.json`: a change file with every kind of record. `SyncCodecTest` on Android, `SharedSyncTests` on iOS.
+- `topics/model.json`: when Profile says the device's own model (Apple Intelligence, Gemini Nano) is on its way. `SharedTopicsTests` on both sides.
 - `queue/ranking.json`: Up Next cases (candidates, listening history, hand-placed entries, pinned shows) and the queue each must give, entry by entry with its reason, plus the Topics and Suggestions lists. Times are hours before `now`. `SharedQueueTests` on both sides.
 - `queue/generator.json`: the seeded random numbers behind the exploration slot, which must be the same bits on both platforms.
 

@@ -17,6 +17,7 @@ import dk.queuecumber.app.playback.SessionPlayer
 import dk.queuecumber.app.settings.Settings
 import dk.queuecumber.app.sync.GroupSyncer
 import dk.queuecumber.app.sync.KeystoreSecretStore
+import dk.queuecumber.app.topics.NanoStatus
 import dk.queuecumber.app.topics.NanoTopicExtractor
 import dk.queuecumber.app.ui.AppModel
 import dk.queuecumber.app.ui.ArtworkStore
@@ -29,6 +30,7 @@ import dk.queuecumber.core.storage.keepSharingQueue
 import dk.queuecumber.core.sync.ServerFolder
 import dk.queuecumber.core.sync.SyncServerPairings
 import dk.queuecumber.core.topics.TopicExtractor
+import dk.queuecumber.core.topics.TopicModel
 import dk.queuecumber.core.topics.WordTopicExtractor
 import java.io.File
 
@@ -64,6 +66,9 @@ class QueuecumberApplication : Application() {
         }
     }
 
+    /** Gemini Nano on this phone. */
+    val nano = NanoStatus()
+
     /** Whether Gemini Nano was ready the last time [checkTopicModel] looked. */
     @Volatile
     var topicModelReady = false
@@ -79,9 +84,9 @@ class QueuecumberApplication : Application() {
 
     /** Looks whether Gemini Nano is ready (and starts its download where it can be fetched), and which one. */
     suspend fun checkTopicModel() {
-        val ready = NanoTopicExtractor.isReady()
+        val ready = nano.check() == TopicModel.Ready
         if (ready) {
-            NanoTopicExtractor.baseModelName()?.takeIf { it != topicModelName }?.let { name ->
+            nano.baseModelName()?.takeIf { it != topicModelName }?.let { name ->
                 getSharedPreferences(TOPIC_MODEL_PREFS, MODE_PRIVATE).edit().putString(TOPIC_MODEL_NAME, name).apply()
             }
         }
