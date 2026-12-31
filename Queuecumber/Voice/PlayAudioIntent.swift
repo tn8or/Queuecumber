@@ -117,11 +117,19 @@ struct PodcastShowEntity {
         showDescription = nil
     }
 
-    struct PodcastShowEntityQuery: EntityQuery {
+    struct PodcastShowEntityQuery: EntityStringQuery {
         @MainActor
         func entities(for identifiers: [PodcastShowEntity.ID]) async throws -> [PodcastShowEntity] {
             guard let model = await AppModel.whenReady() else { return [] }
             return identifiers.compactMap { model.podcast($0) }.map { PodcastShowEntity(key: $0.key, title: $0.title) }
+        }
+
+        @MainActor
+        func entities(matching string: String) async throws -> [PodcastShowEntity] {
+            guard let model = await AppModel.whenReady() else { return [] }
+            return model.itemsForVoice(.searchQuery(string)).compactMap {
+                if case .podcastShow(let show) = $0 { show } else { nil }
+            }
         }
 
         /// The series to choose from in Shortcuts.
@@ -159,12 +167,20 @@ struct PodcastEpisodeEntity {
         duration = nil
     }
 
-    struct PodcastEpisodeEntityQuery: EntityQuery {
+    struct PodcastEpisodeEntityQuery: EntityStringQuery {
         @MainActor
         func entities(for identifiers: [PodcastEpisodeEntity.ID]) async throws -> [PodcastEpisodeEntity] {
             guard let model = await AppModel.whenReady() else { return [] }
             return identifiers.compactMap { (try? model.library.episode($0)) ?? nil }
                 .map { PodcastEpisodeEntity($0, show: model.showTitle($0.podcastKey)) }
+        }
+
+        /// The episode that would play: the first in Up Next, or the one of
+        /// the series that was named.
+        @MainActor
+        func entities(matching string: String) async throws -> [PodcastEpisodeEntity] {
+            guard let model = await AppModel.whenReady(), let episode = model.episodeForVoice(string) else { return [] }
+            return [PodcastEpisodeEntity(episode, show: model.showTitle(episode.podcastKey))]
         }
     }
 }
@@ -205,7 +221,9 @@ struct VoiceWarmupResult {
         DisplayRepresentation(title: "\(id)")
     }
 
-    struct VoiceWarmupResultQuery: EntityQuery {
+    /// The schema requires a search by name, though there's nothing to find.
+    struct VoiceWarmupResultQuery: EntityStringQuery {
         func entities(for identifiers: [VoiceWarmupResult.ID]) async throws -> [VoiceWarmupResult] { [] }
+        func entities(matching string: String) async throws -> [VoiceWarmupResult] { [] }
     }
 }
