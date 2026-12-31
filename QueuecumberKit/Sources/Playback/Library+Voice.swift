@@ -5,12 +5,21 @@
 import Storage
 
 extension Library {
+    /// What `query` asks for, among the series in this library.
+    public func voiceRequest(_ query: String?) throws -> VoiceRequest {
+        VoiceRequest(query, series: try subscriptions().map { VoiceRequest.Series(key: $0.key, title: $0.title) })
+    }
+
     /// The key of the episode `query` asks for; nil when no series fits, or
     /// there's nothing to play.
     public func episodeForVoice(_ query: String?) throws -> String? {
+        try episode(for: voiceRequest(query))
+    }
+
+    /// The key of the episode a request plays; nil when there's none.
+    public func episode(for request: VoiceRequest) throws -> String? {
         let upNext = try queue().map(\.episodeKey)
-        let series = try subscriptions().map { VoiceRequest.Series(key: $0.key, title: $0.title) }
-        switch VoiceRequest(query, series: series) {
+        switch request {
         case .upNext:
             return upNext.first
         case .series(let key):

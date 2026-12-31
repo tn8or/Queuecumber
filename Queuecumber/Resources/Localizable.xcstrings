@@ -2825,6 +2825,26 @@
         }
       }
     },
+    "Repeat" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gentag"
+          }
+        }
+      }
+    },
+    "Shuffle" : {
+      "localizations" : {
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bland"
+          }
+        }
+      }
+    },
     "Plays the first episode in Up Next." : {
       "localizations" : {
         "da" : {

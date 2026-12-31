@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import Intents
+import MediaIntents
 import Testing
 @testable import Queuecumber
 
@@ -40,6 +41,54 @@ struct VoiceTests {
         #expect(model.playByVoice(episode.key))
         #expect(model.playback.current?.key == episode.key)
         model.pause()
+    }
+
+    /// The new Siri (iOS 27) finds the same as the older one.
+    @available(iOS 27.0, *)
+    @Test func newSiriFindsUpNextOrTheSeries() throws {
+        for criteria in [AudioSearch.Criteria.unspecified, .searchQuery("podcasts")] {
+            let items = model.itemsForVoice(criteria)
+            #expect(items.count == 1)
+            guard case .podcastEpisode(let episode)? = items.first else {
+                Issue.record("Up Next should give an episode")
+                return
+            }
+            #expect(episode.id == model.episodeForVoice(nil)?.key)
+            #expect(episode.title == "First Episode")
+        }
+
+        guard case .podcastShow(let show)? = model.itemsForVoice(.searchQuery("Test Show")).first else {
+            Issue.record("A series' name should give the series")
+            return
+        }
+        #expect(show.title == "Test Show")
+
+        #expect(model.itemsForVoice(.searchQuery("Not Followed")).isEmpty)
+        #expect(model.itemsForVoice(.url([])).isEmpty)
+    }
+
+    /// Asked for both ways, it plays once.
+    @available(iOS 27.0, *)
+    @Test func newSiriPlaysOnce() throws {
+        let show = try #require(model.itemsForVoice(.searchQuery("Test Show")).first)
+        #expect(model.playByVoice(show, at: nil))
+        let playing = try #require(model.playback.current?.key)
+        let started = try model.library.listeningEvents().count
+
+        #expect(model.playByVoice(playing))
+        #expect(model.playByVoice(show, at: nil))
+        #expect(model.playback.current?.key == playing)
+        #expect(try model.library.listeningEvents().count == started)
+        model.pause()
+    }
+
+    @available(iOS 27.0, *)
+    @Test func newSiriAddsToUpNext() throws {
+        let show = try #require(model.itemsForVoice(.searchQuery("Test Show")).first)
+        let key = try #require(model.episodeForVoice("Test Show")?.key)
+        #expect(model.playByVoice(show, at: .tail))
+        #expect(try model.library.queue().last?.episodeKey == key)
+        #expect(model.playback.current == nil)
     }
 
     /// Siri only offers apps that declare both.
