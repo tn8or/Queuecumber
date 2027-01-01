@@ -224,6 +224,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let nowPlaying = CPNowPlayingTemplate.shared
         nowPlaying.isUpNextButtonEnabled = true
         nowPlaying.upNextTitle = String(localized: "Up Next")
+        // The series' name, which opens the series as the series button does.
+        nowPlaying.isAlbumArtistButtonEnabled = true
         nowPlaying.add(self)
         let rate = CPNowPlayingPlaybackRateButton { [weak self] _ in
             self?.cycleSpeed()
@@ -306,6 +308,12 @@ extension CarPlaySceneDelegate: CPNowPlayingTemplateObserver {
     nonisolated func nowPlayingTemplateUpNextButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
         Task { @MainActor in
             self.interfaceController?.popToRootTemplate(animated: true, completion: nil)
+        }
+    }
+
+    nonisolated func nowPlayingTemplateAlbumArtistButtonTapped(_ nowPlayingTemplate: CPNowPlayingTemplate) {
+        Task { @MainActor in
+            self.tapped(.series)
         }
     }
 }

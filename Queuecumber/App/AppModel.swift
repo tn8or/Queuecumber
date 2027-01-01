@@ -564,7 +564,12 @@ final class AppModel {
         }
     }
 
+    /// Counts the times someone picked an episode to play, unlike
+    /// `playback.current`, which also changes when one ends.
+    private(set) var picks = 0
+
     func play(_ episodeKey: String, from source: ListeningSource) {
+        picks += 1
         AudioSession.activate()
         do {
             try playback.play(episodeKey, source: source)
