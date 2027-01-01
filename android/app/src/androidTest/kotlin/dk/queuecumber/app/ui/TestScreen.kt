@@ -20,7 +20,7 @@ object TestScreen {
     private val automation get() = InstrumentationRegistry.getInstrumentation().uiAutomation
 
     fun take(): Bitmap? {
-        if (InstrumentationRegistry.getArguments().getString("keepDialogs") != "1") answerSystemDialogs()
+        answerSystemDialogs()
         return automation.takeScreenshot()
     }
 
