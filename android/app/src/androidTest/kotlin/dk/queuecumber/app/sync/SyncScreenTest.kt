@@ -25,6 +25,7 @@ import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.playback.onMain
 import dk.queuecumber.app.playback.waitUntil
+import dk.queuecumber.app.ui.FailureReport
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.playState
 import dk.queuecumber.core.storage.savePosition
@@ -97,6 +98,9 @@ class SyncScreenTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val report = FailureReport(compose)
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as QueuecumberApplication
     private val server = FakeSyncServer()
@@ -161,6 +165,41 @@ class SyncScreenTest {
         compose.waitUntilAtLeastOneExists(hasText(secret.code), 5_000)
         compose.onNodeWithContentDescription(context.getString(R.string.sync_qr)).assertExists()
     }
+
+    /** As when Android switches to the dark theme, or its System UI restarts. */
+    @Test fun theCodeStaysOnScreenWhenAndroidMakesTheScreenAnew() {
+        openProfile()
+        tap("syncStart")
+        waitForSyncOn()
+        tap("syncConnect")
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
+        scenario!!.recreate()
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
+    }
+
+    // PROBE-BEGIN
+    @Test fun probeSystemUiCrash() {
+        fun shell(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c),
+        ).use { String(it.readBytes()).trim() }
+        fun log(m: String) = android.util.Log.i("UITREE", "PROBE $m")
+        openProfile()
+        tap("syncStart")
+        waitForSyncOn()
+        tap("syncConnect")
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
+        log("jank=" + shell("device_config get interaction_jank_monitor enabled") + " pid=" + shell("pidof com.android.systemui"))
+        log(shell("am crash com.android.systemui"))
+        repeat(25) {
+            var id = 0
+            var conf = ""
+            runCatching { scenario!!.onActivity { a -> id = System.identityHashCode(a); conf = a.resources.configuration.toString() } }
+            val there = runCatching { compose.onAllNodes(hasTestTag("syncSecret")).fetchSemanticsNodes().size }.getOrDefault(-1)
+            log("$it activity=$id dialog=$there systemui=" + shell("pidof com.android.systemui") + " " + conf.takeLast(60))
+            Thread.sleep(1_000)
+        }
+    }
+    // PROBE-END
 
     /** The key and code are from shared-tests/sync/pairing.json; the camera itself needs a real phone. */
     @Test fun anAppleTvIsLetInWithTheCodeItShows() {

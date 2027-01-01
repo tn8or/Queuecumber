@@ -155,6 +155,7 @@ jobs:
           script: |
             ../ci/android-heap.sh
             adb logcat -G 16M
+            adb shell device_config put interaction_jank_monitor enabled false
             timeout 20m ./gradlew connectedDebugAndroidTest || ../ci/android-test-dump.sh
             adb logcat -d -v raw -s UITREE:I
 
