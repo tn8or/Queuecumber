@@ -57,11 +57,11 @@ Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går 
 
 **På iPhone, iPad og i CarPlay**
 
-- *"Hej Siri, afspil podcasts i Queuecumber"* eller *"afspil Queuecumber"*.
-- *"Hej Siri, afspil [serie] i Queuecumber"*. Det kræver, at du først trykker på **Lad Siri afspille Queuecumber** under **Profil**.
-- *"Hej Siri, afspil podcasts"* uden appens navn: Siri vælger appen. Den spørger måske, hvilken du mener, og lærer af, hvad du vælger og bruger. Det kan ingen app selv bestemme.
+1. Giv Siri lov til at bruge appen: Tryk på **Lad Siri afspille Queuecumber** under **Profil**, eller sig *"Hej Siri, start Queuecumber"*, og sig ja, når Siri spørger. Indtil da kan Siri finde på at åbne en anden app, også selvom du siger Queuecumber.
+2. Sig *"Hej Siri, afspil podcasts"*. Spørger Siri, hvilken app du mener, så vælg Queuecumber. Derefter går *"afspil podcasts"* som regel direkte i Queuecumber. Det er Siri, der bestemmer, ikke appen.
+3. Vil du høre en bestemt serie, så sig *"Hej Siri, afspil [serie] i Queuecumber"*.
 
-Vælger Siri ved med at tage en anden app, kan du lave din egen sætning: Tryk på **+** i Apples app **Genveje**, tilføj Queuecumbers handling **Afspil Næste**, og kald genvejen det, du vil sige, for eksempel *Afspil podcasts*. Åbner Siri stadig en anden app, så vælg et navn uden "afspil", for eksempel *Podcasttid*.
+Vælger Siri ved med at tage en anden app, kan du lave din egen sætning: Tryk på **+** i Apples app **Genveje**, tilføj Queuecumbers handling **Afspil Næste**, og kald genvejen det, du vil sige, for eksempel *Podcasttid*.
 
 **På Android og i Android Auto**
 
