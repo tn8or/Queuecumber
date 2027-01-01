@@ -28,6 +28,7 @@ import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.playback.onMain
 import dk.queuecumber.app.playback.waitUntil
+import dk.queuecumber.app.ui.TestScreen
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
@@ -66,7 +67,7 @@ class ScreenshotTest {
         Thread.sleep(1_000) // Let animations and artwork settle.
         onMain { app.model.problemShown() }
         compose.waitForIdle()
-        val screen = instrumentation.uiAutomation.takeScreenshot() ?: error("no screenshot")
+        val screen = TestScreen.take() ?: error("no screenshot")
         folder.mkdirs()
         File(folder, "$name.png").outputStream().use { screen.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }

@@ -10,7 +10,6 @@ import android.util.Log
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToString
-import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import java.io.ByteArrayOutputStream
@@ -39,7 +38,7 @@ class FailureReport(private val compose: ComposeTestRule) : TestWatcher() {
         /** What is on screen now, to the log; android.yml prints it. */
         fun logScreenshot(name: String) {
             runCatching {
-                val shot = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+                val shot = TestScreen.take() ?: return
                 val small = Bitmap.createScaledBitmap(shot, shot.width / 3, shot.height / 3, true)
                 val jpeg = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.JPEG, 50, it) }.toByteArray()
                 Log.i(TAG, "SCREENSHOT-BEGIN $name ${shot.width}x${shot.height}")
