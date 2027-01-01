@@ -2909,12 +2909,12 @@
         }
       }
     },
-    "Say “Play podcasts in Queuecumber”, or name one of your series. If you just say “Play podcasts”, Siri chooses the app and may ask which one. Siri gets the title of what it plays for you, and how many series you have." : {
+    "First let Siri use Queuecumber, then say “Play podcasts”. The first time, Siri may ask which app: choose Queuecumber, and Siri usually goes straight to it from then on. You can also name one of your series: “Play … in Queuecumber”. Siri gets the title of what it plays for you, and how many series you have." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sig “Afspil podcasts i Queuecumber”, eller nævn en af dine serier. Siger du bare “Afspil podcasts”, vælger Siri appen og spørger måske, hvilken du mener. Siri får titlen på det, den afspiller for dig, og antallet af dine serier."
+            "value" : "Giv først Siri lov til at bruge Queuecumber, og sig så “Afspil podcasts”. Første gang spørger Siri måske, hvilken app du mener: Vælg Queuecumber, så går Siri som regel direkte dertil fremover. Du kan også nævne en af dine serier: “Afspil … i Queuecumber”. Siri får titlen på det, den afspiller for dig, og antallet af dine serier."
           }
         }
       }
