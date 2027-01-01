@@ -215,16 +215,49 @@ final class PlaybackUITests: XCTestCase {
         screenshot("17 Show with Share")
     }
 
-    /// The player opens the playing episode's series; picking another
-    /// episode there plays it and brings the player back.
-    func testPlayerGoesToTheSeries() {
+    /// Plays the first episode and opens the full player.
+    private func openPlayer() {
         XCTAssertTrue(episodeRow(0).waitForExistence(timeout: 30))
         episodeRow(0).tap()
         let miniInfo = app.descendants(matching: .any)["miniPlayer.info"]
         waitFor("label CONTAINS 'First Episode'", miniInfo)
         miniInfo.tap()
+        XCTAssertTrue(app.staticTexts["nowPlaying.title"].waitForExistence(timeout: 30))
+    }
+
+    /// Tapping the series' name under the title does what the series
+    /// button does.
+    func testTheSeriesNameInThePlayerOpensTheSeries() {
+        openPlayer()
+        let name = app.buttons["nowPlaying.seriesName"]
+        waitFor("label == 'Test Show'", name)
+        name.tap()
+        waitFor("exists == true", app.buttons["share.show"])
+    }
+
+    /// An episode that ends while its series is open doesn't close the
+    /// page: only picking an episode there does.
+    func testTheSeriesStaysOpenWhenTheEpisodeEnds() {
+        openPlayer()
+        app.buttons["nowPlaying.series"].tap()
+        let share = app.buttons["share.show"]
+        waitFor("exists == true", share)
+
+        // The test episode lasts 20 seconds.
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: share)
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 25), .timedOut, "the series' page closed by itself")
+
+        // It did end: back in the player, the next one waits.
+        let back = app.buttons["BackButton"].firstMatch
+        (back.exists ? back : app.backButton()).tap()
+        waitFor("label == 'Second Episode'", app.staticTexts["nowPlaying.title"])
+    }
+
+    /// The player opens the playing episode's series; picking another
+    /// episode there plays it and brings the player back.
+    func testPlayerGoesToTheSeries() {
+        openPlayer()
         let title = app.staticTexts["nowPlaying.title"]
-        XCTAssertTrue(title.waitForExistence(timeout: 30))
 
         app.buttons["nowPlaying.series"].tap()
         XCTAssertTrue(app.buttons["share.show"].waitForExistence(timeout: 30))

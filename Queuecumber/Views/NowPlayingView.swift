@@ -15,8 +15,9 @@ struct NowPlayingView: View {
     /// Wider than tall. Not the size class: on iPhone Duo unfolded both
     /// size classes stay regular when it turns sideways.
     @State private var isLandscape = false
-    /// The playing episode's series, opened on top of the player.
-    @State private var showingSeries = false
+    /// The series opened on top of the player. Its key, so the page stays
+    /// on it when the episode ends and one from another series is next.
+    @State private var series: String?
 
     static let speeds = PlaybackSpeeds.all
 
@@ -54,14 +55,10 @@ struct NowPlayingView: View {
                         .accessibilityIdentifier("nowPlaying.close")
                 }
             }
-            .navigationDestination(isPresented: $showingSeries) {
-                if let show = model.playback.current?.podcastKey {
-                    ShowView(podcastKey: show)
-                }
-            }
-            // Picking another episode on the series' page brings the
-            // player back, now playing that one.
-            .onChange(of: model.playback.current?.key) { showingSeries = false }
+            .navigationDestination(item: $series) { ShowView(podcastKey: $0) }
+            // Picking an episode on the series' page brings the player
+            // back, now playing that one.
+            .onChange(of: model.picks) { series = nil }
         }
     }
 
@@ -112,10 +109,21 @@ struct NowPlayingView: View {
 
     private func details(of episode: Episode) -> some View {
         VStack(spacing: 24) {
-            VStack(spacing: 4) {
+            VStack(spacing: 0) {
                 Text(episode.title).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                     .accessibilityIdentifier("nowPlaying.title")
-                Text(model.showTitle(episode.podcastKey)).foregroundStyle(.secondary)
+                Button { series = episode.podcastKey } label: {
+                    Text(model.showTitle(episode.podcastKey))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        // More to hit than the line of text.
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 12)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Go to Series")
+                .accessibilityIdentifier("nowPlaying.seriesName")
             }
 
             ProgressSection()
@@ -143,7 +151,7 @@ struct NowPlayingView: View {
                 ShareEpisodeButton(episode: episode)
                     .labelStyle(.iconOnly)
                 Spacer()
-                Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
+                Button("Go to Series", systemImage: "square.stack") { series = episode.podcastKey }
                     .labelStyle(.iconOnly)
                     .accessibilityIdentifier("nowPlaying.series")
                 Spacer()

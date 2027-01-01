@@ -7,10 +7,12 @@ package dk.queuecumber.app
 import android.app.Application
 import android.content.Context
 import android.net.Uri
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.MediaMetadata
 import dk.queuecumber.app.background.Background
+import dk.queuecumber.app.playback.CarLibrary
 import dk.queuecumber.app.playback.ExoPlayerEngine
 import dk.queuecumber.app.playback.ListeningContexts
 import dk.queuecumber.app.playback.SessionPlayer
@@ -224,6 +226,9 @@ class AppGraph(context: Context, val library: Library) {
             .setTitle(episode.title)
             .setArtist(show?.title)
             .setAlbumTitle(show?.title)
+            // The car makes the subtitle a link to the series' page, where it can.
+            .setSubtitle(show?.title)
+            .setExtras(Bundle().apply { putString(SUBTITLE_LINK_MEDIA_ID, CarLibrary.SHOW + episode.podcastKey) })
             // Only artwork already on the device, handed over as an image: the
             // notification and the car never fetch anything themselves.
             .apply {
@@ -239,6 +244,9 @@ class AppGraph(context: Context, val library: Library) {
     private companion object {
         const val TICK_MILLIS = 5_000L
         const val NOW_PLAYING_PIXELS = 512
+
+        /** `MetadataExtras.KEY_SUBTITLE_LINK_MEDIA_ID` in androidx.car.app, written out to do without that library. */
+        const val SUBTITLE_LINK_MEDIA_ID = "androidx.car.app.mediaextensions.KEY_SUBTITLE_LINK_MEDIA_ID"
     }
 }
 

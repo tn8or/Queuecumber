@@ -332,7 +332,7 @@ class FoldTest {
         picture.assertWhollyVisible("the picture")
         val above = picture.fetchSemanticsNode().boundsInRoot
         assertTrue("the picture $above ends above the fold $at", above.bottom < at.first && above.height > 200)
-        val below = listOf("nowPlaying.title", "scrubber", "playPause", "nowPlaying.series").associateWith { compose.onNodeWithTag(it) }
+        val below = listOf("nowPlaying.title", "nowPlaying.seriesName", "scrubber", "playPause", "nowPlaying.series").associateWith { compose.onNodeWithTag(it) }
         for ((name, node) in below) {
             node.assertWhollyVisible(name)
             val bounds = node.fetchSemanticsNode().boundsInRoot

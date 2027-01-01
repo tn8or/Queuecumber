@@ -40,8 +40,10 @@ import java.util.concurrent.Executors
  *
  * Next to the usual buttons, "Skip This Episode" ([SKIP_EPISODE]), as on
  * CarPlay's Now Playing: on to the next one, out of Up Next, without
- * counting against the series. (CarPlay's "series" button has no Android
- * Auto counterpart: an app can't open a page of the car's browser.)
+ * counting against the series. CarPlay's "series" button has no Android
+ * Auto counterpart, as an app can't open a page of the car's browser. The
+ * series' name links to the series instead, in cars that support it
+ * (`AppGraph.describeCurrent`).
  */
 class PlaybackService : MediaLibraryService() {
     private var session: MediaLibrarySession? = null

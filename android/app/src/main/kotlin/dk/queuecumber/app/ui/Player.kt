@@ -69,6 +69,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -208,10 +210,7 @@ fun NowPlayingScreen(model: AppModel, onClose: () -> Unit, onOpenSeries: (String
                 episode.title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
                 maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
             )
-            Text(
-                model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center,
-            )
+            SeriesName(model, episode, MaterialTheme.typography.bodyLarge, onOpenSeries)
             Spacer(Modifier.height(16.dp))
             Scrubber(model)
             Spacer(Modifier.height(16.dp))
@@ -243,10 +242,7 @@ private fun ShortNowPlaying(model: AppModel, episode: Episode, onClose: () -> Un
                         episode.title, style = MaterialTheme.typography.titleMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
                     )
-                    Text(
-                        model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    SeriesName(model, episode, MaterialTheme.typography.bodyMedium, onOpenSeries, maxLines = 1)
                 }
             }
             if (episode.isVideo) {
@@ -308,10 +304,7 @@ private fun HalfFoldedNowPlaying(model: AppModel, episode: Episode, fold: Fold, 
                         episode.title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("nowPlaying.title"),
                     )
-                    Text(
-                        model.snapshot.showTitle(episode.podcastKey), style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    SeriesName(model, episode, MaterialTheme.typography.bodyMedium, onOpenSeries, maxLines = 1)
                 }
                 Column { Scrubber(model) }
                 BigControls(model)
@@ -323,6 +316,18 @@ private fun HalfFoldedNowPlaying(model: AppModel, episode: Episode, fold: Fold, 
 
 /** Kept clear on both sides of the fold, where the screen bends. */
 private val BESIDE_FOLD = 12.dp
+
+/** The series' name under the episode's title: tap it to open the series, as with the button below. */
+@Composable
+private fun SeriesName(model: AppModel, episode: Episode, style: TextStyle, onOpenSeries: (String) -> Unit, maxLines: Int = Int.MAX_VALUE) {
+    Text(
+        model.snapshot.showTitle(episode.podcastKey), style = style, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center, maxLines = maxLines, overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .clickable(onClickLabel = stringResource(R.string.go_to_series), role = Role.Button) { onOpenSeries(episode.podcastKey) }
+            .testTag("nowPlaying.seriesName"),
+    )
+}
 
 /** Speed, sleep timer, share, the series and the next episode: on two lines where one is too narrow. */
 @Composable

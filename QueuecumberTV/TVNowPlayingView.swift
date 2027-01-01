@@ -22,22 +22,18 @@ struct TVNowPlayingView: View {
     /// Shown over a video for a few seconds after a press, or while paused.
     @State private var showsInfo = true
     @State private var hideInfo: Task<Void, Never>?
-    /// The playing episode's series, opened on top of the player. Menu
-    /// (back) returns to the player.
-    @State private var showingSeries = false
+    /// The series opened on top of the player, by its key, so the page
+    /// stays on it when the episode ends. Menu (back) returns to the player.
+    @State private var series: String?
 
     var body: some View {
         NavigationStack {
             player
-                .navigationDestination(isPresented: $showingSeries) {
-                    if let show = model.playback.current?.podcastKey {
-                        TVShowView(podcastKey: show)
-                    }
-                }
+                .navigationDestination(item: $series) { TVShowView(podcastKey: $0) }
         }
-        // Picking another episode on the series' page brings the player
-        // back, now playing that one.
-        .onChange(of: model.playback.current?.key) { showingSeries = false }
+        // Picking an episode on the series' page brings the player back,
+        // now playing that one.
+        .onChange(of: model.picks) { series = nil }
     }
 
     private var player: some View {
@@ -136,7 +132,7 @@ struct TVNowPlayingView: View {
             }
             Button("End of Episode") { model.setSleepTimer(.endOfEpisode) }
         }
-        Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
+        Button("Go to Series", systemImage: "square.stack") { series = model.playback.current?.podcastKey }
         Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
     }
 
