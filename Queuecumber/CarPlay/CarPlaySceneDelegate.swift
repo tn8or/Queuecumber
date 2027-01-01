@@ -220,7 +220,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
 
     // MARK: Now Playing
 
-    private func configureNowPlaying() {
+    func configureNowPlaying() {
         let nowPlaying = CPNowPlayingTemplate.shared
         nowPlaying.isUpNextButtonEnabled = true
         nowPlaying.upNextTitle = String(localized: "Up Next")

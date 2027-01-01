@@ -67,4 +67,14 @@ struct CarPlayTabTests {
         // Speed plus ours must fit the Now Playing screen's five buttons.
         #expect(CarPlayPlayerButton.allCases.count + 1 <= 5)
     }
+
+    /// The series' name on the car's Now Playing screen can be tapped, and
+    /// the app listens for it.
+    @Test func theSeriesNameIsAButton() {
+        let delegate = CarPlaySceneDelegate()
+        delegate.configureNowPlaying()
+        defer { CPNowPlayingTemplate.shared.remove(delegate) }
+        #expect(CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled)
+        #expect(delegate.responds(to: #selector(CPNowPlayingTemplateObserver.nowPlayingTemplateAlbumArtistButtonTapped(_:))))
+    }
 }

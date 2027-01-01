@@ -45,13 +45,14 @@ class PlaybackServiceTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val graph = onMain { (context.applicationContext as QueuecumberApplication).graph }
     private lateinit var controller: MediaController
+    private lateinit var show: String
     private lateinit var keys: List<String>
 
     @Before fun setUp() {
         val tone = Uri.fromFile(writeTone(File(context.cacheDir, "tone-120s.wav"), 120.0)).toString()
         onMain {
             graph.playback.pause()
-            val show = graph.library.subscribe("https://example.com/${UUID.randomUUID()}.xml")
+            show = graph.library.subscribe("https://example.com/${UUID.randomUUID()}.xml")
             val feed = ParsedFeed(
                 title = "Service Test Show",
                 author = null,
@@ -86,6 +87,17 @@ class PlaybackServiceTest {
         onMain { graph.playback.play(keys[0], ListeningSource.UpNext) }
         waitUntil(message = "session playing") { controller.isPlaying }
         onMain { assertEquals("Service episode 0", controller.mediaMetadata.title.toString()) }
+    }
+
+    /** The car makes the series' name a link to the series' page in [CarLibrary]. */
+    @Test fun theSeriesNameLinksToTheSeriesInTheCar() {
+        onMain { graph.playback.play(keys[0], ListeningSource.UpNext) }
+        waitUntil(message = "session playing") { controller.isPlaying }
+        onMain {
+            val playing = controller.mediaMetadata
+            assertEquals(graph.library.podcast(show)?.title, playing.subtitle.toString())
+            assertEquals("show:$show", playing.extras?.getString("androidx.car.app.mediaextensions.KEY_SUBTITLE_LINK_MEDIA_ID"))
+        }
     }
 
     @Test fun pauseFromTheSessionReachesTheController() {
