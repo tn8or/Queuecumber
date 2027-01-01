@@ -182,7 +182,7 @@ class FoldTest {
         val scrubber = compose.onNodeWithTag("scrubber").performScrollTo().fetchSemanticsNode().boundsInRoot
         compose.waitForIdle()
         Thread.sleep(500)
-        val shot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        val shot = checkNotNull(TestScreen.take())
         val dark = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val edge = shot.copy(Bitmap.Config.ARGB_8888, false).getPixel(4, scrubber.center.y.toInt())
         assertTrue("beside the scrubber: ${Integer.toHexString(edge)}", dark || Color.luminance(edge) > 0.5f)
