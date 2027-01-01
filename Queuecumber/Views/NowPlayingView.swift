@@ -4,6 +4,7 @@
 
 import AVKit
 import Playback
+import Storage
 import SwiftUI
 
 /// The full player: progress, skip buttons, speed and sleep timer.
@@ -44,65 +45,9 @@ struct NowPlayingView: View {
 
     private var player: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                if let episode = model.playback.current {
-                    if episode.isVideo {
-                        VideoSurface(player: model.engine.player)
-                            .aspectRatio(16 / 9, contentMode: .fit)
-                            .overlay { SeekingIndicator() }
-                            .clipShape(RoundedRectangle(cornerRadius: 12))
-                    } else {
-                        ArtworkView(url: model.artworkURL(for: episode), cornerRadius: 16)
-                            .frame(maxWidth: 320)
-                            .frame(maxWidth: .infinity)
-                            .shadow(radius: 8, y: 4)
-                    }
-
-                    VStack(spacing: 4) {
-                        Text(episode.title).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
-                            .accessibilityIdentifier("nowPlaying.title")
-                        Text(model.showTitle(episode.podcastKey)).foregroundStyle(.secondary)
-                    }
-
-                    ProgressSection()
-
-                    HStack(spacing: 40) {
-                        Button { model.skipBack() } label: { Image(systemName: "gobackward.\(Int(model.playbackSettings.skipBack))") }
-                            .accessibilityLabel("Back \(Int(model.playbackSettings.skipBack)) seconds")
-                        Button { model.togglePlayPause() } label: {
-                            Image(systemName: model.playback.isPlaying ? "pause.circle.fill" : "play.circle.fill")
-                                .font(.system(size: 64))
-                        }
-                        .accessibilityLabel(model.playback.isPlaying ? "Pause" : "Play")
-                        .accessibilityIdentifier("nowPlaying.playPause")
-                        Button { model.skipForward() } label: { Image(systemName: "goforward.\(Int(model.playbackSettings.skipForward))") }
-                            .accessibilityLabel("Forward \(Int(model.playbackSettings.skipForward)) seconds")
-                            .accessibilityIdentifier("nowPlaying.skipForward")
-                    }
-                    .font(.title)
-
-                    HStack {
-                        speedMenu
-                        Spacer()
-                        sleepMenu
-                        Spacer()
-                        ShareEpisodeButton(episode: episode)
-                            .labelStyle(.iconOnly)
-                        Spacer()
-                        Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
-                            .labelStyle(.iconOnly)
-                            .accessibilityIdentifier("nowPlaying.series")
-                        Spacer()
-                        Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
-                            .labelStyle(.iconOnly)
-                    }
-                    .font(.body)
-                } else {
-                    ContentUnavailableView("Not Playing", systemImage: "play.slash")
-                }
-                Spacer(minLength: 0)
+            GeometryReader { geometry in
+                content(fold: Fold.across(geometry))
             }
-            .padding()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "chevron.down") { dismiss() }
@@ -117,6 +62,95 @@ struct NowPlayingView: View {
             // Picking another episode on the series' page brings the
             // player back, now playing that one.
             .onChange(of: model.playback.current?.key) { showingSeries = false }
+        }
+    }
+
+    /// One column, top to bottom. With a fold across it, the picture gets
+    /// the half above and everything else the half below.
+    private func content(fold: CGRect?) -> some View {
+        VStack(spacing: fold == nil ? 24 : 0) {
+            if let episode = model.playback.current {
+                picture(of: episode, folded: fold != nil)
+                    .padding(fold == nil ? 0 : 16)
+                    .frame(height: fold?.minY)
+                if let fold {
+                    Color.clear.frame(height: fold.height)
+                    // Half the screen is too little for a very large text
+                    // size: then it scrolls.
+                    ScrollView { details(of: episode).padding(16) }
+                        .scrollBounceBehavior(.basedOnSize)
+                        .defaultScrollAnchor(.center, for: .alignment)
+                } else {
+                    details(of: episode)
+                }
+            } else {
+                ContentUnavailableView("Not Playing", systemImage: "play.slash")
+            }
+            if fold == nil {
+                Spacer(minLength: 0)
+            }
+        }
+        .padding(fold == nil ? 16 : 0)
+    }
+
+    @ViewBuilder
+    private func picture(of episode: Episode, folded: Bool) -> some View {
+        if episode.isVideo {
+            VideoSurface(player: model.engine.player)
+                .aspectRatio(16 / 9, contentMode: .fit)
+                .overlay { SeekingIndicator() }
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("nowPlaying.picture")
+        } else {
+            ArtworkView(url: model.artworkURL(for: episode), cornerRadius: 16)
+                .frame(maxWidth: folded ? .infinity : 320)
+                .frame(maxWidth: .infinity)
+                .shadow(radius: 8, y: 4)
+        }
+    }
+
+    private func details(of episode: Episode) -> some View {
+        VStack(spacing: 24) {
+            VStack(spacing: 4) {
+                Text(episode.title).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
+                    .accessibilityIdentifier("nowPlaying.title")
+                Text(model.showTitle(episode.podcastKey)).foregroundStyle(.secondary)
+            }
+
+            ProgressSection()
+
+            HStack(spacing: 40) {
+                Button { model.skipBack() } label: { Image(systemName: "gobackward.\(Int(model.playbackSettings.skipBack))") }
+                    .accessibilityLabel("Back \(Int(model.playbackSettings.skipBack)) seconds")
+                Button { model.togglePlayPause() } label: {
+                    Image(systemName: model.playback.isPlaying ? "pause.circle.fill" : "play.circle.fill")
+                        .font(.system(size: 64))
+                }
+                .accessibilityLabel(model.playback.isPlaying ? "Pause" : "Play")
+                .accessibilityIdentifier("nowPlaying.playPause")
+                Button { model.skipForward() } label: { Image(systemName: "goforward.\(Int(model.playbackSettings.skipForward))") }
+                    .accessibilityLabel("Forward \(Int(model.playbackSettings.skipForward)) seconds")
+                    .accessibilityIdentifier("nowPlaying.skipForward")
+            }
+            .font(.title)
+
+            HStack {
+                speedMenu
+                Spacer()
+                sleepMenu
+                Spacer()
+                ShareEpisodeButton(episode: episode)
+                    .labelStyle(.iconOnly)
+                Spacer()
+                Button("Go to Series", systemImage: "square.stack") { showingSeries = true }
+                    .labelStyle(.iconOnly)
+                    .accessibilityIdentifier("nowPlaying.series")
+                Spacer()
+                Button("Next Episode", systemImage: "forward.end") { model.skipToNextEpisode() }
+                    .labelStyle(.iconOnly)
+            }
+            .font(.body)
         }
     }
 
