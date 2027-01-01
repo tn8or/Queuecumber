@@ -863,12 +863,12 @@
         }
       }
     },
-    "For when you also use Queuecumber on Android. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed." : {
+    "For when you'd rather not use iCloud. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Til dig, der også bruger Queuecumber på Android. Dine serier, hvad du har afspillet, og din lyttehistorik krypteres på enheden, før de sendes til Queuecumbers synkroniseringsserver, som ikke kan læse dem. Du behøver ingen konto."
+            "value" : "Til dig, der hellere vil undvære iCloud. Dine serier, hvad du har afspillet, og din lyttehistorik krypteres på enheden, før de sendes til Queuecumbers synkroniseringsserver, som ikke kan læse dem. Du behøver ingen konto."
           }
         }
       }
@@ -995,12 +995,12 @@
         }
       }
     },
-    "Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on." : {
+    "Keeps your series, what you've played and your listening history the same on your devices, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on." : {
       "localizations" : {
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Holder dine serier, hvad du har afspillet, og din lyttehistorik ens på dine enheder, også Android, uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Deling af Næste gælder for alle dine enheder. De afspiller så fra den samme liste, nemlig den på enheden, hvor du slår det til."
+            "value" : "Holder dine serier, hvad du har afspillet, og din lyttehistorik ens på dine enheder, uden konto. Alt krypteres på enheden, før det sendes til Queuecumbers synkroniseringsserver, som ikke kan læse det. Downloads bliver på hver enhed. Deling af Næste gælder for alle dine enheder. De afspiller så fra den samme liste, nemlig den på enheden, hvor du slår det til."
           }
         }
       }

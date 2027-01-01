@@ -34,7 +34,7 @@ struct TVGroupSyncSection: View {
         } header: {
             Text("Sync Between Devices")
         } footer: {
-            Text("For when you also use Queuecumber on Android. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed.")
+            Text("For when you'd rather not use iCloud. Your series, what you've played and your listening history are encrypted on the device before they go to Queuecumber's sync server, which can't read them. No account is needed.")
         }
     }
 }
