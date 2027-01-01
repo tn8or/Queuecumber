@@ -57,7 +57,7 @@ private enum class SyncDialog { Connect, Leave, Remove }
 internal fun SyncSection(model: AppModel) {
     val state = model.sync
     val step = model.syncStep
-    var dialog by remember { mutableStateOf<SyncDialog?>(null) }
+    var dialog by rememberSaveable { mutableStateOf<SyncDialog?>(null) }
 
     SyncStatus(state)
     when {

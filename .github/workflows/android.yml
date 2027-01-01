@@ -153,9 +153,12 @@ jobs:
           # dump still runs and shows the stuck threads. Before the tests,
           # ci/android-release-start.sh checks that the release build opens. The last line logs
           # FoldTest's screenshots of the app on a flip phone's cover screen.
+          # Android's measuring of its own animations is off: it has crashed System
+          # UI mid-run ("Invalid usage after release of Surface" in FrameTracker).
           script: |
             ../ci/android-heap.sh
             adb logcat -G 16M
+            adb shell device_config put interaction_jank_monitor enabled false
             ../ci/android-release-start.sh
             timeout 20m ./gradlew connectedDebugAndroidTest || ../ci/android-test-dump.sh
             adb logcat -d -v raw -s UITREE:I

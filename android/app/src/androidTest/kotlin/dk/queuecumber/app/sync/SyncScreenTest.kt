@@ -25,6 +25,7 @@ import dk.queuecumber.app.QueuecumberApplication
 import dk.queuecumber.app.R
 import dk.queuecumber.app.playback.onMain
 import dk.queuecumber.app.playback.waitUntil
+import dk.queuecumber.app.ui.FailureReport
 import dk.queuecumber.core.storage.Library
 import dk.queuecumber.core.storage.playState
 import dk.queuecumber.core.storage.savePosition
@@ -97,6 +98,9 @@ class SyncScreenTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
+    @get:Rule
+    val report = FailureReport(compose)
+
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as QueuecumberApplication
     private val server = FakeSyncServer()
@@ -160,6 +164,17 @@ class SyncScreenTest {
         tap("syncConnect")
         compose.waitUntilAtLeastOneExists(hasText(secret.code), 5_000)
         compose.onNodeWithContentDescription(context.getString(R.string.sync_qr)).assertExists()
+    }
+
+    /** As when Android switches to the dark theme, or its System UI restarts. */
+    @Test fun theCodeStaysOnScreenWhenAndroidMakesTheScreenAnew() {
+        openProfile()
+        tap("syncStart")
+        waitForSyncOn()
+        tap("syncConnect")
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
+        scenario!!.recreate()
+        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
     }
 
     /** The key and code are from shared-tests/sync/pairing.json; the camera itself needs a real phone. */
