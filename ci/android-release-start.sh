@@ -6,6 +6,8 @@
 # Starts the release build on the running emulator (android.yml) and fails
 # if it doesn't stay open. R8 shrinks only the release build, so the
 # instrumented tests, which use the debug build, can't see what it breaks.
+# Also fails if ML Kit itself is broken (Google Play build 102): the app
+# catches that and carries on without Gemini Nano, so only its log tells.
 # The APK is signed with the debug key here; its code is what Google Play gets.
 set -euo pipefail
 app=dk.queuecumber.app
@@ -17,6 +19,7 @@ apk=$(mktemp -d)/release.apk
 
 adb uninstall "$app" > /dev/null 2>&1 || true
 adb install "$apk"
+adb logcat -c
 adb logcat -b crash -c
 
 running() { adb shell pidof "$app" | tr -d '\r' || true; }
@@ -38,4 +41,10 @@ for start in first second; do
   echo "The release build stayed open after the $start start."
   adb shell am force-stop "$app"
 done
+
+# The emulator has no Gemini Nano. ML Kit answers that with a status or an
+# error code of its own; any other exception means R8 broke ML Kit.
+nano=$(adb logcat -d -v raw -s Nano:I | grep '^Not used' || true)
+echo "Gemini Nano: ${nano:-nothing logged}"
+grep -qE '^Not used( yet)?: (status|error) ' <<< "$nano" || fail "got no answer from ML Kit about Gemini Nano"
 adb uninstall "$app" > /dev/null
