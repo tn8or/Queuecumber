@@ -63,10 +63,13 @@ Fanen **Profil** har alle indstillingerne og **Dine emner**: de emner, der går 
 
 Vælger Siri ved med at tage en anden app, kan du lave din egen sætning: Tryk på **+** i Apples app **Genveje**, tilføj Queuecumbers handling **Afspil Næste**, og kald genvejen det, du vil sige, for eksempel *Podcasttid*.
 
-**På Android og i Android Auto**
+**På en Android-telefon**
 
-- *"Hey Google, afspil podcasts på Queuecumber"* eller *"afspil [serie] på Queuecumber"*.
-- Uden appens navn vælger assistenten mellem de tjenester, den kender. På telefonen tilbyder Gemini måske kun nogle få store, for eksempel Spotify og YouTube Music, også selvom du siger Queuecumber. Sig så *"åbn Queuecumber"*, og tryk på afspil.
+Sig *"Hey Google, åbn Queuecumber"*, og tryk på afspil. Gemini kan ikke selv starte dine podcasts i Queuecumber endnu: Den tilbyder kun nogle få store tjenester, for eksempel Spotify og YouTube Music, også selvom du siger Queuecumber. Det er Gemini, der bestemmer, ikke appen.
+
+**I Android Auto**
+
+Sig *"Hey Google, afspil podcasts på Queuecumber"* eller *"afspil [serie] på Queuecumber"*. Husk appens navn, ellers vælger assistenten en app for dig. Tager den alligevel en anden app, så åbn Queuecumber på bilens skærm.
 
 ## Downloads {#downloads}
 

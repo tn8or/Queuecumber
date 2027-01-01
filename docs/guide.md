@@ -62,10 +62,13 @@ The **Profile** tab has every setting, and **Your Topics**: the topics that came
 
 If Siri keeps choosing another app, make your own phrase: in Apple's **Shortcuts** app, tap **+**, add Queuecumber's action **Play Up Next**, and name the shortcut what you want to say, such as *Podcast time*.
 
-**On Android and in Android Auto**
+**On an Android phone**
 
-- *"Hey Google, play podcasts on Queuecumber"* or *"play [series] on Queuecumber"*.
-- Without the app's name, the assistant chooses among the services it knows. On the phone, Gemini may offer only a few large ones, such as Spotify and YouTube Music, even when you say Queuecumber. Then say *"open Queuecumber"* and tap play.
+Say *"Hey Google, open Queuecumber"* and tap play. Gemini can't start Queuecumber's podcasts itself yet: it offers only a few large services, such as Spotify and YouTube Music, even when you say Queuecumber. Gemini decides this, not the app.
+
+**In Android Auto**
+
+Say *"Hey Google, play podcasts on Queuecumber"* or *"play [series] on Queuecumber"*. Do name the app, or the assistant chooses one for you. If it still picks another app, open Queuecumber on the car's screen.
 
 ## Downloads
 
