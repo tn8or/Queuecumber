@@ -56,11 +56,11 @@ The **Profile** tab has every setting, and **Your Topics**: the topics that came
 
 **On iPhone, iPad and in CarPlay**
 
-- *"Hey Siri, play podcasts in Queuecumber"* or *"play Queuecumber"*.
-- *"Hey Siri, play [series] in Queuecumber"*. For this, first tap **Let Siri Play Queuecumber** in **Profile**.
-- *"Hey Siri, play podcasts"*, without the app's name: Siri chooses the app. It may ask which one, and learns from what you choose and use. No app can decide this itself.
+1. Let Siri use the app: tap **Let Siri Play Queuecumber** in **Profile**, or say *"Hey Siri, start Queuecumber"* and say yes when Siri asks. Until then, Siri may open another app, even when you say Queuecumber.
+2. Say *"Hey Siri, play podcasts"*. If Siri asks which app, choose Queuecumber. From then on, *"play podcasts"* usually goes straight to Queuecumber. Siri decides this, not the app.
+3. To hear one series, say *"Hey Siri, play [series] in Queuecumber"*.
 
-If Siri keeps choosing another app, make your own phrase: in Apple's **Shortcuts** app, tap **+**, add Queuecumber's action **Play Up Next**, and name the shortcut what you want to say, such as *Play podcasts*. If Siri still opens another app, pick a name without "play", such as *Podcast time*.
+If Siri keeps choosing another app, make your own phrase: in Apple's **Shortcuts** app, tap **+**, add Queuecumber's action **Play Up Next**, and name the shortcut what you want to say, such as *Podcast time*.
 
 **On Android and in Android Auto**
 

@@ -67,7 +67,7 @@ struct SiriSection: View {
         } header: {
             Text("Siri")
         } footer: {
-            Text("Say “Play podcasts in Queuecumber”, or name one of your series. If you just say “Play podcasts”, Siri chooses the app and may ask which one. Siri gets the title of what it plays for you, and how many series you have.")
+            Text("First let Siri use Queuecumber, then say “Play podcasts”. The first time, Siri may ask which app: choose Queuecumber, and Siri usually goes straight to it from then on. You can also name one of your series: “Play … in Queuecumber”. Siri gets the title of what it plays for you, and how many series you have.")
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { status = SiriAccess.status }
