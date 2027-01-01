@@ -177,30 +177,6 @@ class SyncScreenTest {
         compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
     }
 
-    // PROBE-BEGIN
-    @Test fun probeSystemUiCrash() {
-        fun shell(c: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(c),
-        ).use { String(it.readBytes()).trim() }
-        fun log(m: String) = android.util.Log.i("UITREE", "PROBE $m")
-        openProfile()
-        tap("syncStart")
-        waitForSyncOn()
-        tap("syncConnect")
-        compose.waitUntilAtLeastOneExists(hasTestTag("syncSecret"), 5_000)
-        log("jank=" + shell("device_config get interaction_jank_monitor enabled") + " pid=" + shell("pidof com.android.systemui"))
-        log(shell("am crash com.android.systemui"))
-        repeat(25) {
-            var id = 0
-            var conf = ""
-            runCatching { scenario!!.onActivity { a -> id = System.identityHashCode(a); conf = a.resources.configuration.toString() } }
-            val there = runCatching { compose.onAllNodes(hasTestTag("syncSecret")).fetchSemanticsNodes().size }.getOrDefault(-1)
-            log("$it activity=$id dialog=$there systemui=" + shell("pidof com.android.systemui") + " " + conf.takeLast(60))
-            Thread.sleep(1_000)
-        }
-    }
-    // PROBE-END
-
     /** The key and code are from shared-tests/sync/pairing.json; the camera itself needs a real phone. */
     @Test fun anAppleTvIsLetInWithTheCodeItShows() {
         val code = "QCPAIR1:5ENA2Z419193K62SDDB9SMXQT96VMHHFMB2B0HNY1QT27VP2VYDMRQEXN3QHP3ZSE1Y389YNKTH8FB6149FT77MQ8ASDEJMQDND63BJ12C"
