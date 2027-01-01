@@ -52,7 +52,7 @@ struct GroupSyncSection: View {
         } header: {
             Text("Sync Between Devices")
         } footer: {
-            Text("Keeps your series, what you've played and your listening history the same on your devices, Android too, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.")
+            Text("Keeps your series, what you've played and your listening history the same on your devices, with no account. Everything is encrypted on the device before it goes to Queuecumber's sync server, which can't read it. Downloads stay on each device. Sharing Up Next applies to all your devices. They then play from one list, the one on the device where you turn it on.")
         }
     }
 }
