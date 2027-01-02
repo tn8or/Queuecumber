@@ -564,6 +564,12 @@ final class AppModel {
         }
     }
 
+    /// Whether the car's screen is connected: it needs the series' name in
+    /// another field (see `NowPlayingCenter.seriesInfo`).
+    @ObservationIgnored var carPlayConnected = false {
+        didSet { if carPlayConnected != oldValue { nowPlaying?.update() } }
+    }
+
     /// Counts the times someone picked an episode to play, unlike
     /// `playback.current`, which also changes when one ends.
     private(set) var picks = 0
