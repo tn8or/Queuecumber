@@ -98,4 +98,13 @@ struct VoiceTests {
         #expect(info["INSupportedMediaCategories"] as? [String] == ["INMediaCategoryPodcasts"])
         #expect(info["NSSiriUsageDescription"] != nil)
     }
+
+    /// How Siri says the app's name, spelled by sound in each language.
+    @Test(arguments: [("en", "Cue cumber"), ("da", "Kjukamber")])
+    func tellsSiriHowToSayTheName(language: String, spoken: String) throws {
+        #expect(Bundle.main.infoDictionary?["CFBundleSpokenName"] as? String == "Cue cumber")
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        #expect(bundle.localizedString(forKey: "CFBundleSpokenName", value: nil, table: "InfoPlist") == spoken)
+    }
 }
