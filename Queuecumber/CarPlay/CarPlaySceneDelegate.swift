@@ -119,6 +119,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let tabs = CPTabBarTemplate(templates: CarPlayTab.allCases.map(template))
         interfaceController.setRootTemplate(tabs, animated: false, completion: nil)
         configureNowPlaying()
+        model?.carPlayConnected = true
         reload()
         watchModel()
     }
@@ -129,6 +130,7 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
     ) {
         self.interfaceController = nil
         watching = false
+        model?.carPlayConnected = false
     }
 
     // MARK: Lists
@@ -224,7 +226,8 @@ final class CarPlaySceneDelegate: UIResponder, CPTemplateApplicationSceneDelegat
         let nowPlaying = CPNowPlayingTemplate.shared
         nowPlaying.isUpNextButtonEnabled = true
         nowPlaying.upNextTitle = String(localized: "Up Next")
-        // The series' name, which opens the series as the series button does.
+        // The series' name, which opens the series as the series button
+        // does. Works only on an album title: see NowPlayingCenter.seriesInfo.
         nowPlaying.isAlbumArtistButtonEnabled = true
         nowPlaying.add(self)
         let rate = CPNowPlayingPlaybackRateButton { [weak self] _ in

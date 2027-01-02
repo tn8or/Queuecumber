@@ -79,6 +79,14 @@ final class NowPlayingCenter {
         commands.skipBackwardCommand.preferredIntervals = [NSNumber(value: settings.skipBack)]
     }
 
+    /// The series' name, as the artist. CarPlay makes only the album title
+    /// a button (`isAlbumArtistButtonEnabled`) and shows the artist as plain
+    /// text above it, so while it's connected the name goes there instead,
+    /// and not in both, which would show it twice.
+    static func seriesInfo(_ name: String, inCar: Bool) -> [String: Any] {
+        [inCar ? MPMediaItemPropertyAlbumTitle : MPMediaItemPropertyArtist: name]
+    }
+
     /// Refreshes what the lock screen shows.
     func update() {
         guard let model, let episode = model.playback.current else {
@@ -87,7 +95,6 @@ final class NowPlayingCenter {
         }
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: episode.title,
-            MPMediaItemPropertyArtist: model.showTitle(episode.podcastKey),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: model.engine.currentTime,
             MPNowPlayingInfoPropertyPlaybackRate: model.playback.isPlaying ? model.playback.speed : 0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: model.playback.speed,
@@ -95,6 +102,7 @@ final class NowPlayingCenter {
                 ? MPNowPlayingInfoMediaType.video.rawValue
                 : MPNowPlayingInfoMediaType.audio.rawValue,
         ]
+        info.merge(Self.seriesInfo(model.showTitle(episode.podcastKey), inCar: model.carPlayConnected)) { $1 }
         if let duration = model.engine.duration {
             info[MPMediaItemPropertyPlaybackDuration] = duration
         }

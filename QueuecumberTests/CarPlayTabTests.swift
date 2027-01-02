@@ -3,6 +3,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import CarPlay
+import MediaPlayer
 import Testing
 import UIKit
 @testable import Queuecumber
@@ -76,5 +77,27 @@ struct CarPlayTabTests {
         defer { CPNowPlayingTemplate.shared.remove(delegate) }
         #expect(CPNowPlayingTemplate.shared.isAlbumArtistButtonEnabled)
         #expect(delegate.responds(to: #selector(CPNowPlayingTemplateObserver.nowPlayingTemplateAlbumArtistButtonTapped(_:))))
+    }
+
+    /// CarPlay makes only the album title a button, and shows the artist
+    /// too: in the car the series is the album, elsewhere the artist.
+    @Test func theSeriesIsTheAlbumOnlyInTheCar() throws {
+        let model = UITestSeed.makeModel()
+        let episode = try #require(model.queue.first)
+        model.play(episode.key, from: .upNext)
+        defer { model.pause() }
+        func shown(_ property: String) -> String? {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo?[property] as? String
+        }
+        #expect(shown(MPMediaItemPropertyArtist) == "Test Show")
+        #expect(shown(MPMediaItemPropertyAlbumTitle) == nil)
+
+        model.carPlayConnected = true
+        #expect(shown(MPMediaItemPropertyAlbumTitle) == "Test Show")
+        #expect(shown(MPMediaItemPropertyArtist) == nil)
+
+        model.carPlayConnected = false
+        #expect(shown(MPMediaItemPropertyArtist) == "Test Show")
+        #expect(shown(MPMediaItemPropertyAlbumTitle) == nil)
     }
 }
