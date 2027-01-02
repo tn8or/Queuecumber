@@ -29,7 +29,7 @@ Nej. Det er bare god, gammeldags open source. Jeg byggede den podcast-app, jeg s
 Ikke på Google Play endnu, men den er på vej, og testere er meget velkomne. Meld dig ind i [testgruppen](https://groups.google.com/g/queuecumber-test/about) med den Google-konto, du bruger på telefonen, så får du en mail, når testen åbner.
 
 **Skal jeg have en konto?**
-Nej. Queuecumber har ingen konto. iCloud-synkronisering er valgfri og bruger din egen iCloud. Testversionen til Android synkroniserer med en kode i stedet.
+Nej. Queuecumber har ingen konto. Synkronisering er valgfri: via din egen iCloud, eller ved at forbinde enheder med en kode. Se [Synkronisering mellem enheder]({{ '/da/guide.html' | relative_url }}#synkronisering).
 
 **En serie kan ikke hentes over en sikker forbindelse.**
 Dens feed tilbydes kun over ukrypteret http, som Queuecumber ikke henter. Se [guiden]({{ '/da/guide.html' | relative_url }}#ikke-sikker).
@@ -38,4 +38,4 @@ Dens feed tilbydes kun over ukrypteret http, som Queuecumber ikke henter. Se [gu
 Tjek, at du er logget ind med den samme iCloud-konto på begge enheder, og slå så **Synkroniser med iCloud** til under **Profil** i Queuecumber på hver enhed. Den viser, om iCloud er tilgængelig.
 
 **Hvordan sletter jeg mine data?**
-Det hele ligger på din enhed, så når du sletter appen, forsvinder det. Har du brugt synkronisering, så tryk først på **Fjern iCloud-data** under **Profil**. Se [privatlivspolitikken]({{ '/da/privacy.html' | relative_url }}).
+Det hele ligger på din enhed, så når du sletter appen, forsvinder det. Har du brugt synkronisering, så tryk først på **Fjern iCloud-data** eller **Slet synkroniserede data** under **Profil**. Se [privatlivspolitikken]({{ '/da/privacy.html' | relative_url }}).

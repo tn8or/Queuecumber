@@ -28,7 +28,7 @@ No. It's just good old-fashioned open source. I built the podcast app I wanted f
 Not on Google Play yet, but it's on its way, and testers are very welcome. Join [the test group](https://groups.google.com/g/queuecumber-test/about) with the Google account you use on your phone, and you'll get an email when the test opens.
 
 **Do I need an account?**
-No. Queuecumber has no account. iCloud sync is optional and uses your own iCloud. The test version for Android syncs with a code instead.
+No. Queuecumber has no account. Sync is optional: through your own iCloud, or by connecting devices with a code. See [Sync between devices]({{ '/guide.html' | relative_url }}#sync-between-devices).
 
 **A series says "Not available securely".**
 Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch. See [the guide]({{ '/guide.html' | relative_url }}#not-available-securely).
@@ -37,4 +37,4 @@ Its feed is only offered over unencrypted http, which Queuecumber doesn't fetch.
 Check that you're signed in to the same iCloud account on both devices, then turn **Sync with iCloud** on under **Profile** in Queuecumber on each device. It shows whether iCloud is available.
 
 **How do I delete my data?**
-Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** under **Profile** first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).
+Everything is on your device: deleting the app removes it. If you used sync, tap **Remove iCloud Data** or **Delete Synced Data** under **Profile** first. See the [privacy policy]({{ '/privacy.html' | relative_url }}).

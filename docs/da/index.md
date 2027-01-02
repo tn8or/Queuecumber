@@ -98,8 +98,8 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
       </div>
       <div>
         <span class="glyph" aria-hidden="true">☁</span>
-        <h3>Din egen iCloud</h3>
-        <p>Synkronisering mellem dine enheder er valgfri og bruger din egen private iCloud, som udvikleren ikke kan læse. Den er slået fra, indtil du slår den til.</p>
+        <h3>Synkronisering, kun du kan læse</h3>
+        <p>Synkronisering mellem dine enheder er valgfri og bruger din egen private iCloud, som udvikleren ikke kan læse. Har du også en Android-telefon, forbinder du i stedet enhederne med en kode: alt krypteres, før det forlader dem. Synkronisering er slået fra, indtil du slår den til.</p>
       </div>
       <div>
         <span class="glyph" aria-hidden="true">{ }</span>
@@ -118,7 +118,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
   <section class="devices">
     <span class="kicker">iPad og Apple TV</span>
     <h2>Fortsæt, hvor du slap</h2>
-    <p>Queuecumber kører også på iPad og Apple TV. Med iCloud-synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Hver enhed kan dele én kø eller have sin egen.</p>
+    <p>Queuecumber kører også på iPad og Apple TV. Med synkronisering slået til kan du sætte på pause på telefonen og fortsætte på tv'et, samme sted. Lad dem alle dele én kø, eller lad hver have sin egen.</p>
     <div class="device-row">
       <figure>
         <div class="tablet"><img src="{{ shots }}ipad-01-up-next.jpg" alt="Næste på iPad" width="525" height="700" loading="lazy"></div>
@@ -159,7 +159,7 @@ seo_title: "Queuecumber: podcast-app'en, der gætter, hvad du vil høre næste g
         <li>iPhone, iPad og Apple TV</li>
         <li>Lyd- og videopodcasts med afspilningshastighed for hver serie og en sleep-timer</li>
         <li>Importér dine serier fra Apple Podcasts på én gang</li>
-        <li>Valgfri iCloud-synkronisering mellem dine enheder, med fælles eller separat kø for hver enhed</li>
+        <li>Valgfri synkronisering mellem dine enheder, via iCloud eller med en kode, med én fælles kø eller en kø til hver enhed</li>
         <li>Downloads, der rydder op efter sig selv, og en kontakt til kun at downloade på Wi-Fi</li>
       </ul>
     </div>
