@@ -112,7 +112,10 @@ targets:
           - INPlayMediaIntent
         INSupportedMediaCategories:
           - INMediaCategoryPodcasts
-        # The name as it's said.
+        # The name as Siri and VoiceOver should say it. Danish:
+        # Queuecumber/Resources/InfoPlist.xcstrings.
+        CFBundleSpokenName: Cue cumber
+        # The name as people say it, for Siri to recognise.
         INAlternativeAppNames:
           - INAlternativeAppName: Queue Cumber
             INAlternativeAppNamePronunciationHint: cue cumber
